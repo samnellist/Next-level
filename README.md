@@ -49,6 +49,39 @@ Then it stops and waits for you in `/review`. **Nothing is "ready" until you app
    ```
 5. Double-click **`hq.html`** to open the HQ dashboard in your browser. Leave it open.
 
+## One-time setup (Windows, e.g. Surface Pro)
+
+Use **PowerShell** (Start, then type PowerShell). Paste one line at a time.
+
+1. Install the tools (if a line says it's already installed, that's fine):
+   ```
+   winget install Git.Git
+   winget install Python.Python.3.12
+   winget install Gyan.FFmpeg
+   ```
+   Close PowerShell and open it again afterwards.
+2. Install **Claude Code** and log in with your Pro account:
+   ```
+   irm https://claude.ai/install.ps1 | iex
+   ```
+   Close and reopen PowerShell again.
+3. Go to the unzipped project folder and set up Python:
+   ```
+   cd $HOME\Documents\moments-daily
+   py -3.12 -m venv .venv
+   .venv\Scripts\python.exe -m pip install numpy faster-whisper
+   .venv\Scripts\python.exe tools\hq.py reset
+   ```
+4. Every time you work:
+   ```
+   cd $HOME\Documents\moments-daily
+   claude
+   ```
+5. Double-click **`hq.html`** to open the dashboard.
+
+On Windows, run the commands in this README as `.venv\Scripts\python.exe` instead of `python3`
+(e.g. `.venv\Scripts\python.exe tools\make_test_video.py`). The AI team knows this from CLAUDE.md.
+
 **Test it first** (no real stream needed): make a fake 4-minute stream, then run the line on it:
 ```
 python3 tools/make_test_video.py

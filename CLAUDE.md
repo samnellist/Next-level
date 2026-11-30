@@ -72,6 +72,7 @@ Keep messages under ~60 characters.
 
 ## Python
 If a `.venv` folder exists in the project, run Python as `.venv/bin/python3` instead of `python3`.
+On Windows, `python3` usually doesn't exist: wherever these instructions say `python3`, use `.venv/Scripts/python.exe` (or `python` if there is no `.venv`).
 
 ## Folders (for a recording called `inbox/<name>.mp4`)
 - `inbox/`: owner drops recordings here
