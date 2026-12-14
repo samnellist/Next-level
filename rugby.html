@@ -842,11 +842,32 @@ function nlNextToast() {
   el.setAttribute("aria-live", "polite");
   el.textContent = msg;
   document.body.appendChild(el);
-  setTimeout(() => el.classList.add("out"), 1700);
+  const showFor = NL.toastQ.length ? 1200 : 1600;
+  setTimeout(() => el.classList.add("out"), showFor);
   setTimeout(() => {
     el.remove();
     nlNextToast();
-  }, 1900);
+  }, showFor + 170);
+}
+if (typeof document !== "undefined") {
+  document.addEventListener(
+    "pointerdown",
+    (e) => {
+      NL.tapX = e.clientX;
+      NL.tapY = e.clientY;
+      NL.tapAt = Date.now();
+    },
+    { passive: true, capture: true }
+  );
+}
+function nlPopStreak() {
+  if (nlReduceMotion()) return;
+  const el = document.querySelector(".sk-now b");
+  if (!el) return;
+  el.classList.remove("nl-pop");
+  void el.offsetWidth;
+  el.classList.add("nl-pop");
+  setTimeout(() => el.classList.remove("nl-pop"), 450);
 }
 function nlBurst() {
   if (nlReduceMotion()) return;
@@ -862,11 +883,14 @@ function nlBurst() {
   c.setAttribute("aria-hidden", "true");
   document.body.appendChild(c);
   ctx.scale(dpr, dpr);
+  const fresh = NL.tapAt && Date.now() - NL.tapAt < 1500;
+  const ox = fresh ? NL.tapX : w / 2;
+  const oy = fresh ? NL.tapY : h * 0.38;
   const colors = ["#3B82F6", "#60A5FA", "#93C5FD", "#F5EFE2", "#F5D97A"];
   const parts = Array.from({ length: 70 }, () => {
     const a = Math.random() * Math.PI * 2;
     const s = 4 + Math.random() * 7;
-    return { x: w / 2, y: h * 0.38, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 3, r: 3 + Math.random() * 4, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, c: colors[(Math.random() * colors.length) | 0] };
+    return { x: ox, y: oy, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 3, r: 3 + Math.random() * 4, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, c: colors[(Math.random() * colors.length) | 0] };
   });
   const start = performance.now();
   const dur = 1100;
@@ -922,6 +946,7 @@ async function nlStreakCheck(silent) {
       localStorage.setItem(key, JSON.stringify({ n, dbl: st.dbl }));
     } catch (e) {}
     if (silent || !prev) return;
+    if (n > prev.n) nlPopStreak();
     if (n > prev.n) nlCelebrate("streak", `🔥 Streak up: ${n} day${n === 1 ? "" : "s"}`);
     else if (n === prev.n && st.dbl > prev.dbl) nlCelebrate("double", "×2 double day: two sessions today");
   } catch (e) {}
@@ -15256,6 +15281,30 @@ button, [role="button"], [role="tab"], .sport-tile, .nl-btn, .nl-btn-ghost, .bot
 }
 @media (min-width: 720px) {
   .bottom-nav { padding-left: max(8px, calc(50% - 300px)); padding-right: max(8px, calc(50% - 300px)); }
+}
+/* ===== Motion pass (plans/001-motion-pass.md) ===== */
+:root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
+@keyframes nl-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes nl-fade-out { from { opacity: 1; } to { opacity: 0; } }
+.nl-page, .main > section, .tabs ~ .card { animation: nl-fade 0.12s var(--ease-out) both; }
+.nl-toast { animation: nl-toast-in 0.18s var(--ease-out) both; }
+@keyframes nl-toast-out { from { opacity: 1; transform: translate(-50%, 0); } to { opacity: 0; transform: translate(-50%, 6px); } }
+.nl-toast.out { animation: nl-toast-out 160ms var(--ease-out) both; }
+.nl-skel { animation: nl-shimmer 1.4s linear infinite; }
+@keyframes nl-tour-card-in { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: none; } }
+.nl-tour { animation: nl-fade 200ms var(--ease-out) both; }
+.nl-tour-card { animation: nl-tour-card-in 220ms var(--ease-out) both; }
+.nl-switch-knob { transition: transform 160ms var(--ease-out); }
+.nl-switch::before { transition: background-color 160ms ease; }
+@keyframes nl-pop { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
+.nl-pop { display: inline-block; animation: nl-pop 400ms var(--ease-out); }
+@media (prefers-reduced-motion: reduce) {
+  .nl-toast { animation: nl-fade 150ms ease both !important; }
+  .nl-toast.out { animation: nl-fade-out 150ms ease both !important; }
+  .nl-tour, .nl-tour-card { animation: nl-fade 150ms ease both !important; }
+  .nl-skel { animation: none; }
+  .nl-pop { animation: none; }
+  .nl-switch-knob { transition: none; }
 }
 `;
 
