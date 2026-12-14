@@ -348,7 +348,7 @@ def main():
     dur = ov.dur; wav = os.path.join(d, 'mix.wav'); mix(cfg, wav, ov.cuts, dur)
     outdir = OUT; os.makedirs(outdir, exist_ok=True)
     out = os.path.join(outdir, cfg['name'] + '.mp4')
-    dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', joined, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
+    dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', joined, '-vf', f'scale={W}:{H}:flags=lanczos', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
     enc = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                             '-i', wav, '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-pix_fmt', 'yuv420p',
                             '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out], stdin=subprocess.PIPE)

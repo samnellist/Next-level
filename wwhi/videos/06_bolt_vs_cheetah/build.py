@@ -514,6 +514,12 @@ def main():
     sc = bpy.context.scene; sc.frame_start = 1; sc.frame_end = fr(TOTAL)
     if a.get('engine') == 'cycles':
         sc.render.engine = 'CYCLES'; sc.cycles.samples = int(a.get('samples', 32)); sc.cycles.use_denoising = True
+    if a.get('fast'):    # cloud / no-GPU mode: lighter EEVEE settings
+        e = sc.eevee
+        for k, v in (('taa_render_samples', int(a.get('samples', 12))), ('use_raytracing', False), ('shadow_ray_count', 1),
+                     ('shadow_step_count', 3), ('use_fast_gi', False)):
+            try: setattr(e, k, v)
+            except Exception: pass
     if a.get('res'):
         sc.render.resolution_percentage = int(a['res'])
     if a.get('save'):
