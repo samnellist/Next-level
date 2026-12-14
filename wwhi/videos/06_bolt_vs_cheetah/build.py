@@ -391,7 +391,7 @@ def cam_state(name, t, st):
         k = B.ease(lt / 1.3); loc = B.lerp((ux(0.4), -3.6, 0.55), (ux(0.4), -2.9, 0.6), k)
         return loc, (ux(0.4), Y_CH, 0.62), 40, None
     if name == 'S02':
-        mx, my = st['max'][0]; return (mx - 0.6, my - 3.6, 1.2), (mx + 0.1, my + 0.2, 0.6), 38, 3.6
+        mx, my = st['max'][0]; return (mx - 0.6, my - 3.9, 1.25), (mx + 0.1, my + 0.2, 0.8), 36, 3.9
     if name == 'S03':
         return (bx - 0.3, -7.2, 1.0), (bx - 0.3, Y_BOLT, 0.95), 40, 6.6
     if name == 'S04':
@@ -411,7 +411,7 @@ def cam_state(name, t, st):
         mx, my = st['max'][0]; return (mx + 1.2, my - 3.2, 1.3), (mx - 0.3, my + 0.5, 0.55), 40, 3.4
     if name == 'S11':
         k = B.ease(lt / 2.5)
-        return B.lerp((ux(-14), -3.5, 9.0), (ux(-12), -3.2, 8.4), k), (ux(14), -0.3, 0.0), 20, None
+        return B.lerp((ux(-14), -3.5, 9.0), (ux(-12.5), -3.2, 8.6), k), (ux(0.5), 0.2, 0.0), 16, None
     if name == 'S12':
         return (bx + 8.5, -3.4, 0.5), (bx, Y_BOLT, 1.1), 45, None
     if name == 'S13':
