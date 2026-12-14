@@ -1,0 +1,11 @@
+# Asset credits
+
+Put these in the video description when the model appears (CC BY needs attribution).
+
+- cheetah_run.glb: "Cheetah Custom" by ILIKETACOBELL (DREAMO_O), https://sketchfab.com/3d-models/5e9a69b94d4342f39d3ca56c364baed2, licence CC BY 4.0
+- cheetah_stand.glb: "Cheetah" by hendrikReyneke (hendrikReyneke), https://sketchfab.com/3d-models/b36caff5df6148c191629c02e6fe36eb, licence CC BY 4.0
+- runner.glb: "Low Poly Running Man" by singingstranger (singingstranger), https://sketchfab.com/3d-models/738eae2b55bf406ba4e8c8945ce55cc9, licence CC BY 4.0
+- Fonts: Anton, Montserrat (SIL Open Font Licence)
+- Voice: Kokoro-82M am_adam (Apache 2.0)
+- HDRI: "Kloofendal 48d Partly Cloudy (Pure Sky)" by Greg Zaal, Poly Haven (CC0)
+- Texture: "Leafy Grass" by Poly Haven (CC0)

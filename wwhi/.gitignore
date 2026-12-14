@@ -1,0 +1,6 @@
+/build/
+/out/
+/models/
+assets/hdri/*.exr
+__pycache__/
+*.blend1
