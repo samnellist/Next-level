@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="apple-mobile-web-app-title" content="Next Level" />
-<meta name="theme-color" content="#0B1410" />
+<meta name="theme-color" content="#050608" />
 <meta name="color-scheme" content="dark" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -22,8 +22,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-  html, body { margin: 0; padding: 0; background: #0B1410; }
-  body { color: #EFE9DD; font-family: 'Barlow', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background: #050608; }
+  body { color: #EEF1F5; font-family: 'Barlow', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
 </style>
 </head>
 <body>
@@ -886,7 +886,7 @@ function nlBurst() {
   const fresh = NL.tapAt && Date.now() - NL.tapAt < 1500;
   const ox = fresh ? NL.tapX : w / 2;
   const oy = fresh ? NL.tapY : h * 0.38;
-  const colors = ["#3B82F6", "#60A5FA", "#93C5FD", "#F5EFE2", "#F5D97A"];
+  const colors = ["#3B82F6", "#60A5FA", "#93C5FD", "#F2F4F7", "#F5D97A"];
   const parts = Array.from({ length: 70 }, () => {
     const a = Math.random() * Math.PI * 2;
     const s = 4 + Math.random() * 7;
@@ -1073,8 +1073,8 @@ function SoundToggle() {
     <div className="card nl-setting">
       <span className="nl-row-icon"><NLIcon name={on ? "volume" : "mute"} /></span>
       <span style={{ flex: 1 }}>
-        <span id="nl-sound-label" style={{ display: "block", color: "#F5EFE2", fontSize: 15, fontWeight: 600 }}>Sounds</span>
-        <span style={{ display: "block", color: "#9FB3A4", fontSize: 12, marginTop: 2 }}>Short sounds when you save, your streak goes up, you set a PB or unlock a trophy.</span>
+        <span id="nl-sound-label" style={{ display: "block", color: "#F2F4F7", fontSize: 15, fontWeight: 600 }}>Sounds</span>
+        <span style={{ display: "block", color: "#9AA4B2", fontSize: 12, marginTop: 2 }}>Short sounds when you save, your streak goes up, you set a PB or unlock a trophy.</span>
       </span>
       <button type="button" role="switch" aria-checked={on} aria-labelledby="nl-sound-label" className={"nl-switch" + (on ? " on" : "")} onClick={flip}>
         <span className="nl-switch-knob" />
@@ -2730,8 +2730,8 @@ function CoachBot() {
             maxWidth: "88vw",
             height: 480,
             maxHeight: "70vh",
-            background: "#16261C",
-            border: "1px solid #2A4433",
+            background: "#0E1420",
+            border: "1px solid #1E2A3D",
             borderRadius: 14,
             display: "flex",
             flexDirection: "column",
@@ -2740,11 +2740,11 @@ function CoachBot() {
             boxShadow: "0 8px 24px rgba(0,0,0,0.4)",
           }}
         >
-          <div style={{ background: "#3B82F6", color: "#0F1F17", padding: "10px 14px", fontWeight: 700, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div style={{ background: "#3B82F6", color: "#0A0F18", padding: "10px 14px", fontWeight: 700, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <span>Coach Bot</span>
             <button
               onClick={() => setOpen(false)}
-              style={{ background: "transparent", border: "none", color: "#0F1F17", fontWeight: 700, fontSize: 16, cursor: "pointer" }}
+              style={{ background: "transparent", border: "none", color: "#0A0F18", fontWeight: 700, fontSize: 16, cursor: "pointer" }}
             >
               ✕
             </button>
@@ -2755,9 +2755,9 @@ function CoachBot() {
                 key={i}
                 style={{
                   alignSelf: m.sender === "user" ? "flex-end" : "flex-start",
-                  background: m.sender === "user" ? "#2A4433" : "#0F1F17",
-                  color: "#EFE9DD",
-                  border: "1px solid #2A4433",
+                  background: m.sender === "user" ? "#1E2A3D" : "#0A0F18",
+                  color: "#EEF1F5",
+                  border: "1px solid #1E2A3D",
                   borderRadius: 10,
                   padding: "8px 10px",
                   fontSize: 13,
@@ -2770,18 +2770,18 @@ function CoachBot() {
               </div>
             ))}
             {thinking && (
-              <div style={{ alignSelf: "flex-start", color: "#9FB3A4", fontSize: 12, padding: "4px 6px" }}>Coach Bot is typing…</div>
+              <div style={{ alignSelf: "flex-start", color: "#9AA4B2", fontSize: 12, padding: "4px 6px" }}>Coach Bot is typing…</div>
             )}
           </div>
-          <div style={{ padding: "8px 10px", borderTop: "1px solid #2A4433", display: "flex", flexWrap: "wrap", gap: 6 }}>
+          <div style={{ padding: "8px 10px", borderTop: "1px solid #1E2A3D", display: "flex", flexWrap: "wrap", gap: 6 }}>
             {quickTopics.map((qt) => (
               <button
                 key={qt}
                 onClick={() => send(qt)}
                 style={{
-                  background: "#0F1F17",
-                  border: "1px solid #2A4433",
-                  color: "#9FB3A4",
+                  background: "#0A0F18",
+                  border: "1px solid #1E2A3D",
+                  color: "#9AA4B2",
                   borderRadius: 20,
                   padding: "4px 10px",
                   fontSize: 11,
@@ -2792,7 +2792,7 @@ function CoachBot() {
               </button>
             ))}
           </div>
-          <div style={{ padding: 10, borderTop: "1px solid #2A4433", display: "flex", gap: 8 }}>
+          <div style={{ padding: 10, borderTop: "1px solid #1E2A3D", display: "flex", gap: 8 }}>
             <input
               type="text"
               value={text}
@@ -2803,11 +2803,11 @@ function CoachBot() {
               placeholder="Ask a question…"
               style={{
                 flex: 1,
-                background: "#0F1F17",
-                border: "1px solid #2A4433",
+                background: "#0A0F18",
+                border: "1px solid #1E2A3D",
                 borderRadius: 10,
                 padding: "8px 10px",
-                color: "#EFE9DD",
+                color: "#EEF1F5",
                 fontSize: 13,
               }}
             />
@@ -2818,7 +2818,7 @@ function CoachBot() {
                 border: "none",
                 borderRadius: 10,
                 padding: "8px 14px",
-                color: "#0F1F17",
+                color: "#0A0F18",
                 fontWeight: 700,
                 cursor: "pointer",
               }}
@@ -2835,7 +2835,7 @@ function CoachBot() {
           height: 56,
           borderRadius: "50%",
           background: "#3B82F6",
-          color: "#0F1F17",
+          color: "#0A0F18",
           border: "none",
           fontSize: 24,
           cursor: "pointer",
@@ -3400,8 +3400,8 @@ function RatingRow({ label, value, onChange }) {
   return (
     <div style={{ marginBottom: 14 }}>
       <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
-        <span style={{ fontSize: 13, color: "#EFE9DD" }}>{label}</span>
-        <span style={{ fontSize: 13, color: "#9FB3A4" }}>{value == null ? "Not rated" : `${value}/10`}</span>
+        <span style={{ fontSize: 13, color: "#EEF1F5" }}>{label}</span>
+        <span style={{ fontSize: 13, color: "#9AA4B2" }}>{value == null ? "Not rated" : `${value}/10`}</span>
       </div>
       <div className="nl-rate">
         {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
@@ -3412,9 +3412,9 @@ function RatingRow({ label, value, onChange }) {
             style={{
               height: 44,
               borderRadius: 10,
-              border: "1px solid #2A4433",
+              border: "1px solid #1E2A3D",
               background: value === n ? "#3B82F6" : "transparent",
-              color: value === n ? "#0F1F17" : "#9FB3A4",
+              color: value === n ? "#0A0F18" : "#9AA4B2",
               fontSize: 12,
               fontWeight: value === n ? 700 : 400,
               cursor: "pointer",
@@ -3456,10 +3456,10 @@ function SimpleBarChart({ data, height = 140, color = "#3B82F6", suffix = "" }) 
         return (
           <g key={i}>
             <rect x={x + barWidth * 0.15} y={y} width={Math.max(2, barWidth * 0.7)} height={Math.max(1, barHeight)} fill={color} rx={3} />
-            <text x={x + barWidth * 0.5} y={height + 14} textAnchor="middle" fontSize="9" fill="#9FB3A4">
+            <text x={x + barWidth * 0.5} y={height + 14} textAnchor="middle" fontSize="9" fill="#9AA4B2">
               {d.label}
             </text>
-            <text x={x + barWidth * 0.5} y={y - 4} textAnchor="middle" fontSize="9" fill="#EFE9DD">
+            <text x={x + barWidth * 0.5} y={y - 4} textAnchor="middle" fontSize="9" fill="#EEF1F5">
               {d.value}
               {suffix}
             </text>
@@ -3491,12 +3491,12 @@ function SimpleLineChart({ data, height = 140, color = "#3B82F6", suffix = "" })
         <circle key={i} cx={p.x} cy={p.y} r="3" fill={color} />
       ))}
       {points.map((p, i) => (
-        <text key={i} x={p.x} y={p.y - 8} textAnchor="middle" fontSize="8" fill="#EFE9DD">
+        <text key={i} x={p.x} y={p.y - 8} textAnchor="middle" fontSize="8" fill="#EEF1F5">
           {i % labelEvery === 0 ? `${data[i].value}${suffix}` : ""}
         </text>
       ))}
       {data.map((d, i) => (
-        <text key={i} x={points[i].x} y={height + 16} textAnchor="middle" fontSize="8" fill="#9FB3A4">
+        <text key={i} x={points[i].x} y={height + 16} textAnchor="middle" fontSize="8" fill="#9AA4B2">
           {i % labelEvery === 0 ? d.label : ""}
         </text>
       ))}
@@ -3544,7 +3544,7 @@ function StatRing({ label, display, fill, status, detail }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: 104 }}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={`${label} ${display}`}>
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#1F3527" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#182233" strokeWidth={stroke} />
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -3556,13 +3556,13 @@ function StatRing({ label, display, fill, status, detail }) {
           strokeDasharray={`${(clamped / 100) * circ} ${circ}`}
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
         />
-        <text x="50%" y="50%" textAnchor="middle" dominantBaseline="central" fill="#F5EFE2" fontSize="17" fontWeight="700">
+        <text x="50%" y="50%" textAnchor="middle" dominantBaseline="central" fill="#F2F4F7" fontSize="17" fontWeight="700">
           {display}
         </text>
       </svg>
-      <div style={{ fontSize: 12, color: "#EFE9DD", marginTop: 6, textAlign: "center", fontWeight: 600 }}>{label}</div>
+      <div style={{ fontSize: 12, color: "#EEF1F5", marginTop: 6, textAlign: "center", fontWeight: 600 }}>{label}</div>
       <div style={{ fontSize: 11, color, marginTop: 2, fontWeight: 600 }}>{verdict}</div>
-      {detail && <div style={{ fontSize: 10.5, color: "#7C9284", marginTop: 1 }}>{detail}</div>}
+      {detail && <div style={{ fontSize: 10.5, color: "#7E8A9A", marginTop: 1 }}>{detail}</div>}
     </div>
   );
 }
@@ -3618,7 +3618,7 @@ function StatRingsCard({ rings }) {
   return (
     <div className="card">
       <h2>At a Glance</h2>
-      <div style={{ display: "flex", gap: 14, fontSize: 11, color: "#9FB3A4", marginBottom: 14, flexWrap: "wrap" }}>
+      <div style={{ display: "flex", gap: 14, fontSize: 11, color: "#9AA4B2", marginBottom: 14, flexWrap: "wrap" }}>
         <span><span style={{ color: "#5FBF7F" }}>●</span> Good</span>
         <span><span style={{ color: "#E0B34A" }}>●</span> OK</span>
         <span><span style={{ color: "#D9694A" }}>●</span> Needs work</span>
@@ -3647,11 +3647,11 @@ function PerMatchAveragesCard({ fields, totals, count }) {
       <h2>{count === 1 ? "This Log's Numbers" : `Per-Log Averages (${count} logs)`}</h2>
       {rows.map((r) => (
         <div key={r.label} style={{ marginBottom: 9 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, color: "#EFE9DD", marginBottom: 3 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, color: "#EEF1F5", marginBottom: 3 }}>
             <span>{r.label}</span>
-            <span style={{ color: "#9FB3A4" }}>{Number.isInteger(r.avg) ? r.avg : r.avg.toFixed(1)}</span>
+            <span style={{ color: "#9AA4B2" }}>{Number.isInteger(r.avg) ? r.avg : r.avg.toFixed(1)}</span>
           </div>
-          <div style={{ height: 7, background: "#1F3527", borderRadius: 4 }}>
+          <div style={{ height: 7, background: "#182233", borderRadius: 4 }}>
             <div style={{ width: `${(r.avg / max) * 100}%`, height: "100%", background: "#3B82F6", borderRadius: 4 }} />
           </div>
         </div>
@@ -3784,14 +3784,14 @@ function ComparisonCard({ comparison, focusLabel }) {
             <span style={{ color: green }}>▲ better</span> · <span style={{ color: red }}>▼ worse</span>
           </p>
           {comparison.rows.map((r) => {
-            const color = r.big && r.better === true ? green : r.big && r.better === false ? red : "#EFE9DD";
+            const color = r.big && r.better === true ? green : r.big && r.better === false ? red : "#EEF1F5";
             const arrow = r.diff === 0 || r.dir === 0 || !r.big ? "" : r.better ? " ▲" : " ▼";
             return (
-              <div key={r.key} style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", borderBottom: "1px solid #1F3527", fontSize: 13 }}>
-                <span style={{ color: "#DCE5DE" }}>{r.label}</span>
+              <div key={r.key} style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", borderBottom: "1px solid #182233", fontSize: 13 }}>
+                <span style={{ color: "#DDE3EA" }}>{r.label}</span>
                 <span>
                   <strong style={{ color }}>{fmtNum(r.value)}</strong>
-                  <span style={{ color: "#7C9284" }}> vs {fmtNum(r.avg)}</span>
+                  <span style={{ color: "#7E8A9A" }}> vs {fmtNum(r.avg)}</span>
                   <span style={{ color }}>{arrow}</span>
                 </span>
               </div>
@@ -3881,11 +3881,11 @@ function LogScopePicker({ needsChoice, kind, onKind, matchCount, trainingCount, 
       <button
         type="button"
         onClick={() => onKind(k)}
-        style={{ flex: 1, minHeight: 120, background: "#16241B", border: "2px solid #2A4433", borderRadius: 14, padding: "18px 10px", cursor: "pointer", fontFamily: "inherit", color: "#EFE9DD" }}
+        style={{ flex: 1, minHeight: 120, background: "#0E1420", border: "2px solid #1E2A3D", borderRadius: 14, padding: "18px 10px", cursor: "pointer", fontFamily: "inherit", color: "#EEF1F5" }}
       >
         <div style={{ fontSize: 26 }}>{icon}</div>
         <div style={{ fontWeight: 700, fontSize: 15, marginTop: 6 }}>{title}</div>
-        <div style={{ fontSize: 12, color: "#9FB3A4", marginTop: 4 }}>
+        <div style={{ fontSize: 12, color: "#9AA4B2", marginTop: 4 }}>
           {n} log{n === 1 ? "" : "s"}
         </div>
       </button>
@@ -3903,7 +3903,7 @@ function LogScopePicker({ needsChoice, kind, onKind, matchCount, trainingCount, 
   return (
     <>
       {matchCount > 0 && trainingCount > 0 && (
-        <div style={{ display: "flex", gap: 6, marginBottom: 12, background: "#0F1F17", borderRadius: 10, padding: 4 }}>
+        <div style={{ display: "flex", gap: 6, marginBottom: 12, background: "#0A0F18", borderRadius: 10, padding: 4 }}>
           {[
             ["match", `${matchWord} logs`],
             ["training", "Training logs"],
@@ -3922,7 +3922,7 @@ function LogScopePicker({ needsChoice, kind, onKind, matchCount, trainingCount, 
                 fontWeight: 600,
                 fontSize: 13,
                 background: kind === k ? "#3B82F6" : "transparent",
-                color: kind === k ? "#0F1F17" : "#9FB3A4",
+                color: kind === k ? "#0A0F18" : "#9AA4B2",
               }}
             >
               {label}
@@ -4403,10 +4403,10 @@ function VideoPickField({ file, onChange }) {
       />
       {file ? (
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <span style={{ flex: 1, color: "#EFE9DD", fontSize: 14 }}>
-            ✅ {file.name || "Video"} <span style={{ color: "#7C9284" }}>· {fmtSize(file.size)}</span>
+          <span style={{ flex: 1, color: "#EEF1F5", fontSize: 14 }}>
+            ✅ {file.name || "Video"} <span style={{ color: "#7E8A9A" }}>· {fmtSize(file.size)}</span>
           </span>
-          <button type="button" onClick={() => onChange(null)} style={{ background: "transparent", border: "1px solid #2A4433", color: "#9FB3A4", borderRadius: 10, padding: "6px 12px", cursor: "pointer" }}>
+          <button type="button" onClick={() => onChange(null)} style={{ background: "transparent", border: "1px solid #1E2A3D", color: "#9AA4B2", borderRadius: 10, padding: "6px 12px", cursor: "pointer" }}>
             Remove
           </button>
         </div>
@@ -4473,7 +4473,7 @@ function SkeletonOverlay({ videoRef, frames }) {
   return <canvas ref={canvasRef} style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none" }} />;
 }
 
-const NOTE_INPUT = { background: "#0F1F17", border: "1px solid #2A4433", color: "#EFE9DD", borderRadius: 10, padding: "10px 12px", fontSize: 14, fontFamily: "inherit" };
+const NOTE_INPUT = { background: "#0A0F18", border: "1px solid #1E2A3D", color: "#EEF1F5", borderRadius: 10, padding: "10px 12px", fontSize: 14, fontFamily: "inherit" };
 
 // Watch the clip, add comments at moments, and run the technique analysis.
 function VideoCard({ entry, username, onAttach, onRemove, onAnalysed }) {
@@ -4616,7 +4616,7 @@ function VideoCard({ entry, username, onAttach, onRemove, onAnalysed }) {
         </div>
       )}
       {frames && !missing && (
-        <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8, fontSize: 13, color: "#9FB3A4" }}>
+        <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8, fontSize: 13, color: "#9AA4B2" }}>
           <input type="checkbox" checked={showLines} onChange={(e) => setShowLines(e.target.checked)} /> Show body lines on the video
         </label>
       )}
@@ -4638,7 +4638,7 @@ function VideoCard({ entry, username, onAttach, onRemove, onAnalysed }) {
           {skills[skillIdx] && <p className="hint">📹 Best results: {skills[skillIdx].film}</p>}
           {progress !== null ? (
             <div style={{ margin: "10px 0" }}>
-              <div style={{ height: 10, background: "#1F3527", borderRadius: 10, overflow: "hidden" }}>
+              <div style={{ height: 10, background: "#182233", borderRadius: 10, overflow: "hidden" }}>
                 <div style={{ width: `${Math.round(progress * 100)}%`, height: "100%", background: "#3B82F6" }} />
               </div>
               <p className="hint">Analysing your technique… {Math.round(progress * 100)}% (stays on your phone)</p>
@@ -4664,11 +4664,11 @@ function VideoCard({ entry, username, onAttach, onRemove, onAnalysed }) {
             </div>
           )}
           {va.results.map((r) => (
-            <div key={r.key} style={{ display: "flex", gap: 10, padding: "8px 0", borderBottom: "1px solid #1F3527", alignItems: "flex-start" }}>
+            <div key={r.key} style={{ display: "flex", gap: 10, padding: "8px 0", borderBottom: "1px solid #182233", alignItems: "flex-start" }}>
               <span style={{ fontSize: 16 }}>{r.status === "good" ? "✅" : r.status === "ok" ? "🟡" : r.status === "bad" ? "🔴" : "⚪️"}</span>
-              <span style={{ flex: 1, fontSize: 13.5, color: "#EFE9DD", lineHeight: 1.4 }}>{r.text}</span>
+              <span style={{ flex: 1, fontSize: 13.5, color: "#EEF1F5", lineHeight: 1.4 }}>{r.text}</span>
               {r.t !== undefined && !missing && (
-                <button type="button" onClick={() => jump(r.t)} style={{ background: "#1B3324", border: "1px solid #3A5C46", color: "#8FD9A0", borderRadius: 10, padding: "2px 8px", fontFamily: "inherit", fontWeight: 700, cursor: "pointer" }}>
+                <button type="button" onClick={() => jump(r.t)} style={{ background: "#15233B", border: "1px solid #2C3B55", color: "#8FD9A0", borderRadius: 10, padding: "2px 8px", fontFamily: "inherit", fontWeight: 700, cursor: "pointer" }}>
                   📍 {fmtClock(r.t)}
                 </button>
               )}
@@ -4681,12 +4681,12 @@ function VideoCard({ entry, username, onAttach, onRemove, onAnalysed }) {
       <h3 style={{ marginBottom: 6 }}>📝 Your Notes</h3>
       {sortedNotes.length === 0 && <p className="hint">Pause on a key moment, tap 📍, then write what happened.</p>}
       {sortedNotes.map((n, i) => (
-        <div key={i} style={{ display: "flex", gap: 10, padding: "8px 0", borderBottom: "1px solid #1F3527", alignItems: "flex-start" }}>
-          <button type="button" onClick={() => jump(n.t)} style={{ background: "#1B3324", border: "1px solid #3A5C46", color: "#8FD9A0", borderRadius: 10, padding: "2px 8px", fontFamily: "inherit", fontWeight: 700, cursor: "pointer" }}>
+        <div key={i} style={{ display: "flex", gap: 10, padding: "8px 0", borderBottom: "1px solid #182233", alignItems: "flex-start" }}>
+          <button type="button" onClick={() => jump(n.t)} style={{ background: "#15233B", border: "1px solid #2C3B55", color: "#8FD9A0", borderRadius: 10, padding: "2px 8px", fontFamily: "inherit", fontWeight: 700, cursor: "pointer" }}>
             {fmtClock(n.t)}
           </button>
-          <span style={{ flex: 1, fontSize: 13.5, color: "#EFE9DD", lineHeight: 1.4 }}>{n.text}</span>
-          <button type="button" aria-label="Delete note" onClick={() => deleteNote(i)} style={{ background: "none", border: "none", color: "#7C9284", cursor: "pointer" }}>
+          <span style={{ flex: 1, fontSize: 13.5, color: "#EEF1F5", lineHeight: 1.4 }}>{n.text}</span>
+          <button type="button" aria-label="Delete note" onClick={() => deleteNote(i)} style={{ background: "none", border: "none", color: "#7E8A9A", cursor: "pointer" }}>
             ✕
           </button>
         </div>
@@ -4694,7 +4694,7 @@ function VideoCard({ entry, username, onAttach, onRemove, onAnalysed }) {
       {!missing && (
         <>
           <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
-            <button type="button" onClick={pinHere} title="Use the paused moment" style={{ ...NOTE_INPUT, cursor: "pointer", whiteSpace: "nowrap", color: pinned !== null ? "#8FD9A0" : "#EFE9DD" }}>
+            <button type="button" onClick={pinHere} title="Use the paused moment" style={{ ...NOTE_INPUT, cursor: "pointer", whiteSpace: "nowrap", color: pinned !== null ? "#8FD9A0" : "#EEF1F5" }}>
               📍 {pinned !== null ? fmtClock(pinned) : "Here"}
             </button>
             <input
@@ -4720,7 +4720,7 @@ function VideoCard({ entry, username, onAttach, onRemove, onAnalysed }) {
           onClick={() => {
             if (window.confirm("Remove this video from the log? It will be deleted from this phone.")) onRemove();
           }}
-          style={{ marginTop: 12, background: "transparent", border: "1px solid #2A4433", color: "#9FB3A4", borderRadius: 10, padding: "8px 14px", cursor: "pointer" }}
+          style={{ marginTop: 12, background: "transparent", border: "1px solid #1E2A3D", color: "#9AA4B2", borderRadius: 10, padding: "8px 14px", cursor: "pointer" }}
         >
           Remove video
         </button>
@@ -4766,7 +4766,7 @@ function ReportForm({ team, onDone }) {
     );
   }
   return (
-    <div style={{ marginTop: 12, background: "#1B2A20", border: "1px solid #3A5C46", borderRadius: 10, padding: 12 }}>
+    <div style={{ marginTop: 12, background: "#131B29", border: "1px solid #2C3B55", borderRadius: 10, padding: 12 }}>
       <label className="field">
         <span>What's wrong?</span>
         <select value={reason} onChange={(e) => setReason(e.target.value)}>
@@ -4777,12 +4777,12 @@ function ReportForm({ team, onDone }) {
       </label>
       <label className="field" style={{ marginTop: 10 }}>
         <span>Anything else we should know? (optional)</span>
-        <textarea rows={3} value={details} onChange={(e) => setDetails(e.target.value)} style={{ width: "100%", background: "#0F1F17", border: "1px solid #2A4433", color: "#F5EFE2", borderRadius: 10, padding: 8, fontFamily: "inherit", fontSize: 14 }} />
+        <textarea rows={3} value={details} onChange={(e) => setDetails(e.target.value)} style={{ width: "100%", background: "#0A0F18", border: "1px solid #1E2A3D", color: "#F2F4F7", borderRadius: 10, padding: 8, fontFamily: "inherit", fontSize: 14 }} />
       </label>
       {status && <p className="hint" style={{ color: "#F87171" }}>{status}</p>}
       <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
         <button className="save-btn" onClick={send}>Send Report</button>
-        <button type="button" onClick={onDone} style={{ background: "transparent", border: "1px solid #2A4433", color: "#EFE9DD", borderRadius: 10, padding: "10px 18px", cursor: "pointer" }}>
+        <button type="button" onClick={onDone} style={{ background: "transparent", border: "1px solid #1E2A3D", color: "#EEF1F5", borderRadius: 10, padding: "10px 18px", cursor: "pointer" }}>
           Cancel
         </button>
       </div>
@@ -4823,14 +4823,14 @@ function MyTeamCard({ profile }) {
         <p className="hint">You're not in a team. To join one, open Football, tap "With a team" (or "Join a team") and enter the code your coach gives you.</p>
       ) : (
         <>
-          <p style={{ margin: "0 0 4px", color: "#F5EFE2", fontWeight: 700, fontSize: 16 }}>
+          <p style={{ margin: "0 0 4px", color: "#F2F4F7", fontWeight: 700, fontSize: 16 }}>
             {team.name} {team.verified && <span style={{ fontSize: 12, color: "#8FD9A0" }}>✔ Verified</span>}
           </p>
           <p className="hint" style={{ marginTop: 0 }}>
             Coach: {team.coach || "—"} · {team.status === "member" ? "You're in this team" : team.status === "pending" ? "Waiting for the coach to accept you" : "Your request was declined"}
           </p>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <button type="button" onClick={leave} style={{ background: "transparent", border: "1px solid #2A4433", color: "#EFE9DD", borderRadius: 10, padding: "9px 14px", cursor: "pointer" }}>
+            <button type="button" onClick={leave} style={{ background: "transparent", border: "1px solid #1E2A3D", color: "#EEF1F5", borderRadius: 10, padding: "9px 14px", cursor: "pointer" }}>
               {team.status === "member" ? "Leave team" : "Cancel request"}
             </button>
             <button type="button" onClick={() => setReporting(true)} style={{ background: "transparent", border: "1px solid #7F1D1D", color: "#FCA5A5", borderRadius: 10, padding: "9px 14px", cursor: "pointer" }}>
@@ -4937,7 +4937,7 @@ function DeleteAccountCard({ profile, onDeleted }) {
             <button type="button" disabled={busy} onClick={confirmDelete} style={{ background: "#B91C1C", border: "none", color: "#FFF", borderRadius: 10, padding: "10px 18px", cursor: "pointer", fontWeight: 700 }}>
               {busy ? "Deleting…" : "Permanently delete"}
             </button>
-            <button type="button" disabled={busy} onClick={() => { setOpen(false); setPassword(""); setError(""); }} style={{ background: "transparent", border: "1px solid #2A4433", color: "#EFE9DD", borderRadius: 10, padding: "10px 18px", cursor: "pointer" }}>
+            <button type="button" disabled={busy} onClick={() => { setOpen(false); setPassword(""); setError(""); }} style={{ background: "transparent", border: "1px solid #1E2A3D", color: "#EEF1F5", borderRadius: 10, padding: "10px 18px", cursor: "pointer" }}>
               Cancel
             </button>
           </div>
@@ -4949,15 +4949,15 @@ function DeleteAccountCard({ profile, onDeleted }) {
 
 function SuspendedScreen({ onLogout }) {
   return (
-    <div style={{ minHeight: "100vh", background: "#0F1F17", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
+    <div style={{ minHeight: "100vh", background: "#0A0F18", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
       <style>{css}</style>
       <div className="card" style={{ maxWidth: 420, textAlign: "center" }}>
         <div style={{ fontSize: 40 }}>⛔</div>
-        <h1 style={{ color: "#F5EFE2" }}>Account suspended</h1>
+        <h1 style={{ color: "#F2F4F7" }}>Account suspended</h1>
         <p className="hint">Your Next Level account has been suspended. If you think this is a mistake, contact us through the support page.</p>
         <div style={{ display: "flex", gap: 8, justifyContent: "center", marginTop: 12, flexWrap: "wrap" }}>
           <button type="button" className="save-btn" onClick={() => (window.location.href = "support.html")}>Contact support</button>
-          <button type="button" onClick={onLogout} style={{ background: "transparent", border: "1px solid #2A4433", color: "#EFE9DD", borderRadius: 10, padding: "10px 18px", cursor: "pointer" }}>
+          <button type="button" onClick={onLogout} style={{ background: "transparent", border: "1px solid #1E2A3D", color: "#EEF1F5", borderRadius: 10, padding: "10px 18px", cursor: "pointer" }}>
             Log out
           </button>
         </div>
@@ -5021,7 +5021,7 @@ function HelpPage() {
       setStatus("Couldn't send your reply — try again.");
     }
   }
-  const box = { width: "100%", background: "#0F1F17", border: "1px solid #2A4433", color: "#F5EFE2", borderRadius: 10, padding: 8, fontFamily: "inherit", fontSize: 14 };
+  const box = { width: "100%", background: "#0A0F18", border: "1px solid #1E2A3D", color: "#F2F4F7", borderRadius: 10, padding: 8, fontFamily: "inherit", fontSize: 14 };
   const fmt = (ms) => (ms ? new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "");
   return (
     <div className="about-page">
@@ -5043,18 +5043,18 @@ function HelpPage() {
         {!loaded && <LoadingSkeleton label="Loading messages" rows={2} />}
         {loaded && tickets.length === 0 && <EmptyState icon="💬" text="No messages yet. Got a question? Send it and our reply shows here." action="Write a message" onAction={() => nlFocus("nl-help-msg")} />}
         {tickets.map((t) => (
-          <div key={t.id} style={{ borderTop: "1px solid #2A4433", paddingTop: 10, marginTop: 10 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#9FB3A4" }}>
+          <div key={t.id} style={{ borderTop: "1px solid #1E2A3D", paddingTop: 10, marginTop: 10 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#9AA4B2" }}>
               <span>{fmt(t.createdAt)}</span>
-              <span style={{ color: t.status === "answered" ? "#8FD9A0" : t.status === "closed" ? "#7C9284" : "#E0B34A", fontWeight: 700 }}>
+              <span style={{ color: t.status === "answered" ? "#8FD9A0" : t.status === "closed" ? "#7E8A9A" : "#E0B34A", fontWeight: 700 }}>
                 {t.status === "answered" ? "💬 Replied" : t.status === "closed" ? "Closed" : "Waiting for a reply"}
               </span>
             </div>
-            <p style={{ color: "#DCE7DF", margin: "6px 0" }}>{t.message}</p>
+            <p style={{ color: "#DDE3EA", margin: "6px 0" }}>{t.message}</p>
             {(t.replies || []).map((r, i) => (
-              <div key={i} style={{ margin: "6px 0 6px " + (r.from === "admin" ? "0" : "24px"), background: r.from === "admin" ? "#1B3324" : "#0F1F17", border: "1px solid #2A4433", borderRadius: 10, padding: "8px 10px" }}>
-                <div style={{ fontSize: 11, color: r.from === "admin" ? "#8FD9A0" : "#9FB3A4", fontWeight: 700 }}>{r.from === "admin" ? "Next Level team" : "You"} · {fmt(r.at)}</div>
-                <div style={{ color: "#EFE9DD", fontSize: 14, marginTop: 2, whiteSpace: "pre-line" }}>{r.text}</div>
+              <div key={i} style={{ margin: "6px 0 6px " + (r.from === "admin" ? "0" : "24px"), background: r.from === "admin" ? "#15233B" : "#0A0F18", border: "1px solid #1E2A3D", borderRadius: 10, padding: "8px 10px" }}>
+                <div style={{ fontSize: 11, color: r.from === "admin" ? "#8FD9A0" : "#9AA4B2", fontWeight: 700 }}>{r.from === "admin" ? "Next Level team" : "You"} · {fmt(r.at)}</div>
+                <div style={{ color: "#EEF1F5", fontSize: 14, marginTop: 2, whiteSpace: "pre-line" }}>{r.text}</div>
               </div>
             ))}
             {online && t.status !== "closed" && (t.replies || []).length > 0 && (
@@ -5101,7 +5101,7 @@ function saveLogStyle(sport, v) {
 function LogStylePicker({ value, onChange, liveSub }) {
   return (
     <div className="card" style={{ padding: 12 }}>
-      <div style={{ fontSize: 13, color: "#9FB3A4", marginBottom: 8, textAlign: "center" }}>How do you want to log this one?</div>
+      <div style={{ fontSize: 13, color: "#9AA4B2", marginBottom: 8, textAlign: "center" }}>How do you want to log this one?</div>
       <div style={{ display: "flex", gap: 8 }}>
         {LOG_STYLES.map((s) => {
           const on = value === s.key;
@@ -5120,14 +5120,14 @@ function LogStylePicker({ value, onChange, liveSub }) {
                 cursor: "pointer",
                 fontFamily: "inherit",
                 textAlign: "center",
-                background: on ? "#1B3324" : "#16241B",
-                border: "2px solid " + (on ? "#3B82F6" : "#2A4433"),
-                color: "#EFE9DD",
+                background: on ? "#15233B" : "#0E1420",
+                border: "2px solid " + (on ? "#3B82F6" : "#1E2A3D"),
+                color: "#EEF1F5",
               }}
             >
               <div style={{ fontSize: 24 }}>{s.icon}</div>
               <div style={{ fontWeight: 700, fontSize: 15, marginTop: 4 }}>{s.title}</div>
-              <div style={{ fontSize: 11, color: "#9FB3A4", marginTop: 2 }}>{s.key === "live" && liveSub ? liveSub : s.sub}</div>
+              <div style={{ fontSize: 11, color: "#9AA4B2", marginTop: 2 }}>{s.key === "live" && liveSub ? liveSub : s.sub}</div>
             </button>
           );
         })}
@@ -5213,13 +5213,13 @@ function AreaRatingsCard({ items, areas }) {
       </p>
       {sorted.map((r) => (
         <div key={r.key} style={{ marginBottom: 10 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "#EFE9DD", marginBottom: 4 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "#EEF1F5", marginBottom: 4 }}>
             <span>{r.label}</span>
-            <span style={{ color: "#9FB3A4" }}>
+            <span style={{ color: "#9AA4B2" }}>
               {fmtNum(r.avg)}/10{r.n > 1 ? ` · last ${r.last}` : ""}
             </span>
           </div>
-          <div style={{ height: 8, background: "#0F1F17", borderRadius: 4, overflow: "hidden" }}>
+          <div style={{ height: 8, background: "#0A0F18", borderRadius: 4, overflow: "hidden" }}>
             <div style={{ width: `${r.avg * 10}%`, height: "100%", background: r.avg >= 7 ? "#5FB37A" : r.avg >= 5 ? "#E0B34A" : "#D9694A" }} />
           </div>
         </div>
@@ -5332,10 +5332,10 @@ function LiveMatchTally({ roleFields, moreFields, initial, onChange, onFinish, o
             type="button"
             className="tally-btn"
             onClick={() => tap(f.key)}
-            style={{ minHeight: 86, borderRadius: 14, border: "2px solid #2A4433", background: "#16241B", color: "#EFE9DD", cursor: "pointer", fontFamily: "inherit", padding: "8px 6px", touchAction: "manipulation" }}
+            style={{ minHeight: 86, borderRadius: 14, border: "2px solid #1E2A3D", background: "#0E1420", color: "#EEF1F5", cursor: "pointer", fontFamily: "inherit", padding: "8px 6px", touchAction: "manipulation" }}
           >
-            <div style={{ fontSize: 30, fontWeight: 800, color: "#F5EFE2", lineHeight: 1.1 }}>{entry[f.key]}</div>
-            <div style={{ fontSize: 13, color: "#9FB3A4", marginTop: 4 }}>{f.label}</div>
+            <div style={{ fontSize: 30, fontWeight: 800, color: "#F2F4F7", lineHeight: 1.1 }}>{entry[f.key]}</div>
+            <div style={{ fontSize: 13, color: "#9AA4B2", marginTop: 4 }}>{f.label}</div>
           </button>
         ))}
       </div>
@@ -5343,12 +5343,12 @@ function LiveMatchTally({ roleFields, moreFields, initial, onChange, onFinish, o
         <button
           type="button"
           onClick={() => setShowMore(!showMore)}
-          style={{ width: "100%", marginTop: 10, background: "transparent", border: "1px dashed #2A4433", color: "#9FB3A4", borderRadius: 10, padding: "10px", cursor: "pointer", fontFamily: "inherit" }}
+          style={{ width: "100%", marginTop: 10, background: "transparent", border: "1px dashed #1E2A3D", color: "#9AA4B2", borderRadius: 10, padding: "10px", cursor: "pointer", fontFamily: "inherit" }}
         >
           {showMore ? "Show just the key stats" : `＋ More stats (${extra.length})`}
         </button>
       )}
-      <button type="button" onClick={undo} disabled={history.length === 0} style={{ marginTop: 12, width: "100%", padding: "12px", borderRadius: 10, cursor: "pointer", fontFamily: "inherit", background: "#16241B", border: "1px solid #2A4433", color: "#EFE9DD", opacity: history.length === 0 ? 0.5 : 1 }}>
+      <button type="button" onClick={undo} disabled={history.length === 0} style={{ marginTop: 12, width: "100%", padding: "12px", borderRadius: 10, cursor: "pointer", fontFamily: "inherit", background: "#0E1420", border: "1px solid #1E2A3D", color: "#EEF1F5", opacity: history.length === 0 ? 0.5 : 1 }}>
         ↩ Undo Last Tap
       </button>
       <button className="save-btn" style={{ marginTop: 12, width: "100%" }} onClick={() => onFinish(entry)}>
@@ -5366,7 +5366,7 @@ function LiveMatchTally({ roleFields, moreFields, initial, onChange, onFinish, o
       <button
         type="button"
         onClick={onCancel}
-        style={{ marginTop: 10, background: "transparent", border: "1px solid #2A4433", color: "#EFE9DD", borderRadius: 10, padding: "10px 18px", cursor: "pointer" }}
+        style={{ marginTop: 10, background: "transparent", border: "1px solid #1E2A3D", color: "#EEF1F5", borderRadius: 10, padding: "10px 18px", cursor: "pointer" }}
       >
         Cancel
       </button>
@@ -5424,7 +5424,7 @@ function RatingsAnalysisCard({ items }) {
 
       <h3 style={{ marginTop: 14, marginBottom: 6 }}>Full breakdown</h3>
       {sorted.map((d) => (
-        <div key={d.key} style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#9FB3A4", marginBottom: 2 }}>
+        <div key={d.key} style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#9AA4B2", marginBottom: 2 }}>
           <span>{d.label}</span>
           <span>{d.avg.toFixed(1)}/10</span>
         </div>
@@ -5488,7 +5488,7 @@ function FocusGoalsPanel({
               <div className="entry-row" key={g.id}>
                 <span>{g.text}</span>
                 <span style={{ whiteSpace: "nowrap" }}>
-                  <button onClick={() => onComplete && onComplete(g.id)} style={{ marginRight: 6, background: "#1B3324", border: "1px solid #5FBF7F", color: "#BFF0CC" }}>✅ Done</button>
+                  <button onClick={() => onComplete && onComplete(g.id)} style={{ marginRight: 6, background: "#15233B", border: "1px solid #5FBF7F", color: "#BFF0CC" }}>✅ Done</button>
                   <button onClick={() => onDelete(g.id)}>Remove</button>
                 </span>
               </div>
@@ -5521,7 +5521,7 @@ function FocusGoalsPanel({
                   {g.fromCoach ? " 🎯" : ""}
                 </span>
                 <span style={{ whiteSpace: "nowrap" }}>
-                  <button onClick={() => onComplete && onComplete(g.id)} style={{ marginRight: 6, background: "#1B3324", border: "1px solid #5FBF7F", color: "#BFF0CC" }}>✅ Done</button>
+                  <button onClick={() => onComplete && onComplete(g.id)} style={{ marginRight: 6, background: "#15233B", border: "1px solid #5FBF7F", color: "#BFF0CC" }}>✅ Done</button>
                   {!g.fromCoach && <button onClick={() => onDelete(g.id)}>Remove</button>}
                 </span>
               </div>
@@ -5538,7 +5538,7 @@ function FocusGoalsPanel({
             .reverse()
             .map((g) => (
               <div key={g.id} className="entry-row">
-                <span style={{ textDecoration: "line-through", color: "#7C9284" }}>
+                <span style={{ textDecoration: "line-through", color: "#7E8A9A" }}>
                   {g.text}
                   {g.coachName ? ` — from ${g.coachName}` : ""}
                 </span>
@@ -5561,7 +5561,7 @@ function GoalCheckCard({ goals, checkedIds, onToggle }) {
       <h3>Finished a goal?</h3>
       <p className="hint">Only tick a goal if you've fully achieved it — it then moves to Completed. Just worked on it? Leave it unticked and it stays on your list.</p>
       {active.map((g) => (
-        <label key={g.id} style={{ display: "flex", alignItems: "flex-start", gap: 8, marginBottom: 10, fontSize: 13, color: "#EFE9DD" }}>
+        <label key={g.id} style={{ display: "flex", alignItems: "flex-start", gap: 8, marginBottom: 10, fontSize: 13, color: "#EEF1F5" }}>
           <input type="checkbox" checked={checkedIds.includes(g.id)} onChange={() => onToggle(g.id)} style={{ marginTop: 2 }} />
           <span>
             {checkedIds.includes(g.id) ? "✅ Done: " : ""}
@@ -5728,7 +5728,7 @@ function YearGroupSelect({ value, onChange }) {
           </option>
         ))}
       </select>
-      {mins ? <span style={{ fontSize: 12, color: "#9FB3A4", marginTop: 6 }}>Matches will start at {mins} minutes — the usual length for this age group.</span> : null}
+      {mins ? <span style={{ fontSize: 12, color: "#9AA4B2", marginTop: 6 }}>Matches will start at {mins} minutes — the usual length for this age group.</span> : null}
     </label>
   );
 }
@@ -5863,9 +5863,9 @@ function TrainingHistoryPanel({ items, cats, onRemove, onLog }) {
             {shown.map((i) => (
               <div className="entry-row" key={i.id} style={{ alignItems: "flex-start" }}>
                 <span style={{ flex: 1 }}>
-                  <strong style={{ color: "#EFE9DD" }}>{labelOf(i.category || "matchPractice")}</strong>
+                  <strong style={{ color: "#EEF1F5" }}>{labelOf(i.category || "matchPractice")}</strong>
                   <span className="hint" style={{ margin: 0 }}> · {fmt(i.date)}</span>
-                  {i.summary && <span style={{ display: "block", fontSize: 13, color: "#9FB3A4", marginTop: 2 }}>{i.summary}</span>}
+                  {i.summary && <span style={{ display: "block", fontSize: 13, color: "#9AA4B2", marginTop: 2 }}>{i.summary}</span>}
                 </span>
                 {onRemove && (
                   <button
@@ -5915,11 +5915,11 @@ function SeasonSummary({ season, items, onDelete }) {
   const avgs = ratingAverages(items);
 
   return (
-    <div style={{ borderTop: "1px solid #2A4433", paddingTop: 10, marginTop: 10 }}>
+    <div style={{ borderTop: "1px solid #1E2A3D", paddingTop: 10, marginTop: 10 }}>
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        style={{ background: "transparent", border: "none", color: "#EFE9DD", fontSize: 14, fontWeight: 700, cursor: "pointer", padding: 0 }}
+        style={{ background: "transparent", border: "none", color: "#EEF1F5", fontSize: 14, fontWeight: 700, cursor: "pointer", padding: 0 }}
       >
         {open ? "▾" : "▸"} {season.name} ({season.startDate} – {season.endDate})
       </button>
@@ -5942,7 +5942,7 @@ function SeasonSummary({ season, items, onDelete }) {
                 Average self-ratings:
               </p>
               {RATING_DIMENSIONS.map((d) => (
-                <div key={d.key} style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#9FB3A4", marginBottom: 2 }}>
+                <div key={d.key} style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#9AA4B2", marginBottom: 2 }}>
                   <span>{d.label}</span>
                   <span>{avgs[d.key].toFixed(1)}/10</span>
                 </div>
@@ -6224,20 +6224,20 @@ function GymMuscleBalanceCard({ workouts }) {
     <div className="card">
       <h2>Muscle Balance</h2>
       <p className="hint">Total sets per body part over your last {count} workout{count === 1 ? "" : "s"}.</p>
-      <div style={{ display: "flex", gap: 14, fontSize: 11, color: "#9FB3A4", marginBottom: 12, flexWrap: "wrap" }}>
+      <div style={{ display: "flex", gap: 14, fontSize: 11, color: "#9AA4B2", marginBottom: 12, flexWrap: "wrap" }}>
         <span><span style={{ color: colors.good }}>●</span> Well trained</span>
         <span><span style={{ color: colors.ok }}>●</span> Could do more</span>
         <span><span style={{ color: colors.bad }}>●</span> Neglected</span>
       </div>
       {rows.map((r) => (
         <div key={r.group} style={{ marginBottom: 10 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, color: "#EFE9DD", marginBottom: 3 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, color: "#EEF1F5", marginBottom: 3 }}>
             <span>{r.group}</span>
             <span style={{ color: colors[r.status] }}>
               {r.sets} sets · {words[r.status]}
             </span>
           </div>
-          <div style={{ height: 8, background: "#1F3527", borderRadius: 4 }}>
+          <div style={{ height: 8, background: "#182233", borderRadius: 4 }}>
             <div style={{ width: `${Math.max(r.ratio * 100, r.sets ? 3 : 0)}%`, height: "100%", background: colors[r.status], borderRadius: 4 }} />
           </div>
         </div>
@@ -6336,7 +6336,7 @@ function GymSuggestedCard({ data, onSwitchGoal, onAddDetails }) {
   const cards = gymSuggestions(data);
   const missing = [!data.height && "height", !data.weight && "body weight", !data.targetWeight && "target weight"].filter(Boolean);
   return (
-    <div className="card" style={{ border: "1px solid #3A6B4A" }}>
+    <div className="card" style={{ border: "1px solid #2C4A7A" }}>
       <h2>💡 Suggested For You</h2>
       {missing.length > 0 && (
         <p className="hint">
@@ -6347,7 +6347,7 @@ function GymSuggestedCard({ data, onSwitchGoal, onAddDetails }) {
         </p>
       )}
       {cards.map((c, i) => (
-        <div key={i} style={{ borderTop: i ? "1px solid #22382A" : "none", paddingTop: i ? 10 : 0, marginTop: i ? 10 : 0 }}>
+        <div key={i} style={{ borderTop: i ? "1px solid #1B2638" : "none", paddingTop: i ? 10 : 0, marginTop: i ? 10 : 0 }}>
           <h3 style={{ margin: "4px 0 6px" }}>{c.title}</h3>
           <ul className="drills" style={{ marginTop: 0 }}>
             {c.lines.map((l, j) => (
@@ -6672,9 +6672,9 @@ function GymApp({ onBack }) {
               <p className="hint">Go back to any workout you've logged before to see it again or repeat it.</p>
               {workouts.length === 0 && <EmptyState icon="🏋️" text="No workouts saved yet. Log your first one to see it here." action="Log a workout" onAction={() => setTab("track")} />}
               {[...workouts].reverse().map((w) => (
-                <div key={w.id} style={{ borderTop: "1px solid #2A4433", paddingTop: 10, marginTop: 10 }}>
+                <div key={w.id} style={{ borderTop: "1px solid #1E2A3D", paddingTop: 10, marginTop: 10 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <strong style={{ color: "#EFE9DD" }}>
+                    <strong style={{ color: "#EEF1F5" }}>
                       {w.name} {w.split ? `— ${w.split}` : ""}
                     </strong>
                     <span className="hint" style={{ margin: 0 }}>
@@ -7095,7 +7095,7 @@ function DrillTutorialRow({ drill }) {
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        style={{ background: "transparent", border: "none", color: "#EFE9DD", fontSize: 13, textAlign: "left", padding: 0, cursor: "pointer" }}
+        style={{ background: "transparent", border: "none", color: "#EEF1F5", fontSize: 13, textAlign: "left", padding: 0, cursor: "pointer" }}
       >
         {tutorial ? (open ? "▾ " : "▸ ") : ""}
         {drill}
@@ -7115,11 +7115,11 @@ function DrillTutorialRow({ drill }) {
 function DrillGroup({ category, drills }) {
   const [open, setOpen] = useState(false);
   return (
-    <div style={{ borderTop: "1px solid #2A4433", paddingTop: 10, marginTop: 10 }}>
+    <div style={{ borderTop: "1px solid #1E2A3D", paddingTop: 10, marginTop: 10 }}>
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        style={{ background: "transparent", border: "none", color: "#EFE9DD", fontSize: 14, fontWeight: 700, cursor: "pointer", padding: 0 }}
+        style={{ background: "transparent", border: "none", color: "#EEF1F5", fontSize: 14, fontWeight: 700, cursor: "pointer", padding: 0 }}
       >
         {open ? "▾" : "▸"} {category}
       </button>
@@ -7257,9 +7257,9 @@ function GoalWorkCard({ sport, goals, value, onChange }) {
                   onClick={() => togglePicked(d)}
                   style={{
                     textAlign: "left",
-                    background: on ? "#1B3324" : "transparent",
-                    border: "1px solid " + (on ? "#5FBF7F" : "#2A4433"),
-                    color: "#EFE9DD",
+                    background: on ? "#15233B" : "transparent",
+                    border: "1px solid " + (on ? "#5FBF7F" : "#1E2A3D"),
+                    color: "#EEF1F5",
                     borderRadius: 10,
                     padding: "9px 11px",
                     fontSize: 13,
@@ -7280,7 +7280,7 @@ function GoalWorkCard({ sport, goals, value, onChange }) {
               value={value.notes}
               onChange={(e) => onChange({ ...value, notes: e.target.value })}
               placeholder="In your own words…"
-              style={{ width: "100%", background: "#0F1F17", border: "1px solid #2A4433", color: "#F5EFE2", borderRadius: 10, padding: 8, fontFamily: "inherit", fontSize: 13 }}
+              style={{ width: "100%", background: "#0A0F18", border: "1px solid #1E2A3D", color: "#F2F4F7", borderRadius: 10, padding: 8, fontFamily: "inherit", fontSize: 13 }}
             />
           </label>
         </>
@@ -7714,8 +7714,8 @@ function CoachDashboard({ onExit, profile, gymView }) {
               return (
                 <div className="entry-row" key={a.username} onClick={() => openPlayer(a)} style={{ cursor: "pointer" }}>
                   <span>
-                    <strong style={{ color: "#F5EFE2" }}>{a.username}</strong>
-                    {teamOfPlayer(a.username) ? <span style={{ color: "#9FB3A4" }}> · {teamOfPlayer(a.username).name}</span> : null}
+                    <strong style={{ color: "#F2F4F7" }}>{a.username}</strong>
+                    {teamOfPlayer(a.username) ? <span style={{ color: "#9AA4B2" }}> · {teamOfPlayer(a.username).name}</span> : null}
                   </span>
                   <span className="hint" style={{ margin: 0 }}>
                     {g.length ? `${g.length} workout${g.length === 1 ? "" : "s"} · last ${last}` : "Nothing shared yet"} ›
@@ -7737,9 +7737,9 @@ function CoachDashboard({ onExit, profile, gymView }) {
             <p className="hint">Create your team and you'll get a join code. Give it to your players (at training or in your team chat) — they tap "With a team", enter it, and you accept them here.</p>
           )}
           {myTeams.map((t) => (
-            <div key={t.id} style={{ borderTop: "1px solid #2A4433", padding: "12px 0" }}>
+            <div key={t.id} style={{ borderTop: "1px solid #1E2A3D", padding: "12px 0" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-                <strong style={{ color: "#F5EFE2", fontSize: 16 }}>
+                <strong style={{ color: "#F2F4F7", fontSize: 16 }}>
                   {t.name} {t.verified && <span style={{ fontSize: 12, color: "#8FD9A0" }}>✔ Verified</span>}
                 </strong>
                 <span className="hint" style={{ margin: 0 }}>
@@ -7747,9 +7747,9 @@ function CoachDashboard({ onExit, profile, gymView }) {
                 </span>
               </div>
               {t.code && (
-                <div style={{ marginTop: 8, display: "flex", alignItems: "center", gap: 10, background: "#0F1F17", border: "1px dashed #3A5C46", borderRadius: 10, padding: "8px 12px", flexWrap: "wrap" }}>
-                  <span style={{ fontSize: 12, color: "#9FB3A4" }}>Join code</span>
-                  <strong style={{ fontSize: 20, letterSpacing: 2, color: "#F5EFE2", fontFamily: "ui-monospace, Menlo, monospace" }}>{fmtTeamCode(t.code)}</strong>
+                <div style={{ marginTop: 8, display: "flex", alignItems: "center", gap: 10, background: "#0A0F18", border: "1px dashed #2C3B55", borderRadius: 10, padding: "8px 12px", flexWrap: "wrap" }}>
+                  <span style={{ fontSize: 12, color: "#9AA4B2" }}>Join code</span>
+                  <strong style={{ fontSize: 20, letterSpacing: 2, color: "#F2F4F7", fontFamily: "ui-monospace, Menlo, monospace" }}>{fmtTeamCode(t.code)}</strong>
                   <button
                     type="button"
                     onClick={() => {
@@ -7764,13 +7764,13 @@ function CoachDashboard({ onExit, profile, gymView }) {
                 </div>
               )}
               {(t.pending || []).length > 0 && (
-                <div style={{ marginTop: 10, background: "#1B2A20", border: "1px solid #3B82F6", borderRadius: 10, padding: 10 }}>
+                <div style={{ marginTop: 10, background: "#131B29", border: "1px solid #3B82F6", borderRadius: 10, padding: 10 }}>
                   <div style={{ fontSize: 12, fontWeight: 700, color: "#E0B34A", marginBottom: 6 }}>
                     {(t.pending || []).length} request{(t.pending || []).length === 1 ? "" : "s"} to join
                   </div>
                   {(t.pending || []).map((u) => (
                     <div key={u} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "4px 0" }}>
-                      <span style={{ color: "#EFE9DD" }}>{u}</span>
+                      <span style={{ color: "#EEF1F5" }}>{u}</span>
                       <span style={{ display: "flex", gap: 6 }}>
                         <button type="button" className="save-btn" style={{ padding: "6px 12px", fontSize: 13, margin: 0 }} onClick={() => acceptRequest(t.id, u)}>
                           Accept
@@ -7778,7 +7778,7 @@ function CoachDashboard({ onExit, profile, gymView }) {
                         <button
                           type="button"
                           onClick={() => declineRequest(t.id, u)}
-                          style={{ background: "transparent", border: "1px solid #3A5C46", color: "#EFE9DD", borderRadius: 10, padding: "6px 12px", fontSize: 13, cursor: "pointer" }}
+                          style={{ background: "transparent", border: "1px solid #2C3B55", color: "#EEF1F5", borderRadius: 10, padding: "6px 12px", fontSize: 13, cursor: "pointer" }}
                         >
                           Decline
                         </button>
@@ -7788,7 +7788,7 @@ function CoachDashboard({ onExit, profile, gymView }) {
                 </div>
               )}
               {(t.members || []).length > 0 && (
-                <div style={{ marginTop: 8, fontSize: 12.5, color: "#9FB3A4" }}>
+                <div style={{ marginTop: 8, fontSize: 12.5, color: "#9AA4B2" }}>
                   {(t.members || []).map((m) => (
                     <span key={m} style={{ display: "inline-flex", alignItems: "center", gap: 4, marginRight: 10 }}>
                       {m}
@@ -7796,7 +7796,7 @@ function CoachDashboard({ onExit, profile, gymView }) {
                         type="button"
                         aria-label={`Remove ${m}`}
                         onClick={() => removeMember(t.id, m)}
-                        style={{ background: "none", border: "none", color: "#7C9284", cursor: "pointer", fontSize: 12, padding: 0 }}
+                        style={{ background: "none", border: "none", color: "#7E8A9A", cursor: "pointer", fontSize: 12, padding: 0 }}
                       >
                         ✕
                       </button>
@@ -7842,8 +7842,8 @@ function CoachDashboard({ onExit, profile, gymView }) {
                 style={{ cursor: "pointer" }}
               >
                 <span>
-                  <strong style={{ color: "#F5EFE2" }}>{a.username}</strong>
-                  <span style={{ color: "#9FB3A4" }}>
+                  <strong style={{ color: "#F2F4F7" }}>{a.username}</strong>
+                  <span style={{ color: "#9AA4B2" }}>
                     {" "}
                     · {a.mainPosition || (overview[a.username] || {}).topPos || "No position yet"}
                     {teamOfPlayer(a.username) ? ` · ${teamOfPlayer(a.username).name}` : ""}
@@ -7979,12 +7979,12 @@ function CoachDashboard({ onExit, profile, gymView }) {
             .map((e) => (
               <div className="entry-row" key={e.id} style={{ flexDirection: "column", alignItems: "flex-start", gap: 3 }}>
                 <span>
-                  <strong style={{ color: "#F5EFE2" }}>{e.date}</strong> · {e.mode === "training" ? "Training" : "Match"}
+                  <strong style={{ color: "#F2F4F7" }}>{e.date}</strong> · {e.mode === "training" ? "Training" : "Match"}
                   {matchResult(e) ? ` · ${matchResult(e)}` : ""}
                 </span>
-                <span style={{ color: "#9FB3A4" }}>{summary(e)}</span>
+                <span style={{ color: "#9AA4B2" }}>{summary(e)}</span>
                 {e.goalWork && (e.goalWork.picked.length > 0 || e.goalWork.notes) && (
-                  <span style={{ color: "#7C9284", fontSize: 12 }}>
+                  <span style={{ color: "#7E8A9A", fontSize: 12 }}>
                     Worked on: {[...e.goalWork.picked, e.goalWork.notes].filter(Boolean).join(" · ")}
                   </span>
                 )}
@@ -8449,18 +8449,18 @@ function LogForPicker({ value, onChange, team, onJoinTeam, title }) {
         style={{
           flex: 1,
           textAlign: "left",
-          background: on ? "#1B3324" : "transparent",
-          border: "2px solid " + (on ? "#3B82F6" : "#2A4433"),
+          background: on ? "#15233B" : "transparent",
+          border: "2px solid " + (on ? "#3B82F6" : "#1E2A3D"),
           borderRadius: 10,
           padding: "12px 12px",
           cursor: disabled ? "not-allowed" : "pointer",
           opacity: disabled ? 0.45 : 1,
           fontFamily: "inherit",
-          color: "#EFE9DD",
+          color: "#EEF1F5",
         }}
       >
         <div style={{ fontWeight: 700, fontSize: 14 }}>{on ? "✓ " : ""}{title}</div>
-        <div style={{ fontSize: 11.5, color: "#9FB3A4", marginTop: 3 }}>{sub}</div>
+        <div style={{ fontSize: 11.5, color: "#9AA4B2", marginTop: 3 }}>{sub}</div>
       </button>
     );
   };
@@ -9222,18 +9222,18 @@ function FootballApp({ onBack, profile, onProfileChange }) {
             minHeight: 128,
             minWidth: 0,
             textAlign: "center",
-            background: on ? "#1B3324" : "#16241B",
-            border: "2px solid " + (on ? "#3B82F6" : "#2A4433"),
+            background: on ? "#15233B" : "#0E1420",
+            border: "2px solid " + (on ? "#3B82F6" : "#1E2A3D"),
             borderRadius: 14,
             padding: "16px 6px",
             cursor: "pointer",
             fontFamily: "inherit",
-            color: "#EFE9DD",
+            color: "#EEF1F5",
           }}
         >
           <div style={{ fontSize: 28 }}>{icon}</div>
           <div style={{ fontWeight: 700, fontSize: 15, marginTop: 6 }}>{title}</div>
-          <div style={{ fontSize: 12, color: "#9FB3A4", marginTop: 4 }}>{sub}</div>
+          <div style={{ fontSize: 12, color: "#9AA4B2", marginTop: 4 }}>{sub}</div>
         </button>
       );
     };
@@ -9295,9 +9295,9 @@ function FootballApp({ onBack, profile, onProfileChange }) {
           </button>
           <div className="home-header">
             <h1>Football</h1>
-            <div style={{ background: "#1B2A20", border: "2px solid #3B82F6", borderRadius: 14, padding: "14px 16px", marginTop: 8 }}>
-              <div style={{ fontSize: 20, fontWeight: 800, color: "#F5EFE2" }}>⭐ Pick your main position</div>
-              <div style={{ fontSize: 13, color: "#9FB3A4", marginTop: 4 }}>The position you play most. You can change it anytime in Settings.</div>
+            <div style={{ background: "#131B29", border: "2px solid #3B82F6", borderRadius: 14, padding: "14px 16px", marginTop: 8 }}>
+              <div style={{ fontSize: 20, fontWeight: 800, color: "#F2F4F7" }}>⭐ Pick your main position</div>
+              <div style={{ fontSize: 13, color: "#9AA4B2", marginTop: 4 }}>The position you play most. You can change it anytime in Settings.</div>
             </div>
           </div>
           <div className="sport-grid">
@@ -9321,9 +9321,9 @@ function FootballApp({ onBack, profile, onProfileChange }) {
         </button>
         <div className="home-header">
           <h1>{mainPosGroup}</h1>
-          <div style={{ background: "#1B2A20", border: "2px solid #3B82F6", borderRadius: 14, padding: "14px 16px", marginTop: 8 }}>
-            <div style={{ fontSize: 20, fontWeight: 800, color: "#F5EFE2" }}>⭐ Which is your main position?</div>
-            <div style={{ fontSize: 13, color: "#9FB3A4", marginTop: 4 }}>Tap the one you play most.</div>
+          <div style={{ background: "#131B29", border: "2px solid #3B82F6", borderRadius: 14, padding: "14px 16px", marginTop: 8 }}>
+            <div style={{ fontSize: 20, fontWeight: 800, color: "#F2F4F7" }}>⭐ Which is your main position?</div>
+            <div style={{ fontSize: 13, color: "#9AA4B2", marginTop: 4 }}>Tap the one you play most.</div>
           </div>
         </div>
         <div className="sport-grid">
@@ -9349,12 +9349,12 @@ function FootballApp({ onBack, profile, onProfileChange }) {
         </div>
         <div
           className="card"
-          style={{ border: "2px solid #3B82F6", background: "#1B2A20", textAlign: "center", padding: "26px 20px" }}
+          style={{ border: "2px solid #3B82F6", background: "#131B29", textAlign: "center", padding: "26px 20px" }}
         >
           <div style={{ fontSize: 12, letterSpacing: 1.2, textTransform: "uppercase", color: "#E0B34A", fontWeight: 700 }}>
             Your main position
           </div>
-          <div style={{ fontSize: 30, fontWeight: 800, color: "#F5EFE2", margin: "8px 0 18px", fontFamily: "var(--nl-font-head)" }}>
+          <div style={{ fontSize: 30, fontWeight: 800, color: "#F2F4F7", margin: "8px 0 18px", fontFamily: "var(--nl-font-head)" }}>
             {profile.mainPosition}
           </div>
           <button className="save-btn" style={{ width: "100%", fontSize: 16, padding: "14px 18px" }} onClick={chooseMainPosition}>
@@ -9363,7 +9363,7 @@ function FootballApp({ onBack, profile, onProfileChange }) {
         </div>
         <button
           onClick={() => setPickingOtherPosition(true)}
-          style={{ width: "100%", marginTop: 4, background: "transparent", border: "1px solid #3A5C46", color: "#EFE9DD", borderRadius: 10, padding: "13px 18px", cursor: "pointer", fontFamily: "inherit", fontSize: 14 }}
+          style={{ width: "100%", marginTop: 4, background: "transparent", border: "1px solid #2C3B55", color: "#EEF1F5", borderRadius: 10, padding: "13px 18px", cursor: "pointer", fontFamily: "inherit", fontSize: 14 }}
         >
           Choose a Different Position
         </button>
@@ -9593,7 +9593,7 @@ function FootballApp({ onBack, profile, onProfileChange }) {
                 {selectedMatchId && (
                   <>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 4 }}>
-                      <strong style={{ color: "#F5EFE2" }}>{FOOTBALL_UI.vsPrefix} {(matches.find((m) => m.id === selectedMatchId) || {}).opponent || "Unnamed"}</strong>
+                      <strong style={{ color: "#F2F4F7" }}>{FOOTBALL_UI.vsPrefix} {(matches.find((m) => m.id === selectedMatchId) || {}).opponent || "Unnamed"}</strong>
                       <button type="button" style={{ fontSize: 12 }} onClick={() => setSelectedMatchId(null)}>
                         Change
                       </button>
@@ -9762,7 +9762,7 @@ function FootballApp({ onBack, profile, onProfileChange }) {
                   </>
                 )}
                 {!quickView && (FOOTBALL_FIELD_GROUPS[roleKey] || []).length > 0 && (
-                  <div style={{ display: "flex", gap: 6, marginBottom: 12, background: "#0F1F17", borderRadius: 10, padding: 4 }}>
+                  <div style={{ display: "flex", gap: 6, marginBottom: 12, background: "#0A0F18", borderRadius: 10, padding: 4 }}>
                     {FOOTBALL_FIELD_GROUPS[roleKey].map((g, gi) => (
                       <button
                         key={g.label}
@@ -9778,7 +9778,7 @@ function FootballApp({ onBack, profile, onProfileChange }) {
                           fontWeight: 600,
                           fontSize: 14,
                           background: fieldGroupTab === gi ? "#3B82F6" : "transparent",
-                          color: fieldGroupTab === gi ? "#0F1F17" : "#9FB3A4",
+                          color: fieldGroupTab === gi ? "#0A0F18" : "#9AA4B2",
                         }}
                       >
                         {g.label}
@@ -9798,7 +9798,7 @@ function FootballApp({ onBack, profile, onProfileChange }) {
                   <button
                     type="button"
                     onClick={() => setShowAllStats(!showAllStats)}
-                    style={{ width: "100%", margin: "4px 0 12px", background: "transparent", border: "1px dashed #2A4433", color: "#9FB3A4", borderRadius: 10, padding: "10px", cursor: "pointer", fontFamily: "inherit" }}
+                    style={{ width: "100%", margin: "4px 0 12px", background: "transparent", border: "1px dashed #1E2A3D", color: "#9AA4B2", borderRadius: 10, padding: "10px", cursor: "pointer", fontFamily: "inherit" }}
                   >
                     {showAllStats ? "Show just the key stats" : `＋ More stats (${moreFields.length})`}
                   </button>
@@ -10048,9 +10048,9 @@ function PlanChip({ label, active, onClick }) {
       type="button"
       onClick={onClick}
       style={{
-        background: active ? "#3B82F6" : "#0F1F17",
-        color: active ? "#0F1F17" : "#9FB3A4",
-        border: "1px solid #2A4433",
+        background: active ? "#3B82F6" : "#0A0F18",
+        color: active ? "#0A0F18" : "#9AA4B2",
+        border: "1px solid #1E2A3D",
         borderRadius: 20,
         padding: "6px 14px",
         fontSize: 13,
@@ -10135,7 +10135,7 @@ function SettingsPage({ onNavigate, onLogout }) {
                 width: "100%",
                 background: "transparent",
                 border: "none",
-                borderBottom: "1px solid #1F3527",
+                borderBottom: "1px solid #182233",
                 padding: "14px 0",
                 cursor: "pointer",
                 textAlign: "left",
@@ -10143,10 +10143,10 @@ function SettingsPage({ onNavigate, onLogout }) {
             >
               <span className="nl-row-icon"><NLIcon name={NL_SETTINGS_ICON[item.key]} /></span>
               <span style={{ flex: 1 }}>
-                <span style={{ display: "block", color: "#F5EFE2", fontSize: 15, fontWeight: 600 }}>{item.label}</span>
-                <span style={{ display: "block", color: "#9FB3A4", fontSize: 12, marginTop: 2 }}>{item.description}</span>
+                <span style={{ display: "block", color: "#F2F4F7", fontSize: 15, fontWeight: 600 }}>{item.label}</span>
+                <span style={{ display: "block", color: "#9AA4B2", fontSize: 12, marginTop: 2 }}>{item.description}</span>
               </span>
-              <span style={{ color: "#9FB3A4" }}>›</span>
+              <span style={{ color: "#9AA4B2" }}>›</span>
             </button>
           ))}
           <button
@@ -10436,7 +10436,7 @@ function PBFlash({ items, onDismiss }) {
   return (
     <div className="card" style={{ background: "#2A1F0F", border: "1px solid #E8B923" }}>
       <h3 style={{ margin: 0, color: "#F5D97A" }}>🏅 New personal best{items.length > 1 ? "s" : ""}!</h3>
-      <ul style={{ margin: "8px 0 0", paddingLeft: 18, color: "#F5EFE2" }}>
+      <ul style={{ margin: "8px 0 0", paddingLeft: 18, color: "#F2F4F7" }}>
         {items.map((t) => (
           <li key={t} style={{ marginBottom: 4 }}>
             {t}
@@ -10466,7 +10466,7 @@ function TrophyFlash({ trophies, onDismiss }) {
       </h3>
       <ul style={{ margin: "8px 0 0", paddingLeft: 0, listStyle: "none" }}>
         {trophies.map((t) => (
-          <li key={t.id} style={{ marginBottom: 6, color: "#F5EFE2" }}>
+          <li key={t.id} style={{ marginBottom: 6, color: "#F2F4F7" }}>
             {TIER_META[t.tier].icon} <strong>{t.name}</strong>
             <span className="hint" style={{ margin: 0 }}> — {t.description}</span>
           </li>
@@ -10568,13 +10568,13 @@ function AchievementsPage({ onLog }) {
                 alignItems: "flex-start",
                 gap: 12,
                 padding: "12px 0",
-                borderBottom: "1px solid #2A4433",
+                borderBottom: "1px solid #1E2A3D",
               }}
             >
               <span style={{ fontSize: 26, lineHeight: 1, filter: isUnlocked ? "none" : "grayscale(1)", opacity: isUnlocked ? 1 : 0.6 }} aria-label={isUnlocked ? "Unlocked" : "Locked"}>{isUnlocked ? meta.icon : "🔒"}</span>
               <div style={{ flex: 1 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                  <strong style={{ color: isUnlocked ? "#F5EFE2" : "#B7CDBB" }}>{trophy.name}</strong>
+                  <strong style={{ color: isUnlocked ? "#F2F4F7" : "#B4BECB" }}>{trophy.name}</strong>
                   <span style={{ fontSize: 11, fontWeight: 700, color: meta.color, border: `1px solid ${meta.color}`, borderRadius: 999, padding: "1px 8px" }}>
                     {meta.label}
                   </span>
@@ -10583,7 +10583,7 @@ function AchievementsPage({ onLog }) {
                   {trophy.description}
                 </p>
                 {isUnlocked && (
-                  <p className="hint" style={{ margin: "2px 0 0", color: "#7C9284" }}>
+                  <p className="hint" style={{ margin: "2px 0 0", color: "#7E8A9A" }}>
                     Unlocked {unlockedMap[trophy.id]}
                   </p>
                 )}
@@ -10707,7 +10707,7 @@ function AccountSettingsPage({ onProfileChange }) {
           </div>
           <button
             onClick={() => setPickingPosition(false)}
-            style={{ marginTop: 16, background: "transparent", border: "1px solid #2A4433", color: "#EFE9DD", borderRadius: 10, padding: "10px 18px", cursor: "pointer" }}
+            style={{ marginTop: 16, background: "transparent", border: "1px solid #1E2A3D", color: "#EEF1F5", borderRadius: 10, padding: "10px 18px", cursor: "pointer" }}
           >
             Cancel
           </button>
@@ -10734,7 +10734,7 @@ function AccountSettingsPage({ onProfileChange }) {
         </div>
         <button
           onClick={() => setPosition(null)}
-          style={{ marginTop: 16, background: "transparent", border: "1px solid #2A4433", color: "#EFE9DD", borderRadius: 10, padding: "10px 18px", cursor: "pointer" }}
+          style={{ marginTop: 16, background: "transparent", border: "1px solid #1E2A3D", color: "#EEF1F5", borderRadius: 10, padding: "10px 18px", cursor: "pointer" }}
         >
           Back
         </button>
@@ -10767,15 +10767,15 @@ function AccountSettingsPage({ onProfileChange }) {
           <NumberField label="Age" value={age} onChange={setAge} min={1} />
         </div>
         <div style={{ marginTop: 12 }}>
-              <span style={{ display: "block", fontSize: 13, color: "#9FB3A4", marginBottom: 6 }}>Sex</span>
-              <div style={{ display: "flex", gap: 6, background: "#0F1F17", borderRadius: 10, padding: 4 }}>
+              <span style={{ display: "block", fontSize: 13, color: "#9AA4B2", marginBottom: 6 }}>Sex</span>
+              <div style={{ display: "flex", gap: 6, background: "#0A0F18", borderRadius: 10, padding: 4 }}>
                 {SEX_OPTIONS.map(([v, label]) => (
                   <button
                     key={v}
                     type="button"
                     aria-pressed={sex === v}
                     onClick={() => setSex(v)}
-                    style={{ flex: 1, padding: "9px 0", borderRadius: 10, border: "none", cursor: "pointer", fontFamily: "inherit", fontWeight: 600, fontSize: 13, background: sex === v ? "#3B82F6" : "transparent", color: sex === v ? "#0F1F17" : "#9FB3A4" }}
+                    style={{ flex: 1, padding: "9px 0", borderRadius: 10, border: "none", cursor: "pointer", fontFamily: "inherit", fontWeight: 600, fontSize: 13, background: sex === v ? "#3B82F6" : "transparent", color: sex === v ? "#0A0F18" : "#9AA4B2" }}
                   >
                     {label}
                   </button>
@@ -10791,7 +10791,7 @@ function AccountSettingsPage({ onProfileChange }) {
       <div className="card">
         <h2>Your Role in Football</h2>
         <p className="hint">
-          You're signed in as a <strong style={{ color: "#EFE9DD" }}>{isCoach ? "Coach" : "Player"}</strong> in Football.
+          You're signed in as a <strong style={{ color: "#EEF1F5" }}>{isCoach ? "Coach" : "Player"}</strong> in Football.
           {isCoach
             ? " To log your own stats, log out and sign up as a Player — you can use the same email and username, or a different one."
             : " To be a coach, log out (Settings → Log Out) and sign up as a Coach — you can use the same email and username, or a different one."}
@@ -10878,19 +10878,19 @@ function ProfilePage() {
   return (
     <div className="about-page">
       <div className="card">
-        <h1 style={{ marginTop: 0, marginBottom: 4, color: "#F5EFE2" }}>{profile ? profile.username : "Your Profile"}</h1>
-        <p className="hint" style={{ margin: 0, color: "#DCE5DE" }}>{profile && profile.nationality ? profile.nationality : "Nationality not set"}{profile && profile.mainPosition ? ` · ${profile.mainPosition}` : ""}</p>
+        <h1 style={{ marginTop: 0, marginBottom: 4, color: "#F2F4F7" }}>{profile ? profile.username : "Your Profile"}</h1>
+        <p className="hint" style={{ margin: 0, color: "#DDE3EA" }}>{profile && profile.nationality ? profile.nationality : "Nationality not set"}{profile && profile.mainPosition ? ` · ${profile.mainPosition}` : ""}</p>
 
         <div style={{ display: "flex", gap: 28, marginTop: 16 }}>
           <div>
-            <div style={{ fontSize: 22, fontWeight: 700, color: "#EFE9DD" }}>{followersCount}</div>
-            <div className="hint" style={{ margin: 0, color: "#DCE5DE" }}>
+            <div style={{ fontSize: 22, fontWeight: 700, color: "#EEF1F5" }}>{followersCount}</div>
+            <div className="hint" style={{ margin: 0, color: "#DDE3EA" }}>
               Followers
             </div>
           </div>
           <div>
-            <div style={{ fontSize: 22, fontWeight: 700, color: "#EFE9DD" }}>{following.length}</div>
-            <div className="hint" style={{ margin: 0, color: "#DCE5DE" }}>
+            <div style={{ fontSize: 22, fontWeight: 700, color: "#EEF1F5" }}>{following.length}</div>
+            <div className="hint" style={{ margin: 0, color: "#DDE3EA" }}>
               Following
             </div>
           </div>
@@ -10922,19 +10922,19 @@ function ProfilePage() {
       <div className="card">
         <h2>Your Logs</h2>
         <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
-          <span style={{ color: "#EFE9DD" }}>Football — Matches</span>
+          <span style={{ color: "#EEF1F5" }}>Football — Matches</span>
           <span className="hint" style={{ margin: 0 }}>
             {footballMatches}
           </span>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
-          <span style={{ color: "#EFE9DD" }}>Football — Training</span>
+          <span style={{ color: "#EEF1F5" }}>Football — Training</span>
           <span className="hint" style={{ margin: 0 }}>
             {footballTraining}
           </span>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between" }}>
-          <span style={{ color: "#EFE9DD" }}>Gym — Workouts</span>
+          <span style={{ color: "#EEF1F5" }}>Gym — Workouts</span>
           <span className="hint" style={{ margin: 0 }}>
             {gymWorkouts}
           </span>
@@ -11086,8 +11086,8 @@ function WeeklyPlanner() {
             style={{
               flex: 1,
               background: planMode === "free" ? "#3B82F6" : "transparent",
-              color: planMode === "free" ? "#0F1F17" : "#EFE9DD",
-              border: "1px solid " + (planMode === "free" ? "#3B82F6" : "#2A4433"),
+              color: planMode === "free" ? "#0A0F18" : "#EEF1F5",
+              border: "1px solid " + (planMode === "free" ? "#3B82F6" : "#1E2A3D"),
               borderRadius: 10,
               padding: "10px 8px",
               fontSize: 13,
@@ -11103,8 +11103,8 @@ function WeeklyPlanner() {
             style={{
               flex: 1,
               background: planMode === "busy" ? "#3B82F6" : "transparent",
-              color: planMode === "busy" ? "#0F1F17" : "#EFE9DD",
-              border: "1px solid " + (planMode === "busy" ? "#3B82F6" : "#2A4433"),
+              color: planMode === "busy" ? "#0A0F18" : "#EEF1F5",
+              border: "1px solid " + (planMode === "busy" ? "#3B82F6" : "#1E2A3D"),
               borderRadius: 10,
               padding: "10px 8px",
               fontSize: 13,
@@ -11199,7 +11199,7 @@ function WeeklyPlanner() {
           {plan.length > 0 && (
             <button
               onClick={clearPlan}
-              style={{ marginLeft: 8, background: "transparent", border: "1px solid #2A4433", color: "#EFE9DD", borderRadius: 10, padding: "10px 18px", cursor: "pointer" }}
+              style={{ marginLeft: 8, background: "transparent", border: "1px solid #1E2A3D", color: "#EEF1F5", borderRadius: 10, padding: "10px 18px", cursor: "pointer" }}
             >
               Clear Plan
             </button>
@@ -11229,7 +11229,7 @@ function WeeklyPlanner() {
                   <strong>{p.day}:</strong> {p.activity}
                   {p.focus ? ` — ${p.focus}` : ""}
                   {p.alreadyBusy && (
-                    <span style={{ marginLeft: 8, fontSize: 10, color: "#9FB3A4", border: "1px solid #2A4433", borderRadius: 4, padding: "2px 6px" }}>
+                    <span style={{ marginLeft: 8, fontSize: 10, color: "#9AA4B2", border: "1px solid #1E2A3D", borderRadius: 4, padding: "2px 6px" }}>
                       ALREADY BOOKED
                     </span>
                   )}
@@ -11721,7 +11721,7 @@ function MealPlateHelper({ draft, setDraft, photo, setPhoto, context }) {
   }
   const nameOf = (k) => (FOOD_DB.find((f) => f.key === k) || {}).name || k;
   const chip = (k, onClick, prefix) => (
-    <button key={k} type="button" onClick={onClick} style={{ margin: "0 6px 6px 0", padding: "6px 10px", borderRadius: 16, border: "1px solid #3A6B4A", background: "#16241B", color: "#EFE9DD", cursor: "pointer", fontFamily: "inherit", fontSize: 13 }}>
+    <button key={k} type="button" onClick={onClick} style={{ margin: "0 6px 6px 0", padding: "6px 10px", borderRadius: 16, border: "1px solid #2C4A7A", background: "#0E1420", color: "#EEF1F5", cursor: "pointer", fontFamily: "inherit", fontSize: 13 }}>
       {prefix}
       {nameOf(k)}
     </button>
@@ -11734,7 +11734,7 @@ function MealPlateHelper({ draft, setDraft, photo, setPhoto, context }) {
   const applied = items.length && Number(draft.calories) === tot.calories && Number(draft.protein) === tot.protein;
 
   return (
-    <div style={{ border: "1px solid #2A4433", borderRadius: 14, padding: 12, margin: "12px 0" }}>
+    <div style={{ border: "1px solid #1E2A3D", borderRadius: 14, padding: 12, margin: "12px 0" }}>
       <input
         ref={inputRef}
         type="file"
@@ -11757,7 +11757,7 @@ function MealPlateHelper({ draft, setDraft, photo, setPhoto, context }) {
             <span className="hint" style={{ margin: 0 }}>
               {seen === "looking" ? "🔎 Looking at your photo…" : seen === "failed" ? "Couldn't read the photo just now — add foods below." : Array.isArray(seen) && !seen.length ? "Couldn't spot the food — add it below." : "🔒 Stays on this phone only."}
             </span>
-            <button type="button" onClick={() => setPhoto(null)} style={{ background: "transparent", border: "1px solid #2A4433", color: "#9FB3A4", borderRadius: 10, padding: "4px 10px", cursor: "pointer" }}>
+            <button type="button" onClick={() => setPhoto(null)} style={{ background: "transparent", border: "1px solid #1E2A3D", color: "#9AA4B2", borderRadius: 10, padding: "4px 10px", cursor: "pointer" }}>
               Remove
             </button>
           </div>
@@ -11781,8 +11781,8 @@ function MealPlateHelper({ draft, setDraft, photo, setPhoto, context }) {
         const f = FOOD_DB.find((x) => x.key === it.key) || { name: it.key, portion: "" };
         return (
           <div key={it.key} style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 6 }}>
-            <span style={{ flex: 1, fontSize: 14, color: "#EFE9DD" }}>
-              {f.name} <span style={{ color: "#7C9284", fontSize: 12 }}>· {f.portion}</span>
+            <span style={{ flex: 1, fontSize: 14, color: "#EEF1F5" }}>
+              {f.name} <span style={{ color: "#7E8A9A", fontSize: 12 }}>· {f.portion}</span>
             </span>
             {FOOD_SIZES.map(([v, label]) => (
               <button
@@ -11790,7 +11790,7 @@ function MealPlateHelper({ draft, setDraft, photo, setPhoto, context }) {
                 type="button"
                 aria-label={`${f.name} ${v}`}
                 onClick={() => setItems(items.map((x) => (x.key === it.key ? { ...x, size: v } : x)))}
-                style={{ width: 30, height: 30, borderRadius: 10, border: "1px solid #2A4433", background: it.size === v ? "#3B82F6" : "transparent", color: it.size === v ? "#0F1F17" : "#9FB3A4", cursor: "pointer", fontWeight: 700, padding: 0 }}
+                style={{ width: 30, height: 30, borderRadius: 10, border: "1px solid #1E2A3D", background: it.size === v ? "#3B82F6" : "transparent", color: it.size === v ? "#0A0F18" : "#9AA4B2", cursor: "pointer", fontWeight: 700, padding: 0 }}
               >
                 {label}
               </button>
@@ -12070,24 +12070,24 @@ function RoutinePlayer({ routine, onClose, onDone }) {
         <>
           <h2 style={{ marginBottom: 4 }}>{name}</h2>
           <p className="hint">{how}</p>
-          <div style={{ fontSize: 48, fontWeight: 800, textAlign: "center", color: "#F5EFE2", margin: "8px 0" }}>{fmtClock(Math.max(0, left))}</div>
-          <div style={{ height: 6, background: "#0F1F17", borderRadius: 3, overflow: "hidden", marginBottom: 12 }}>
+          <div style={{ fontSize: 48, fontWeight: 800, textAlign: "center", color: "#F2F4F7", margin: "8px 0" }}>{fmtClock(Math.max(0, left))}</div>
+          <div style={{ height: 6, background: "#0A0F18", borderRadius: 3, overflow: "hidden", marginBottom: 12 }}>
             <div style={{ width: `${(1 - Math.max(0, left) / secs) * 100}%`, height: "100%", background: "#3B82F6" }} />
           </div>
           <div style={{ display: "flex", gap: 8 }}>
-            <button type="button" onClick={() => go(i - 1)} disabled={i === 0} style={{ flex: 1, padding: 12, borderRadius: 10, background: "#16241B", border: "1px solid #2A4433", color: "#EFE9DD", cursor: "pointer" }}>
+            <button type="button" onClick={() => go(i - 1)} disabled={i === 0} style={{ flex: 1, padding: 12, borderRadius: 10, background: "#0E1420", border: "1px solid #1E2A3D", color: "#EEF1F5", cursor: "pointer" }}>
               ◀ Back
             </button>
-            <button type="button" onClick={() => setRunning(!running)} style={{ flex: 1, padding: 12, borderRadius: 10, background: "#16241B", border: "1px solid #2A4433", color: "#EFE9DD", cursor: "pointer" }}>
+            <button type="button" onClick={() => setRunning(!running)} style={{ flex: 1, padding: 12, borderRadius: 10, background: "#0E1420", border: "1px solid #1E2A3D", color: "#EEF1F5", cursor: "pointer" }}>
               {running ? "⏸ Pause" : "▶ Go"}
             </button>
-            <button type="button" onClick={() => (i === routine.steps.length - 1 ? (setLeft(0), setRunning(false)) : go(i + 1))} style={{ flex: 1, padding: 12, borderRadius: 10, background: "#16241B", border: "1px solid #2A4433", color: "#EFE9DD", cursor: "pointer" }}>
+            <button type="button" onClick={() => (i === routine.steps.length - 1 ? (setLeft(0), setRunning(false)) : go(i + 1))} style={{ flex: 1, padding: 12, borderRadius: 10, background: "#0E1420", border: "1px solid #1E2A3D", color: "#EEF1F5", cursor: "pointer" }}>
               Next ▶
             </button>
           </div>
         </>
       )}
-      <button type="button" onClick={onClose} style={{ marginTop: 10, width: "100%", background: "transparent", border: "1px solid #2A4433", color: "#9FB3A4", borderRadius: 10, padding: 10, cursor: "pointer" }}>
+      <button type="button" onClick={onClose} style={{ marginTop: 10, width: "100%", background: "transparent", border: "1px solid #1E2A3D", color: "#9AA4B2", borderRadius: 10, padding: 10, cursor: "pointer" }}>
         Close
       </button>
     </div>
@@ -12097,19 +12097,19 @@ function RoutinePlayer({ routine, onClose, onDone }) {
 function RecoveryRating({ label, value, onChange, low, high }) {
   return (
     <div style={{ marginBottom: 12 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "#EFE9DD", marginBottom: 6 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "#EEF1F5", marginBottom: 6 }}>
         <span>{label}</span>
-        <span style={{ color: "#9FB3A4" }}>{value ? `${value}/10` : "Tap a number"}</span>
+        <span style={{ color: "#9AA4B2" }}>{value ? `${value}/10` : "Tap a number"}</span>
       </div>
       <div style={{ display: "flex", gap: 4 }}>
         {Array.from({ length: 10 }, (_, k) => k + 1).map((n) => (
-          <button key={n} type="button" aria-label={`${label} ${n}`} onClick={() => onChange(n)} style={{ flex: 1, height: 32, borderRadius: 10, border: "1px solid #2A4433", background: value === n ? "#3B82F6" : "transparent", color: value === n ? "#0F1F17" : "#9FB3A4", fontWeight: value === n ? 700 : 400, cursor: "pointer", padding: 0 }}>
+          <button key={n} type="button" aria-label={`${label} ${n}`} onClick={() => onChange(n)} style={{ flex: 1, height: 32, borderRadius: 10, border: "1px solid #1E2A3D", background: value === n ? "#3B82F6" : "transparent", color: value === n ? "#0A0F18" : "#9AA4B2", fontWeight: value === n ? 700 : 400, cursor: "pointer", padding: 0 }}>
             {n}
           </button>
         ))}
       </div>
       {(low || high) && (
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "#7C9284", marginTop: 3 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "#7E8A9A", marginTop: 3 }}>
           <span>{low}</span>
           <span>{high}</span>
         </div>
@@ -12306,7 +12306,7 @@ function RecoveryApp() {
                       ▶ Start guided timer
                     </button>
                   )}
-                  <button type="button" onClick={() => markDone("Recovery plan")} style={{ width: "100%", marginTop: 8, background: "transparent", border: "1px solid #2A4433", color: "#EFE9DD", borderRadius: 10, padding: 10, cursor: "pointer" }}>
+                  <button type="button" onClick={() => markDone("Recovery plan")} style={{ width: "100%", marginTop: 8, background: "transparent", border: "1px solid #1E2A3D", color: "#EEF1F5", borderRadius: 10, padding: 10, cursor: "pointer" }}>
                     ✅ I've done it
                   </button>
                 </div>
@@ -12662,7 +12662,7 @@ function NutritionApp() {
           <button
             type="button"
             onClick={() => chooseContext(null)}
-            style={{ marginTop: 12, background: "transparent", border: "1px solid #2A4433", color: "#EFE9DD", borderRadius: 10, padding: "10px 18px", cursor: "pointer" }}
+            style={{ marginTop: 12, background: "transparent", border: "1px solid #1E2A3D", color: "#EEF1F5", borderRadius: 10, padding: "10px 18px", cursor: "pointer" }}
           >
             ← Change what you're fueling for
           </button>
@@ -12676,7 +12676,7 @@ function NutritionApp() {
       <h1>Nutrition</h1>
       <p>Log your meals and I'll show you how they stack up against your targets — plus a plan for what to eat next.</p>
       <p className="hint">
-        Fueling for: <strong style={{ color: "#EFE9DD" }}>{contextLabel}</strong>{" "}
+        Fueling for: <strong style={{ color: "#EEF1F5" }}>{contextLabel}</strong>{" "}
         <button
           type="button"
           onClick={() => chooseContext(null)}
@@ -12722,7 +12722,7 @@ function NutritionApp() {
                 return (
                   <>
                     <p className="hint" style={{ marginTop: 10 }}>
-                      <strong style={{ color: "#EFE9DD" }}>{g.label}:</strong> {g.focus}
+                      <strong style={{ color: "#EEF1F5" }}>{g.label}:</strong> {g.focus}
                     </p>
                     <ul className="drills">
                       {g.tips.map((t, i) => (
@@ -12759,7 +12759,7 @@ function NutritionApp() {
               );
             const same = Number(target.calories) === t.calories && Number(target.protein) === t.protein;
             return (
-              <div className="card" style={{ border: "1px solid #3A6B4A" }}>
+              <div className="card" style={{ border: "1px solid #2C4A7A" }}>
                 <h2>💡 Suggested targets{nutritionPosition ? ` for a ${nutritionPosition}` : ""}</h2>
                 <p className="hint">From your height, weight, age, sex{nutritionPosition ? ", position" : ""} and goal ({goal}).</p>
                 <div className="stat-row">
@@ -13192,13 +13192,13 @@ function Paywall({ profile, onDone, onLogout, ended }) {
   }
   const trialEnd = fmtDay(trialEndFrom(Date.now()));
   return (
-    <div style={{ minHeight: "100vh", background: "#0F1F17", display: "flex", alignItems: "center", justifyContent: "center", padding: 20, fontFamily: "'Barlow', -apple-system, BlinkMacSystemFont, sans-serif" }}>
+    <div style={{ minHeight: "100vh", background: "#0A0F18", display: "flex", alignItems: "center", justifyContent: "center", padding: 20, fontFamily: "'Barlow', -apple-system, BlinkMacSystemFont, sans-serif" }}>
       <style>{css}</style>
       <div className="card" style={{ maxWidth: 440, width: "100%" }}>
         <div style={{ textAlign: "center", marginBottom: 10 }}>
           <div style={{ fontSize: 40, lineHeight: 1 }}>{FOOTBALL_UI.emoji}</div>
-          <h1 style={{ margin: "8px 0 2px", color: "#F5EFE2" }}>{ended ? "Your plan has ended" : "Start your 1-month free trial"}</h1>
-          <div style={{ fontSize: 13, color: "#9FB3A4" }}>
+          <h1 style={{ margin: "8px 0 2px", color: "#F2F4F7" }}>{ended ? "Your plan has ended" : "Start your 1-month free trial"}</h1>
+          <div style={{ fontSize: 13, color: "#9AA4B2" }}>
             {profile.username} · {isCoach ? "Coach" : "Player"} · Football
           </div>
         </div>
@@ -13207,7 +13207,7 @@ function Paywall({ profile, onDone, onLogout, ended }) {
             ? "Pick a plan to carry on. Your logs are all still here."
             : `Nothing is taken today. If you don't cancel before ${trialEnd}, PayPal takes your first payment then, and again each ${period === "monthly" ? "month" : "year"}.`}
         </p>
-        <div style={{ display: "flex", gap: 6, background: "#0F1F17", borderRadius: 10, padding: 4, margin: "10px 0" }}>
+        <div style={{ display: "flex", gap: 6, background: "#0A0F18", borderRadius: 10, padding: 4, margin: "10px 0" }}>
           {[
             ["monthly", "Monthly"],
             ["yearly", "Yearly — save a third"],
@@ -13217,7 +13217,7 @@ function Paywall({ profile, onDone, onLogout, ended }) {
               type="button"
               aria-pressed={period === v}
               onClick={() => setPeriod(v)}
-              style={{ flex: 1, padding: "9px 0", borderRadius: 10, border: "none", cursor: "pointer", fontFamily: "inherit", fontWeight: 600, fontSize: 13, background: period === v ? "#3B82F6" : "transparent", color: period === v ? "#0F1F17" : "#9FB3A4" }}
+              style={{ flex: 1, padding: "9px 0", borderRadius: 10, border: "none", cursor: "pointer", fontFamily: "inherit", fontWeight: 600, fontSize: 13, background: period === v ? "#3B82F6" : "transparent", color: period === v ? "#0A0F18" : "#9AA4B2" }}
             >
               {l}
             </button>
@@ -13232,7 +13232,7 @@ function Paywall({ profile, onDone, onLogout, ended }) {
               type="button"
               aria-pressed={on}
               onClick={() => setPlan(k)}
-              style={{ display: "block", width: "100%", textAlign: "left", marginBottom: 8, padding: "12px 14px", borderRadius: 14, cursor: "pointer", fontFamily: "inherit", background: on ? "#1B3324" : "#16241B", border: "2px solid " + (on ? "#3B82F6" : "#2A4433"), color: "#EFE9DD" }}
+              style={{ display: "block", width: "100%", textAlign: "left", marginBottom: 8, padding: "12px 14px", borderRadius: 14, cursor: "pointer", fontFamily: "inherit", background: on ? "#15233B" : "#0E1420", border: "2px solid " + (on ? "#3B82F6" : "#1E2A3D"), color: "#EEF1F5" }}
             >
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
                 <strong style={{ fontSize: 15 }}>
@@ -13241,10 +13241,10 @@ function Paywall({ profile, onDone, onLogout, ended }) {
                 </strong>
                 <strong style={{ color: "#F5D97A" }}>
                   {period === "monthly" ? info.monthly : info.yearly}
-                  <span style={{ fontSize: 11, color: "#9FB3A4", fontWeight: 400 }}>{period === "monthly" ? "/month" : "/year"}</span>
+                  <span style={{ fontSize: 11, color: "#9AA4B2", fontWeight: 400 }}>{period === "monthly" ? "/month" : "/year"}</span>
                 </strong>
               </div>
-              <div style={{ fontSize: 12, color: "#9FB3A4", marginTop: 4 }}>{info.note}</div>
+              <div style={{ fontSize: 12, color: "#9AA4B2", marginTop: 4 }}>{info.note}</div>
             </button>
           );
         })}
@@ -13261,7 +13261,7 @@ function Paywall({ profile, onDone, onLogout, ended }) {
         <p className="hint" style={{ fontSize: 12 }}>
           🔒 Your card or PayPal details are held by PayPal — Next Level never sees or stores them. Cancel any time in Settings → Subscription. Cancel in the first month and you pay nothing.
         </p>
-        <button type="button" onClick={onLogout} style={{ marginTop: 6, background: "none", border: "none", color: "#9FB3A4", fontSize: 13, cursor: "pointer", padding: 0 }}>
+        <button type="button" onClick={onLogout} style={{ marginTop: 6, background: "none", border: "none", color: "#9AA4B2", fontSize: 13, cursor: "pointer", padding: 0 }}>
           Log out
         </button>
       </div>
@@ -13299,7 +13299,7 @@ function SubscriptionCard({ profile, onChanged }) {
       {mine.length === 0 && <p className="hint">No active plan for Football.</p>}
       {mine.map((s) => (
         <div key={s.id} style={{ marginBottom: 10 }}>
-          <p style={{ margin: "4px 0", color: "#EFE9DD" }}>
+          <p style={{ margin: "4px 0", color: "#EEF1F5" }}>
             <strong>{(PLAN_INFO[s.plan] || {}).name}</strong> · {s.period === "yearly" ? (PLAN_INFO[s.plan] || {}).yearly + "/year" : (PLAN_INFO[s.plan] || {}).monthly + "/month"}
           </p>
           <p className="hint" style={{ margin: "0 0 8px" }}>
@@ -13634,13 +13634,13 @@ function LoginGate({ onComplete, notice, prefill }) {
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: "#0F1F17", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
+    <div style={{ minHeight: "100vh", background: "#0A0F18", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
       <style>{css}</style>
       <div className="card" style={{ maxWidth: 420, width: "100%" }}>
         <div style={{ textAlign: "center", marginBottom: 14 }}>
           <div style={{ fontSize: 44, lineHeight: 1 }}>{FOOTBALL_UI.emoji}</div>
-          <h1 style={{ margin: "8px 0 2px", color: "#F5EFE2" }}>Next Level Football</h1>
-          <div style={{ fontSize: 13, color: "#9FB3A4" }}>Sign up separately for each sport — you can use the same email and username.</div>
+          <h1 style={{ margin: "8px 0 2px", color: "#F2F4F7" }}>Next Level Football</h1>
+          <div style={{ fontSize: 13, color: "#9AA4B2" }}>Sign up separately for each sport — you can use the same email and username.</div>
           {notice && <div style={{ fontSize: 13, color: "#E0B34A", marginTop: 10 }}>{notice}</div>}
         </div>
 
@@ -13652,7 +13652,7 @@ function LoginGate({ onComplete, notice, prefill }) {
                 Log In
               </button>
               <button
-                style={{ flex: 1, background: "transparent", border: "1px solid #2A4433", color: "#EFE9DD", borderRadius: 10, cursor: "pointer" }}
+                style={{ flex: 1, background: "transparent", border: "1px solid #1E2A3D", color: "#EEF1F5", borderRadius: 10, cursor: "pointer" }}
                 onClick={() => { setError(""); setMode("signup-account"); }}
               >
                 Sign Up
@@ -13700,7 +13700,7 @@ function LoginGate({ onComplete, notice, prefill }) {
             <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
               <button
                 onClick={() => { setError(""); setInfo(""); setMode("choose"); }}
-                style={{ background: "transparent", border: "1px solid #2A4433", color: "#EFE9DD", borderRadius: 10, padding: "10px 18px", cursor: "pointer" }}
+                style={{ background: "transparent", border: "1px solid #1E2A3D", color: "#EEF1F5", borderRadius: 10, padding: "10px 18px", cursor: "pointer" }}
               >
                 Back
               </button>
@@ -13709,7 +13709,7 @@ function LoginGate({ onComplete, notice, prefill }) {
               </button>
             </div>
             {CLOUD.enabled && (
-              <button type="button" onClick={resetPassword} style={{ marginTop: 12, background: "none", border: "none", color: "#9FB3A4", fontSize: 13, cursor: "pointer", padding: 0 }}>
+              <button type="button" onClick={resetPassword} style={{ marginTop: 12, background: "none", border: "none", color: "#9AA4B2", fontSize: 13, cursor: "pointer", padding: 0 }}>
                 Forgot password?
               </button>
             )}
@@ -13718,11 +13718,11 @@ function LoginGate({ onComplete, notice, prefill }) {
 
         {mode === "signup-account" && (
           <>
-            <div style={{ background: "#1B2A20", border: "2px solid #3B82F6", borderRadius: 10, padding: "10px 12px", marginBottom: 12, color: "#F5EFE2", fontWeight: 700, textAlign: "center" }}>
+            <div style={{ background: "#131B29", border: "2px solid #3B82F6", borderRadius: 10, padding: "10px 12px", marginBottom: 12, color: "#F2F4F7", fontWeight: 700, textAlign: "center" }}>
               {FOOTBALL_UI.emoji} You're signing up for Football
             </div>
             <p className="hint">Are you signing up as a player or a coach?</p>
-            <div style={{ display: "flex", gap: 6, marginBottom: 14, background: "#0F1F17", borderRadius: 10, padding: 4 }}>
+            <div style={{ display: "flex", gap: 6, marginBottom: 14, background: "#0A0F18", borderRadius: 10, padding: 4 }}>
               {[
                 ["player", "Player"],
                 ["coach", "Coach"],
@@ -13742,7 +13742,7 @@ function LoginGate({ onComplete, notice, prefill }) {
                     fontWeight: 600,
                     fontSize: 14,
                     background: (draft.roles || {}).football === r ? "#3B82F6" : "transparent",
-                    color: (draft.roles || {}).football === r ? "#0F1F17" : "#9FB3A4",
+                    color: (draft.roles || {}).football === r ? "#0A0F18" : "#9AA4B2",
                   }}
                 >
                   {label}
@@ -13782,15 +13782,15 @@ function LoginGate({ onComplete, notice, prefill }) {
               <NumberField label="Age" value={draft.age === "" ? 0 : draft.age} onChange={(v) => setDraft({ ...draft, age: v })} min={1} />
             </div>
             <div style={{ marginTop: 12 }}>
-              <span style={{ display: "block", fontSize: 13, color: "#9FB3A4", marginBottom: 6 }}>Sex</span>
-              <div style={{ display: "flex", gap: 6, background: "#0F1F17", borderRadius: 10, padding: 4 }}>
+              <span style={{ display: "block", fontSize: 13, color: "#9AA4B2", marginBottom: 6 }}>Sex</span>
+              <div style={{ display: "flex", gap: 6, background: "#0A0F18", borderRadius: 10, padding: 4 }}>
                 {SEX_OPTIONS.map(([v, label]) => (
                   <button
                     key={v}
                     type="button"
                     aria-pressed={draft.sex === v}
                     onClick={() => setDraft({ ...draft, sex: v })}
-                    style={{ flex: 1, padding: "9px 0", borderRadius: 10, border: "none", cursor: "pointer", fontFamily: "inherit", fontWeight: 600, fontSize: 13, background: draft.sex === v ? "#3B82F6" : "transparent", color: draft.sex === v ? "#0F1F17" : "#9FB3A4" }}
+                    style={{ flex: 1, padding: "9px 0", borderRadius: 10, border: "none", cursor: "pointer", fontFamily: "inherit", fontWeight: 600, fontSize: 13, background: draft.sex === v ? "#3B82F6" : "transparent", color: draft.sex === v ? "#0A0F18" : "#9AA4B2" }}
                   >
                     {label}
                   </button>
@@ -13803,7 +13803,7 @@ function LoginGate({ onComplete, notice, prefill }) {
             <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
               <button
                 onClick={() => { setError(""); setMode("choose"); }}
-                style={{ background: "transparent", border: "1px solid #2A4433", color: "#EFE9DD", borderRadius: 10, padding: "10px 18px", cursor: "pointer" }}
+                style={{ background: "transparent", border: "1px solid #1E2A3D", color: "#EEF1F5", borderRadius: 10, padding: "10px 18px", cursor: "pointer" }}
               >
                 Back
               </button>
@@ -13868,7 +13868,7 @@ function App() {
 
   if (!profileLoaded) {
     return (
-      <div style={{ minHeight: "100vh", background: "#0F1F17" }}>
+      <div style={{ minHeight: "100vh", background: "#0A0F18" }}>
         <style>{css}</style>
         <LoadingSkeleton pad />
       </div>
@@ -13899,9 +13899,9 @@ function App() {
 
   if (PAYWALL_ON && subs === null) {
     return (
-      <div style={{ minHeight: "100vh", background: "#0F1F17" }}>
+      <div style={{ minHeight: "100vh", background: "#0A0F18" }}>
         <style>{css}</style>
-        <p className="hint" style={{ padding: 20, color: "#EFE9DD" }}>
+        <p className="hint" style={{ padding: 20, color: "#EEF1F5" }}>
           Checking your plan…
         </p>
       </div>
@@ -14083,15 +14083,15 @@ const css = `
 * { box-sizing: border-box; }
 .app {
   font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
-  background: #0F1F17;
+  background: #0A0F18;
   min-height: 100vh;
-  color: #EFE9DD;
+  color: #EEF1F5;
 }
 .home-screen {
   font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
-  background: #0B1410;
+  background: #050608;
   min-height: 100vh;
-  color: #EFE9DD;
+  color: #EEF1F5;
   padding: 60px 20px;
 }
 .home-header { text-align: center; margin-bottom: 40px; }
@@ -14099,10 +14099,10 @@ const css = `
   font-family: var(--nl-font-head);
   font-size: 40px;
   margin: 0;
-  color: #F5EFE2;
+  color: #F2F4F7;
   letter-spacing: 0.5px;
 }
-.home-tagline { color: #9FB3A4; font-size: 14px; margin-top: 6px; }
+.home-tagline { color: #9AA4B2; font-size: 14px; margin-top: 6px; }
 .sport-grid {
   max-width: 420px;
   margin: 0 auto;
@@ -14111,11 +14111,11 @@ const css = `
   gap: 12px;
 }
 .sport-tile {
-  background: #16261C;
-  border: 1px solid #2A4433;
+  background: #0E1420;
+  border: 1px solid #1E2A3D;
   border-radius: 10px;
   padding: 28px 12px;
-  color: #F5EFE2;
+  color: #F2F4F7;
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
@@ -14124,12 +14124,12 @@ const css = `
   align-items: center;
   gap: 6px;
 }
-.sport-tile.disabled { color: #5C7267; cursor: not-allowed; opacity: 0.6; }
-.coming-soon { font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; color: #7C9284; font-weight: 400; }
+.sport-tile.disabled { color: #5E6B7D; cursor: not-allowed; opacity: 0.6; }
+.coming-soon { font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; color: #7E8A9A; font-weight: 400; }
 .back-btn {
   background: transparent;
-  border: 1px solid #2A4433;
-  color: #9FB3A4;
+  border: 1px solid #1E2A3D;
+  color: #9AA4B2;
   font-size: 12px;
   padding: 6px 10px;
   border-radius: 10px;
@@ -14139,20 +14139,20 @@ const css = `
 }
 .landing {
   font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
-  background: #0B1410;
+  background: #050608;
   min-height: 100vh;
-  color: #EFE9DD;
+  color: #EEF1F5;
   padding-bottom: 84px;
 }
 .with-nav { padding-bottom: 84px; }
 .sub-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; max-width: 480px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 0; }
-.sub-tabs button { background: #16261C; border: 1px solid #2A4433; color: #9FB3A4; padding: 10px 6px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; }
-.sub-tabs button.active { background: #3B82F6; border-color: #3B82F6; color: #0F1F17; }
+.sub-tabs button { background: #0E1420; border: 1px solid #1E2A3D; color: #9AA4B2; padding: 10px 6px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; }
+.sub-tabs button.active { background: #3B82F6; border-color: #3B82F6; color: #0A0F18; }
 
 .bottom-nav.tight button { padding: 6px 1px; font-size: 10px; }
 .sk-page h1 { margin-bottom: 4px; }
-.sk-today { color: #9FB3A4 !important; margin: 0 0 12px !important; }
-.sk-today b { color: #F5EFE2; }
+.sk-today { color: #9AA4B2 !important; margin: 0 0 12px !important; }
+.sk-today b { color: #F2F4F7; }
 .sk-tally { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
 .sk-tally .stat-cell { padding: 10px 2px; min-width: 0; }
 .sk-tally .stat-label { font-size: 9px; line-height: 1.25; }
@@ -14160,24 +14160,24 @@ const css = `
 .sk-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
 .sk-bar.off .sk-flame { filter: grayscale(1); opacity: 0.45; }
 .sk-flame { font-size: 30px; line-height: 1; }
-.sk-now { color: #F5EFE2; font-weight: 600; font-size: 15px; }
+.sk-now { color: #F2F4F7; font-weight: 600; font-size: 15px; }
 .sk-now b { font-family: var(--nl-font-head); font-size: 26px; color: #60A5FA; margin-right: 4px; }
-.sk-dbl { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: #3B82F6; color: #0F1F17; font-size: 12px; font-weight: 700; vertical-align: 3px; }
-.sk-best { text-align: center; font-size: 10px; color: #9FB3A4; text-transform: uppercase; letter-spacing: 0.4px; }
+.sk-dbl { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: #3B82F6; color: #0A0F18; font-size: 12px; font-weight: 700; vertical-align: 3px; }
+.sk-best { text-align: center; font-size: 10px; color: #9AA4B2; text-transform: uppercase; letter-spacing: 0.4px; }
 .sk-best b { display: block; font-family: var(--nl-font-head); font-size: 22px; color: #60A5FA; }
 .sk-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
 .sk-pick4 { grid-template-columns: repeat(4, 1fr); }
-.sk-pick button { background: #0F1F17; border: 1px solid #2A4433; color: #C8D6CC; border-radius: 10px; padding: 12px 2px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; }
-.sk-pick button.active { background: #3B82F6; border-color: #3B82F6; color: #0F1F17; }
-.sk-notes { width: 100%; min-height: 80px; resize: vertical; background: #0F1F17; border: 1px solid #2A4433; color: #F5EFE2; padding: 8px 10px; border-radius: 10px; font-size: 14px; font-family: inherit; }
-.sk-item { display: grid; gap: 3px; padding: 10px 0; border-bottom: 1px solid #1F3527; }
+.sk-pick button { background: #0A0F18; border: 1px solid #1E2A3D; color: #C5CDD8; border-radius: 10px; padding: 12px 2px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; }
+.sk-pick button.active { background: #3B82F6; border-color: #3B82F6; color: #0A0F18; }
+.sk-notes { width: 100%; min-height: 80px; resize: vertical; background: #0A0F18; border: 1px solid #1E2A3D; color: #F2F4F7; padding: 8px 10px; border-radius: 10px; font-size: 14px; font-family: inherit; }
+.sk-item { display: grid; gap: 3px; padding: 10px 0; border-bottom: 1px solid #182233; }
 .sk-item:last-child { border-bottom: none; }
 .sk-item-hd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.sk-item-hd strong { color: #EFE9DD; font-size: 14px; }
-.sk-note { font-size: 13px; color: #DCE5DE; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
-.sk-from { margin-left: 8px; font-size: 10px; padding: 1px 6px; border: 1px solid #3A5C46; border-radius: 999px; color: #9FB3A4; }
+.sk-item-hd strong { color: #EEF1F5; font-size: 14px; }
+.sk-note { font-size: 13px; color: #DDE3EA; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+.sk-from { margin-left: 8px; font-size: 10px; padding: 1px 6px; border: 1px solid #2C3B55; border-radius: 999px; color: #9AA4B2; }
 .sk-del { justify-self: start; background: transparent; border: 1px solid #4C1D24; color: #FCA5A5; font-size: 11px; padding: 4px 8px; border-radius: 10px; cursor: pointer; }
-.sk-toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: #F5EFE2; color: #0F1F17; padding: 10px 18px; border-radius: 10px; font-weight: 600; font-size: 14px; z-index: 30; }
+.sk-toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: #F2F4F7; color: #0A0F18; padding: 10px 18px; border-radius: 10px; font-weight: 600; font-size: 14px; z-index: 30; }
 
 .paypal-box { min-height: 50px; }
 body.focus-mode .bottom-nav { display: none; }
@@ -14191,8 +14191,8 @@ body.focus-mode .with-nav { padding-bottom: 0; }
   bottom: 0;
   left: 0;
   right: 0;
-  background: #0F1F17;
-  border-top: 1px solid #2A4433;
+  background: #0A0F18;
+  border-top: 1px solid #1E2A3D;
   overflow-x: auto;
   z-index: 20;
 }
@@ -14205,7 +14205,7 @@ body.focus-mode .with-nav { padding-bottom: 0; }
   gap: 2px;
   background: transparent;
   border: none;
-  color: #9FB3A4;
+  color: #9AA4B2;
   padding: 6px 8px;
   font-size: 11px;
   border-radius: 10px;
@@ -14213,7 +14213,7 @@ body.focus-mode .with-nav { padding-bottom: 0; }
   font-family: inherit;
 }
 .bottom-nav button .nav-icon { font-size: 18px; line-height: 1; }
-.bottom-nav button.active { background: #16261C; color: #F5EFE2; }
+.bottom-nav button.active { background: #0E1420; color: #F2F4F7; }
 .bottom-nav button.logout-btn { color: #60A5FA; }
 .bottom-nav button.logout-btn.active { background: transparent; }
 .about-page {
@@ -14225,10 +14225,10 @@ body.focus-mode .with-nav { padding-bottom: 0; }
 .about-page h1 {
   font-family: var(--nl-font-head);
   font-size: 28px;
-  color: #F5EFE2;
+  color: #F2F4F7;
   margin-bottom: 20px;
 }
-.about-page p { font-size: 14px; color: #DCE5DE; margin-bottom: 14px; }
+.about-page p { font-size: 14px; color: #DDE3EA; margin-bottom: 14px; }
 .about-tagline {
   font-family: var(--nl-font-head);
   font-style: italic;
@@ -14244,8 +14244,8 @@ body.focus-mode .with-nav { padding-bottom: 0; }
 .help-page h2 { font-family: var(--nl-font-head); font-size: 22px; margin-bottom: 8px; }
 .help-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
 .chat-scroll {
-  background: #16261C;
-  border: 1px solid #2A4433;
+  background: #0E1420;
+  border: 1px solid #1E2A3D;
   border-radius: 10px;
   padding: 14px;
   min-height: 160px;
@@ -14263,16 +14263,16 @@ body.focus-mode .with-nav { padding-bottom: 0; }
   max-width: 80%;
   line-height: 1.4;
 }
-.chat-user { background: #2A4433; color: #F5EFE2; align-self: flex-end; }
-.chat-admin { background: #0F1F17; border: 1px solid #3A5C46; color: #DCE5DE; align-self: flex-start; }
+.chat-user { background: #1E2A3D; color: #F2F4F7; align-self: flex-end; }
+.chat-admin { background: #0A0F18; border: 1px solid #2C3B55; color: #DDE3EA; align-self: flex-start; }
 .thread-list { display: flex; flex-direction: column; gap: 8px; }
 .thread-row {
-  background: #16261C;
-  border: 1px solid #2A4433;
+  background: #0E1420;
+  border: 1px solid #1E2A3D;
   border-radius: 10px;
   padding: 12px;
   text-align: left;
-  color: #F5EFE2;
+  color: #F2F4F7;
   cursor: pointer;
   display: flex;
   flex-direction: column;
@@ -14281,15 +14281,15 @@ body.focus-mode .with-nav { padding-bottom: 0; }
 .admin-link {
   background: none;
   border: none;
-  color: #5C7267;
+  color: #5E6B7D;
   font-size: 11px;
   margin-top: 20px;
   cursor: pointer;
   text-decoration: underline;
 }
 .header {
-  background: linear-gradient(180deg, #14261C 0%, #0F1F17 100%);
-  border-bottom: 1px solid #2A4433;
+  background: linear-gradient(180deg, #0E1420 0%, #0A0F18 100%);
+  border-bottom: 1px solid #1E2A3D;
   padding: 28px 20px 22px;
 }
 .header-inner {
@@ -14304,7 +14304,7 @@ body.focus-mode .with-nav { padding-bottom: 0; }
   height: 48px;
   border-radius: 10px;
   background: #3B82F6;
-  color: #0F1F17;
+  color: #0A0F18;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -14318,12 +14318,12 @@ body.focus-mode .with-nav { padding-bottom: 0; }
   font-size: 26px;
   margin: 0;
   letter-spacing: 0.3px;
-  color: #F5EFE2;
+  color: #F2F4F7;
 }
 .tagline {
   margin: 2px 0 0;
   font-size: 13px;
-  color: #9FB3A4;
+  color: #9AA4B2;
 }
 .header-actions {
   max-width: 720px;
@@ -14333,8 +14333,8 @@ body.focus-mode .with-nav { padding-bottom: 0; }
 }
 .header-actions button {
   background: transparent;
-  border: 1px solid #3A5C46;
-  color: #B7CDBB;
+  border: 1px solid #2C3B55;
+  color: #B4BECB;
   padding: 6px 12px;
   font-size: 12px;
   border-radius: 999px;
@@ -14342,8 +14342,8 @@ body.focus-mode .with-nav { padding-bottom: 0; }
   font-family: inherit;
 }
 .header-actions button:hover {
-  background: #1B3324;
-  color: #F5EFE2;
+  background: #15233B;
+  color: #F2F4F7;
 }
 .tabs {
   max-width: 720px;
@@ -14357,8 +14357,8 @@ body.focus-mode .with-nav { padding-bottom: 0; }
   flex: 1;
   min-width: 70px;
   background: transparent;
-  border: 1px solid #2A4433;
-  color: #9FB3A4;
+  border: 1px solid #1E2A3D;
+  color: #9AA4B2;
   padding: 10px 6px;
   font-size: 12px;
   border-radius: 6px 6px 0 0;
@@ -14366,9 +14366,9 @@ body.focus-mode .with-nav { padding-bottom: 0; }
   font-family: inherit;
 }
 .tabs button.active, .subtabs button.active {
-  background: #1B3324;
-  color: #F5EFE2;
-  border-color: #3A5C46;
+  background: #15233B;
+  color: #F2F4F7;
+  border-color: #2C3B55;
 }
 .subtabs {
   max-width: 720px;
@@ -14388,8 +14388,8 @@ body.focus-mode .with-nav { padding-bottom: 0; }
 .entry-filter-strip button {
   flex: 0 0 auto;
   background: transparent;
-  border: 1px solid #2A4433;
-  color: #9FB3A4;
+  border: 1px solid #1E2A3D;
+  color: #9AA4B2;
   padding: 8px 14px;
   font-size: 12px;
   border-radius: 999px;
@@ -14398,9 +14398,9 @@ body.focus-mode .with-nav { padding-bottom: 0; }
   white-space: nowrap;
 }
 .entry-filter-strip button.active {
-  background: #1B3324;
-  color: #F5EFE2;
-  border-color: #3A5C46;
+  background: #15233B;
+  color: #F2F4F7;
+  border-color: #2C3B55;
 }
 .save-banner {
   max-width: 720px;
@@ -14417,8 +14417,8 @@ body.focus-mode .with-nav { padding-bottom: 0; }
   padding: 0 20px 60px;
 }
 .card {
-  background: #16261C;
-  border: 1px solid #2A4433;
+  background: #0E1420;
+  border: 1px solid #1E2A3D;
   border-radius: 10px;
   padding: 22px;
   margin-top: 16px;
@@ -14427,18 +14427,18 @@ body.focus-mode .with-nav { padding-bottom: 0; }
   font-family: var(--nl-font-head);
   font-size: 20px;
   margin: 0 0 16px;
-  color: #F5EFE2;
+  color: #F2F4F7;
 }
 .card h3 {
   font-size: 14px;
   text-transform: uppercase;
   letter-spacing: 0.6px;
-  color: #9FB3A4;
+  color: #9AA4B2;
   margin: 20px 0 8px;
 }
 .hint {
   font-size: 12px;
-  color: #7C9284;
+  color: #7E8A9A;
   margin: 0 0 10px;
 }
 .grid {
@@ -14456,13 +14456,13 @@ body.focus-mode .with-nav { padding-bottom: 0; }
   flex-direction: column;
   gap: 4px;
   font-size: 12px;
-  color: #9FB3A4;
+  color: #9AA4B2;
 }
 .field input {
   width: 100%;
-  background: #0F1F17;
-  border: 1px solid #2A4433;
-  color: #F5EFE2;
+  background: #0A0F18;
+  border: 1px solid #1E2A3D;
+  color: #F2F4F7;
   padding: 8px 10px;
   border-radius: 10px;
   font-size: 14px;
@@ -14478,13 +14478,13 @@ body.focus-mode .with-nav { padding-bottom: 0; }
   gap: 8px;
   margin-top: 14px;
   font-size: 13px;
-  color: #C8D6CC;
+  color: #C5CDD8;
 }
 .save-btn {
   margin-top: 18px;
   width: 100%;
   background: #3B82F6;
-  color: #0F1F17;
+  color: #0A0F18;
   border: none;
   padding: 12px;
   border-radius: 10px;
@@ -14496,7 +14496,7 @@ body.focus-mode .with-nav { padding-bottom: 0; }
 .save-btn:hover { background: #2563EB; }
 .entry-list {
   margin-top: 20px;
-  border-top: 1px solid #2A4433;
+  border-top: 1px solid #1E2A3D;
   padding-top: 12px;
 }
 .entry-row {
@@ -14505,7 +14505,7 @@ body.focus-mode .with-nav { padding-bottom: 0; }
   align-items: center;
   padding: 8px 0;
   font-size: 13px;
-  border-bottom: 1px solid #1F3527;
+  border-bottom: 1px solid #182233;
 }
 .entry-row button {
   background: transparent;
@@ -14523,8 +14523,8 @@ body.focus-mode .with-nav { padding-bottom: 0; }
   margin-bottom: 10px;
 }
 .stat-cell {
-  background: #0F1F17;
-  border: 1px solid #2A4433;
+  background: #0A0F18;
+  border: 1px solid #1E2A3D;
   border-radius: 10px;
   padding: 12px 4px;
   text-align: center;
@@ -14536,7 +14536,7 @@ body.focus-mode .with-nav { padding-bottom: 0; }
 }
 .stat-label {
   font-size: 10px;
-  color: #9FB3A4;
+  color: #9AA4B2;
   text-transform: uppercase;
   letter-spacing: 0.4px;
   margin-top: 2px;
@@ -14553,10 +14553,10 @@ body.focus-mode .with-nav { padding-bottom: 0; }
   gap: 8px;
   font-size: 12px;
 }
-.bar-label { color: #9FB3A4; }
+.bar-label { color: #9AA4B2; }
 .bar-track {
   height: 10px;
-  background: #0F1F17;
+  background: #0A0F18;
   border-radius: 4px;
   overflow: hidden;
 }
@@ -14574,12 +14574,12 @@ body.focus-mode .with-nav { padding-bottom: 0; }
 .good h4 { color: #7FBF8E; margin: 0 0 6px; font-size: 13px; }
 .bad h4 { color: #D97757; margin: 0 0 6px; font-size: 13px; }
 .steady h4 { color: #E0B34A; margin: 0 0 6px; font-size: 13px; }
-.verdict ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.5; color: #DCE5DE; }
-.drills { padding-left: 18px; font-size: 13px; line-height: 1.7; color: #DCE5DE; }
+.verdict ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.5; color: #DDE3EA; }
+.drills { padding-left: 18px; font-size: 13px; line-height: 1.7; color: #DDE3EA; }
 .empty {
   margin-top: 20px;
   text-align: center;
-  color: #7C9284;
+  color: #7E8A9A;
   font-size: 14px;
   padding: 40px 20px;
 }
@@ -14590,9 +14590,9 @@ body.focus-mode .with-nav { padding-bottom: 0; }
 .match-bar { margin-top: 0; }
 .match-select {
   width: 100%;
-  background: #0F1F17;
-  border: 1px solid #2A4433;
-  color: #F5EFE2;
+  background: #0A0F18;
+  border: 1px solid #1E2A3D;
+  color: #F2F4F7;
   padding: 10px;
   border-radius: 10px;
   font-size: 14px;
@@ -14605,18 +14605,18 @@ body.focus-mode .with-nav { padding-bottom: 0; }
 }
 .new-match-row input {
   flex: 1;
-  background: #0F1F17;
-  border: 1px solid #2A4433;
-  color: #F5EFE2;
+  background: #0A0F18;
+  border: 1px solid #1E2A3D;
+  color: #F2F4F7;
   padding: 8px 10px;
   border-radius: 10px;
   font-size: 13px;
   font-family: inherit;
 }
 .new-match-row button {
-  background: #2A4433;
-  color: #F5EFE2;
-  border: 1px solid #3A5C46;
+  background: #1E2A3D;
+  color: #F2F4F7;
+  border: 1px solid #2C3B55;
   padding: 8px 12px;
   border-radius: 10px;
   font-size: 12px;
@@ -14628,9 +14628,9 @@ body.focus-mode .with-nav { padding-bottom: 0; }
   justify-content: space-between;
   align-items: center;
   padding: 10px 0;
-  border-bottom: 1px solid #1F3527;
+  border-bottom: 1px solid #182233;
 }
-.match-result { color: #9FB3A4; font-size: 13px; }
+.match-result { color: #9AA4B2; font-size: 13px; }
 .field-diagram { margin: 10px 0; }
 .field-svg { width: 100%; max-width: 280px; display: block; margin: 0 auto; }
 .field-svg-small { max-width: 220px; }
@@ -14644,16 +14644,16 @@ body.focus-mode .with-nav { padding-bottom: 0; }
   margin-top: 10px;
 }
 .amount-row button {
-  background: #2A4433;
-  color: #F5EFE2;
-  border: 1px solid #3A5C46;
+  background: #1E2A3D;
+  color: #F2F4F7;
+  border: 1px solid #2C3B55;
   padding: 8px 14px;
   border-radius: 10px;
   font-size: 13px;
   cursor: pointer;
 }
 .amount-row .amount-reset { background: transparent; border-color: #4C1D24; color: #FCA5A5; }
-.amount-row .amount-done { background: #3B82F6; color: #0F1F17; font-weight: 600; border: none; }
+.amount-row .amount-done { background: #3B82F6; color: #0A0F18; font-weight: 600; border: none; }
 .goal-row { align-items: flex-start; }
 .goal-met { color: #7FBF8E; font-size: 12px; }
 .goal-not-met { color: #D97757; font-size: 12px; }
@@ -14677,7 +14677,7 @@ body.focus-mode .with-nav { padding-bottom: 0; }
   --nl-accent: #3B82F6;
   --nl-accent-press: #2563EB;
   --nl-accent-text: #60A5FA;
-  --nl-on-accent: #0F1F17;
+  --nl-on-accent: #0A0F18;
   --nl-radius: 10px;
   --nl-radius-card: 14px;
   --nl-tap: 44px;
@@ -14705,12 +14705,12 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--nl-accent-text)
 .card { border-radius: var(--nl-radius-card); }
 /* Empty states */
 .nl-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding: 28px 16px; margin-top: 12px; }
-.nl-empty-icon { width: 72px; height: 72px; border-radius: 50%; background: #0F1F17; border: 1px solid #2A4433; display: flex; align-items: center; justify-content: center; font-size: 34px; line-height: 1; }
-.nl-empty-text { margin: 0; max-width: 320px; color: #C8D6CC; font-size: 14px; line-height: 1.5; }
+.nl-empty-icon { width: 72px; height: 72px; border-radius: 50%; background: #0A0F18; border: 1px solid #1E2A3D; display: flex; align-items: center; justify-content: center; font-size: 34px; line-height: 1; }
+.nl-empty-text { margin: 0; max-width: 320px; color: #C5CDD8; font-size: 14px; line-height: 1.5; }
 .nl-btn { min-height: var(--nl-tap); padding: 0 22px; border: none; border-radius: var(--nl-radius); background: var(--nl-accent); color: var(--nl-on-accent); font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
 /* Loading placeholders */
 .nl-skel-wrap { display: flex; flex-direction: column; gap: 12px; max-width: 480px; margin: 0 auto; padding: 4px 0; }
-.nl-skel { border-radius: var(--nl-radius); background: #1B2A20; background-image: linear-gradient(90deg, #1B2A20 0%, #26392C 50%, #1B2A20 100%); background-size: 200% 100%; animation: nl-shimmer 1.2s ease-in-out infinite; }
+.nl-skel { border-radius: var(--nl-radius); background: #131B29; background-image: linear-gradient(90deg, #131B29 0%, #1B2638 50%, #131B29 100%); background-size: 200% 100%; animation: nl-shimmer 1.2s ease-in-out infinite; }
 .nl-skel-title { height: 28px; width: 55%; }
 .nl-skel-line { height: 14px; }
 .nl-skel-block { height: 120px; border-radius: var(--nl-radius-card); }
@@ -14721,19 +14721,19 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--nl-accent-text)
 @keyframes nl-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .bottom-nav button, .sub-tabs button, .tabs button, .sk-pick button, .entry-filter-strip button, .nl-btn, .save-btn { transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease; }
 .save-btn:active, .nl-btn:active { transform: scale(0.98); }
-.nl-toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); max-width: calc(100% - 32px); background: #F5EFE2; color: #0F1F17; padding: 12px 22px; border-radius: 999px; font-family: inherit; font-weight: 700; font-size: 15px; text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); z-index: 90; pointer-events: none; animation: nl-toast-in 0.18s ease-out both; transition: opacity 0.2s ease; }
+.nl-toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); max-width: calc(100% - 32px); background: #F2F4F7; color: #0A0F18; padding: 12px 22px; border-radius: 999px; font-family: inherit; font-weight: 700; font-size: 15px; text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); z-index: 90; pointer-events: none; animation: nl-toast-in 0.18s ease-out both; transition: opacity 0.2s ease; }
 .nl-toast.out { opacity: 0; }
 @keyframes nl-toast-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
 .nl-burst { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 95; }
-.nl-tour { position: fixed; inset: 0; z-index: 100; background: rgba(5, 10, 8, 0.92); display: flex; align-items: center; justify-content: center; padding: 16px; }
-.nl-tour-card { position: relative; width: 100%; max-width: 360px; background: #16261C; border: 1px solid #2A4433; border-radius: var(--nl-radius-card); padding: 40px 24px 24px; text-align: center; animation: nl-in 0.18s ease-out both; }
-.nl-tour-skip { position: absolute; top: 6px; right: 6px; background: transparent; border: none; color: #C8D6CC; font-family: inherit; font-size: 14px; font-weight: 600; padding: 0 14px; border-radius: var(--nl-radius); cursor: pointer; }
+.nl-tour { position: fixed; inset: 0; z-index: 100; background: rgba(3, 5, 9, 0.92); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.nl-tour-card { position: relative; width: 100%; max-width: 360px; background: #0E1420; border: 1px solid #1E2A3D; border-radius: var(--nl-radius-card); padding: 40px 24px 24px; text-align: center; animation: nl-in 0.18s ease-out both; }
+.nl-tour-skip { position: absolute; top: 6px; right: 6px; background: transparent; border: none; color: #C5CDD8; font-family: inherit; font-size: 14px; font-weight: 600; padding: 0 14px; border-radius: var(--nl-radius); cursor: pointer; }
 .nl-tour-icon { font-size: 56px; line-height: 1; margin-bottom: 12px; }
-.nl-tour-step { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.8px; color: #9FB3A4; }
-.nl-tour h2 { margin: 0 0 10px; font-size: 32px; color: #F5EFE2; }
-.nl-tour-text { margin: 0 0 18px; color: #DCE5DE; font-size: 15px; line-height: 1.5; }
+.nl-tour-step { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.8px; color: #9AA4B2; }
+.nl-tour h2 { margin: 0 0 10px; font-size: 32px; color: #F2F4F7; }
+.nl-tour-text { margin: 0 0 18px; color: #DDE3EA; font-size: 15px; line-height: 1.5; }
 .nl-tour-dots { display: flex; justify-content: center; gap: 8px; margin-bottom: 18px; }
-.nl-tour-dots span { width: 8px; height: 8px; border-radius: 50%; background: #2A4433; }
+.nl-tour-dots span { width: 8px; height: 8px; border-radius: 50%; background: #1E2A3D; }
 .nl-tour-dots span.on { background: var(--nl-accent); width: 22px; border-radius: 999px; }
 .nl-tour-next { width: 100%; min-height: 48px; }
 @media (prefers-reduced-motion: reduce) {
@@ -14744,25 +14744,25 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--nl-accent-text)
 /* ===== Part 3: sound switch ===== */
 .nl-setting { display: flex; align-items: center; gap: 14px; padding: 16px 18px; }
 .nl-switch { position: relative; flex-shrink: 0; width: 56px; min-width: 56px; height: 44px; padding: 0; border: none; background: transparent; cursor: pointer; }
-.nl-switch::before { content: ""; position: absolute; left: 2px; right: 2px; top: 8px; bottom: 8px; border-radius: 999px; background: #2A4433; transition: background-color 0.15s ease; }
+.nl-switch::before { content: ""; position: absolute; left: 2px; right: 2px; top: 8px; bottom: 8px; border-radius: 999px; background: #1E2A3D; transition: background-color 0.15s ease; }
 .nl-switch.on::before { background: var(--nl-accent); }
-.nl-switch-knob { position: absolute; top: 11px; left: 5px; width: 22px; height: 22px; border-radius: 50%; background: #F5EFE2; transition: transform 0.15s ease; }
+.nl-switch-knob { position: absolute; top: 11px; left: 5px; width: 22px; height: 22px; border-radius: 50%; background: #F2F4F7; transition: transform 0.15s ease; }
 .nl-switch.on .nl-switch-knob { transform: translateX(24px); }
 @media (prefers-reduced-motion: reduce) { .nl-switch::before, .nl-switch-knob { transition: none; } }
 /* ===== Part 4: install banner, This week card, share image, offline ===== */
 .nl-home-extra { max-width: 420px; margin: 24px auto 0; }
 .nl-install { display: flex; gap: 14px; align-items: flex-start; border-color: #1E3A8A; }
 .nl-install img { border-radius: 10px; flex-shrink: 0; }
-.nl-install strong { display: block; color: #F5EFE2; font-size: 16px; margin-bottom: 4px; }
-.nl-install p { margin: 0 0 12px; color: #C8D6CC; font-size: 13px; line-height: 1.5; }
+.nl-install strong { display: block; color: #F2F4F7; font-size: 16px; margin-bottom: 4px; }
+.nl-install p { margin: 0 0 12px; color: #C5CDD8; font-size: 13px; line-height: 1.5; }
 .nl-install-btns { display: flex; gap: 8px; flex-wrap: wrap; }
-.nl-btn-ghost { display: inline-flex; align-items: center; justify-content: center; min-height: var(--nl-tap); padding: 0 18px; border: 1px solid #3A5C46; border-radius: var(--nl-radius); background: transparent; color: #DCE5DE; font-family: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; }
+.nl-btn-ghost { display: inline-flex; align-items: center; justify-content: center; min-height: var(--nl-tap); padding: 0 18px; border: 1px solid #2C3B55; border-radius: var(--nl-radius); background: transparent; color: #DDE3EA; font-family: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; }
 .nl-week h2 { margin: 0; }
 .nl-week-hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
 .nl-week-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.nl-week-line { margin: 14px 0 0; font-size: 14px; color: #DCE5DE; line-height: 1.5; }
-.nl-week-tip { margin: 10px 0 0; padding: 12px 14px; border-radius: var(--nl-radius); background: #0F1F17; border: 1px solid #2A4433; font-size: 14px; color: #DCE5DE; line-height: 1.5; }
-.nl-week b { color: #F5EFE2; }
+.nl-week-line { margin: 14px 0 0; font-size: 14px; color: #DDE3EA; line-height: 1.5; }
+.nl-week-tip { margin: 10px 0 0; padding: 12px 14px; border-radius: var(--nl-radius); background: #0A0F18; border: 1px solid #1E2A3D; font-size: 14px; color: #DDE3EA; line-height: 1.5; }
+.nl-week b { color: #F2F4F7; }
 .nl-share-btn { width: 100%; margin: 0 0 14px; }
 .nl-share-card { padding-top: 52px; }
 .nl-share-img { display: block; width: 100%; height: auto; border-radius: var(--nl-radius); margin-bottom: 14px; }
@@ -14773,11 +14773,11 @@ a.nl-btn { display: inline-flex; align-items: center; justify-content: center; t
 ::selection { background: rgba(59, 130, 246, 0.38); color: #FFFFFF; }
 input, textarea { caret-color: var(--nl-accent-text); }
 input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color: var(--nl-accent); }
-html { scrollbar-color: #2A4433 #0B1410; }
+html { scrollbar-color: #1E2A3D #050608; }
 .stat-num, .sk-tally, .bar-value, .nl-week-grid { font-variant-numeric: tabular-nums; }
-select { -webkit-appearance: none; appearance: none; background-color: #0F1F17; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2393C5FD' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; background-size: 12px 8px; color: #F5EFE2; border: 1px solid #2A4433; padding: 0 40px 0 12px; font-family: inherit; width: 100%; cursor: pointer; }
+select { -webkit-appearance: none; appearance: none; background-color: #0A0F18; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2393C5FD' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; background-size: 12px 8px; color: #F2F4F7; border: 1px solid #1E2A3D; padding: 0 40px 0 12px; font-family: inherit; width: 100%; cursor: pointer; }
 select:focus-visible { outline: 2px solid var(--nl-accent-text); outline-offset: 1px; }
-select option { background: #0F1F17; color: #F5EFE2; }
+select option { background: #0A0F18; color: #F2F4F7; }
 .nl-rate { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
 .nl-rate button { min-width: 0; }
 .sport-grid > .sport-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
@@ -14791,7 +14791,7 @@ h1, h2 { text-wrap: balance; }
 .nl-week-tip .nl-icon { display: inline-block; vertical-align: -5px; margin-right: 6px; color: #F5D97A; }
 /* ===== Accessibility (ui-ux-pro-max) ===== */
 .sk-tally .stat-label, .stat-label { font-size: max(10px, 0.68rem); }
-.nl-locked { color: #B7CDBB; }
+.nl-locked { color: #B4BECB; }
 /* ===== Feels native on a phone (mobile-native) ===== */
 html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; overscroll-behavior: none; }
 body { overscroll-behavior: none; }
@@ -14813,37 +14813,37 @@ button, [role="button"], [role="tab"], .sport-tile, .nl-btn, .nl-btn-ghost, .bot
 .sport-tile, .bottom-nav button, .sub-tabs button, .sk-pick button, .entry-filter-strip button, .nl-btn-ghost, .tiny-btn, .tabs button { transition: transform 0.12s ease-out, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease; }
 .sport-tile:active, .bottom-nav button:active, .sub-tabs button:active, .sk-pick button:active, .entry-filter-strip button:active, .nl-btn-ghost:active, .tiny-btn:active, .tabs button:active { transform: scale(0.97); }
 @media not all and (hover: hover) {
-  .header-actions button:hover { background: transparent; color: #B7CDBB; }
+  .header-actions button:hover { background: transparent; color: #B4BECB; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sport-tile:active, .bottom-nav button:active, .sub-tabs button:active, .sk-pick button:active, .entry-filter-strip button:active, .nl-btn-ghost:active, .tiny-btn:active, .tabs button:active { transform: none; }
 }
 /* ===== Premium finish (high-end-visual-design) ===== */
-:root { --nl-ease: cubic-bezier(0.32, 0.72, 0, 1); --nl-hair: rgba(159, 179, 164, 0.14); }
+:root { --nl-ease: cubic-bezier(0.32, 0.72, 0, 1); --nl-hair: rgba(154, 164, 178, 0.14); }
 .card { border-color: var(--nl-hair); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 12px 28px -16px rgba(0, 0, 0, 0.6); }
-.card.nl-week, .card.sk-bar { background: linear-gradient(180deg, #1A2D21 0%, #13211A 100%); border-color: rgba(96, 165, 250, 0.2); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 5px rgba(255, 255, 255, 0.025), 0 20px 40px -20px rgba(0, 0, 0, 0.75); }
+.card.nl-week, .card.sk-bar { background: linear-gradient(180deg, #132036 0%, #0D1522 100%); border-color: rgba(96, 165, 250, 0.2); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 5px rgba(255, 255, 255, 0.025), 0 20px 40px -20px rgba(0, 0, 0, 0.75); }
 .stat-cell { border-color: var(--nl-hair); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03); }
-.sport-tile { border-color: var(--nl-hair); background: linear-gradient(180deg, #1A2B20 0%, #14231A 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 24px -16px rgba(0, 0, 0, 0.7); }
+.sport-tile { border-color: var(--nl-hair); background: linear-gradient(180deg, #121C2C 0%, #0E1624 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 24px -16px rgba(0, 0, 0, 0.7); }
 .save-btn, .nl-btn { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 18px -10px rgba(0, 0, 0, 0.7); }
-.bottom-nav { background: rgba(11, 20, 16, 0.94); border-top-color: var(--nl-hair); }
+.bottom-nav { background: rgba(5, 6, 8, 0.94); border-top-color: var(--nl-hair); }
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  .bottom-nav { background: rgba(11, 20, 16, 0.78); -webkit-backdrop-filter: saturate(140%) blur(18px); backdrop-filter: saturate(140%) blur(18px); }
+  .bottom-nav { background: rgba(5, 6, 8, 0.78); -webkit-backdrop-filter: saturate(140%) blur(18px); backdrop-filter: saturate(140%) blur(18px); }
 }
-.bottom-nav button.active { background: rgba(59, 130, 246, 0.12); color: #F5EFE2; }
+.bottom-nav button.active { background: rgba(59, 130, 246, 0.12); color: #F2F4F7; }
 .bottom-nav button.active .nl-icon { color: var(--nl-accent-text); }
 .nl-page, .main > section, .tabs ~ .card { animation-timing-function: var(--nl-ease); }
 .sport-tile, .bottom-nav button, .sub-tabs button, .sk-pick button, .entry-filter-strip button, .nl-btn-ghost, .tiny-btn, .tabs button, .save-btn, .nl-btn { transition-timing-function: var(--nl-ease); }
 /* ===== Home: floodlit header + informative tiles (frontend-design) ===== */
-.home-screen { background: radial-gradient(120% 55% at 50% -8%, rgba(96, 165, 250, 0.16) 0%, rgba(96, 165, 250, 0.05) 38%, transparent 62%), #0B1410; }
+.home-screen { background: radial-gradient(120% 55% at 50% -8%, rgba(96, 165, 250, 0.16) 0%, rgba(96, 165, 250, 0.05) 38%, transparent 62%), #050608; }
 .nl-home-logo { display: block; width: 76px; height: 76px; margin: 0 auto 14px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.35), 0 12px 32px -10px rgba(0, 0, 0, 0.8); }
 .home-header { margin-bottom: 28px; }
-.sport-tile { align-items: flex-start; text-align: left; padding: 18px 16px; gap: 4px; min-height: 112px; justify-content: flex-end; }
-.sport-tile .nl-icon { color: var(--nl-accent-text); margin-bottom: auto; }
-.sport-tile .sport-name { font-family: var(--nl-font-head); font-size: 22px; font-weight: 700; letter-spacing: 0.3px; color: #F5EFE2; }
-.nl-tile-desc { font-size: 12.5px; font-weight: 500; color: #9FB3A4; line-height: 1.35; }
+.home-screen .sport-tile { align-items: flex-start; text-align: left; padding: 18px 16px; gap: 4px; min-height: 112px; justify-content: flex-end; }
+.home-screen .sport-tile .nl-icon { color: var(--nl-accent-text); margin-bottom: auto; }
+.home-screen .sport-tile .sport-name { font-family: var(--nl-font-head); font-size: 22px; font-weight: 700; letter-spacing: 0.3px; color: #F2F4F7; }
+.nl-tile-desc { font-size: 12.5px; font-weight: 500; color: #9AA4B2; line-height: 1.35; }
 /* ===== Taste checks: solid bar when transparency is reduced; contained bar on wide screens ===== */
 @media (prefers-reduced-transparency: reduce) {
-  .bottom-nav { background: #0B1410; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .bottom-nav { background: #050608; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (min-width: 720px) {
   .bottom-nav { padding-left: max(8px, calc(50% - 300px)); padding-right: max(8px, calc(50% - 300px)); }
