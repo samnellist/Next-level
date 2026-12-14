@@ -323,7 +323,9 @@ def mix(cfg, out_wav, cuts, dur):
     env = np.convolve(np.abs(voice), np.ones(4800) / 4800, 'same'); duck = 1 - 0.35 * np.clip(env / (env.max() + 1e-9) * 3, 0, 1)
     y = voice + (m + fx) * duck
     y = y / max(1.0, np.abs(y).max() / 0.97)
-    sf.write(out_wav, y, SR)
+    tmp = out_wav[:-4] + '_pre.wav'; sf.write(tmp, y, SR)
+    # final loudness for Shorts: about -14 LUFS, peaks under -1 dB
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', tmp, '-af', 'loudnorm=I=-14:TP=-1.0:LRA=11', '-ar', str(SR), '-ac', '1', out_wav], check=True)
 
 
 # ------------------------------------------------------------------ main

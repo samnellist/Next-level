@@ -1,0 +1,24 @@
+{
+ "name": "WWHI_04_Money_Disappears",
+ "out_dir": "build/04_money_disappears",
+ "script": "What would happen if money suddenly disappeared? Day 1: card payments stop. Cash is worthless. Shops close their doors. So people start swapping. Your phone for a week of food. But there's a problem: what if the baker doesn't want your phone? So people pick something everyone wants and use it as money. In prisons, people have used stamps, noodles, even tins of fish. Within weeks, a new kind of money would appear. Because money was never really about the paper. It's about trust.",
+ "spoken": "What would happen if money suddenly disappeared? Day 1: card payments stop. Cash is worthless. Shops close their doors. So people start swapping. Your phone for a week of food. But there's a problem: what if the baker doesn't want your phone? So people pick something everyone wants and use it as money. In prisons, people have used stamps, noodles, even tins of fish. Within weeks, a new kind of money would appear. Because money was never really about the paper. It's about trust.",
+ "hook": "Could YOU survive?",
+ "end_q": "What would YOU trade first?",
+ "keywords": [
+  "money",
+  "worthless",
+  "swapping",
+  "phone",
+  "food",
+  "baker",
+  "stamps",
+  "noodles",
+  "fish",
+  "trust",
+  "disappeared",
+  "prisons"
+ ],
+ "speed": 1.05,
+ "style": "cartoon"
+}

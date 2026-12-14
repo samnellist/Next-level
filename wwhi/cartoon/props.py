@@ -1,0 +1,978 @@
+"""Reusable cartoon props and backgrounds (same ink/cel style as Max)."""
+import math, random
+from toon import *
+
+SKINS = ['#f3c9a6', '#e0a47c', '#b97850', '#8a5434', '#f0c09a', '#d18f62']
+SHIRTS = ['#ff6b6b', '#ffd166', '#06d6a0', '#118ab2', '#ef476f', '#8e7dff', '#f78c40', '#4cc9f0', '#90be6d', '#ffffff']
+HAIRS = ['#2b1a10', '#4a2b17', '#7a4a1f', '#1a1a1a', '#c58b3a', '#8a8a8a']
+
+
+# ------------------------------------------------------------------ skies & ground
+def sky(c, top='#58b7ff', bot='#d9f2ff', sun=None):
+    vgrad(c, top, bot)
+    if sun: glow(c, sun[0], sun[1], 320, '#fff6c8', 0.75); circle(c, sun[0], sun[1], 70, '#fff3b0', ink=False, cel=False)
+
+
+def space(c, t=0, seed=2):
+    rgrad(c, W * 0.5, H * 0.35, H, '#1d2a6b', '#070a1f')
+    stars(c, 160, seed=seed, rect=(0, 0, W, H), t=t)
+
+
+def hills(c, y, color='#7ccf5c', far='#a6e38a', t=0, seed=0):
+    r = random.Random(seed)
+    for layer, (yy, cc, amp) in enumerate(((y - 160, far, 60), (y, color, 40))):
+        top = [(-200 + i * (W + 400) / 12, yy - amp * (0.5 + 0.5 * math.sin(i * 1.3 + layer * 2 + seed))) for i in range(13)]
+        p = path_poly(top, closed=False, smooth=1.0)
+        p.lineTo(W + 200, H + 2000); p.lineTo(-200, H + 2000); p.close()
+        c.drawPath(p, paint(cc))
+        c.drawPath(path_poly(top, closed=False, smooth=1.0), paint(INK, stroke=5))
+
+
+def ground(c, y, color='#7ccf5c', edge=True):
+    p = skia.Path(); p.addRect(skia.Rect(-2000, y, W + 2000, H + 2000))
+    c.drawPath(p, paint(color))
+    if edge: line(c, [(-2000, y), (W + 2000, y)], 6)
+
+
+def tree(c, x, y, s=1.0, leaf='#4caf50'):
+    with at(c, x, y, s=s):
+        rrect(c, -14, -120, 28, 125, 10, '#8b5a2b', lw=5)
+        for dx, dy, r in ((-45, -150, 55), (45, -150, 55), (0, -200, 70), (0, -140, 60)):
+            circle(c, dx, dy, r, leaf, lw=5)
+
+
+# ------------------------------------------------------------------ Earth
+CONT = [  # rough continent blobs (lon deg, lat deg, rx, ry)
+    (-100, 45, 38, 22), (-60, -15, 20, 32), (20, 50, 28, 14), (20, 5, 22, 30), (90, 50, 55, 20), (100, 15, 20, 14),
+    (135, -25, 22, 13), (-40, 72, 18, 9), (40, 25, 14, 10)]
+
+
+def earth(c, x, y, r, rot=0.0, t=0, clouds=True, night=0.0, ink=True):
+    """rot in degrees of longitude (spins the continents)"""
+    p = circle_path(x, y, r)
+    c.save(); c.clipPath(p, doAntiAlias=True)
+    pp = skia.Paint(AntiAlias=True)
+    pp.setShader(skia.GradientShader.MakeRadial((x - r * 0.35, y - r * 0.35), r * 1.5, [col('#4fb3ff'), col('#1d6fd6'), col('#0d3d8c')], [0, 0.6, 1]))
+    c.drawCircle(x, y, r, pp)
+    for lon, lat, rx, ry in CONT:
+        L = math.radians(((lon + rot + 180) % 360) - 180); B = math.radians(lat)
+        if math.cos(L) < -0.05: continue
+        px = x + r * math.cos(B) * math.sin(L); py = y - r * math.sin(B)
+        k = math.cos(L)
+        c.drawOval(skia.Rect(px - rx / 90 * r * k, py - ry / 90 * r, px + rx / 90 * r * k, py + ry / 90 * r), paint('#5cc25a'))
+        c.drawOval(skia.Rect(px - rx / 90 * r * k * 0.7, py - ry / 90 * r * 0.6 + ry / 90 * r * 0.25, px + rx / 90 * r * k * 0.7, py + ry / 90 * r * 0.6 + ry / 90 * r * 0.25), paint('#3f9e48', 0.6))
+    if clouds:
+        rr = random.Random(5)
+        for i in range(10):
+            lon = rr.uniform(-180, 180) + t * 8; lat = rr.uniform(-60, 60)
+            L = math.radians(((lon + rot + 180) % 360) - 180)
+            if math.cos(L) < 0: continue
+            px = x + r * math.cos(math.radians(lat)) * math.sin(L); py = y - r * math.sin(math.radians(lat))
+            c.drawOval(skia.Rect(px - r * 0.14 * math.cos(L), py - r * 0.035, px + r * 0.14 * math.cos(L), py + r * 0.035), paint('#ffffff', 0.75))
+    sh = skia.Paint(AntiAlias=True)
+    sh.setShader(skia.GradientShader.MakeRadial((x - r * 0.45, y - r * 0.4), r * 2.0, [col('#000000', 0), col('#000000', 0), col('#000000', 0.45 + night * 0.4)], [0, 0.45, 1]))
+    c.drawCircle(x, y, r, sh)
+    c.restore()
+    glow(c, x, y, r * 1.12, '#7fd3ff', 0.0)
+    c.drawCircle(x, y, r + 8, paint('#8fdcff', 0.35, stroke=14))
+    if ink: c.drawPath(p, paint(INK, stroke=LW))
+
+
+# ------------------------------------------------------------------ people
+def person(c, x, y, s=1.0, seed=0, jump=0.0, arms_up=0.0, face=True, walk=None, look=0):
+    r = random.Random(seed)
+    sk = r.choice(SKINS); sh = r.choice(SHIRTS); hr = r.choice(HAIRS); pants = r.choice(['#24305e', '#3b3b4f', '#5a4632', '#2f5d8a'])
+    with at(c, x, y - jump * 120 * s, s=s):
+        ground_shadow(c, 0, jump * 120 + 2, 34 * (1 - jump * 0.4), 7, a=0.2)
+        lw = 4
+        if walk is not None:
+            sw = math.sin(walk) * 14
+            limb(c, [(-9, -60), (-9 + sw, -4)], 14, pants, lw=lw); limb(c, [(9, -60), (9 - sw, -4)], 14, pants, lw=lw)
+        elif jump > 0.05:
+            limb(c, [(-9, -60), (-14, -20), (-8, -6)], 14, pants, lw=lw); limb(c, [(9, -60), (14, -20), (8, -6)], 14, pants, lw=lw)
+        else:
+            limb(c, [(-9, -60), (-10, -4)], 14, pants, lw=lw); limb(c, [(9, -60), (10, -4)], 14, pants, lw=lw)
+        a = arms_up
+        for sg in (-1, 1):
+            hx = sg * (28 + 10 * a); hy = -70 - 70 * a
+            limb(c, [(sg * 20, -108), (hx, hy)], 12, sh, lw=lw)
+            c.drawCircle(hx, hy, 7, paint(sk)); c.drawCircle(hx, hy, 7, paint(INK, stroke=3))
+        rrect(c, -24, -118, 48, 64, 18, sh, lw=lw)
+        circle(c, 0, -142, 26, sk, lw=lw)
+        hp = skia.Path(); hp.addArc(skia.Rect(-27, -170, 27, -118), 180, 180); hp.close()
+        c.drawPath(hp, paint(hr)); c.drawPath(hp, paint(INK, stroke=3))
+        if face:
+            c.drawCircle(-9 + look, -142, 3.5, paint(INK)); c.drawCircle(9 + look, -142, 3.5, paint(INK))
+            arc(c, look, -132, 8, 5, 20, 140, 3)
+
+
+def crowd(c, y0, y1, n, t=0, jump=0.0, seed=1, s0=0.35, s1=1.0, x0=-60, x1=W + 60, arms=0.0, crouch=0.0, wave=False):
+    """rows of people from far (y0, small) to near (y1, big). jump/arms 0..1"""
+    r = random.Random(seed)
+    items = []
+    for i in range(n):
+        k = r.random() ** 0.7
+        y = y0 + (y1 - y0) * k; s = s0 + (s1 - s0) * k
+        items.append((y, r.uniform(x0, x1), s, r.randint(0, 10 ** 6), r.uniform(0, 6.28)))
+    items.sort()
+    for y, x, s, sd, ph in items:
+        j = jump
+        if wave: j = max(0, math.sin(t * 6 + ph)) * 0.25
+        person(c, x, y + crouch * 10 * s, s, sd, jump=j * (0.85 + 0.3 * ((sd % 7) / 7)), arms_up=arms, face=s > 0.55)
+
+
+def crowd_top(c, cx, cy, R, n, t=0, seed=4, jump=0.0):
+    """dense crowd seen from above: heads + shoulders"""
+    r = random.Random(seed)
+    for i in range(n):
+        a = r.uniform(0, 6.283); d = R * math.sqrt(r.random())
+        x = cx + math.cos(a) * d; y = cy + math.sin(a) * d * 0.62
+        s = 1 + jump * 0.25 * (0.8 + 0.4 * r.random())
+        c.drawCircle(x, y + 6, 16 * s, paint(r.choice(SHIRTS))); c.drawCircle(x, y + 6, 16 * s, paint(INK, stroke=2.5))
+        c.drawCircle(x, y, 10 * s, paint(r.choice(HAIRS))); c.drawCircle(x, y, 10 * s, paint(INK, stroke=2.5))
+
+
+# ------------------------------------------------------------------ vehicles & roads
+def car(c, x, y, s=1.0, color='#ff6b6b', flip=False):
+    with at(c, x, y, s=s):
+        if flip: c.scale(-1, 1)
+        rrect(c, -110, -70, 220, 52, 20, color, lw=5)
+        poly(c, [(-60, -70), (-35, -112), (45, -112), (75, -70)], color, lw=5)
+        poly(c, [(-48, -74), (-30, -104), (4, -104), (4, -74)], '#bfe8ff', lw=4)
+        poly(c, [(14, -74), (14, -104), (40, -104), (62, -74)], '#bfe8ff', lw=4)
+        for wx in (-62, 62):
+            circle(c, wx, -18, 24, '#2a2a35', lw=5, cel=False); circle(c, wx, -18, 10, '#cfd3dc', lw=3, cel=False)
+        c.drawCircle(104, -52, 7, paint('#fff3a0'))
+
+
+def car_top(c, x, y, s=1.0, color='#ff6b6b', rot=0):
+    with at(c, x, y, rot=rot, s=s):
+        rrect(c, -34, -60, 68, 120, 20, color, lw=4)
+        rrect(c, -26, -30, 52, 40, 10, '#bfe8ff', lw=3, cel=False)
+        rrect(c, -26, 18, 52, 22, 8, '#9fd2ef', lw=3, cel=False)
+
+
+# ------------------------------------------------------------------ science bits
+def atom(c, x, y, r, t=0, a=1.0):
+    for k in range(3):
+        with at(c, x, y, rot=k * 60 + t * 20):
+            c.drawOval(skia.Rect(-r, -r * 0.36, r, r * 0.36), paint('#8fdcff', a, stroke=8))
+            ang = t * 4 + k * 2.1
+            ex, ey = math.cos(ang) * r, math.sin(ang) * r * 0.36
+            circle(c, ex, ey, r * 0.07, '#4cc9f0', lw=4, a=a)
+    for i, (dx, dy) in enumerate(((-12, -10), (12, -8), (0, 12), (-14, 12), (14, 10), (0, -18))):
+        circle(c, x + dx * r / 160, y + dy * r / 160, r * 0.11, '#ff6b6b' if i % 2 else '#ffd166', lw=4, a=a)
+
+
+def seismo(c, x, y, w, h, t, blip=0.0, scroll=300):
+    """paper strip with a trace; blip = size of the bump at centre"""
+    rrect(c, x, y, w, h, 24, '#fffdf4', lw=6, cel=False)
+    for i in range(1, 6):
+        line(c, [(x + 10, y + h * i / 6), (x + w - 10, y + h * i / 6)], 2, '#c9d6e8')
+    p = skia.Path(); first = True
+    for i in range(0, int(w - 40), 4):
+        xx = x + 20 + i; u = (i + t * scroll) * 0.05
+        yy = y + h / 2 + math.sin(u * 3.1) * 2 + math.sin(u * 7.3) * 1.5
+        d = (xx - (x + w / 2)); yy += -blip * math.exp(-d * d / 300) * math.sin(d * 0.6)
+        if first: p.moveTo(xx, yy); first = False
+        else: p.lineTo(xx, yy)
+    c.drawPath(p, paint('#e63946', stroke=5))
+
+
+def magnifier(c, x, y, r, rot=-35):
+    with at(c, x, y, rot=rot):
+        limb(c, [(0, r), (0, r * 2.1)], 30, '#8b5a2b', lw=6)
+    c.drawCircle(x, y, r, paint('#ffffff', 0.18)); c.drawCircle(x, y, r, paint(INK, stroke=14)); c.drawCircle(x, y, r, paint('#c0c7d1', stroke=8))
+
+
+def sign(c, x, y, txt, s=1.0, fill='#ffd166', size=60):
+    with at(c, x, y, s=s):
+        rrect(c, -10, 0, 20, 220, 6, '#8b5a2b', lw=5, cel=False)
+        f = font(size); w = f.measureText(txt)
+        rrect(c, -w / 2 - 30, -size * 1.5, w + 60, size * 1.7, 16, fill, lw=6)
+        text(c, txt, 0, -size * 0.65, size, INK, ink=False)
+
+
+def warn(c, x, y, s=1.0):
+    with at(c, x, y, s=s):
+        poly(c, [(0, -90), (85, 60), (-85, 60)], '#ffd166', lw=8)
+        text(c, '!', 0, 12, 110, INK, ink=False)
+
+
+def calendar(c, x, y, s, top_txt, big, fill='#ffffff', head='#ef476f', flip=0.0):
+    with at(c, x, y, s=s):
+        rrect(c, -140, -150, 280, 300, 30, fill, lw=7)
+        p = rrect_path(-140, -150, 280, 90, 30); c.save(); c.clipPath(rrect_path(-140, -150, 280, 300, 30), doAntiAlias=True)
+        c.drawRect(skia.Rect(-140, -150, 140, -70), paint(head)); c.restore()
+        c.drawPath(rrect_path(-140, -150, 280, 300, 30), paint(INK, stroke=7))
+        for rx in (-70, 70): rrect(c, rx - 10, -175, 20, 55, 10, '#cfd3dc', lw=5, cel=False)
+        text(c, top_txt, 0, -110, 50, '#ffffff', ink=False)
+        text(c, big, 0, 40, 140, INK, ink=False)
+
+
+def shelf(c, x, y, w, items, s=1.0):
+    """shop shelf; items = list of (kind, colour) or None for empty"""
+    with at(c, x, y, s=s):
+        rrect(c, -w / 2, -330, w, 360, 16, '#c98d5a', lw=6, cel=False)
+        for k, yy in enumerate((-230, -110, 10)):
+            rrect(c, -w / 2 + 14, yy, w - 28, 18, 6, '#8b5a2b', lw=4, cel=False)
+        r = random.Random(3)
+        for i, it in enumerate(items):
+            if not it: continue
+            row = i // 5; colx = i % 5
+            bx = -w / 2 + 50 + colx * (w - 100) / 4; by = (-230, -110, 10)[row]
+            if it[0] == 'bottle':
+                rrect(c, bx - 18, by - 80, 36, 80, 12, it[1], lw=4)
+                rrect(c, bx - 8, by - 96, 16, 18, 4, '#ffffff', lw=3, cel=False)
+            else:
+                rrect(c, bx - 26, by - 70, 52, 70, 8, it[1], lw=4)
+
+
+# ------------------------------------------------------------------ buildings & city
+def building(c, x, y, w, h, color='#6c7a99', win='#ffe58a', lit=1.0, seed=0, vines=0.0, broken=0.0):
+    r = random.Random(seed)
+    with at(c, x, y):
+        rrect(c, 0, -h, w, h, 8, color, lw=6)
+        cols = max(2, int(w // 60)); rows = max(2, int(h // 80))
+        for i in range(cols):
+            for j in range(rows):
+                wx = 18 + i * (w - 36) / cols; wy = -h + 24 + j * (h - 40) / rows
+                ww = (w - 36) / cols - 14; wh = (h - 40) / rows - 22
+                on = r.random() < lit
+                cc = win if on else shade(color, 0.6)
+                if broken and r.random() < broken: cc = '#2b2f3a'
+                c.drawRect(skia.Rect(wx, wy, wx + ww, wy + wh), paint(cc))
+                c.drawRect(skia.Rect(wx, wy, wx + ww, wy + wh), paint(INK, stroke=3))
+        if vines > 0:
+            vine_cover(c, 0, -h, w, h, vines, seed)
+
+
+def vine_cover(c, x, y, w, h, k, seed=0):
+    r = random.Random(seed + 7)
+    for i in range(int(6 + w / 40)):
+        vx = x + r.uniform(0, w); top = y + h - h * k * r.uniform(0.5, 1.1)
+        p = skia.Path(); p.moveTo(vx, y + h)
+        for s in range(8):
+            yy = y + h - (y + h - top) * (s + 1) / 8
+            p.quadTo(vx + r.uniform(-25, 25), yy + 10, vx + r.uniform(-12, 12), yy)
+        c.drawPath(p, paint('#2e7d32', stroke=8))
+        for s in range(int(10 * k)):
+            ly = lerp(y + h, top, r.random()); lx = vx + r.uniform(-22, 22)
+            c.drawOval(skia.Rect(lx - 14, ly - 9, lx + 14, ly + 9), paint(r.choice(['#43a047', '#66bb6a', '#2e7d32'])))
+
+
+def skyline(c, base, t=0, lit=1.0, vines=0.0, seed=1, palette=('#5d6b8a', '#7484a6', '#4d5a78', '#8a96b5')):
+    r = random.Random(seed)
+    x = -40
+    while x < W + 40:
+        w = r.randint(130, 230); h = r.randint(380, 900)
+        building(c, x, base, w, h, r.choice(palette), lit=lit, seed=r.randint(0, 999), vines=vines)
+        x += w + r.randint(-10, 20)
+
+
+def power_station(c, x, y, s=1.0, t=0, smoke=1.0, on=1.0):
+    with at(c, x, y, s=s):
+        for i, cx in enumerate((-180, 40)):
+            poly(c, [(cx - 70, 0), (cx - 45, -380), (cx + 45, -380), (cx + 70, 0)], '#c9ced8', lw=7,
+                 shadow_pts=[(cx + 10, 0), (cx + 10, -380), (cx + 45, -380), (cx + 70, 0)])
+            line(c, [(cx - 52, -300), (cx + 52, -300)], 10, '#e63946', 0.8)
+            if smoke > 0:
+                for k in range(5):
+                    ph = (t * 0.6 + k / 5 + i * 0.3) % 1
+                    circle(c, cx + ph * 60 + math.sin(ph * 6) * 15, -400 - ph * 320, 40 + ph * 50, '#f2f4f8', lw=5, a=smoke * (1 - ph))
+        rrect(c, 120, -200, 260, 200, 14, '#8a96b5', lw=7)
+        for i in range(3):
+            c.drawRect(skia.Rect(150 + i * 75, -160, 200 + i * 75, -110), paint('#ffe58a' if on > 0.5 else '#3a4256'))
+            c.drawRect(skia.Rect(150 + i * 75, -160, 200 + i * 75, -110), paint(INK, stroke=4))
+        # pylons
+        line(c, [(380, -150), (560, -260)], 5, INK, 0.7)
+
+
+def night_earth(c, x, y, r, rot, lights=1.0, t=0):
+    earth(c, x, y, r, rot, t, clouds=False, night=0.9)
+    rr = random.Random(11)
+    c.save(); c.clipPath(circle_path(x, y, r), doAntiAlias=True)
+    c.drawCircle(x, y, r, paint('#060a24', 0.72))
+    for i in range(260):
+        lon = rr.uniform(-130, 150); lat = rr.uniform(-40, 65)
+        L = math.radians(((lon + rot + 180) % 360) - 180)
+        if math.cos(L) < 0.05: continue
+        thr = rr.random()
+        if thr > lights: continue
+        px = x + r * math.cos(math.radians(lat)) * math.sin(L); py = y - r * math.sin(math.radians(lat))
+        glow(c, px, py, 16, '#ffd36b', 0.8); c.drawCircle(px, py, 3, paint('#fff3c0'))
+    c.restore()
+
+
+# ------------------------------------------------------------------ subway / water
+def tunnel(c, water=0.0, t=0, train=True, light=1.0):
+    vgrad(c, '#1b2233', '#0d111c')
+    cx, cy = W / 2, 980
+    for k in range(7, 0, -1):
+        rr = 120 + k * 95
+        c.drawCircle(cx, cy, rr, paint(shade('#3b4660', 0.55 + k * 0.06)))
+        c.drawCircle(cx, cy, rr, paint(INK, stroke=6, a=0.6))
+    for k in range(6):
+        glow(c, cx + (k - 2.5) * 160, 330 + k * 0, 90, '#ffe9a8', 0.5 * light)
+    # rails
+    for sx in (-1, 1):
+        line(c, [(cx + sx * 40, 1000), (cx + sx * 420, 1920)], 14, '#9aa3b5')
+    if train:
+        rrect(c, cx - 230, 700, 460, 360, 60, '#d8dde8', lw=8)
+        rrect(c, cx - 180, 760, 360, 150, 30, '#24305e', lw=6, cel=False)
+        for sx in (-120, 120): circle(c, cx + sx, 980, 34, '#fff3b0', lw=6, cel=False)
+        rrect(c, cx - 230, 930, 460, 30, 8, '#e63946', lw=5, cel=False)
+    if water > 0:
+        wy = 1920 - water * 1100
+        p = skia.Path(); p.moveTo(0, wy)
+        for i in range(0, W + 40, 40): p.lineTo(i, wy + math.sin(i * 0.02 + t * 4) * 12)
+        p.lineTo(W, 1920); p.lineTo(0, 1920); p.close()
+        c.drawPath(p, paint('#3a86ff', 0.78)); c.drawPath(p, paint(INK, stroke=5, a=0.8))
+        for i in range(8):
+            bx = (i * 157 + t * 90) % W
+            c.drawCircle(bx, wy + 30 + (i % 3) * 40, 8, paint('#ffffff', 0.6))
+
+
+def water_fill(c, level_y, t, color='#3a86ff', a=0.8):
+    p = skia.Path(); p.moveTo(-50, level_y)
+    for i in range(-50, W + 90, 40): p.lineTo(i, level_y + math.sin(i * 0.02 + t * 4) * 12)
+    p.lineTo(W + 50, H + 50); p.lineTo(-50, H + 50); p.close()
+    c.drawPath(p, paint(color, a)); c.drawPath(p, paint(INK, stroke=5, a=0.7))
+
+
+def pump(c, x, y, s=1.0, on=False, t=0):
+    with at(c, x, y, s=s):
+        rrect(c, -140, -260, 280, 260, 30, '#ef476f', lw=7)
+        circle(c, 0, -150, 70, '#ffd166', lw=6)
+        with at(c, 0, -150, rot=t * 400 if on else 0):
+            for k in range(4):
+                with at(c, 0, 0, rot=k * 90):
+                    poly(c, [(0, 0), (12, -55), (-12, -55)], '#8d99ae', lw=4)
+        label_pill(c, 'ON' if on else 'OFF', 0, -310, 46, '#06d6a0' if on else '#ff5964', '#ffffff')
+
+
+# ------------------------------------------------------------------ nature
+def crack_and_plants(c, k, t, y=1100):
+    """road with a crack; k 0..1 plants grow"""
+    c.drawRect(skia.Rect(0, y - 500, W, H), paint('#5c6370'))
+    for i in range(0, W, 220): line(c, [(i + 40, y), (i + 160, y)], 16, '#ffd166', 0.9)
+    p = skia.Path(); p.moveTo(140, y - 420)
+    for i, (dx, dy) in enumerate(((260, y - 300), (380, y - 330), (520, y - 120), (640, y - 160), (760, y + 80), (940, y + 140))):
+        p.lineTo(dx, dy)
+    c.drawPath(p, paint('#2b2f36', stroke=18 + 10 * k))
+    r = random.Random(3)
+    for i in range(14):
+        px = r.uniform(180, 920); py = lerp(y - 380, y + 120, (px - 180) / 740) + r.uniform(-30, 30)
+        g = ease_out(k * 1.3 - i * 0.04)
+        if g <= 0: continue
+        hgt = (60 + r.uniform(40, 160)) * g
+        line(c, [(px, py), (px + r.uniform(-20, 20), py - hgt)], 8, '#2e7d32')
+        for j in range(3):
+            ly = py - hgt * (0.35 + j * 0.3); sx = -1 if j % 2 else 1
+            with at(c, px + sx * 18, ly, rot=sx * 30):
+                c.drawOval(skia.Rect(-24 * g, -12 * g, 24 * g, 12 * g), paint('#5cbf4a')); c.drawOval(skia.Rect(-24 * g, -12 * g, 24 * g, 12 * g), paint(INK, stroke=3))
+        if i % 3 == 0 and g > 0.8: circle(c, px, py - hgt - 10, 16, '#ffd166', lw=4)
+
+
+def wood_house(c, x, y, s=1.0, collapse=0.0, seed=0):
+    with at(c, x, y, s=s):
+        k = ease(collapse)
+        with at(c, 0, 0, rot=-14 * k, sy=1 - 0.45 * k):
+            rrect(c, -220, -300, 440, 300, 6, '#b5793e', lw=7)
+            for yy in range(-280, 0, 40): line(c, [(-216, yy), (216, yy)], 3, '#8b5a2b', 0.8)
+            rrect(c, -60, -170, 120, 170, 6, '#7a4a22', lw=6, cel=False)
+            for wx in (-170, 90): rrect(c, wx, -240, 80, 70, 6, '#bfe8ff' if k < 0.3 else '#2b2f3a', lw=5, cel=False)
+            with at(c, 0, -300, rot=22 * k):
+                poly(c, [(-260, 0), (0, -190), (260, 0)], '#9c3d2e', lw=7)
+        if k > 0.6:
+            r = random.Random(seed)
+            for i in range(9):
+                bx = r.uniform(-260, 260); rrect(c, bx - 60, -24 - r.uniform(0, 30), 120, 20, 6, '#8b5a2b', lw=4, cel=False)
+            vine_cover(c, -240, -180, 480, 180, (k - 0.6) * 2.5, seed)
+
+
+def animal(c, x, y, s=1.0, kind='deer', t=0.0, speed=1.0, flip=False):
+    """side-view cartoon quadruped. kind: deer wolf horse cheetah. speed: 0 stand, 1 walk, 3 run"""
+    spec = dict(
+        deer=dict(body='#b9783f', belly='#f1d6b0', L=200, Hb=80, leg=150, neck=(70, -110), head=46, tail=20),
+        wolf=dict(body='#8d8f99', belly='#d7d8de', L=190, Hb=74, leg=110, neck=(90, -60), head=44, tail=70),
+        horse=dict(body='#7a4a22', belly='#9b6436', L=250, Hb=100, leg=170, neck=(100, -130), head=52, tail=80),
+        cheetah=dict(body='#e8a948', belly='#fbe7c2', L=230, Hb=62, leg=140, neck=(95, -50), head=40, tail=150),
+    )[kind]
+    L, Hb, leg = spec['L'], spec['Hb'], spec['leg']
+    ph = t * (2.2 + speed * 3.2)
+    run = speed >= 2
+    bob = (abs(math.sin(ph)) * 18 if run else abs(math.sin(ph)) * 5) if speed else 0
+    with at(c, x, y, s=s):
+        if flip: c.scale(-1, 1)
+        ground_shadow(c, 0, 4, L * 0.75, 16, a=0.22)
+        by = -leg - Hb * 0.4 - bob
+        stretch = math.sin(ph) * (0.12 if run else 0)
+        legs = [(-L * 0.38, 0.0), (L * 0.35, math.pi)] if not run else [(-L * 0.38, 0.0), (L * 0.35, 0.6)]
+        def leg_draw(lx, off, far):
+            a = math.sin(ph + off) * (0.75 if run else 0.35) * (1 if speed else 0)
+            col_ = shade(spec['body'], 0.78) if far else spec['body']
+            kx = lx + math.sin(a) * leg * 0.5; ky = by + Hb * 0.3 + math.cos(a) * leg * 0.5
+            fx = kx + math.sin(a * 0.4) * leg * 0.5; fy = min(0, ky + leg * 0.5)
+            limb(c, [(lx, by + Hb * 0.2), (kx, ky), (fx, fy - 6)], 24 if kind != 'horse' else 30, col_, lw=5)
+            if kind in ('deer', 'horse'): c.drawCircle(fx, fy - 6, 13, paint('#3a2a1a'))
+        for lx, off in legs: leg_draw(lx, off + math.pi / 2, True)
+        # tail
+        tl = spec['tail']; tw = math.sin(ph * 0.5) * 0.3
+        if kind == 'cheetah':
+            p = skia.Path(); p.moveTo(-L * 0.5, by - 6); p.quadTo(-L * 0.5 - tl * 0.6, by + 10 + tw * 40, -L * 0.5 - tl, by - 40 + tw * 60)
+            c.drawPath(p, paint(INK, stroke=24)); c.drawPath(p, paint(spec['body'], stroke=14))
+            for k_ in range(3):
+                q = 0.65 + k_ * 0.12; c.drawCircle(-L * 0.5 - tl * q, by - 30 * q + tw * 50 * q, 9, paint('#2a1a0a'))
+        else:
+            limb(c, [(-L * 0.5, by - 10), (-L * 0.5 - tl * 0.6, by + 10 + tw * 30)], 22 if kind != 'deer' else 26, spec['body'] if kind != 'deer' else '#ffffff', lw=5)
+        # body
+        bp = oval_path(0, by, L * 0.55 * (1 + stretch), Hb * 0.6)
+        sh = skia.Path(); sh.addRect(skia.Rect(-L, by + Hb * 0.12, L, by + Hb))
+        blob(c, bp, spec['body'], True, 6, 1.0, (sh, spec['belly']))
+        if kind == 'cheetah':
+            rr = random.Random(2)
+            c.save(); c.clipPath(bp, doAntiAlias=True)
+            for i in range(46):
+                sx = rr.uniform(-L * 0.55, L * 0.55); sy = by + rr.uniform(-Hb * 0.6, Hb * 0.35)
+                c.drawCircle(sx * (1 + stretch), sy, rr.uniform(5, 9), paint('#2a1a0a'))
+            c.restore()
+        for lx, off in legs: leg_draw(lx, off, False)
+        # neck + head
+        nx, ny = spec['neck']
+        hx, hy = L * 0.45 + nx * 0.6, by + ny
+        limb(c, [(L * 0.38, by - 8), (hx, hy)], 44 if kind != 'cheetah' else 34, spec['body'], lw=5)
+        hr = spec['head']
+        if kind in ('horse', 'deer'):
+            with at(c, hx + 20, hy, rot=30):
+                rrect(c, -hr * 0.7, -hr * 0.6, hr * 2.1, hr * 1.1, hr * 0.55, spec['body'], lw=6)
+                c.drawCircle(hr * 1.2, hr * 0.1, 6, paint(INK))
+        else:
+            circle(c, hx + 18, hy, hr, spec['body'], lw=6)
+            poly(c, [(hx + 40, hy - 8), (hx + 40 + hr * 1.1, hy + 6), (hx + 40, hy + 22)], spec['body'] if kind == 'wolf' else spec['belly'], lw=5)
+            c.drawCircle(hx + 40 + hr * 1.05, hy + 6, 7, paint(INK))
+        # eye + ears
+        c.drawCircle(hx + 26, hy - 10, 8, paint('#ffffff')); c.drawCircle(hx + 28, hy - 10, 5, paint(INK))
+        if kind == 'cheetah':
+            line(c, [(hx + 26, hy - 2), (hx + 34, hy + 22)], 4, '#2a1a0a')
+        for ex in (-8, 10):
+            poly(c, [(hx + ex, hy - hr * 0.7), (hx + ex + 10, hy - hr * 1.5 if kind in ('wolf', 'deer') else hy - hr * 1.15), (hx + ex + 22, hy - hr * 0.6)], spec['body'], lw=4)
+        if kind == 'deer':
+            for ax in (0, 18):
+                line(c, [(hx + ax, hy - hr * 0.9), (hx + ax - 10, hy - hr * 2.0), (hx + ax - 34, hy - hr * 2.5)], 8, '#6d4c2e')
+                line(c, [(hx + ax - 10, hy - hr * 1.6), (hx + ax + 12, hy - hr * 2.2)], 7, '#6d4c2e')
+        if kind == 'horse':
+            for i in range(5): line(c, [(L * 0.38 + i * 16, by - 30 - i * 22), (L * 0.38 + i * 16 - 30, by - 10 - i * 22)], 10, '#2a1a0a')
+
+
+def ferris_wheel(c, x, y, r, t=0, rust=True):
+    colr = '#c8792f' if rust else '#ffd166'
+    for k in range(12):
+        a = k * math.pi / 6
+        line(c, [(x, y), (x + math.cos(a) * r, y + math.sin(a) * r)], 6, colr)
+    c.drawCircle(x, y, r, paint(INK, stroke=16)); c.drawCircle(x, y, r, paint(colr, stroke=9))
+    for k in range(12):
+        a = k * math.pi / 6
+        px, py = x + math.cos(a) * r, y + math.sin(a) * r
+        rrect(c, px - 26, py, 52, 44, 8, '#e6b422' if rust else SHIRTS[k % 8], lw=4, cel=False)
+    line(c, [(x, y), (x - r * 0.55, y + r * 1.35)], 14, colr); line(c, [(x, y), (x + r * 0.55, y + r * 1.35)], 14, colr)
+    circle(c, x, y, 20, '#8d99ae', lw=5, cel=False)
+
+
+def pyramids(c, base, sun_k=0.0):
+    for px, w, h, cc in ((300, 520, 360, '#e9b872'), (760, 680, 470, '#f2c37e'), (980, 360, 250, '#d9a35f')):
+        poly(c, [(px - w / 2, base), (px, base - h), (px + w / 2, base)], cc, lw=7,
+             shadow_pts=[(px, base - h), (px + w / 2, base), (px + 10, base)])
+        for i in range(1, 7):
+            yy = base - h * i / 7; hw = w / 2 * (1 - i / 7)
+            line(c, [(px - hw, yy), (px + hw, yy)], 3, INK, 0.25)
+
+
+def dunes(c, y, color='#f4cf86'):
+    p = path_poly([(-200 + i * 160, y + 30 * math.sin(i * 1.7)) for i in range(12)], closed=False, smooth=1.0)
+    p.lineTo(W + 400, H + 50); p.lineTo(-200, H + 50); p.close()
+    c.drawPath(p, paint(color)); c.drawPath(path_poly([(-200 + i * 160, y + 30 * math.sin(i * 1.7)) for i in range(12)], closed=False, smooth=1.0), paint(INK, stroke=5))
+
+
+def bottle(c, x, y, s=1.0, rot=0, color='#8fdcff'):
+    with at(c, x, y, rot=rot, s=s):
+        p = path_poly([(-60, 0), (-60, -240), (-40, -300), (-22, -330), (-22, -370), (22, -370), (22, -330), (40, -300), (60, -240), (60, 0)], True, smooth=0.6)
+        blob(c, p, color, True, 7, 0.85, None, (rrect_path(-44, -230, 22, 200, 11), '#ffffff', 0.6))
+        rrect(c, -30, -400, 60, 40, 8, '#2196f3', lw=6, cel=False)
+        rrect(c, -62, -180, 124, 80, 6, '#ff6b6b', lw=5, cel=False)
+
+
+# ------------------------------------------------------------------ money
+def banknote(c, x, y, s=1.0, rot=0, a=1.0, value='20'):
+    with at(c, x, y, rot=rot, s=s):
+        rrect(c, -170, -85, 340, 170, 18, '#8fd694', lw=6, a=a)
+        c.drawRRect(skia.RRect.MakeRectXY(skia.Rect(-150, -66, 150, 66), 12, 12), paint('#3f8f4a', a, stroke=4))
+        circle(c, 0, 0, 46, '#c6efc8', lw=4, a=a, cel=False)
+        text(c, value, -110, -36, 40, '#2e6b36', ink=False, a=a); text(c, value, 110, 40, 40, '#2e6b36', ink=False, a=a)
+        text(c, '£', 0, 2, 54, '#2e6b36', ink=False, a=a)
+
+
+def coin(c, x, y, r, spin=0.0, face='£', fill='#ffd166', a=1.0):
+    k = abs(math.cos(spin))
+    with at(c, x, y, s=1, sy=1):
+        c.scale(max(0.08, k), 1)
+        circle(c, 0, 0, r, fill, lw=7, a=a)
+        c.drawCircle(0, 0, r * 0.78, paint(shade(fill, 0.8), a, stroke=6))
+        if k > 0.3: text(c, face, 0, 0, r * 1.0, shade(fill, 0.6), ink=False, a=a)
+
+
+def card_terminal(c, x, y, s=1.0, status='DECLINED', t=0):
+    with at(c, x, y, s=s):
+        rrect(c, -160, -330, 320, 520, 40, '#2b2d42', lw=7)
+        rrect(c, -125, -290, 250, 150, 16, '#ff5964' if status else '#06d6a0', lw=5, cel=False)
+        text(c, status or 'OK', 0, -215, 48, '#ffffff', ink=False)
+        for i in range(3):
+            for j in range(4):
+                rrect(c, -110 + i * 80, -110 + j * 62, 60, 46, 10, '#8d99ae', lw=4, cel=False)
+        # card
+        with at(c, 70, -360 + math.sin(t * 3) * 6, rot=-12):
+            rrect(c, -130, -80, 260, 160, 18, '#4361ee', lw=6)
+            rrect(c, -100, -40, 50, 38, 6, '#ffd166', lw=4, cel=False)
+
+
+def shop(c, x, y, s=1.0, closed=1.0, name='SHOP', awning='#ef476f'):
+    with at(c, x, y, s=s):
+        rrect(c, -360, -560, 720, 560, 10, '#f4e1c1', lw=7)
+        for i in range(8):
+            poly(c, [(-360 + i * 90, -560), (-270 + i * 90, -560), (-270 + i * 90, -470), (-360 + i * 90, -470)], awning if i % 2 == 0 else '#ffffff', lw=4)
+        rrect(c, -220, -640, 440, 80, 16, '#2b2d42', lw=6)
+        text(c, name, 0, -600, 56, '#ffd166', ink=False)
+        rrect(c, -320, -440, 640, 440, 8, '#bfe8ff', lw=6, cel=False)
+        sh = 440 * ease(closed)
+        c.drawRect(skia.Rect(-320, -440, 320, -440 + sh), paint('#9aa3b5'))
+        for yy in range(int(-440), int(-440 + sh), 26): line(c, [(-320, yy), (320, yy)], 4, '#6c7489')
+        c.drawRect(skia.Rect(-320, -440, 320, 0), paint(INK, stroke=6))
+        if closed > 0.8:
+            with at(c, 0, -230, rot=-6):
+                rrect(c, -170, -60, 340, 120, 14, '#ff5964', lw=6)
+                text(c, 'CLOSED', 0, 0, 70, '#ffffff', ink=False)
+
+
+def phone(c, x, y, s=1.0, rot=0):
+    with at(c, x, y, rot=rot, s=s):
+        rrect(c, -80, -150, 160, 300, 28, '#2b2d42', lw=7)
+        rrect(c, -64, -124, 128, 240, 14, '#4cc9f0', lw=4, cel=False)
+        for i in range(3):
+            for j in range(3): rrect(c, -48 + i * 36, -100 + j * 40, 26, 26, 7, SHIRTS[(i + j * 3) % 9], lw=0, cel=False)
+
+
+def food_bag(c, x, y, s=1.0):
+    with at(c, x, y, s=s):
+        poly(c, [(-130, 0), (-150, -260), (150, -260), (130, 0)], '#d9a066', lw=7, shadow_pts=[(40, 0), (40, -260), (150, -260), (130, 0)])
+        circle(c, -60, -290, 60, '#ffd166', lw=6)  # bread
+        rrect(c, 10, -350, 70, 110, 14, '#ef476f', lw=6)  # carton
+        circle(c, 90, -280, 50, '#ff6b6b', lw=6)   # apple
+        line(c, [(90, -330), (100, -360)], 8, '#6d4c2e')
+
+
+def baker(c, x, y, s=1.0, t=0, shake=True):
+    with at(c, x, y, s=s):
+        rot = math.sin(t * 12) * 12 if shake else 0
+        person(c, 0, 0, 2.2, seed=4, face=False)
+        with at(c, 0, -142 * 2.2, rot=rot):
+            circle(c, 0, 0, 58, '#f3c9a6', lw=6)
+            c.drawCircle(-20, -4, 7, paint(INK)); c.drawCircle(20, -4, 7, paint(INK))
+            line(c, [(-18, 26), (18, 26)], 6)
+            line(c, [(-34, -26), (-10, -18)], 6); line(c, [(34, -26), (10, -18)], 6)
+            for dx in (-40, 0, 40): circle(c, dx, -84, 34, '#ffffff', lw=6, cel=False)
+            rrect(c, -56, -70, 112, 40, 10, '#ffffff', lw=6, cel=False)
+        rrect(c, -46, -250, 92, 120, 20, '#ffffff', lw=5, cel=False)
+
+
+def bubble(c, x, y, r, s=1.0, a=1.0):
+    with at(c, x, y, s=s):
+        circle(c, 0, 0, r, '#ffffff', lw=6, a=a, cel=False)
+        circle(c, -r * 0.6, r * 1.05, r * 0.16, '#ffffff', lw=5, a=a, cel=False)
+        circle(c, -r * 0.85, r * 1.35, r * 0.09, '#ffffff', lw=4, a=a, cel=False)
+
+
+def bars(c, x0, x1, y0, y1, n=7):
+    for i in range(n):
+        x = lerp(x0, x1, i / (n - 1))
+        limb(c, [(x, y0), (x, y1)], 26, '#8d99ae', lw=6)
+    limb(c, [(x0 - 20, y0 + 60), (x1 + 20, y0 + 60)], 30, '#6c7489', lw=6)
+    limb(c, [(x0 - 20, y1 - 60), (x1 + 20, y1 - 60)], 30, '#6c7489', lw=6)
+
+
+def stamps(c, x, y, s=1.0, rot=0):
+    with at(c, x, y, rot=rot, s=s):
+        for k, (dx, dy, cc) in enumerate(((-40, 20, '#ef476f'), (0, 0, '#4361ee'), (40, -20, '#06d6a0'))):
+            with at(c, dx, dy, rot=(k - 1) * 8):
+                p = skia.Path(); p.addRect(skia.Rect(-80, -100, 80, 100))
+                c.drawPath(p, paint('#ffffff'))
+                for i in range(9):
+                    for (ex, ey) in ((-80 + i * 20, -100), (-80 + i * 20, 100), (-80, -100 + i * 25), (80, -100 + i * 25)):
+                        c.drawCircle(ex, ey, 6, paint('#ffe8c2'))
+                c.drawRect(skia.Rect(-62, -80, 62, 80), paint(cc)); c.drawRect(skia.Rect(-80, -100, 80, 100), paint(INK, stroke=5))
+                c.drawCircle(0, -10, 28, paint('#ffffff', 0.7))
+
+
+def noodles(c, x, y, s=1.0):
+    with at(c, x, y, s=s):
+        poly(c, [(-110, -230), (110, -230), (80, 0), (-80, 0)], '#ffffff', lw=7, shadow_pts=[(30, -230), (110, -230), (80, 0), (30, 0)])
+        c.drawRect(skia.Rect(-100, -170, 100, -110), paint('#ef476f'))
+        text(c, 'NOODLES', 0, -140, 36, '#ffffff', ink=False)
+        rrect(c, -125, -260, 250, 40, 12, '#ffd166', lw=6, cel=False)
+
+
+def fish_tin(c, x, y, s=1.0):
+    with at(c, x, y, s=s):
+        rrect(c, -170, -110, 340, 120, 50, '#c0c7d1', lw=7)
+        rrect(c, -150, -95, 300, 90, 40, '#118ab2', lw=4, cel=False)
+        with at(c, 0, -50):
+            poly(c, [(-80, 0), (-20, -34), (60, -10), (90, -34), (90, 34), (60, 10), (-20, 34)], '#ffd166', lw=4, smooth=0.5)
+            c.drawCircle(-48, -6, 6, paint(INK))
+        circle(c, 150, -110, 28, '#c0c7d1', lw=5, cel=False)
+
+
+def handshake(c, x, y, s=1.0, t=0):
+    with at(c, x, y + math.sin(t * 8) * 8, s=s):
+        limb(c, [(-520, 120), (-60, 0)], 120, '#3ec8f0', lw=7)
+        limb(c, [(520, 120), (60, 0)], 120, '#ffd166', lw=7)
+        oval(c, -30, -6, 110, 70, '#f0c09a', lw=7)
+        oval(c, 40, 6, 110, 70, '#c98b62', lw=7)
+        for i in range(4): line(c, [(-10 + i * 26, -50), (-10 + i * 26, 40)], 4, INK, 0.5)
+
+
+# ------------------------------------------------------------------ gym & body
+def gym(c, floor=1300, accent='#ef476f'):
+    vgrad(c, '#3d4a6b', '#26304a', rect=(0, 0, W, floor))
+    for i in range(6):
+        c.drawRect(skia.Rect(i * 190, 0, i * 190 + 8, floor), paint('#ffffff', 0.05))
+    c.drawRect(skia.Rect(0, 360, W, 420), paint(accent, 0.85)); line(c, [(0, 360), (W, 360)], 5); line(c, [(0, 420), (W, 420)], 5)
+    text(c, 'GYM', 140, 390, 46, '#ffffff', ink=False)
+    c.drawRect(skia.Rect(0, floor, W, H), paint('#4a3b35'))
+    for i in range(0, W, 120): line(c, [(i, floor), (i - 60, H)], 4, '#3a2d28')
+    line(c, [(0, floor), (W, floor)], 6)
+    # rack of dumbbells
+    rrect(c, 640, floor - 300, 380, 24, 8, '#8d99ae', lw=5, cel=False)
+    rrect(c, 640, floor - 160, 380, 24, 8, '#8d99ae', lw=5, cel=False)
+    for row, yy in enumerate((floor - 330, floor - 190)):
+        for i in range(4): dumbbell(c, 690 + i * 92, yy, 0.42, rot=90)
+    for lx in (660, 1000): rrect(c, lx - 10, floor - 310, 20, 310, 6, '#6c7489', lw=5, cel=False)
+
+
+def dumbbell(c, x, y, s=1.0, rot=0, color='#2b2d42'):
+    with at(c, x, y, rot=rot, s=s):
+        rrect(c, -130, -10, 260, 20, 8, '#c0c7d1', lw=5, cel=False)
+        for sx in (-1, 1):
+            rrect(c, sx * 120 - 22, -60, 44, 120, 12, color, lw=6)
+            rrect(c, sx * 160 - 16, -45, 32, 90, 10, color, lw=6)
+
+
+def battery(c, x, y, s, level, color=None):
+    color = color or ('#06d6a0' if level > 0.6 else '#ffd166' if level > 0.25 else '#ff5964')
+    with at(c, x, y, s=s):
+        rrect(c, -100, -200, 200, 400, 36, '#2b2d42', lw=8, cel=False)
+        rrect(c, -40, -236, 80, 40, 10, '#2b2d42', lw=6, cel=False)
+        hh = 360 * clamp(level)
+        rrect(c, -80, 180 - hh, 160, hh, 22, color, lw=0, cel=False) if hh > 4 else None
+        text(c, f'{int(level * 100)}%', 0, 0, 70, '#ffffff', lw=8)
+
+
+def stairs(c, x0, y0, n=8, step=(110, 90), color='#c9b79c', face=False, t=0):
+    for i in range(n):
+        x = x0 + i * step[0]; y = y0 - i * step[1]
+        rrect(c, x, y - step[1], W + 200 - x, step[1], 6, color if i % 2 else shade(color, 0.9), lw=5, cel=False)
+    if face:
+        fx, fy = x0 + n * step[0] * 0.55, y0 - n * step[1] * 0.55
+        for sx in (-40, 40):
+            c.drawCircle(fx + sx, fy, 22, paint('#ffffff')); c.drawCircle(fx + sx + 4, fy + 4, 11, paint(INK)); c.drawCircle(fx + sx, fy, 22, paint(INK, stroke=5))
+            line(c, [(fx + sx - 30 * (1 if sx < 0 else -1) - 0, fy - 44), (fx + sx + 20 * (1 if sx < 0 else -1), fy - 30)], 9)
+        arc(c, fx, fy + 70, 50, 26, 200, 140, 8)
+
+
+def treadmill(c, x, y, s=1.0, t=0):
+    with at(c, x, y, s=s):
+        rrect(c, -330, -50, 660, 60, 26, '#2b2d42', lw=6, cel=False)
+        for i in range(10):
+            xx = -300 + ((i * 64 - t * 600) % 600); line(c, [(xx, -46), (xx, -6)], 4, '#555a70')
+        limb(c, [(280, -40), (330, -440)], 26, '#8d99ae', lw=5)
+        rrect(c, 230, -500, 200, 90, 20, '#4cc9f0', lw=6)
+        text(c, 'EASY', 330, -455, 40, INK, ink=False)
+
+
+def brain(c, x, y, s=1.0, t=0):
+    with at(c, x, y, s=s):
+        p = skia.Path()
+        for dx, dy, r in ((-90, -20, 90), (-20, -70, 95), (70, -40, 90), (90, 40, 75), (0, 40, 90), (-90, 50, 70)):
+            p = skia.Op(p, circle_path(dx, dy, r), skia.PathOp.kUnion_PathOp) if not p.isEmpty() else circle_path(dx, dy, r)
+        blob(c, p, '#ff9fb5', True, 7, 1.0, (skia.Op(circle_path(40, 60, 200), circle_path(-30, -20, 150), skia.PathOp.kDifference_PathOp), '#f07a98'))
+        for k in range(5):
+            q = skia.Path(); q.moveTo(-120 + k * 50, -90 + (k % 2) * 30); q.quadTo(-90 + k * 50, -20, -110 + k * 50, 60)
+            c.drawPath(q, paint('#d65a7d', stroke=6))
+        glow(c, 0, 0, 240, '#fff3a0', 0.25 + 0.2 * math.sin(t * 8))
+
+
+def bolt_icon(c, x, y, s=1.0, a=1.0):
+    with at(c, x, y, s=s):
+        poly(c, [(20, -110), (-60, 10), (0, 10), (-30, 110), (60, -20), (0, -20)], '#ffd400', lw=7, a=a)
+
+
+def muscle_arm(c, x, y, s=1.0, pump=0.0):
+    with at(c, x, y, s=s):
+        limb(c, [(-200, 120), (0, 120), (40, -80)], 110, '#f0c09a', lw=8)
+        oval(c, -60, 70 - 20 * pump, 120 + 20 * pump, 80 + 25 * pump, '#f0c09a', lw=8)
+        circle(c, 50, -120, 70, '#f0c09a', lw=8)
+
+
+def week_grid(c, x, y, s, ticks, rest_days=()):
+    with at(c, x, y, s=s):
+        rrect(c, -420, -150, 840, 300, 30, '#ffffff', lw=7)
+        for i, d in enumerate('MTWTFSS'):
+            cx = -360 + i * 120
+            text(c, d, cx, -100, 44, INK, ink=False)
+            rrect(c, cx - 48, -60, 96, 160, 16, '#e9eef7', lw=4, cel=False)
+            if i < ticks:
+                if i in rest_days: text(c, 'Z', cx, 20, 70, '#4361ee', ink=False)
+                else:
+                    line(c, [(cx - 30, -10), (cx + 30, 50)], 14, '#ff5964'); line(c, [(cx + 30, -10), (cx - 30, 50)], 14, '#ff5964')
+
+
+def graph(c, x, y, w, h, up=True, k=1.0, t=0):
+    rrect(c, x, y, w, h, 24, '#ffffff', lw=7, cel=False)
+    line(c, [(x + 50, y + h - 50), (x + w - 40, y + h - 50)], 6); line(c, [(x + 50, y + h - 50), (x + 50, y + 40)], 6)
+    pts = []
+    for i in range(9):
+        u = i / 8
+        if u > k: break
+        v = 0.15 + 0.7 * (u ** 1.3) if up else 0.55 + 0.15 * math.sin(u * 3) - 0.5 * u ** 2
+        pts.append((x + 60 + u * (w - 120), y + h - 60 - v * (h - 120)))
+    if len(pts) > 1:
+        line(c, pts, 14, '#06d6a0' if up else '#ff5964')
+        ex, ey = pts[-1]; px, py = pts[-2]; a = math.atan2(ey - py, ex - px)
+        with at(c, ex, ey, rot=math.degrees(a)):
+            poly(c, [(26, 0), (-18, -24), (-18, 24)], '#06d6a0' if up else '#ff5964', lw=5)
+
+
+def storm(c, x, y, s=1.0, t=0):
+    cloud(c, x, y, s, '#6c7489')
+    if int(t * 4) % 3 == 0: bolt_icon(c, x + 10 * s, y + 140 * s, 0.6 * s)
+    for i in range(6):
+        dy = (t * 600 + i * 70) % 200
+        line(c, [(x - 90 * s + i * 36 * s, y + 70 * s + dy), (x - 96 * s + i * 36 * s, y + 96 * s + dy)], 5, '#8fdcff')
+
+
+def bed(c, x, y, s=1.0):
+    with at(c, x, y, s=s):
+        rrect(c, -380, -140, 760, 140, 26, '#8b5a2b', lw=7)
+        rrect(c, -380, -330, 60, 330, 20, '#8b5a2b', lw=7)
+        rrect(c, -330, -200, 680, 80, 30, '#ffffff', lw=6, cel=False)
+        rrect(c, -330, -250, 180, 80, 36, '#ffffff', lw=6)
+
+
+# ------------------------------------------------------------------ athletics
+def sprinter(c, x, y, s=1.0, t=0.0, speed=1.0, crouch=False, flip=False):
+    """side-view cartoon sprinter (yellow vest, green shorts) running to +x"""
+    SK, VEST, SH = '#7a4a2e', '#ffd400', '#0f9d58'
+    ph = t * 9.5 * max(0.3, speed)
+    with at(c, x, y, s=s):
+        if flip: c.scale(-1, 1)
+        ground_shadow(c, 0, 4, 110, 16, a=0.22)
+        bob = -abs(math.cos(ph)) * 18 * (speed > 0.2)
+        lean = 16 if speed > 0.2 else 0
+        if crouch: lean = 55; bob = 60
+        with at(c, 0, bob):
+            hip = (0, -250 if not crouch else -170)
+            def leg(phase, far):
+                a = math.sin(phase) * (0.9 if speed > 0.2 else 0.05)
+                if crouch: a = 0.9 if far else -0.4
+                knee = (hip[0] + math.sin(a) * 120, hip[1] + math.cos(a) * 120)
+                bend = 0.3 + max(0, -math.cos(phase)) * 1.4 * (speed > 0.2) + (1.4 if crouch else 0)
+                foot = (knee[0] + math.sin(a - bend) * 125, knee[1] + math.cos(a - bend) * 125)
+                cc = shade(SK, 0.8) if far else SK
+                limb(c, [hip, knee, foot], 34, cc, lw=5)
+                rrect(c, foot[0] - 22, foot[1] - 10, 62, 24, 10, '#1b1d3a' if far else '#222', lw=4, cel=False)
+                line(c, [(foot[0] - 18, foot[1] + 10), (foot[0] + 36, foot[1] + 10)], 4, '#ffd400')
+            def arm(phase, far, sh):
+                a = -math.sin(phase) * (1.1 if speed > 0.2 else 0.1)
+                if crouch: a = 0.2
+                el = (sh[0] + math.sin(a) * 92, sh[1] + math.cos(a) * 92)
+                hd = (el[0] + math.sin(a + 1.4) * 84, el[1] + math.cos(a + 1.4) * 84)
+                if crouch: hd = (el[0] + 10, el[1] + 84)
+                limb(c, [sh, el, hd], 28, shade(SK, 0.8) if far else SK, lw=5)
+                circle(c, hd[0], hd[1], 15, shade(SK, 0.8) if far else SK, lw=4, cel=False)
+            with at(c, hip[0], hip[1], rot=lean):
+                leg_hip = (0, 0)
+                # far limbs
+                c.save(); c.translate(-hip[0], -hip[1])
+                leg(ph + math.pi, True)
+                c.restore()
+                sh = (0, -190)
+                arm(ph, True, sh)
+                rrect(c, -50, -40, 100, 70, 22, SH, lw=5)                 # shorts
+                rrect(c, -56, -205, 112, 175, 40, VEST, lw=6)             # vest
+                line(c, [(-56, -60), (56, -60)], 10, SH)
+                c.save(); c.translate(-hip[0], -hip[1]); leg(ph, False); c.restore()
+                limb(c, [(0, -205), (8, -232)], 34, SK, lw=5)
+                with at(c, 12, -282):
+                    circle(c, 0, 0, 58, SK, lw=6)
+                    hp = skia.Path(); hp.addArc(skia.Rect(-60, -60, 60, 60), 190, 160); hp.close()
+                    c.drawPath(hp, paint('#1a1a1a')); c.drawPath(hp, paint(INK, stroke=4))
+                    c.drawCircle(30, -6, 8, paint('#ffffff')); c.drawCircle(33, -6, 5, paint(INK))
+                    line(c, [(18, -24), (44, -22)], 6)
+                    arc(c, 32, 24, 16, 8, 0 if speed > 0.2 else 20, 160 if speed > 0.2 else 140, 5)
+                arm(ph + math.pi, False, sh)
+
+
+def track_side(c, ground_y, t_scroll=0.0, lanes=2, px_per_m=40, start_x=None, finish_x=None, horizon=None):
+    """side-view running track band with lane lines; t_scroll = world metres at screen centre"""
+    horizon = horizon or ground_y - 330
+    vgrad(c, '#4aa3ff', '#cfeaff', rect=(0, 0, W, horizon - 280))
+    cloud(c, (300 - t_scroll * 4) % (W + 400) - 200, 260, 0.8); cloud(c, (900 - t_scroll * 3) % (W + 400) - 200, 420, 0.6)
+    c.drawRect(skia.Rect(0, horizon - 330, W, horizon - 280), paint('#2b2d42'))
+    # stands
+    c.drawRect(skia.Rect(0, horizon - 280, W, horizon), paint('#3d4a6b'))
+    r = random.Random(1)
+    off = (t_scroll * px_per_m * 0.3) % 60
+    for row in range(5):
+        for i in range(-1, 20):
+            x = i * 60 - off + (row % 2) * 30; yy = horizon - 250 + row * 52
+            c.drawCircle(x, yy, 14, paint(r.choice(SHIRTS))); c.drawCircle(x, yy - 18, 9, paint(r.choice(SKINS)))
+    c.drawRect(skia.Rect(0, horizon - 20, W, horizon + 10), paint('#1f6fd6')); line(c, [(0, horizon - 20), (W, horizon - 20)], 5)
+    c.drawRect(skia.Rect(0, horizon, W, H), paint('#c8553d'))
+    for k in range(lanes + 1):
+        yy = lerp(horizon + 30, ground_y + 120, k / lanes)
+        line(c, [(0, yy), (W, yy)], 6, '#ffffff', 0.9)
+    c.drawRect(skia.Rect(0, ground_y + 130, W, H), paint('#5cb85c')); line(c, [(0, ground_y + 130), (W, ground_y + 130)], 6)
+    # distance boards every 10 m
+    for m in range(0, 111, 10):
+        sx = W / 2 + (m - t_scroll) * px_per_m
+        if -100 < sx < W + 100:
+            rrect(c, sx - 46, horizon - 110, 92, 64, 10, '#ffffff', lw=5, cel=False)
+            text(c, f'{m}', sx, horizon - 78, 38, INK, ink=False)
+    if finish_x is not None or True:
+        fx = W / 2 + (100 - t_scroll) * px_per_m
+        if -50 < fx < W + 50:
+            for k in range(14):
+                yy = horizon + k * (ground_y + 120 - horizon) / 14
+                c.drawRect(skia.Rect(fx - 10, yy, fx + 10, yy + (ground_y + 120 - horizon) / 14), paint('#ffffff' if k % 2 else '#1b1d3a'))
+        sx = W / 2 + (0 - t_scroll) * px_per_m
+        if -50 < sx < W + 50: line(c, [(sx, horizon + 20), (sx, ground_y + 120)], 10, '#ffffff')
+
+
+def race_map(c, bolt_m, cheetah_m, head=0.0, t=0, bracket=None, rt=None, y0=1450, y1=360):
+    """top-down race view: track runs bottom (0 m) to top (100 m)"""
+    vgrad(c, '#2e7d32', '#43a047')
+    x0, x1 = 300, 780
+    c.drawRect(skia.Rect(x0, y1 - 120, x1, y0 + 120), paint('#c8553d'))
+    for xx in (x0, (x0 + x1) / 2, x1): line(c, [(xx, y1 - 120), (xx, y0 + 120)], 6, '#ffffff')
+    py = lambda m: lerp(y0, y1, m / 100)
+    for m in range(0, 101, 10):
+        yy = py(m); line(c, [(x0 - 30, yy), (x0, yy)], 5, '#ffffff')
+        text(c, f'{m}', x0 - 70, yy, 36, '#ffffff', lw=6)
+    for yy, cc in ((py(0), '#ffffff'), (py(100), '#ffffff')):
+        for k in range(12):
+            c.drawRect(skia.Rect(x0 + k * (x1 - x0) / 12, yy - 10, x0 + (k + 1) * (x1 - x0) / 12, yy + 10), paint('#ffffff' if k % 2 else '#1b1d3a'))
+    text(c, 'FINISH', (x0 + x1) / 2, py(100) - 60, 50, '#ffffff', lw=8)
+    if bracket:
+        bx = x0 + 60
+        line(c, [(bx, py(0)), (bx, py(bracket))], 14, '#ffd400')
+        for m in (0, bracket): line(c, [(bx - 30, py(m)), (bx + 30, py(m))], 14, '#ffd400')
+        label_pill(c, f'{bracket} m', 170, py(bracket / 2), 50)
+    # tokens
+    bxp, cxp = (x0 + (x0 + x1) / 2) / 2, ((x0 + x1) / 2 + x1) / 2
+    for (m, xx, kind) in ((bolt_m, bxp, 'bolt'), (cheetah_m, cxp, 'cheetah')):
+        yy = py(min(m, 104))
+        if kind == 'bolt':
+            circle(c, xx, yy, 46, '#ffd400', lw=6); circle(c, xx, yy - 6, 28, '#7a4a2e', lw=5, cel=False)
+            text(c, 'BOLT', xx + (0), yy + 74, 36, '#ffffff', lw=6)
+        else:
+            circle(c, xx, yy, 46, '#e8a948', lw=6)
+            for dx, dy in ((-16, -10), (14, -16), (0, 12), (20, 14), (-20, 16)): c.drawCircle(xx + dx, yy + dy, 6, paint('#2a1a0a'))
+            for ex in (-26, 26): poly(c, [(xx + ex - 12, yy - 34), (xx + ex, yy - 58), (xx + ex + 12, yy - 34)], '#e8a948', lw=4)
+            text(c, 'CHEETAH', xx, yy + 74, 36, '#ffffff', lw=6)
+
+
+def stopwatch(c, x, y, r, value, t=0, hand=None):
+    with at(c, x, y):
+        rrect(c, -30, -r - 60, 60, 50, 10, '#8d99ae', lw=6, cel=False)
+        circle(c, 0, 0, r, '#ffffff', lw=10)
+        c.drawCircle(0, 0, r * 0.88, paint('#e9eef7', stroke=6))
+        for k in range(12):
+            a = k * math.pi / 6; line(c, [(math.sin(a) * r * 0.78, -math.cos(a) * r * 0.78), (math.sin(a) * r * 0.9, -math.cos(a) * r * 0.9)], 6)
+        a = (hand if hand is not None else t) * 2 * math.pi
+        line(c, [(0, 0), (math.sin(a) * r * 0.7, -math.cos(a) * r * 0.7)], 10, '#ff5964')
+        circle(c, 0, 0, 14, INK, ink=False, cel=False)
+        text(c, value, 0, r * 0.42, r * 0.32, INK, ink=False)
+
+
+def cheetah(c, x, y, s=1.0, t=0.0, speed=1.0, flip=False):
+    """side-view cartoon cheetah facing +x. speed 0 = standing, >0 = rotary gallop"""
+    BODY, BELLY, SPOT = '#e9a640', '#fbe6bf', '#2a1a0a'
+    run = speed > 0.1
+    ph = t * 2 * math.pi * 2.6 * (speed if run else 0)
+    ext = math.cos(ph) if run else 0.0        # +1 stretched, -1 gathered
+    bob = (math.sin(ph) * 16 if run else 0)
+    with at(c, x, y, s=s):
+        if flip: c.scale(-1, 1)
+        ground_shadow(c, 0, 4, 190, 18, a=0.22)
+        with at(c, 0, -bob - (20 if run else 0)):
+            hipx = -95 - ext * 22; chx = 85 + ext * 22; by = -190
+            def legs(far):
+                d = 0.35 if far else 0.0
+                e = math.cos(ph + d) if run else 0.0
+                colr = shade(BODY, 0.8) if far else BODY
+                def paw(ft):
+                    c.drawOval(skia.Rect(ft[0] - 12, ft[1] - 8, ft[0] + 16, ft[1] + 6), paint(colr))
+                    c.drawOval(skia.Rect(ft[0] - 12, ft[1] - 8, ft[0] + 16, ft[1] + 6), paint(INK, stroke=4))
+                # hind leg: thigh forward-down, shin back-down (hock)
+                a = (-e * 0.9 + 0.1) if run else 0.0
+                k = (hipx + 10, by + 15)
+                kn = (k[0] + math.sin(a + 0.45) * 80, k[1] + math.cos(a + 0.45) * 80)
+                ft = (kn[0] + math.sin(a - 0.55) * 100, kn[1] + math.cos(a - 0.55) * 100)
+                limb(c, [k, kn, ft], 24 if not far else 20, colr, lw=5); paw(ft)
+                # front leg: elbow back, forearm forward when reaching
+                a = (e * 0.95 - 0.05) if run else 0.0
+                k = (chx + 15, by + 30)
+                kn = (k[0] + math.sin(a - 0.25) * 78, k[1] + math.cos(a - 0.25) * 78)
+                ft = (kn[0] + math.sin(a + 0.3) * 92, kn[1] + math.cos(a + 0.3) * 92)
+                limb(c, [k, kn, ft], 22 if not far else 18, colr, lw=5); paw(ft)
+            legs(True)
+            # tail
+            sw = math.sin(ph * 0.5) * 0.25
+            p = skia.Path(); p.moveTo(hipx - 40, by - 15)
+            p.cubicTo(hipx - 140, by - 10 + sw * 80, hipx - 200, by + 50 + sw * 60, hipx - 270, by - 10 + sw * 120)
+            c.drawPath(p, paint(INK, stroke=30)); c.drawPath(p, paint(BODY, stroke=20))
+            for q in (0.55, 0.7, 0.85):
+                m = skia.PathMeasure(p, False); pos, _ = m.getPosTan(m.getLength() * q)
+                c.drawCircle(pos.x(), pos.y(), 10, paint(SPOT))
+            m = skia.PathMeasure(p, False); pos, _ = m.getPosTan(m.getLength())
+            c.drawCircle(pos.x(), pos.y(), 12, paint('#ffffff')); c.drawCircle(pos.x(), pos.y(), 12, paint(INK, stroke=4))
+            # body: deep chest, thin waist
+            body = skia.Op(oval_path(chx, by, 95, 64), oval_path(hipx, by - 8, 75, 54), skia.PathOp.kUnion_PathOp)
+            waist = skia.Path(); waist.moveTo(hipx, by - 58); waist.quadTo((hipx + chx) / 2, by - 66, chx, by - 62)
+            waist.lineTo(chx, by + 40); waist.quadTo((hipx + chx) / 2, by + 6, hipx, by + 36); waist.close()
+            body = skia.Op(body, waist, skia.PathOp.kUnion_PathOp)
+            belly = skia.Path(); belly.addRect(skia.Rect(-400, by + 18, 400, by + 200))
+            c.drawPath(body, paint(BODY))
+            c.save(); c.clipPath(body, doAntiAlias=True)
+            c.drawPath(belly, paint(BELLY))
+            rr = random.Random(5)
+            for i in range(70):
+                sx = rr.uniform(hipx - 80, chx + 95); sy = rr.uniform(by - 66, by + 30)
+                c.drawCircle(sx, sy, rr.uniform(5, 8.5), paint(SPOT))
+            c.restore()
+            c.drawPath(body, paint(INK, stroke=6))
+            legs(False)
+            # neck + head
+            hx, hy = chx + 105, by - 60 + (ext * 6 if run else -20)
+            neck = path_poly([(chx + 20, by - 55), (hx - 10, hy - 26), (hx + 5, hy + 30), (chx + 40, by + 30)], True, smooth=0.6)
+            blob(c, neck, BODY, True, 6)
+            for ex, ey in ((-30, -34), (-6, -44)):
+                circle(c, hx + ex, hy + ey, 13, BODY, lw=5, cel=False); c.drawCircle(hx + ex, hy + ey, 5, paint(SPOT))
+            hd = circle_path(hx, hy, 46)
+            c.drawPath(hd, paint(BODY))
+            c.drawOval(skia.Rect(hx + 14, hy + 6, hx + 58, hy + 34), paint(BELLY))
+            c.drawPath(hd, paint(INK, stroke=6))
+            c.drawPath(path_poly([(hx + 40, hy + 4), (hx + 54, hy + 4), (hx + 47, hy + 14)]), paint(INK))
+            c.drawOval(skia.Rect(hx + 12, hy - 20, hx + 36, hy + 2), paint('#ffe08a')); c.drawCircle(hx + 28, hy - 9, 6, paint(INK))
+            c.drawOval(skia.Rect(hx + 12, hy - 20, hx + 36, hy + 2), paint(INK, stroke=3.5))
+            line(c, [(hx + 24, hy + 2), (hx + 30, hy + 34), (hx + 44, hy + 40)], 6, SPOT)   # tear mark
+            for i in range(9):
+                rr2 = random.Random(i); c.drawCircle(hx - 30 + rr2.uniform(-10, 30), hy - 20 + rr2.uniform(-10, 30), 4, paint(SPOT))

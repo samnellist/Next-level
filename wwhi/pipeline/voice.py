@@ -21,7 +21,11 @@ def tts(text, out_wav, speed=SPEED):
 def words(wav, model='small.en'):
     from faster_whisper import WhisperModel
     m = WhisperModel(model, device='cpu', compute_type='int8')
-    segs, _ = m.transcribe(wav, word_timestamps=True, beam_size=5)
+    a, sr = sf.read(wav, dtype='float32')            # pass samples directly (no PyAV decoding)
+    if a.ndim > 1: a = a.mean(1)
+    if sr != 16000:
+        n = int(len(a) * 16000 / sr); a = np.interp(np.linspace(0, len(a) - 1, n), np.arange(len(a)), a).astype(np.float32)
+    segs, _ = m.transcribe(a, word_timestamps=True, beam_size=5)
     return [dict(w=w.word.strip(), a=round(w.start, 3), b=round(w.end, 3)) for s in segs for w in s.words]
 
 if __name__ == '__main__':
