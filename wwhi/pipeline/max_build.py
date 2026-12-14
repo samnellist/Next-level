@@ -178,7 +178,7 @@ def build():
     add('chest', sphere('torso', (0, 0, 0.80), 0.2, (1.0, 0.78, 1.15), hood, seg=32))
     add('hips', sphere('belly', (0, 0, 0.64), 0.19, (1.0, 0.8, 0.6), hood))
     add('chest', torus('hood', (0, 0.05, 0.99), 0.13, 0.05, (R(-20), 0, 0), hood_d))
-    add('chest', rbox('pocket', (0, -0.15, 0.66), (0.24, 0.03, 0.09), hood_d, 0.02, rot=(R(-12), 0, 0)))
+    add('hips', rbox('pocket', (0, -0.168, 0.655), (0.17, 0.018, 0.06), hood_d, 0.012, rot=(R(-20), 0, 0)))
     add('hips', torus('hem', (0, 0, 0.56), 0.175, 0.028, (0, 0, 0), hood_d))
     for x in (0.04, -0.04):
         add('chest', *capsule(f'string{x}', (x, -0.17, 0.97), (x * 1.3, -0.19, 0.86), 0.007, white))

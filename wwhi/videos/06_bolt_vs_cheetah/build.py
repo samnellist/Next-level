@@ -242,7 +242,10 @@ def brackets():
                 B.plane(f'br{d}b', (0.22, 1.1), (ux(d), Y_BOLT, 0.006), yel)]
         # flat label (overhead shot) + upright label (3/4 shot)
         objs.append(B.text(f'brt{d}', f'{d} m', (ux(d / 2), Y_BOLT - 2.2, 0.01), 2.4, yel, rot=(0, 0, R(90)), extrude=0.0))
-        objs.append(B.text(f'bru{d}', f'{d} m HEAD START', (ux(d / 2), -2.6, 2.4), 1.6, yel, rot=(R(90), 0, R(-25)), extrude=0.06))
+        if d == 40:
+            objs.append(B.text(f'bru{d}', f'{d} m', (ux(d / 2), -3.2, 1.6), 2.2, yel, rot=(R(90), 0, R(-70)), extrude=0.08))
+        else:
+            objs.append(B.text(f'bru{d}', f'{d} m HEAD START', (ux(d / 2) - 2, -2.6, 2.4), 1.6, yel, rot=(R(90), 0, R(-15)), extrude=0.06))
         out[d] = objs
     return out
 
@@ -287,6 +290,9 @@ def cheetah_coat(objs):
 def kit_material(obj):
     """Jamaica kit on the low-poly runner, painted by rest-pose height (local units)."""
     me = obj.data
+    bm = bmesh.new(); bm.from_mesh(me)                       # weld split faces (else subsurf looks scaly)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.02)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
     vs = [v.co for v in me.vertices]
     mn = Vector([min(v[i] for v in vs) for i in range(3)]); mx = Vector([max(v[i] for v in vs) for i in range(3)])
     m = bpy.data.materials.new('kit'); m.use_nodes = True; nt = m.node_tree
@@ -362,20 +368,16 @@ def build_actors():
     st_len = max((o.matrix_world @ Vector(c)).y for o in st_objs if o.type == 'MESH' for c in o.bound_box) - \
         min((o.matrix_world @ Vector(c)).y for o in st_objs if o.type == 'MESH' for c in o.bound_box)
     print('offsets', ch_lo, bo_lo, st_lo, st_len)
-    ch_strip = B.nla_driven(ch_arm, ch_act, 'gallop')
-    bo_strip = B.nla_driven(bo_arm, bo_act, 'sprint')
-    return dict(ch=ch_root, ch_arm=ch_arm, ch_strip=ch_strip, ch_lo=ch_lo, ch_act=ch_act,
-                bo=bo_root, bo_arm=bo_arm, bo_strip=bo_strip, bo_lo=bo_lo, bo_act=bo_act,
+    for arm in (ch_arm, bo_arm):
+        for t in list(arm.animation_data.nla_tracks): arm.animation_data.nla_tracks.remove(t)
+    return dict(ch=ch_root, ch_arm=ch_arm, ch_lo=ch_lo, ch_act=ch_act,
+                bo=bo_root, bo_arm=bo_arm, bo_lo=bo_lo, bo_act=bo_act,
                 st=st_root, st_lo=st_lo, st_len=st_len, st_objs=st_objs)
 
 
 def build_max():
     arm = B.append_max('Max')
-    tracks = {}
-    for a in ('shocked', 'wave', 'think', 'cheer'):
-        st = B.nla_driven(arm, bpy.data.actions[a], 'max_' + a)
-        st.use_animated_influence = True
-        tracks[a] = st
+    tracks = {a: bpy.data.actions[a] for a in ('stand', 'shocked', 'wave', 'think', 'cheer')}
     root = bpy.data.objects.new('MAXROOT', None); B.link(root); arm.parent = root
     return root, arm, tracks
 
@@ -408,8 +410,8 @@ def cam_state(name, t, st):
     if name == 'S10':
         mx, my = st['max'][0]; return (mx + 1.2, my - 3.2, 1.3), (mx - 0.3, my + 0.5, 0.55), 40, 3.4
     if name == 'S11':
-        k = B.ease(lt / 2.5); x = -1 + 3 * k
-        return (ux(20 + x), -2.4, 33.0 - 3 * k), None, 13, None
+        k = B.ease(lt / 2.5)
+        return B.lerp((ux(-14), -3.5, 9.0), (ux(-12), -3.2, 8.4), k), (ux(14), -0.3, 0.0), 20, None
     if name == 'S12':
         return (bx + 8.5, -3.4, 0.5), (bx, Y_BOLT, 1.1), 45, None
     if name == 'S13':
@@ -437,20 +439,21 @@ def bake(A, MX, brk):
     nfr = fr(TOTAL)
     CH_STRIDE, BO_STRIDE = 6.6, 4.9         # metres per anim cycle
     CH_CYC, BO_CYC = 12.0, 20.0              # frames per cycle in the source actions
+    PH = {'ch': {}, 'bo': {}, 'max': {}}
     for f in range(1, nfr + 1):
         t = (f - 1) / 30.0
         st = state(t)
         # cheetah
         vis = st['cheetah'] is not None
         bk.key(A['ch'], 'location', f, (ux(st['cheetah'] or 0), Y_CH, -A['ch_lo']) if vis else (0, 0, -50))
-        bk.key(A['ch_strip'], 'strip_time', f, 1 + ((st['cheetah'] or 0) / CH_STRIDE * CH_CYC + (9 if (st['cheetah'] or 0) < 0.05 else 0)) % CH_CYC)
+        PH['ch'][f] = ((st['cheetah'] or 0) / CH_STRIDE * CH_CYC + (9 if (st['cheetah'] or 0) < 0.05 else 0)) % CH_CYC
         # bolt
         vis = st['bolt'] is not None
         bk.key(A['bo'], 'location', f, (ux(st['bolt'] or 0), Y_BOLT, -A['bo_lo']) if vis else (0, 0, -50))
         lean = R(10) if (st['bolt'] is not None and st['rt'] > 0.15) else 0.0
         bk.key(A['bo'], 'rotation_euler', f, (lean, 0, R(90)))
         bu = (st['bolt'] or 0) - st['head']
-        bk.key(A['bo_strip'], 'strip_time', f, 1 + (bu / BO_STRIDE * BO_CYC) % BO_CYC)
+        PH['bo'][f] = (bu / BO_STRIDE * BO_CYC) % BO_CYC
         # standing cheetah
         bk.key(A['st'], 'location', f, (ux(0.4), Y_CH, -A['st_lo']) if st['stand'] else (0, 0, -60))
         # max
@@ -459,10 +462,8 @@ def bake(A, MX, brk):
             bk.key(mroot, 'location', f, (x, y, 0.0)); bk.key(mroot, 'rotation_euler', f, (0, 0, R(yaw)))
         else:
             bk.key(mroot, 'location', f, (0, -200, -50))
-        for a, strip in mtr.items():
-            on = 1.0 if (st['max'] and st['max'][2] == a) else 0.0
-            bk.key(strip, 'influence', f, on)
-            bk.key(strip, 'strip_time', f, 1 + (st['lt'] * 30.0) % (48 if a == 'think' else 24))
+        ma = st['max'][2] if st['max'] else 'stand'
+        PH['max'][f] = (mtr[ma], 1 + (st['lt'] * 30.0) % (48 if ma in ('think', 'stand') else 24 if ma != 'cheer' else 20))
         for o in GANTRY:
             bk.key(o, 'hide_render', f, st['shot'] == 'S14')
         # brackets
@@ -482,6 +483,9 @@ def bake(A, MX, brk):
         # board
         BOARD.setdefault('vals', {})[f] = st['board']
     bk.write()
+    B.bake_action(A['ch_arm'], range(1, nfr + 1), lambda f: (A['ch_act'], PH['ch'][f]), 'cheetah_baked', ends)
+    B.bake_action(A['bo_arm'], range(1, nfr + 1), lambda f: (A['bo_act'], PH['bo'][f]), 'bolt_baked', ends)
+    B.bake_action(marm, range(1, nfr + 1), lambda f: PH['max'][f], 'max_baked', ends)
     # camera DOF for focus objects
     for n in ('S01',):
         cams[n].data.dof.use_dof = True; cams[n].data.dof.focus_distance = 2.2; cams[n].data.dof.aperture_fstop = 2.4

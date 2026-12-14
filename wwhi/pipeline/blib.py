@@ -218,6 +218,8 @@ def nla_driven(arm, action, name):
         for t in list(ad.nla_tracks): ad.nla_tracks.remove(t)   # importer stacks every clip
     tr = ad.nla_tracks.new(); tr.name = name
     st = tr.strips.new(name, 1, action)
+    if hasattr(st, 'action_slot') and st.action_slot is None and len(getattr(action, 'slots', [])):
+        st.action_slot = action.slots[0]          # Blender 4.4+: appended actions need their slot
     st.use_animated_time = True; st.use_animated_time_cyclic = True
     st.extrapolation = 'HOLD'; st.blend_type = 'REPLACE'
     return st
@@ -333,3 +335,30 @@ def render_shot(f0, f1, path):
         os.replace(tmp, path)
         return True
     return False
+
+
+def bake_action(obj, frames, sampler, name, ends=()):
+    """Bake a pose animation straight to keyframes.
+    sampler(f) -> (source_action, source_frame).  Every fcurve of the source is evaluated at
+    source_frame and written at output frame f.  Keys on shot-end frames are CONSTANT so motion
+    blur never streaks across a cut.  (Keyframing NLA strip time is unreliable in Blender 5.)"""
+    data = {}
+    for f in frames:
+        act, p = sampler(f)
+        for fc in fcurves(act):
+            data.setdefault((fc.data_path, fc.array_index), []).append((f, fc.evaluate(p)))
+    ad = obj.animation_data or obj.animation_data_create()
+    for t in list(ad.nla_tracks): ad.nla_tracks.remove(t)
+    new = bpy.data.actions.new(name); ad.action = new
+    ends = set(ends)
+    for (dp, i), pts in data.items():
+        if hasattr(new, 'fcurve_ensure_for_datablock'):
+            fc = new.fcurve_ensure_for_datablock(obj, dp, index=i)
+        else:
+            fc = new.fcurves.new(dp, index=i)
+        fc.keyframe_points.add(len(pts))
+        fc.keyframe_points.foreach_set('co', [v for pt in pts for v in pt])
+        for k in fc.keyframe_points:
+            k.interpolation = 'CONSTANT' if int(round(k.co.x)) in ends else 'LINEAR'
+        fc.update()
+    return new
