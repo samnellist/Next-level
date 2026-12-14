@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <title>Next Level</title>
@@ -6692,7 +6692,7 @@ function GymApp({ onBack }) {
         </div>
       </header>
 
-      <nav className="tabs">
+      <nav className="tabs" aria-label="Sections">
         <button className={tab === "track" ? "active" : ""} onClick={() => setTab("track")}>
           Log a Workout
         </button>
@@ -9537,7 +9537,7 @@ function GolfApp({ onBack, profile, onProfileChange }) {
         </div>
       </header>
 
-      <nav className="tabs">
+      <nav className="tabs" aria-label="Sections">
         <button className={tab === "track" ? "active" : ""} onClick={() => setTab("track")}>
           Log a Score
         </button>
@@ -10683,13 +10683,12 @@ function AchievementsPage({ onLog }) {
                 gap: 12,
                 padding: "12px 0",
                 borderBottom: "1px solid #2A4433",
-                opacity: isUnlocked ? 1 : 0.45,
               }}
             >
-              <span style={{ fontSize: 26, lineHeight: 1 }}>{isUnlocked ? meta.icon : "🔒"}</span>
+              <span style={{ fontSize: 26, lineHeight: 1, filter: isUnlocked ? "none" : "grayscale(1)", opacity: isUnlocked ? 1 : 0.6 }} aria-label={isUnlocked ? "Unlocked" : "Locked"}>{isUnlocked ? meta.icon : "🔒"}</span>
               <div style={{ flex: 1 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                  <strong style={{ color: "#EFE9DD" }}>{trophy.name}</strong>
+                  <strong style={{ color: isUnlocked ? "#F5EFE2" : "#B7CDBB" }}>{trophy.name}</strong>
                   <span style={{ fontSize: 11, fontWeight: 700, color: meta.color, border: `1px solid ${meta.color}`, borderRadius: 999, padding: "1px 8px" }}>
                     {meta.label}
                   </span>
@@ -12340,7 +12339,7 @@ function RecoveryApp() {
         <Stat label="Today's readiness" value={todayCheck ? `${todayCheck.score}/100` : "—"} />
       </div>
       <LogForPicker title="Who is your recovery for?" value={recFor} onChange={chooseRecFor} team={recTeam} />
-      <nav className="tabs">
+      <nav className="tabs" aria-label="Sections">
         {[["plan", "Today's Plan"], ["checkin", "Check-in"], ["routines", "Routines"], ["tips", "Tips"]].map(([k, l]) => (
           <button key={k} className={tab === k ? "active" : ""} onClick={() => setTab(k)}>
             {l}
@@ -12801,7 +12800,7 @@ function NutritionApp() {
         </button>
       </p>
 
-      <nav className="tabs">
+      <nav className="tabs" aria-label="Sections">
         <button className={tab === "track" ? "active" : ""} onClick={() => setTab("track")}>
           Log a Meal
         </button>
@@ -14053,7 +14052,7 @@ function App() {
     window.scrollTo(0, 0);
   }
   const bottomNav = (
-    <nav className="bottom-nav">
+    <nav className="bottom-nav" aria-label="Main">
       <button className={page === "home" || sport ? "active" : ""} onClick={() => goPage("home")}>
         <span className="nav-icon"><NLIcon name="home" /></span>
         Home
@@ -14148,7 +14147,7 @@ function App() {
       {!isCoach && ["nutrition", "recovery"].includes(page) && (
         <SubTabs tabs={[["nutrition", "Nutrition"], ["recovery", "Recovery"]]} page={page} onPick={goPage} />
       )}
-      <div key={page} className="nl-page">
+      <main key={page} className="nl-page">
       {page === "home" && (
         <SportHome
           onSelect={(key) => (key === "streak" ? goPage("streak") : setSport(key))}
@@ -14176,7 +14175,7 @@ function App() {
       {!isCoach && page === "trophies" && <AchievementsPage onLog={() => goPage("streak")} />}
       {page === "help" && <HelpPage />}
       {page === "settings" && <SettingsPage onNavigate={setPage} onLogout={handleLogout} />}
-      </div>
+      </main>
       {tour && !isCoach && (
         <WelcomeTour
           onClose={(go) => {
@@ -14904,6 +14903,9 @@ h1, h2 { text-wrap: balance; }
 .sub-tabs button, .entry-filter-strip button, .nl-share-btn, .nl-iconbtn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .nl-row-icon { color: var(--nl-accent-text); display: flex; }
 .nl-week-tip .nl-icon { display: inline-block; vertical-align: -5px; margin-right: 6px; color: #F5D97A; }
+/* ===== Accessibility (ui-ux-pro-max) ===== */
+.sk-tally .stat-label, .stat-label { font-size: max(10px, 0.68rem); }
+.nl-locked { color: #B7CDBB; }
 `;
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
