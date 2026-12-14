@@ -921,8 +921,8 @@ async function nlStreakCheck(silent) {
       localStorage.setItem(key, JSON.stringify({ n, dbl: st.dbl }));
     } catch (e) {}
     if (silent || !prev) return;
-    if (n > prev.n) nlCelebrate("streak", `🔥 Streak up — ${n} day${n === 1 ? "" : "s"}!`);
-    else if (n === prev.n && st.dbl > prev.dbl) nlCelebrate("double", "×2 Double day — two sessions today!");
+    if (n > prev.n) nlCelebrate("streak", `🔥 Streak up — ${n} day${n === 1 ? "" : "s"}`);
+    else if (n === prev.n && st.dbl > prev.dbl) nlCelebrate("double", "×2 double day — two sessions today");
   } catch (e) {}
 }
 
@@ -1045,7 +1045,7 @@ function SoundToggle() {
   }
   return (
     <div className="card nl-setting">
-      <span style={{ fontSize: 22 }} aria-hidden="true">{on ? "🔊" : "🔇"}</span>
+      <span className="nl-row-icon"><NLIcon name={on ? "volume" : "mute"} /></span>
       <span style={{ flex: 1 }}>
         <span id="nl-sound-label" style={{ display: "block", color: "#F5EFE2", fontSize: 15, fontWeight: 600 }}>Sounds</span>
         <span style={{ display: "block", color: "#9FB3A4", fontSize: 12, marginTop: 2 }}>Short sounds when you save, your streak goes up, you set a PB or unlock a trophy.</span>
@@ -1237,7 +1237,7 @@ function WeekCard({ onOpen }) {
       <div className="nl-week-grid">
         <div className="stat-cell"><div className="stat-num">{w.week.length}</div><div className="stat-label">Sessions</div></div>
         <div className="stat-cell"><div className="stat-num">{w.hrs}</div><div className="stat-label">Hours</div></div>
-        <div className="stat-cell"><div className="stat-num">{w.n}</div><div className="stat-label">🔥 Day streak</div></div>
+        <div className="stat-cell"><div className="stat-num">{w.n}</div><div className="stat-label">Day streak</div></div>
       </div>
       <p className="nl-week-line">
         <b>Best this week: </b>
@@ -1247,7 +1247,7 @@ function WeekCard({ onOpen }) {
         {w.dbl > 0 ? ` · ×2 ${w.dbl} double day${w.dbl === 1 ? "" : "s"}` : ""}
       </p>
       <p className="nl-week-tip">
-        <span aria-hidden="true">💡 </span>
+        <NLIcon name="bulb" size={20} />
         <b>Work on next: </b>
         {nlWeekTip(w)}
       </p>
@@ -1356,6 +1356,41 @@ function ShareStreakSheet({ img, onClose }) {
     </div>
   );
 }
+
+// ---------- Line icons (one set, one stroke) for the app chrome ----------
+const NL_ICONS = {
+  home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
+  flame: '<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 .9-3.4 2-4.5.2 1.7 1 2.8 2 3.3C11.3 9 10.8 6 12 3z"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+  dumbbell: '<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+  trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6"/>',
+  utensils: '<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-2.5 5-2.5 8H17v10"/>',
+  recovery: '<path d="M20.8 11.2A5 5 0 0 0 12 6.1a5 5 0 0 0-8.8 5.1C5 15 12 20 12 20s7-5 8.8-8.8z"/><path d="M3.5 12h4l2-3 3 6 2-3h6"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  sliders: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  message: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  share: '<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
+  bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>',
+  volume: '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
+  mute: '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
+  close: '<path d="M6 6l12 12M18 6 6 18"/>',
+};
+function NLIcon({ name, size = 22 }) {
+  const d = NL_ICONS[name];
+  if (!d) return null;
+  return (
+    <svg className="nl-icon" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" dangerouslySetInnerHTML={{ __html: d }} />
+  );
+}
+const NL_TAB_ICON = { streak: "flame", trophies: "trophy", nutrition: "utensils", recovery: "recovery" };
+const NL_SETTINGS_ICON = { allsports: "home", profile: "user", account: "sliders", about: "info", help: "message", privacy: "lock", terms: "file" };
 
 function NumberField({ label, value, onChange, min = 0 }) {
   const [text, setText] = useState(value === undefined || value === null ? "" : String(value));
@@ -2841,7 +2876,7 @@ function CoachBot() {
         }}
         aria-label="Open Coach Bot help assistant"
       >
-        {open ? "×" : "💬"}
+        {open ? <NLIcon name="close" size={26} /> : <NLIcon name="message" size={26} />}
       </button>
     </div>
   );
@@ -3047,7 +3082,7 @@ function StreakPage({ profile }) {
       : "Log a session today to start one"
     : st.current.end === st.today
     ? n >= st.best
-      ? "New best! Keep it going"
+      ? "New best — keep it going"
       : `${st.best - n + 1} more day${st.best - n + 1 === 1 ? "" : "s"} to beat your best`
     : "Log today or it resets to 0";
   const fromLabel = (src) => (src === "gym" ? "From Gym" : src === "hockey" ? "From Hockey" : "");
@@ -3252,15 +3287,17 @@ function StreakPage({ profile }) {
             setShareBusy(false);
           }}
         >
-          {shareBusy ? "Making your image…" : "📤 Share my streak"}
+          {shareBusy ? "Making your image…" : (<><NLIcon name="share" size={20} />Share my streak</>)}
         </button>
       )}
       <div className="entry-filter-strip">
         <button type="button" className={view === "log" ? "active" : ""} onClick={() => setView("log")}>
-          ➕ Log a session
+          <NLIcon name="plus" size={18} />
+          Log a session
         </button>
         <button type="button" className={view === "history" ? "active" : ""} onClick={() => setView("history")}>
-          📜 History
+          <NLIcon name="list" size={18} />
+          History
         </button>
       </div>
       {view === "log" && logView}
@@ -3269,7 +3306,7 @@ function StreakPage({ profile }) {
           <div className="sk-pick sk-pick4">
             {["training", "fitness", "gym", "streak"].map((t) => (
               <button key={t} type="button" className={histType === t ? "active" : ""} aria-pressed={histType === t} onClick={() => setHistType(t)}>
-                {t === "streak" ? "🔥 Streak" : STREAK_TYPES[t]}
+                {t === "streak" ? "Streaks" : STREAK_TYPES[t]}
               </button>
             ))}
           </div>
@@ -3297,6 +3334,7 @@ function SubTabs({ tabs, page, onPick }) {
     <div className="sub-tabs" role="tablist">
       {tabs.map(([key, label]) => (
         <button key={key} type="button" role="tab" aria-selected={page === key} className={page === key ? "active" : ""} onClick={() => onPick(key)}>
+          <NLIcon name={NL_TAB_ICON[key]} size={18} />
           {label}
         </button>
       ))}
@@ -3308,7 +3346,7 @@ function SportHome({ onSelect, isCoach, extra }) {
   const sports = [
     { key: "hockey", label: "Hockey", available: true },
     { key: "gym", label: "Gym", available: true },
-    ...(isCoach ? [] : [{ key: "streak", label: "🔥 Streak", available: true }]),
+    ...(isCoach ? [] : [{ key: "streak", label: "Streak", available: true }]),
   ];
   return (
     <div className="home-screen">
@@ -6458,7 +6496,7 @@ function GymApp({ onBack }) {
   function completeFocusGoal(id) {
     const today = new Date().toISOString().slice(0, 10);
     const next = focusGoals.map((g) => (g.id === id ? { ...g, completed: true, completedDate: today } : g));
-    nlCelebrate("goal", "🎯 Goal done!");
+    nlCelebrate("goal", "Goal done ✓");
     setFocusGoals(next);
     persist("gym:focusGoals", next, next);
     setCheckedFocusGoalIds((ids) => ids.filter((x) => x !== id));
@@ -6543,7 +6581,7 @@ function GymApp({ onBack }) {
       })
       .map((ex) => ex.exercise);
     nlSaved("Saved ✓");
-    if (nlPbs.length) nlCelebrate("pb", `🏅 New PB: ${[...new Set(nlPbs)].join(", ")}`);
+    if (nlPbs.length) nlCelebrate("pb", `New personal best: ${[...new Set(nlPbs)].join(", ")}`);
     setTab("workouts");
     window.scrollTo(0, 0);
     setTimeout(() => nlStreakCheck(), 300);
@@ -8839,7 +8877,7 @@ function HockeyApp({ onBack, profile, onProfileChange }) {
   function completeFocusGoal(id) {
     const today = new Date().toISOString().slice(0, 10);
     const next = focusGoals.map((g) => (g.id === id ? { ...g, completed: true, completedDate: today } : g));
-    nlCelebrate("goal", "🎯 Goal done!");
+    nlCelebrate("goal", "Goal done ✓");
     setFocusGoals(next);
     persist(ns + "hockey:focusGoals", next, next);
     setCheckedFocusGoalIds((ids) => ids.filter((x) => x !== id));
@@ -10127,7 +10165,7 @@ function SettingsPage({ onNavigate, onLogout }) {
                 textAlign: "left",
               }}
             >
-              <span style={{ fontSize: 22 }}>{item.icon}</span>
+              <span className="nl-row-icon"><NLIcon name={NL_SETTINGS_ICON[item.key]} /></span>
               <span style={{ flex: 1 }}>
                 <span style={{ display: "block", color: "#F5EFE2", fontSize: 15, fontWeight: 600 }}>{item.label}</span>
                 <span style={{ display: "block", color: "#9FB3A4", fontSize: 12, marginTop: 2 }}>{item.description}</span>
@@ -10150,7 +10188,7 @@ function SettingsPage({ onNavigate, onLogout }) {
               textAlign: "left",
             }}
           >
-            <span style={{ fontSize: 22 }}>🚪</span>
+            <span className="nl-row-icon"><NLIcon name="logout" /></span>
             <span style={{ flex: 1, color: "#60A5FA", fontSize: 15, fontWeight: 600 }}>Log Out</span>
           </button>
         </div>
@@ -13927,24 +13965,24 @@ function App() {
   const bottomNav = (
     <nav className="bottom-nav">
       <button className={page === "home" || sport ? "active" : ""} onClick={() => goPage("home")}>
-        <span className="nav-icon">🏠</span>
+        <span className="nav-icon"><NLIcon name="home" /></span>
         Home
       </button>
       {!isCoach && (
         <button className={!sport && ["streak", "trophies"].includes(page) ? "active" : ""} onClick={() => goPage(lastTab.progress)}>
-          <span className="nav-icon">🔥</span>
+          <span className="nav-icon"><NLIcon name="flame" /></span>
           Progress
         </button>
       )}
       {!isCoach && (
         <button className={!sport && page === "plan" ? "active" : ""} onClick={() => goPage("plan")}>
-          <span className="nav-icon">🗓️</span>
+          <span className="nav-icon"><NLIcon name="calendar" /></span>
           Plan
         </button>
       )}
       {!isCoach && (
         <button className={!sport && ["nutrition", "recovery"].includes(page) ? "active" : ""} onClick={() => goPage(lastTab.fitness)}>
-          <span className="nav-icon">💪</span>
+          <span className="nav-icon"><NLIcon name="dumbbell" /></span>
           Fitness
         </button>
       )}
@@ -13952,7 +13990,7 @@ function App() {
         className={!sport && ["settings", "profile", "account", "about", "help"].includes(page) ? "active" : ""}
         onClick={() => goPage("settings")}
       >
-        <span className="nav-icon">⚙️</span>
+        <span className="nav-icon"><NLIcon name="gear" /></span>
         Settings
       </button>
     </nav>
@@ -14015,10 +14053,10 @@ function App() {
     <div className="landing">
       <style>{css}</style>
       {!isCoach && ["streak", "trophies"].includes(page) && (
-        <SubTabs tabs={[["streak", "🔥 Streak"], ["trophies", "🏆 Trophies"]]} page={page} onPick={goPage} />
+        <SubTabs tabs={[["streak", "Streak"], ["trophies", "Trophies"]]} page={page} onPick={goPage} />
       )}
       {!isCoach && ["nutrition", "recovery"].includes(page) && (
-        <SubTabs tabs={[["nutrition", "🍽️ Nutrition"], ["recovery", "🧘 Recovery"]]} page={page} onPick={goPage} />
+        <SubTabs tabs={[["nutrition", "Nutrition"], ["recovery", "Recovery"]]} page={page} onPick={goPage} />
       )}
       <div key={page} className="nl-page">
       {page === "home" && (
@@ -14770,6 +14808,12 @@ select option { background: #0F1F17; color: #F5EFE2; }
 .sport-grid > .sport-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .nl-settings-list { margin-top: 0; padding-top: 0; border-top: none; }
 h1, h2 { text-wrap: balance; }
+/* ===== Unslop: line icons in the chrome ===== */
+.nl-icon { display: block; flex-shrink: 0; }
+.bottom-nav button .nav-icon { display: flex; align-items: center; justify-content: center; height: 24px; }
+.sub-tabs button, .entry-filter-strip button, .nl-share-btn, .nl-iconbtn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.nl-row-icon { color: var(--nl-accent-text); display: flex; }
+.nl-week-tip .nl-icon { display: inline-block; vertical-align: -5px; margin-right: 6px; color: #F5D97A; }
 `;
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
