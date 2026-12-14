@@ -922,8 +922,8 @@ async function nlStreakCheck(silent) {
       localStorage.setItem(key, JSON.stringify({ n, dbl: st.dbl }));
     } catch (e) {}
     if (silent || !prev) return;
-    if (n > prev.n) nlCelebrate("streak", `🔥 Streak up — ${n} day${n === 1 ? "" : "s"}`);
-    else if (n === prev.n && st.dbl > prev.dbl) nlCelebrate("double", "×2 double day — two sessions today");
+    if (n > prev.n) nlCelebrate("streak", `🔥 Streak up: ${n} day${n === 1 ? "" : "s"}`);
+    else if (n === prev.n && st.dbl > prev.dbl) nlCelebrate("double", "×2 double day: two sessions today");
   } catch (e) {}
 }
 
@@ -1091,14 +1091,14 @@ function nlOfflineBar() {
       el.id = "nl-offline";
       el.className = "nl-offline";
       el.setAttribute("role", "status");
-      el.textContent = "You're offline — logs save on this phone and sync when you're back online.";
+      el.textContent = "You're offline. Logs save on this phone and sync when you're back online.";
       document.body.appendChild(el);
     }
   } else {
     if (el) el.remove();
     if (NL.wentOffline) {
       NL.wentOffline = false;
-      const done = () => nlToast("Back online — everything's synced ✓");
+      const done = () => nlToast("Back online. Everything's synced ✓");
       if (CLOUD.enabled && CLOUD.uid && cloudDb && cloudDb.waitForPendingWrites) cloudDb.waitForPendingWrites().then(done, () => {});
       else done();
     }
@@ -1170,7 +1170,7 @@ function InstallBanner() {
             Tap <b>Share</b> <span aria-hidden="true">⬆️</span> at the bottom of Safari, then <b>Add to Home Screen</b>. It opens full screen, even without signal.
           </p>
         ) : (
-          <p>Add Next Level to your home screen — it opens full screen, even without signal.</p>
+          <p>Add Next Level to your home screen. It opens full screen, even without signal.</p>
         )}
         <div className="nl-install-btns">
           {!ios && (
@@ -1199,14 +1199,14 @@ function nlWeek(all) {
 function nlWeekTip(w) {
   const sport = String(ACTIVITY_OPTIONS[0] || "your sport").toLowerCase();
   const types = new Set(w.week.map((s) => s.type));
-  if (!w.week.length) return `Log your first session this week — even 20 minutes of ${sport} practice starts your streak.`;
+  if (!w.week.length) return `Log your first session this week. Even 20 minutes of ${sport} practice starts your streak.`;
   if (w.n > 0 && w.st.todayCount === 0) return `Log something today to keep your ${w.n}-day streak alive.`;
   if (!w.n) return "Log a session today to start a new streak.";
-  if (w.week.length < 3) return `Aim for 3 sessions this week — ${3 - w.week.length} more to go.`;
-  if (!types.has("gym")) return `Add a gym session — strength work carries straight into your ${sport}.`;
-  if (!types.has("fitness")) return "Add a fitness session — a run or conditioning builds your engine.";
+  if (w.week.length < 3) return `Aim for 3 sessions this week: ${3 - w.week.length} more to go.`;
+  if (!types.has("gym")) return `Add a gym session. Strength work carries straight into your ${sport}.`;
+  if (!types.has("fitness")) return "Add a fitness session. A run or conditioning work builds your engine.";
   if (!w.dbl) return "Try two short sessions in one day to earn a ×2 double day.";
-  return "Big week — plan a recovery session so you come back stronger.";
+  return "Big week. Plan a recovery session so you come back stronger.";
 }
 function WeekCard({ onOpen }) {
   const [w, setW] = useState(null);
@@ -3218,7 +3218,7 @@ function StreakPage({ profile }) {
       : "Log a session today to start one"
     : st.current.end === st.today
     ? n >= st.best
-      ? "New best — keep it going"
+      ? "New best, keep it going"
       : `${st.best - n + 1} more day${st.best - n + 1 === 1 ? "" : "s"} to beat your best`
     : "Log today or it resets to 0";
   const fromLabel = (src) => (src === "gym" ? "From Gym" : src === "cricket" ? "From Cricket" : "");
@@ -3385,7 +3385,7 @@ function StreakPage({ profile }) {
           {list.length} {STREAK_TYPES[histType].toLowerCase()} session{list.length === 1 ? "" : "s"} · {skHrs(sumMins(list))} hours
           {histType === "fitness" && km ? ` · ${Math.round(km * 10) / 10} km` : ""}
         </p>
-        {list.length === 0 && <EmptyState icon="📜" text={`No ${STREAK_TYPES[histType].toLowerCase()} sessions yet — log your first one.`} action={`Log ${STREAK_TYPES[histType].toLowerCase()}`} onAction={() => { setLogType(histType); setView("log"); }} />}
+        {list.length === 0 && <EmptyState icon="📜" text={`No ${STREAK_TYPES[histType].toLowerCase()} sessions yet. Log your first one.`} action={`Log ${STREAK_TYPES[histType].toLowerCase()}`} onAction={() => { setLogType(histType); setView("log"); }} />}
         {list.map(sessionRow)}
       </div>
     );
@@ -3400,7 +3400,7 @@ function StreakPage({ profile }) {
       {tally}
       {all.length ? streakBar : (
         <div className="card">
-          <EmptyState icon="🔥" text="No streak yet — log your first session to light it up." action="Log my first session" onAction={() => { setView("log"); setTimeout(() => nlFocus("nl-sk-mins"), 60); }} />
+          <EmptyState icon="🔥" text="No streak yet. Log your first session to light it up." action="Log my first session" onAction={() => { setView("log"); setTimeout(() => nlFocus("nl-sk-mins"), 60); }} />
         </div>
       )}
       {all.length > 0 && (
@@ -5650,7 +5650,7 @@ function FocusGoalsPanel({
             Add Goal
           </button>
         </div>
-        {goals.length === 0 && <EmptyState icon="🎯" text="No goals yet — write one above and tap Add Goal." action="Write my first goal" onAction={() => nlFocus("nl-goal-input")} />}
+        {goals.length === 0 && <EmptyState icon="🎯" text="No goals yet. Write one above and tap Add Goal." action="Write my first goal" onAction={() => nlFocus("nl-goal-input")} />}
         {selfGoals.length > 0 && (
           <div className="entry-list">
             {selfGoals.map((g) => (
@@ -6012,7 +6012,7 @@ function TrainingHistoryPanel({ items, cats, onRemove, onLog }) {
           <Stat label="Sessions logged" value={items.length} />
           <Stat label="This week" value={thisWeek} />
         </div>
-        {items.length === 0 && <EmptyState icon="🎯" text="No training sessions yet — log one and it'll appear here." action="Log a session" onAction={onLog} />}
+        {items.length === 0 && <EmptyState icon="🎯" text="No training sessions yet. Log one and it'll appear here." action="Log a session" onAction={onLog} />}
         {types.length > 1 && (
           <div className="entry-filter-strip" style={{ marginTop: 8 }}>
             <button type="button" className={filter === "all" ? "active" : ""} onClick={() => setFilter("all")}>
@@ -6060,7 +6060,7 @@ function SeasonHistoryPanel({ seasons, items, onDelete, onLog }) {
     <section>
       <div className="card">
         <h2>Season History</h2>
-        {pastSeasons.length === 0 && <EmptyState icon="📅" text="No finished seasons yet. Keep logging — when you end a season, its summary shows here." action="Log a score" onAction={onLog} />}
+        {pastSeasons.length === 0 && <EmptyState icon="📅" text="No finished seasons yet. Keep logging. When you end a season, its summary shows here." action="Log a score" onAction={onLog} />}
         {pastSeasons
           .slice()
           .reverse()
@@ -6839,7 +6839,7 @@ function GymApp({ onBack }) {
             <div className="card">
               <h2>Saved Workouts</h2>
               <p className="hint">Go back to any workout you've logged before to see it again or repeat it.</p>
-              {workouts.length === 0 && <EmptyState icon="🏋️" text="No workouts saved yet — log your first one to see it here." action="Log a workout" onAction={() => setTab("track")} />}
+              {workouts.length === 0 && <EmptyState icon="🏋️" text="No workouts saved yet. Log your first one to see it here." action="Log a workout" onAction={() => setTab("track")} />}
               {[...workouts].reverse().map((w) => (
                 <div key={w.id} style={{ borderTop: "1px solid #2A4433", paddingTop: 10, marginTop: 10 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
@@ -7877,7 +7877,7 @@ function CoachDashboard({ onExit, profile, gymView }) {
         <div className="card">
           <h2>🏋️ Team Gym</h2>
           <p className="hint">What your players have shared from the gym. Tap a player to see every workout and their best lifts. You can't log gym sessions as a coach.</p>
-          {visible.length === 0 && <EmptyState icon="👥" text="No players in your teams yet. Give players your team's join code — once you accept them, their shared workouts show here." />}
+          {visible.length === 0 && <EmptyState icon="👥" text="No players in your teams yet. Give players your team's join code. Once you accept them, their shared workouts show here." />}
           <div className="entry-list">
             {visible.map((a) => {
               const g = (overview[a.username] || {}).gym || [];
@@ -8002,7 +8002,7 @@ function CoachDashboard({ onExit, profile, gymView }) {
             </label>
           )}
           {visible.length === 0 && (
-            <EmptyState icon="👥" text={'No players yet. Share your join code above — once you accept a player, they appear here (you only see logs they mark "My team").'} />
+            <EmptyState icon="👥" text={'No players yet. Share your join code above. Once you accept a player, they appear here (you only see logs they mark "My team").'} />
           )}
           <div className="entry-list">
             {visible.map((a) => (
@@ -10195,7 +10195,7 @@ function CricketApp({ onBack, profile, onProfileChange }) {
                 </ul>
               </div>
             )}
-            {!needsKindChoice && !analysis && !statEntries.some((e) => e.areaRatings) && <EmptyState icon="🎯" text="Log a score first — drills for anything your analysis flags appear here." action="Log a score" onAction={() => setTab("track")} />}
+            {!needsKindChoice && !analysis && !statEntries.some((e) => e.areaRatings) && <EmptyState icon="🎯" text="Log a score first. Drills for anything your analysis flags appear here." action="Log a score" onAction={() => setTab("track")} />}
             {!needsKindChoice && analysis && tipCards.length === 0 && (
               <EmptyState icon="✅" text="Nothing flagged in this log — everything's looking good. Keep it up." />
             )}
@@ -10717,7 +10717,7 @@ function AchievementsPage({ onLog }) {
 
       {unlockedCount === 0 && (
         <div className="card" style={{ marginBottom: 16 }}>
-          <EmptyState icon="🏆" text="No trophies yet — log your first session to start unlocking them." action="Log a session" onAction={onLog} />
+          <EmptyState icon="🏆" text="No trophies yet. Log your first session to start unlocking them." action="Log a session" onAction={onLog} />
         </div>
       )}
 
@@ -12364,7 +12364,7 @@ function RecoveryApp() {
     const next = [...done, { id: Date.now(), date: new Date().toISOString().slice(0, 10), title, forTeam }].slice(-200);
     setDone(next);
     save("recovery:done", next);
-    nlSaved("Saved ✓ — nice work");
+    nlSaved("Saved ✓ Nice work");
     if (forTeam) safeGet("recovery:sharedPlans").then((r) => shareRecovery(checkins, next, r ? JSON.parse(r.value) : [])).catch(() => shareRecovery(checkins, next, []));
     setPlaying(null);
   }
@@ -15012,6 +15012,13 @@ button, [role="button"], [role="tab"], .sport-tile, .nl-btn, .nl-btn-ghost, .bot
 .sport-tile .nl-icon { color: var(--nl-accent-text); margin-bottom: auto; }
 .sport-tile .sport-name { font-family: var(--nl-font-head); font-size: 22px; font-weight: 700; letter-spacing: 0.3px; color: #F5EFE2; }
 .nl-tile-desc { font-size: 12.5px; font-weight: 500; color: #9FB3A4; line-height: 1.35; }
+/* ===== Taste checks: solid bar when transparency is reduced; contained bar on wide screens ===== */
+@media (prefers-reduced-transparency: reduce) {
+  .bottom-nav { background: #0B1410; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (min-width: 720px) {
+  .bottom-nav { padding-left: max(8px, calc(50% - 300px)); padding-right: max(8px, calc(50% - 300px)); }
+}
 `;
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
