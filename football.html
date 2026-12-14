@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#000000" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" />
 <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
 <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
@@ -22,7 +22,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
   html, body { margin: 0; padding: 0; background: #0B1410; }
-  body { color: #EFE9DD; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { color: #EFE9DD; font-family: 'Barlow', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
 </style>
 </head>
 <body>
@@ -2660,7 +2660,7 @@ function CoachBot() {
   ];
 
   return (
-    <div style={{ position: "fixed", bottom: "calc(90px + env(safe-area-inset-bottom, 0px))", right: 20, zIndex: 1000, fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif" }}>
+    <div style={{ position: "fixed", bottom: "calc(90px + env(safe-area-inset-bottom, 0px))", right: 20, zIndex: 1000, fontFamily: "'Barlow', -apple-system, BlinkMacSystemFont, sans-serif" }}>
       {open && (
         <div
           style={{
@@ -3329,15 +3329,14 @@ function RatingRow({ label, value, onChange }) {
         <span style={{ fontSize: 13, color: "#EFE9DD" }}>{label}</span>
         <span style={{ fontSize: 13, color: "#9FB3A4" }}>{value == null ? "Not rated" : `${value}/10`}</span>
       </div>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
+      <div className="nl-rate">
         {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
           <button
             type="button"
             key={n}
             onClick={() => onChange(n)}
             style={{
-              width: 28,
-              height: 28,
+              height: 44,
               borderRadius: 10,
               border: "1px solid #2A4433",
               background: value === n ? "#3B82F6" : "transparent",
@@ -10049,7 +10048,7 @@ function SettingsPage({ onNavigate, onLogout }) {
       <h1>Settings</h1>
       <SoundToggle />
       <div className="card">
-        <div className="entry-list">
+        <div className="entry-list nl-settings-list">
           {items.map((item) => (
             <button
               key={item.key}
@@ -13120,7 +13119,7 @@ function Paywall({ profile, onDone, onLogout, ended }) {
   }
   const trialEnd = fmtDay(trialEndFrom(Date.now()));
   return (
-    <div style={{ minHeight: "100vh", background: "#0F1F17", display: "flex", alignItems: "center", justifyContent: "center", padding: 20, fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif" }}>
+    <div style={{ minHeight: "100vh", background: "#0F1F17", display: "flex", alignItems: "center", justifyContent: "center", padding: 20, fontFamily: "'Barlow', -apple-system, BlinkMacSystemFont, sans-serif" }}>
       <style>{css}</style>
       <div className="card" style={{ maxWidth: 440, width: "100%" }}>
         <div style={{ textAlign: "center", marginBottom: 10 }}>
@@ -14010,13 +14009,13 @@ function App() {
 const css = `
 * { box-sizing: border-box; }
 .app {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
   background: #0F1F17;
   min-height: 100vh;
   color: #EFE9DD;
 }
 .home-screen {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
   background: #0B1410;
   min-height: 100vh;
   color: #EFE9DD;
@@ -14066,7 +14065,7 @@ const css = `
   flex-shrink: 0;
 }
 .landing {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
   background: #0B1410;
   min-height: 100vh;
   color: #EFE9DD;
@@ -14111,7 +14110,7 @@ const css = `
 body.focus-mode .bottom-nav { display: none; }
 body.focus-mode .with-nav { padding-bottom: 0; }
 .bottom-nav {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
   display: flex;
   gap: 4px;
   padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
@@ -14697,6 +14696,20 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--nl-accent-text)
 .nl-share-save { width: 100%; margin-top: 8px; }
 a.nl-btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 .nl-offline { position: fixed; top: 0; left: 0; right: 0; z-index: 85; padding: calc(8px + env(safe-area-inset-top, 0px)) 16px 8px; background: #E0B34A; color: #1A1405; font-size: 13px; font-weight: 600; text-align: center; }
+/* ===== Polish (impeccable): browser surfaces, selects, rating rows ===== */
+::selection { background: rgba(59, 130, 246, 0.38); color: #FFFFFF; }
+input, textarea { caret-color: var(--nl-accent-text); }
+input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color: var(--nl-accent); }
+html { scrollbar-color: #2A4433 #0B1410; }
+.stat-num, .sk-tally, .bar-value, .nl-week-grid { font-variant-numeric: tabular-nums; }
+select { -webkit-appearance: none; appearance: none; background-color: #0F1F17; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2393C5FD' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; background-size: 12px 8px; color: #F5EFE2; border: 1px solid #2A4433; padding: 0 40px 0 12px; font-family: inherit; width: 100%; cursor: pointer; }
+select:focus-visible { outline: 2px solid var(--nl-accent-text); outline-offset: 1px; }
+select option { background: #0F1F17; color: #F5EFE2; }
+.nl-rate { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
+.nl-rate button { min-width: 0; }
+.sport-grid > .sport-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.nl-settings-list { margin-top: 0; padding-top: 0; border-top: none; }
+h1, h2 { text-wrap: balance; }
 `;
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
