@@ -976,3 +976,118 @@ def cheetah(c, x, y, s=1.0, t=0.0, speed=1.0, flip=False):
             line(c, [(hx + 24, hy + 2), (hx + 30, hy + 34), (hx + 44, hy + 40)], 6, SPOT)   # tear mark
             for i in range(9):
                 rr2 = random.Random(i); c.drawCircle(hx - 30 + rr2.uniform(-10, 30), hy - 20 + rr2.uniform(-10, 30), 4, paint(SPOT))
+
+
+# ------------------------------------------------------------------ the Moon
+def moon_sky(c, t=0, earth=(820, 420, 120), seed=3):
+    rgrad(c, W * 0.5, H * 0.2, H * 1.1, '#1a2160', '#04061a')
+    stars(c, 180, seed=seed, rect=(0, 0, W, H * 0.7), t=t)
+    if earth: earth_(c, *earth, t)
+
+
+def earth_(c, x, y, r, t):
+    glow(c, x, y, r * 1.8, '#5fb8ff', 0.35)
+    earth(c, x, y, r, rot=t * 8, t=t, clouds=True)
+
+
+def crater(c, x, y, rx, a=1.0):
+    ry = rx * 0.32
+    c.drawOval(skia.Rect(x - rx, y - ry, x + rx, y + ry), paint('#9aa0ad', a))
+    c.drawOval(skia.Rect(x - rx * 0.86, y - ry * 0.7, x + rx * 0.86, y + ry * 0.85), paint('#6f7584', a))
+    c.drawOval(skia.Rect(x - rx * 0.86, y - ry * 0.7, x + rx * 0.5, y + ry * 0.2), paint('#5c6170', a))
+    c.drawOval(skia.Rect(x - rx, y - ry, x + rx, y + ry), paint(INK, a * 0.7, stroke=4))
+
+
+def moon_ground(c, y, off=0.0, detail=True, seed=1, far=True):
+    """grey lunar ground from y down. off = horizontal scroll (parallax handled by caller)"""
+    if far:  # distant ridge
+        pts = [(-200 + i * 120 - (off * 0.3) % 120, y - 40 - 30 * abs(math.sin(i * 1.7 + seed))) for i in range(14)]
+        p = path_poly(pts, closed=False, smooth=1.0); p.lineTo(W + 200, y + 50); p.lineTo(-200, y + 50); p.close()
+        c.drawPath(p, paint('#7d8392')); c.drawPath(path_poly(pts, closed=False, smooth=1.0), paint(INK, 0.6, stroke=4))
+    c.drawRect(skia.Rect(-50, y, W + 50, H + 50), paint('#a7adb9'))
+    pp = skia.Paint(AntiAlias=True)
+    pp.setShader(skia.GradientShader.MakeLinear([(0, y), (0, H)], [col('#b9bfca'), col('#8a909d')]))
+    c.drawRect(skia.Rect(-50, y, W + 50, H + 50), pp)
+    line(c, [(-50, y), (W + 50, y)], 5, INK, 0.7)
+    if detail:
+        r = random.Random(seed)
+        for i in range(14):
+            depth = r.random()
+            cx = (r.uniform(-200, W + 200) - off * (0.5 + depth)) % (W + 400) - 200
+            cy = y + 40 + depth * (H - y - 80)
+            crater(c, cx, cy, 40 + depth * 120)
+        for i in range(40):
+            depth = r.random(); cx = (r.uniform(0, W + 200) - off * (0.5 + depth)) % (W + 200) - 100
+            cy = y + 20 + depth * (H - y); s_ = 4 + depth * 14
+            c.drawOval(skia.Rect(cx - s_, cy - s_ * 0.6, cx + s_, cy + s_ * 0.4), paint('#7d8392'))
+
+
+def football(c, x, y, r, rot=0.0, squash=0.0, a=1.0):
+    with at(c, x, y, rot=rot, s=1 + squash, sy=1 - squash):
+        circle(c, 0, 0, r, '#ffffff', lw=max(3, r * 0.09), a=a)
+        c.save(); c.clipPath(circle_path(0, 0, r), doAntiAlias=True)
+        def pent(px, py, pr, rr=0):
+            pts = [(px + pr * math.cos(rr + k * 2 * math.pi / 5 - math.pi / 2), py + pr * math.sin(rr + k * 2 * math.pi / 5 - math.pi / 2)) for k in range(5)]
+            c.drawPath(path_poly(pts), paint('#1b1d3a', a))
+        pent(0, 0, r * 0.32)
+        for k in range(5):
+            ang = k * 2 * math.pi / 5 - math.pi / 2
+            pent(math.cos(ang) * r * 0.82, math.sin(ang) * r * 0.82, r * 0.3, ang + math.pi)
+            line(c, [(math.cos(ang) * r * 0.3, math.sin(ang) * r * 0.3), (math.cos(ang) * r * 0.6, math.sin(ang) * r * 0.6)], max(2, r * 0.05), '#1b1d3a', a)
+        c.restore()
+        c.drawCircle(-r * 0.35, -r * 0.4, r * 0.18, paint('#ffffff', 0.7 * a))
+        c.drawCircle(0, 0, r, paint(INK, a, stroke=max(3, r * 0.09)))
+
+
+def goal(c, x, y, s=1.0, a=1.0):
+    with at(c, x, y, s=s):
+        for i in range(-300, 301, 40): line(c, [(i, -260), (i * 0.85, -20)], 3, '#ffffff', 0.6 * a)
+        for j in range(-260, -10, 40): line(c, [(-300, j), (300, j)], 3, '#ffffff', 0.6 * a)
+        limb(c, [(-310, 0), (-310, -280), (310, -280), (310, 0)], 22, '#ffffff', lw=6, a=a)
+
+
+def flag(c, x, y, s=1.0, t=0):
+    with at(c, x, y, s=s):
+        limb(c, [(0, 0), (0, -320)], 10, '#d8dde8', lw=4)
+        limb(c, [(0, -310), (200, -310)], 8, '#d8dde8', lw=4)
+        rrect(c, 0, -310, 200, 120, 4, '#ffffff', lw=5, cel=False)
+        c.drawRect(skia.Rect(0, -310, 90, -250), paint('#4361ee'))
+        for k in range(6): c.drawRect(skia.Rect(0 if k > 2 else 90, -310 + k * 20, 200, -300 + k * 20), paint('#ef476f'))
+        c.drawRect(skia.Rect(0, -310, 200, -190), paint(INK, stroke=5))
+
+
+def lander(c, x, y, s=1.0):
+    with at(c, x, y, s=s):
+        for sx in (-1, 1):
+            line(c, [(sx * 80, -160), (sx * 170, 0)], 12); line(c, [(sx * 170, 0), (sx * 210, 0)], 14)
+        rrect(c, -130, -230, 260, 110, 14, '#e6b422', lw=7)
+        poly(c, [(-90, -230), (-110, -330), (-40, -400), (60, -400), (110, -330), (90, -230)], '#d8dde8', lw=7)
+        circle(c, 0, -320, 30, '#1b1d3a', lw=5, cel=False)
+
+
+def astronaut(c, x, y, s=1.0, seed=0, jump=0.0, arms_up=0.0, walk=None):
+    person(c, x, y, s, seed=seed, jump=jump, arms_up=arms_up, walk=walk, face=s > 0.5)
+    hy = y - jump * 120 * s - 142 * s
+    c.drawCircle(x, hy, 36 * s, paint('#bfe8ff', 0.25)); c.drawCircle(x, hy, 36 * s, paint(INK, stroke=max(2, 4 * s)))
+    c.drawCircle(x - 12 * s, hy - 14 * s, 5 * s, paint('#ffffff', 0.8))
+
+
+def moon_stadium(c, base, t=0, cheer=0.0, seed=2):
+    """low stands on the Moon packed with astronauts"""
+    c.drawRect(skia.Rect(0, base - 420, W, base - 40), paint('#3a3f55'))
+    for row in range(4):
+        c.drawRect(skia.Rect(0, base - 420 + row * 95, W, base - 410 + row * 95), paint('#2a2e40'))
+    r = random.Random(seed)
+    for row in range(4):
+        for i in range(12):
+            x = 40 + i * 92 + (row % 2) * 46; yy = base - 330 + row * 95
+            j = max(0, math.sin(t * 7 + i + row)) * 0.3 * cheer
+            astronaut(c, x, yy, 0.45, seed=r.randint(0, 999), jump=j, arms_up=cheer)
+    c.drawRect(skia.Rect(0, base - 60, W, base), paint('#4361ee')); line(c, [(0, base - 60), (W, base - 60)], 5)
+    text(c, 'MOON CUP', W / 2, base - 30, 40, '#ffffff', ink=False)
+
+
+def golf_club(c, x, y, s=1.0, rot=0):
+    with at(c, x, y, rot=rot, s=s):
+        line(c, [(0, 0), (0, 300)], 12, '#c0c7d1'); line(c, [(0, 0), (0, 300)], 4, '#ffffff', 0.6)
+        rrect(c, -50, 290, 70, 34, 10, '#8d99ae', lw=5, cel=False)

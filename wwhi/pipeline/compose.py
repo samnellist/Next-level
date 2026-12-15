@@ -172,7 +172,7 @@ class Overlay:
         img = zoom(img, z)
         # flash on cuts
         dc = min([t - c for c in self.cuts if c <= t] or [9])
-        if dc < 0.08:
+        if dc < 0.08 and self.cfg.get('flash', True):
             img = Image.blend(img, Image.new('RGBA', (W, H), (255, 255, 255, 255)), 0.35 * (1 - dc / 0.08))
         end = t > self.vend + 0.2
         for e in self.extras:
@@ -310,6 +310,54 @@ def loudnorm(src, dst, target=-16):
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', src, '-af', f'loudnorm=I={target}:TP=-1.5:LRA=11', '-ar', str(SR), '-ac', '1', dst], check=True)
 
 
+SFX_FILES = dict(whoosh='short-video-whoosh-01', impact='short-video-impact-01', reveal='reveal-impact-01', boom='cinematic-boom-01',
+                 bang='cinematic-boom-01', cheer='crowd-cheer-43', applause='crowd-applause-01', ooh='crowd-ooh-01', groan='crowd-groan-01',
+                 boing='cartoon-boing-01', pop='cartoon-pop-01', riser='transition-riser-01', flyby='spaceship-flyby-01',
+                 sparkle='owner-2026-09-22-short-magic-sparkle', whistle='cartoon-slide-whistle-01', fail='feedback-fail-04',
+                 portal='magic-scifi-portal-32', rewind='cartoon-slide-whistle-01')
+_aud = {}
+
+
+def load_audio(path, sr=SR):
+    if path not in _aud:
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-f', 'f32le', '-ac', '1', '-ar', str(sr), '-'], capture_output=True, check=True).stdout
+        _aud[path] = np.frombuffer(raw, np.float32).copy()
+    return _aud[path]
+
+
+def real_beds(cfg, dur, cuts):
+    """music + sound effects from the CC0 library in assets/audio"""
+    from config import ASSETS
+    n = int(dur * SR); fx = np.zeros(n, np.float32)
+
+    def add(x, t, g):
+        i = int(t * SR)
+        if i < 0: x = x[-i:]; i = 0
+        j = min(n, i + len(x))
+        if i < n: fx[i:j] += x[:j - i] * g
+
+    def snd(kind): return load_audio(os.path.join(ASSETS, 'audio', 'sfx', SFX_FILES[kind] + '.mp3'))
+    w = snd('whoosh'); peak = int(np.argmax(np.abs(w)))
+    for ccut in cuts: add(w, ccut - peak / SR, 0.55)
+    gains = dict(cheer=0.8, applause=0.7, ooh=0.8, groan=0.8, riser=0.6, flyby=0.7, sparkle=0.7, boom=1.0, bang=1.0)
+    for ev in cfg.get('sfx', []):
+        x = snd(ev['kind']) if ev['kind'] in SFX_FILES else None
+        if x is None: continue
+        t0 = ev['t'] - (len(x) / SR if ev['kind'] == 'riser' else 0)   # risers end on the beat
+        add(x, t0, gains.get(ev['kind'], 0.9))
+    mpath = os.path.join(ASSETS, 'audio', 'music', cfg.get('music', 'spacey_bounce.mp3'))
+    m = load_audio(mpath); off = int(cfg.get('music_offset', 1.0) * SR)
+    m = m[off:]
+    while len(m) < n: m = np.concatenate([m, m])
+    m = m[:n].copy()
+    tt = np.arange(n) / SR
+    m *= np.minimum(1, np.minimum(tt / 0.3, (dur - tt) / 1.5))
+    for a_, b_ in cfg.get('music_mute', []):   # musical drop-outs (e.g. "the stadium is silent")
+        g = np.clip(np.minimum((tt - a_) / 0.25, (b_ - tt) / 0.25), 0, 1)
+        m *= 1 - g * 0.97
+    return m, fx
+
+
 def mix(cfg, out_wav, cuts, dur):
     import soundfile as sf
     d = os.path.join(ROOT, cfg['out_dir'])
@@ -317,8 +365,12 @@ def mix(cfg, out_wav, cuts, dur):
     v, sr = sf.read(vn, dtype='float32')
     n = int(dur * SR); voice = np.zeros(n, np.float32); voice[:min(n, len(v))] = v[:n]
     rms = lambda x: float(np.sqrt(np.mean(x[np.abs(x) > 1e-4] ** 2)) + 1e-9)
-    m = music(dur); m *= 0.30 * rms(voice) / rms(m)
-    fx = sfx_track(cfg, dur, cuts); fx *= 0.45 * rms(voice) / (rms(fx) + 1e-9)
+    if cfg.get('audio') == 'real':
+        m, fx = real_beds(cfg, dur, cuts)
+        m *= 0.30 * rms(voice) / rms(m); fx *= 0.55 * rms(voice) / (rms(fx) + 1e-9)
+    else:
+        m = music(dur); m *= 0.30 * rms(voice) / rms(m)
+        fx = sfx_track(cfg, dur, cuts); fx *= 0.45 * rms(voice) / (rms(fx) + 1e-9)
     # gentle ducking of music + bed under the voice
     env = np.convolve(np.abs(voice), np.ones(4800) / 4800, 'same'); duck = 1 - 0.35 * np.clip(env / (env.max() + 1e-9) * 3, 0, 1)
     y = voice + (m + fx) * duck

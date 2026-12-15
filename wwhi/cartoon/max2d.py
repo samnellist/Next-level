@@ -36,7 +36,7 @@ def ik(ax, ay, tx, ty, l1, l2, bend=1):
 
 
 DEFAULT_EXPR = dict(stand='happy', wave='grin', cheer='wow', think='think', shocked='shocked', point='grin', run='determined',
-                    jump='wow', flex='determined', lift='determined', sore='sad', tired='tired', shrug='think', walk='happy')
+                    jump='wow', kick='determined', flex='determined', lift='determined', sore='sad', tired='tired', shrug='think', walk='happy')
 
 
 def pose_targets(pose, t):
@@ -87,6 +87,13 @@ def pose_targets(pose, t):
     elif pose == 'sore':
         P['hr'] = (75, -260); P['bend_r'] = -1; P['hl'] = (-110, -150); P['lean'] = 14; P['tilt'] = 10; P['dy'] = 18
         P['fl'] = (-50, 0); P['fr'] = (40, 0)
+    elif pose == 'kick':
+        k = (t % 1.4) / 1.4   # 0-0.45 wind-up, 0.45-0.6 strike, then follow-through
+        if k < 0.45: u = ease(k / 0.45); fx, fy = lerp(36, -70, u), lerp(0, -150, u); lean = lerp(0, -10, u)
+        elif k < 0.6: u = ease_out((k - 0.45) / 0.15); fx, fy = lerp(-70, 190, u), lerp(-150, -230, u); lean = lerp(-10, 12, u)
+        else: u = ease((k - 0.6) / 0.4); fx, fy = lerp(190, 36, u), lerp(-230, 0, u); lean = lerp(12, 0, u)
+        P['fr'] = (fx, fy); P['leg_bend_r'] = -1 if fx < 0 else 1
+        P['hl'] = (-200, -360); P['hr'] = (130, -250); P['bend_l'] = -1; P['lean'] = lean; P['fl'] = (-50, 0)
     elif pose == 'tired':
         P['hl'] = (-80, -160); P['hr'] = (80, -160); P['lean'] = 10; P['tilt'] = 14 + math.sin(t * 1.2) * 3; P['dy'] = 22
     return P
@@ -102,7 +109,10 @@ def _shoe(c, x, y, flip=1):
         line(c, [(-26, 4), (26, 4)], 5, SOLE)
 
 
-def draw_max(c, x, y, s=1.0, pose='stand', t=0.0, expr=None, flip=False, look=(0, 0), blink=True):
+TALK = None   # set to a function t -> mouth openness 0..1 to make Max speak (lip-sync)
+
+
+def draw_max(c, x, y, s=1.0, pose='stand', t=0.0, expr=None, flip=False, look=(0, 0), blink=True, helmet=False, talk=False, tg=None):
     expr = expr or DEFAULT_EXPR.get(pose, 'happy')
     P = pose_targets(pose, t)
     with at(c, x, y, s=s, sy=s):
@@ -118,6 +128,9 @@ def draw_max(c, x, y, s=1.0, pose='stand', t=0.0, expr=None, flip=False, look=(0
                 limb(c, [(hx, HIP_Y), knee, end], 40, NAVY, lw=5)
                 _shoe(c, end[0] + (8 if side == 'r' else -8), end[1] + 8, 1)
             with at(c, 0, HIP_Y, rot=P['lean']):
+                if helmet:  # life-support backpack
+                    rrect(c, -110, -190, 220, 170, 30, '#d8dde8', lw=6)
+                    rrect(c, 70, -230, 26, 60, 8, '#8d99ae', lw=4, cel=False)
                 # torso hoodie
                 torso = path_poly([(-86, 20), (-92, -120), (-70, -172), (70, -172), (92, -120), (86, 20)], True, smooth=0.0)
                 tp = skia.Path(); tp.addRRect(skia.RRect.MakeRectXY(skia.Rect(-90, -176, 90, 24), 40, 40))
@@ -133,7 +146,14 @@ def draw_max(c, x, y, s=1.0, pose='stand', t=0.0, expr=None, flip=False, look=(0
                 line(c, [(-18, -168), (-22, -128)], 5, '#ffffff'); line(c, [(18, -168), (22, -128)], 5, '#ffffff')
                 # head
                 with at(c, 0, -300, rot=P['tilt']):
-                    draw_head(c, expr, t, look, blink)
+                    mo = TALK(tg if tg is not None else t) if (talk and TALK) else None
+                    draw_head(c, expr, t, look, blink, mouth_open=mo)
+                    if helmet:
+                        c.drawCircle(0, 0, 172, paint('#bfe8ff', 0.16))
+                        arc(c, 0, 0, 150, 150, 200, 60, 14, '#ffffff', 0.55)
+                        c.drawCircle(-90, -90, 12, paint('#ffffff', 0.7))
+                        c.drawCircle(0, 0, 172, paint(INK, stroke=6))
+                        c.drawCircle(0, 0, 166, paint('#e8f7ff', 0.5, stroke=4))
                 # arms (in torso space, shoulders)
                 for side in ('l', 'r'):
                     sx = -SHOULDER[0] if side == 'l' else SHOULDER[0]; sy = SHOULDER[1] - HIP_Y
@@ -144,7 +164,7 @@ def draw_max(c, x, y, s=1.0, pose='stand', t=0.0, expr=None, flip=False, look=(0
                     _hand(c, hand[0], hand[1] + 10, 18)
 
 
-def draw_head(c, expr, t, look=(0, 0), blink=True):
+def draw_head(c, expr, t, look=(0, 0), blink=True, mouth_open=None):
     # hood ring
     hood = circle_path(0, 0, 138)
     blob(c, hood, CYAN, True, 6, 1.0, (circle_path(30, 36, 150), CYAN_D))
@@ -204,6 +224,20 @@ def draw_head(c, expr, t, look=(0, 0), blink=True):
     # mouth
     my = 56
     m = skia.Path()
+    if mouth_open is not None and expr not in ('shocked', 'sleep', 'wow'):
+        o = clamp(mouth_open)
+        if o < 0.08:  # closed: expression line
+            if expr in ('sad', 'tired'): arc(c, 0, my + 18, 22, 14, 200, 140, 6)
+            else: arc(c, 0, my - 14, 26, 18, 30, 120, 6)
+            return
+        w = 22 + 14 * o; h = 8 + 30 * o
+        m.addOval(skia.Rect(-w, my - h * 0.35, w, my + h * 0.65))
+        c.drawPath(m, paint('#7a1d24'))
+        c.save(); c.clipPath(m, doAntiAlias=True)
+        c.drawRect(skia.Rect(-w, my - h * 0.35, w, my - h * 0.35 + 7), paint('#ffffff'))
+        c.drawOval(skia.Rect(-w * 0.6, my + h * 0.25, w * 0.6, my + h * 0.9), paint('#ff7a85')); c.restore()
+        c.drawPath(m, paint(INK, stroke=4.5))
+        return
     if expr in ('happy',):
         m.moveTo(-30, my - 6); m.quadTo(0, my + 26, 30, my - 6); m.quadTo(0, my + 6, -30, my - 6); m.close()
         c.drawPath(m, paint('#7a1d24')); c.drawPath(m, paint(INK, stroke=4.5))
