@@ -131,7 +131,7 @@ def talk_env(d):
 
 
 def main():
-    key = sys.argv[1]; v2 = '--v2' in sys.argv
+    key = sys.argv[1]; v2 = '--classic' not in sys.argv   # upgraded style is the default; --classic = old look
     tag = sys.argv[sys.argv.index('--tag') + 1] if '--tag' in sys.argv else ''
     cfg, words, d, shots, ctx = load(key, v2)
     if v2:
@@ -148,7 +148,7 @@ def main():
     wav = os.path.join(d, f'mix{tag}.wav'); C.mix(cfg, wav, cfg['cuts'], dur)
     os.makedirs(OUT, exist_ok=True); out = os.path.join(OUT, cfg['name'] + tag + '.mp4')
     enc = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
-                            '-i', wav, '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-pix_fmt', 'yuv420p',
+                            '-i', wav, '-c:v', 'libx264', '-crf', '23', '-preset', 'slow', '-pix_fmt', 'yuv420p',
                             '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out], stdin=subprocess.PIPE)
     t0 = time.time()
     for k in range(nfr):

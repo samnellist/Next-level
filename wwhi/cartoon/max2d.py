@@ -112,7 +112,7 @@ def _shoe(c, x, y, flip=1):
 TALK = None   # set to a function t -> mouth openness 0..1 to make Max speak (lip-sync)
 
 
-def draw_max(c, x, y, s=1.0, pose='stand', t=0.0, expr=None, flip=False, look=(0, 0), blink=True, helmet=False, talk=False, tg=None):
+def draw_max(c, x, y, s=1.0, pose='stand', t=0.0, expr=None, flip=False, look=(0, 0), blink=True, helmet=False, talk=True, tg=None):
     expr = expr or DEFAULT_EXPR.get(pose, 'happy')
     P = pose_targets(pose, t)
     with at(c, x, y, s=s, sy=s):
