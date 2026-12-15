@@ -153,7 +153,10 @@ def build(ctx):
         race_map(c, 45.0, 0.0, t=t, bracket=45)
         draw_max(c, 930, 1560, 0.42, 'cheer', t)
 
-    S = [(0.0, 1.3, s_vs), (1.3, t_holds, s_max_shock), (t_holds, t_958, s_bolt_run), (t_958, t_fast, s_958), (t_fast, t_ran, s_sarah),
+    TQ = T('What would happen')
+    def HOOK(c, lt, t):
+        race_map(c, 40 + bolt_x(min(lt * 2.2, 6.29)), cheetah_x(min(lt * 2.2, 6.29)), t=t, bracket=40)
+    S = [(0.0, TQ, HOOK), (TQ, TQ + 1.3, s_vs), (TQ + 1.3, t_holds, s_max_shock), (t_holds, t_958, s_bolt_run), (t_958, t_fast, s_958), (t_fast, t_ran, s_sarah),
          (t_ran, t_595, s_ch_run), (t_595, t_marks, s_595), (t_marks, t_go, s_marks), (t_go, t_line + 0.8, s_race_side),
          (t_line + 0.8, t_ok, s_map1), (t_ok, t_what, s_rewind), (t_what, t_go2, s_map40), (t_go2, t_close, s_bolt_fly),
          (t_close, t_wins, s_chase), (t_wins, t_beat, s_photo), (t_beat, t_45, s_think), (t_45, END, s_map45)]

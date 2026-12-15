@@ -11,3 +11,4 @@ Put these in the video description when the model appears (CC BY needs attributi
 - Texture: "Leafy Grass" by Poly Haven (CC0)
 - Sound effects: SFXMint CC0 Sound Effects (flreey/sfxmint-cc0-sound-effects on Hugging Face), CC0, no attribution needed
 - Music "spacey_bounce": from the CC0 Music Captioned collection (mrfakename/cc0-music-captioned), CC0 instrumental
+- Music "laidback_indie" (default): CC0 instrumental from the CC0 Music Captioned collection (mrfakename/cc0-music-captioned)

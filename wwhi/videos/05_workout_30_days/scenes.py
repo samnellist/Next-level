@@ -148,7 +148,9 @@ def build(ctx):
         muscle_arm(c, 820, 700, 0.55, pump=ease(lt / 2.5))
         label_pill(c, 'GROWING', 820, 470, 46, '#06d6a0', '#ffffff')
 
-    S = [(0.0, 1.6, s_gym_in), (1.6, t_d1, s_cal_flip), (t_d1, t_full, s_amazing), (t_full, t_d3, s_energy), (t_d3, t_stairs, s_sore),
+    TQ = T('What would happen')
+    def HOOK(c, lt, t): s_weaker(c, lt, t)
+    S = [(0.0, TQ, HOOK), (TQ, TQ + 1.6, s_gym_in), (TQ + 1.6, t_d1, s_cal_flip), (t_d1, t_full, s_amazing), (t_full, t_d3, s_energy), (t_d3, t_stairs, s_sore),
          (t_stairs, t_w1, s_stairs), (t_w1, t_easier, s_week1), (t_easier, t_w2, s_easier), (t_w2, t_brain, s_week2), (t_brain, t_w3, s_brain),
          (t_w3, t_tired, s_week3), (t_tired, t_d30, s_moody), (t_d30, t_rested, s_d30), (t_rested, t_didnt, s_progress),
          (t_didnt, t_secret, s_weaker), (t_secret, t_gym, s_secret), (t_gym, t_rest, s_not_gym), (t_rest, END, s_rest)]

@@ -1,11 +1,26 @@
 {
  "name": "WWHI_07_Football_on_the_Moon",
  "out_dir": "build/07_football_on_moon",
- "script": "What would happen if you played football on the Moon? The Moon's gravity is only one sixth of Earth's. So a normal goal kick wouldn't stop at halfway. It would fly hundreds of metres, right out of the stadium. Keepers could jump about six times higher. And forget curling free kicks. With no air, the ball can't bend at all. Score a goal? There's no roar. Sound can't travel without air, so the stadium stays silent. And sport has already been played up there. In 1971, astronaut Alan Shepard hit two golf balls on the Moon.",
- "spoken": "What would happen if you played football on the Moon? The Moon's gravity is only one sixth of Earth's. So a normal goal kick wouldn't stop at halfway. It would fly hundreds of metres, right out of the stadium. Keepers could jump about six times higher. And forget curling free kicks. With no air, the ball can't bend at all. Score a goal? There's no roar. Sound can't travel without air, so the stadium stays silent. And sport has already been played up there. In 1971, astronaut Alan Shepard hit two golf balls on the Moon.",
+ "script": "On the Moon, nobody would hear you score. What would happen if you played football on the Moon? The Moon's gravity is only one sixth of Earth's. So a normal goal kick wouldn't stop at halfway. It would fly hundreds of metres, right out of the stadium. Keepers could jump about six times higher. And forget curling free kicks. With no air, the ball can't bend at all. Score a goal? There's no roar. Sound can't travel without air, so the stadium stays silent. And sport has already been played up there. In 1971, astronaut Alan Shepard hit two golf balls on the Moon.",
+ "spoken": "On the Moon, nobody would hear you score. What would happen if you played football on the Moon? The Moon's gravity is only one sixth of Earth's. So a normal goal kick wouldn't stop at halfway. It would fly hundreds of metres, right out of the stadium. Keepers could jump about six times higher. And forget curling free kicks. With no air, the ball can't bend at all. Score a goal? There's no roar. Sound can't travel without air, so the stadium stays silent. And sport has already been played up there. In 1971, astronaut Alan Shepard hit two golf balls on the Moon.",
  "hook": "Could you even score?",
  "end_q": "KEEPER or STRIKER on the Moon?",
- "keywords": ["Moon", "gravity", "sixth", "halfway", "hundreds", "stadium", "keepers", "higher", "curling", "bend", "roar", "silent", "golf", "Shepard"],
+ "keywords": [
+  "Moon",
+  "gravity",
+  "sixth",
+  "halfway",
+  "hundreds",
+  "stadium",
+  "keepers",
+  "higher",
+  "curling",
+  "bend",
+  "roar",
+  "silent",
+  "golf",
+  "Shepard"
+ ],
  "speed": 1.05,
  "style": "cartoon"
 }

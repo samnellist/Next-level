@@ -175,7 +175,9 @@ def build(ctx):
             crowd(c, 1000, 1150, 60, t, seed=21, s0=0.3, s1=0.5, wave=True)
             draw_max(c, W / 2, 1420, 0.8, 'shocked', t)
 
-    S = [(0.0, 1.8, s_space), (1.8, t_img, s_max_q), (t_img, t_img + 1.6, s_count8), (t_img + 1.6, t_3, s_plain),
+    TQ = T('What would happen')
+    def HOOK(c, lt, t): s_jump(c, lt % 0.9, t)
+    S = [(0.0, TQ, HOOK), (TQ, TQ + 1.8, s_space), (TQ + 1.8, t_img, s_max_q), (t_img, t_img + 1.6, s_count8), (t_img + 1.6, t_3, s_plain),
          (t_3, t_2, countdown(3, 'wide')), (t_2, t_1, countdown(2, 'low')), (t_1, t_jump, s_one_max), (t_jump, t_move, s_jump),
          (t_move, t_tech, s_earth_q), (t_tech, t_eq, s_atom), (t_eq, t_bar, s_seis_big), (t_bar, t_sens, s_barely),
          (t_sens, t_prob, s_blip), (t_prob, t_home, s_problem), (t_home, t_road, s_home), (t_road, t_food, s_jam),

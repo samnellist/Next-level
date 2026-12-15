@@ -96,7 +96,7 @@ KEY = set()
 _cap = {}
 
 
-def caption_img(c, size=95, stroke=8):
+def caption_img(c, size=104, stroke=9):
     k = (tuple(c['words']), tuple(c['hl']))
     if k in _cap: return _cap[k]
     f = font(ANTON, size)
@@ -159,7 +159,10 @@ class Overlay:
         KEY.update(norm(k) for k in cfg.get('keywords', []))
         self.caps = group(align_words(cfg['script'], words['words']))
         self.cuts = cfg.get('cuts', [])
-        self.hook = pill(cfg['hook'].upper(), 84, pad=56)
+        hk = pill(cfg['hook'].upper(), 104, pad=64)
+        if hk.width > W - 70:   # keep long hooks on screen
+            k = (W - 70) / hk.width; hk = hk.resize((int(hk.width * k), int(hk.height * k)), Image.LANCZOS)
+        self.hook = hk
         self.extras = cfg.get('extras', [])
 
     def frame(self, img, t):
@@ -185,11 +188,11 @@ class Overlay:
             for c in self.caps:
                 if c['a'] <= t < c['b']:
                     ci = caption_img(c); s = pop((t - c['a']) / 0.16) * 0.85 + 0.15 if t - c['a'] < 0.16 else 1.0
-                    paste_c(img, ci, W / 2, int(H * 0.62), s=s); break
+                    paste_c(img, ci, W / 2, int(H * 0.70), s=s); break
         if t < 2.5:
             a = min(1, (t - 0.1) / 0.2) if t > 0.1 else 0
             a = min(a, (2.5 - t) / 0.25)
-            paste_c(img, self.hook, W / 2, 165, a=max(0, a), s=1 + 0.035 * math.sin(t * 9))
+            paste_c(img, self.hook, W / 2, 200, a=max(0, a), s=1 + 0.035 * math.sin(t * 9))
         d = ImageDraw.Draw(img)
         d.rectangle([0, H - 10, W, H], fill=(255, 255, 255, 60)); d.rectangle([0, H - 10, int(W * min(1, t / self.dur)), H], fill=CYAN + (255,))
         return img.convert('RGB')
@@ -345,8 +348,8 @@ def real_beds(cfg, dur, cuts):
         if x is None: continue
         t0 = ev['t'] - (len(x) / SR if ev['kind'] == 'riser' else 0)   # risers end on the beat
         add(x, t0, gains.get(ev['kind'], 0.9))
-    mpath = os.path.join(ASSETS, 'audio', 'music', cfg.get('music', 'spacey_bounce.mp3'))
-    m = load_audio(mpath); off = int(cfg.get('music_offset', 1.0) * SR)
+    mpath = os.path.join(ASSETS, 'audio', 'music', cfg.get('music', 'laidback_indie.mp3'))
+    m = load_audio(mpath); off = int(cfg.get('music_offset', 0.0) * SR)
     m = m[off:]
     while len(m) < n: m = np.concatenate([m, m])
     m = m[:n].copy()
@@ -367,7 +370,7 @@ def mix(cfg, out_wav, cuts, dur):
     rms = lambda x: float(np.sqrt(np.mean(x[np.abs(x) > 1e-4] ** 2)) + 1e-9)
     if cfg.get('audio') == 'real':
         m, fx = real_beds(cfg, dur, cuts)
-        m *= 0.30 * rms(voice) / rms(m); fx *= 0.55 * rms(voice) / (rms(fx) + 1e-9)
+        m *= cfg.get('music_level', 0.07) * rms(voice) / rms(m); fx *= 0.55 * rms(voice) / (rms(fx) + 1e-9)   # music barely audible
     else:
         m = music(dur); m *= 0.30 * rms(voice) / rms(m)
         fx = sfx_track(cfg, dur, cuts); fx *= 0.45 * rms(voice) / (rms(fx) + 1e-9)

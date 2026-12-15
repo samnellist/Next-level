@@ -132,7 +132,9 @@ def build(ctx):
         draw_max(c, 760, 1360, 0.8, 'shrug', t)
         label_pill(c, 'STILL HERE', W / 2, 470, 64, '#ff5964', '#ffffff')
 
-    S = [(0.0, 1.5, s_city), (1.5, t_pow, s_vanish), (t_pow, t_lights, s_power), (t_lights, t_sub, s_lights),
+    TQ = T('What would happen')
+    def HOOK(c, lt, t): s_jungle_city(c, lt, t)
+    S = [(0.0, TQ, HOOK), (TQ, TQ + 1.5, s_city), (TQ + 1.5, t_pow, s_vanish), (t_pow, t_lights, s_power), (t_lights, t_sub, s_lights),
          (t_sub, t_pumps, s_subway), (t_pumps, t_20, s_pump), (t_20, t_cities - 0.3, s_crack), (t_cities - 0.3, t_100, s_jungle_city),
          (t_100, t_coll + 0.2, s_house), (t_coll + 0.2, t_anim, s_ruins), (t_anim, t_cher, s_animals), (t_cher, t_10k, s_chernobyl),
          (t_10k, t_signs, s_pyramids), (t_signs, t_plast, s_max_pyr), (t_plast, t_still, s_bottle), (t_still, END, s_still)]

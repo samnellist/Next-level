@@ -48,7 +48,7 @@ def build(ctx):
         scene_bg(c, t, pan=lt * 200)
         speed_lines(c, t, 26, '#ffffff', 0.5, 200, 1500, speed=3000)
         mx(c, 360, GROUND + 90, 0.8, 'kick', 0.62 + lt * 0.2)
-        k = clamp(lt / 0.75) ** 1.4
+        k = clamp((lt % 1.3) / 0.75) ** 1.4
         football(c, lerp(560, W / 2, k), lerp(1050, 760, k), lerp(40, 470, k), rot=t * 900)
         dust(c, 420, GROUND + 90, clamp(lt / 0.7), seed=2)
 
@@ -216,7 +216,8 @@ def build(ctx):
         fg_rocks(c, t * 20)
 
     first = s_open_v2 if V2 else s_open_v1
-    S = [(0.0, 1.2, first), (1.2, t_grav, s_stadium), (t_grav, t_grav + 1.4, s_gravity), (t_grav + 1.4, t_so, s_bounce),
+    TQ = T('What would happen')
+    S = [(0.0, TQ, first), (TQ, t_grav, s_stadium), (t_grav, t_grav + 1.4, s_gravity), (t_grav + 1.4, t_so, s_bounce),
          (t_so, t_so + 1.3, s_earth_kick), (t_so + 1.3, t_fly, s_moon_kick), (t_fly, t_out + 0.2, s_over_stadium), (t_out + 0.2, t_keep, s_far),
          (t_keep, t_forget, s_keeper), (t_forget, t_noair, freekick(True)), (t_noair, t_score, freekick(False)), (t_score, t_roar, s_goal),
          (t_roar, t_sound, s_noroar), (t_sound, t_silent, s_waves), (t_silent, t_sport, s_quiet), (t_sport, t_1971, s_apollo),

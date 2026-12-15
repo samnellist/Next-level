@@ -145,7 +145,12 @@ def build(ctx):
         handshake(c, W / 2, 780, 1.0, t)
         label_pill(c, 'TRUST', W / 2, 420, 80, '#06d6a0', '#ffffff')
 
-    S = [(0.0, 1.4, s_flyaway), (1.4, t_day, s_vault), (t_day, t_cash, s_card), (t_cash, t_shop, s_cash), (t_shop, t_swap, s_shop),
+    TQ = T('What would happen')
+    def HOOK(c, lt, t):
+        vgrad(c, '#6b7489', '#3b4252')
+        with at(c, W / 2, 800, s=max(0.05, back(clamp(lt / 0.35)))): fish_tin(c, 0, 60, 1.6)
+        label_pill(c, '= DINNER', W / 2, 1060, 70, '#ffd400')
+    S = [(0.0, TQ, HOOK), (TQ, TQ + 1.4, s_flyaway), (TQ + 1.4, t_day, s_vault), (t_day, t_cash, s_card), (t_cash, t_shop, s_cash), (t_shop, t_swap, s_shop),
          (t_swap, t_phone, s_swap), (t_phone, t_prob, s_phone_food), (t_prob, t_baker, s_problem), (t_baker, t_pick, s_baker),
          (t_pick, t_use, s_everyone), (t_use, t_pris, s_money_coin), (t_pris, t_st - 0.1, s_prison), (t_st - 0.1, t_new, s_items),
          (t_new, t_paper, s_newcoin), (t_paper, t_trust, s_paper), (t_trust, END, s_trust)]
