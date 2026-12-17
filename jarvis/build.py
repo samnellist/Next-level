@@ -1,0 +1,83 @@
+"""Builds the two Jarvis pages from template.html: python3 build.py"""
+import json, re
+
+T = open("template.html").read()
+
+def workers_js(ws):
+    return "const WORKERS = " + json.dumps(ws, ensure_ascii=False, indent=1) + ";"
+
+NL = dict(
+  file="nextlevel.html", title="Jarvis · Next Level", tag="Next Level",
+  search="Jarvis for Next Level is a command centre for running a sports tracker app. You talk or type to an AI assistant that reads reports from worker agents for finance, users, support, bugs and marketing, gives spoken briefings and keeps a jobs board. It looks like a dark sci-fi HUD with a glowing orange particle core, like a movie AI assistant.",
+  sub="8 workers, one job each. They write reports here and Jarvis reads them all. Anything that spends money or changes the live app waits for your OK under Needs you.",
+  colors=dict(accent="#ff9a52", ice="#ffdcc2", line="255,160,90", glow="255,175,110", mid="255,110,40", dot="`rgba(255,${150+s*70|0},${80+s*80|0},${a*(.35+energy*.5)})`"),
+  pipe=[],
+  chips=["What needs my attention?","Any problems in the app?","How's the money looking?","What should we build next?","What should I work on today?","Anything to approve?"],
+  hello="Systems online. I'm watching Next Level. Ask me anything, or press Brief me.",
+  brain="""You are Jarvis, the AI chief of staff for one person you call "boss", running their app business, Next Level: a sports performance tracker web app (football, rugby, hockey, golf, tennis, cricket, gym, nutrition, weekly planner). People log matches and training and get analysis and tips. Plans are £10 a month or £100 a year after a free trial. (The boss's YouTube channel has its own separate Jarvis; you only handle Next Level.)""",
+  rule="Golden rule: anything that spends money or changes the live app needs the boss's approval first.",
+  workers=[
+    {"id":"finance","name":"Finance","role":"Money in, trials to paid, cancellations, costs, profit","every":"Daily","setup":"Stripe account and a list of your costs"},
+    {"id":"users","name":"Users","role":"Sign-ups, active users, who comes back, what they use","every":"Daily","setup":"App database with logins (Supabase)"},
+    {"id":"support","name":"Support","role":"Help inbox, drafts replies for you, spots repeat questions","every":"Every few hours","setup":"App database with logins (Supabase)"},
+    {"id":"bughunter","name":"Bug hunter","role":"Uses the app like a real person and reads the code for anything broken","every":"Daily","setup":""},
+    {"id":"builder","name":"Builder","role":"Fixes bugs and builds approved features, sends changes for your OK","every":"On demand","setup":""},
+    {"id":"product","name":"Product","role":"Reads feedback and usage, suggests what to build next","every":"Weekly","setup":"Users and Support running first"},
+    {"id":"marketing","name":"Marketing","role":"Turns new features into posts, promo Shorts and pushes","every":"Weekly","setup":""},
+    {"id":"planner","name":"Planner","role":"Your daily plan for the app: what to approve, fix and finish","every":"Daily","setup":""}])
+
+YT = dict(
+  file="youtube.html", title="Jarvis · YouTube", tag="YouTube",
+  search="Jarvis for YouTube is a command centre for running a Shorts channel. You talk or type to an AI assistant that reads reports from worker agents for trend scouting, scripts, hooks, video making, publishing, analytics and comments, gives spoken briefings and keeps a jobs board. It looks like a dark sci-fi HUD with a glowing blue particle core, like a movie AI assistant.",
+  sub="8 workers, one job each, set up as a production line. They write reports here and Jarvis reads them all. Anything that goes public waits for your OK under Needs you.",
+  colors=None,
+  pipe=["scout","script","hooks","video","publisher","analyst"],
+  chips=["What needs my attention?","How's the channel doing?","Give me 5 video ideas","Check this hook for me","What should I film today?","Anything to approve?"],
+  hello="Systems online. I'm watching the channel. Ask me anything, or press Brief me.",
+  brain="""You are Jarvis, the AI chief of staff for one person you call "boss", running their YouTube Shorts channel, "What Would Happen If", starring a mascot called Max, made in Blender with an AI voiceover (Kokoro am_adam) and synced captions, with a hook up front and a comment end card. (The boss's app, Next Level, has its own separate Jarvis; you only handle the channel.)
+Production line: Trend scout, then Scriptwriter, then Hook checker, then Video maker, then Publisher, then Analyst, whose lessons feed back to the Scout and Scriptwriter.""",
+  rule="Golden rule: anything that goes public (uploads, comment replies) needs the boss's approval first.",
+  workers=[
+    {"id":"scout","name":"Trend scout","role":"Finds what-would-happen-if topics, watches rival channels, keeps the idea bank","every":"Daily","setup":""},
+    {"id":"script","name":"Scriptwriter","role":"Writes scripts in the channel's style using the Analyst's rules","every":"On demand","setup":""},
+    {"id":"hooks","name":"Hook checker","role":"Scores and fixes the first 2 seconds, checks 3-second hold after posting","every":"Each video","setup":"YouTube Analytics access (for after-posting checks)"},
+    {"id":"video","name":"Video maker","role":"Builds the Short in Blender: Max, voice, captions, end card","every":"On demand","setup":""},
+    {"id":"publisher","name":"Publisher","role":"Titles, descriptions, hashtags, posting times, content calendar","every":"Each video","setup":"YouTube upload access"},
+    {"id":"analyst","name":"Analyst","role":"Ranks videos, explains why winners won, writes rules to copy","every":"Daily","setup":"YouTube Data and Analytics access"},
+    {"id":"community","name":"Community","role":"Drafts comment replies, finds ideas in comments, flags spam","every":"Daily","setup":"YouTube access"},
+    {"id":"planner","name":"Planner","role":"Your daily plan for the channel: what to film, approve and post","every":"Daily","setup":""}])
+
+def sub1(pat, rep, s, flags=0):
+    s2, n = re.subn(pat, lambda m: rep, s, count=1, flags=flags)
+    assert n == 1, pat
+    return s2
+
+for C in (NL, YT):
+    s = T
+    s = s.replace("<title>Jarvis HQ</title>", f"<title>{C['title']}</title>")
+    s = sub1(r'<meta name="claude:search" content="[^"]*">', f'<meta name="claude:search" content="{C["search"]}">', s)
+    s = s.replace('<div class="brand hud"><i></i>Jarvis</div>', f'<div class="brand hud"><i></i>Jarvis <span style="color:var(--mute);font-size:16px;font-weight:500">{C["tag"]}</span></div>')
+    s = sub1(r'<p class="sub">15 workers[^<]*</p>', f'<p class="sub">{C["sub"]}</p>', s)
+    s = sub1(r'<div class="dept"><h3>Next Level.*?id="gME"></div></div>',
+             '<div class="dept"><ol class="line" id="line"></ol><div class="grid" id="gAll"></div></div>', s, re.S)
+    s = sub1(r'const WORKERS = \[.*?\n\];', workers_js(C["workers"]), s, re.S)
+    s = sub1(r'  \$\("gNL"\)\.innerHTML.*?\n  \$\("gME"\)\.innerHTML[^\n]*', '  $("gAll").innerHTML = WORKERS.map(workerCard).join("");', s, re.S)
+    s = sub1(r'\$\("line"\)\.innerHTML = \[[^\]]*\]', '$("line").hidden = !PIPE.length;\n$("line").innerHTML = PIPE', s)
+    s = s.replace("const OWNERS =", "const PIPE = " + json.dumps(C["pipe"]) + ";\nconst OWNERS =")
+    s = sub1(r'const CHIPS = \[[^\]]*\];', "const CHIPS = " + json.dumps(C["chips"], ensure_ascii=False) + ";", s)
+    s = s.replace("Systems online. I'm watching Next Level and the channel. Ask me anything, or press Brief me.", C["hello"])
+    # brain: replace the business description and golden rule, keep the rest
+    s = sub1(r'You are Jarvis, the AI chief of staff.*?(?=\nYour workers:)', C["brain"].replace("\\", "\\\\").replace("`", "\\`").replace("${", "\\${"), s, re.S)
+    s = sub1(r'\nYouTube production line:[^\n]*', '', s)
+    s = sub1(r'Golden rule:[^\n]*', C["rule"], s)
+    s = s.replace("across both businesses", "for the business")
+    if C["colors"]:
+        c = C["colors"]
+        s = s.replace("--cyan:#5fd4ff", f"--cyan:{c['accent']}").replace("--ice:#bfefff", f"--ice:{c['ice']}")
+        s = s.replace("rgba(110,200,255,", f"rgba({c['line']},")
+        s = s.replace("rgba(120,220,255,", f"rgba({c['glow']},").replace('"rgba(40,140,255,.18)"', f'"rgba({c["mid"]},.18)"')
+        s = s.replace("rgba(40,150,255,.16)", f"rgba({c['mid']},.16)")
+        s = s.replace("#0a2347 0%", "#2a1608 0%")
+        s = sub1(r"`rgba\(\$\{150\+s\*100\|0\},\$\{220\+s\*35\|0\},255,\$\{a\*\(\.35\+energy\*\.5\)\}\)`", c["dot"], s)
+    open(C["file"], "w").write(s)
+    print("wrote", C["file"])

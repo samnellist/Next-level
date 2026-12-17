@@ -1,8 +1,18 @@
 # Jarvis workers
 
-Jarvis HQ is a Claude artifact: https://claude.ai/artifact/RTvXKX8uBim5MogEoKTQw4
-Artifact slug: `c61da682-34ec-47af-b583-e3ebc5be912b`
-Page source: `jarvis/index.html` (publish it with the claude-artifacts `publish_files` tool, `as: index.html`).
+There are two Jarvises, both Claude artifacts, each with its own workers, jobs board and approvals:
+
+| Jarvis | Link | Slug | Page file |
+|---|---|---|---|
+| Next Level | https://claude.ai/artifact/RTvXKX8uBim5MogEoKTQw4 | `c61da682-34ec-47af-b583-e3ebc5be912b` | `jarvis/nextlevel.html` |
+| YouTube | https://claude.ai/artifact/KkQ8xJhwCHaedLUFhYiZh6 | `97d3bc9b-d471-4a42-98d8-20b420e27ded` | `jarvis/youtube.html` |
+
+Both pages are built from `jarvis/template.html` by `python3 jarvis/build.py` (run it from `jarvis/`).
+Edit the template or the per-Jarvis settings in `build.py`, rebuild, then publish each page with the
+claude-artifacts `publish_files` tool (`as: index.html`, with the matching slug).
+
+A worker writes to the Jarvis it belongs to: Next Level workers to the Next Level slug, YouTube
+workers to the YouTube slug. Each has its own Planner.
 
 Each worker is a Claude Code session that does one job, then writes its report into the
 artifact's database with the claude-artifacts `db_write` tool. Jarvis (the chat in the page)

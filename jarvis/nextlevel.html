@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis · Next Level</title>
+<meta name="claude:search" content="Jarvis for Next Level is a command centre for running a sports tracker app. You talk or type to an AI assistant that reads reports from worker agents for finance, users, support, bugs and marketing, gives spoken briefings and keeps a jobs board. It looks like a dark sci-fi HUD with a glowing orange particle core, like a movie AI assistant.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#040a14;--panel:#08142a;--panel2:#0b1b36;--line:rgba(255,160,90,.16);--line2:rgba(255,160,90,.32);--ink:#e8f4ff;--mute:#8eaecb;--cyan:#ff9a52;--ice:#ffdcc2;--warn:#ffb547;--bad:#ff6f5e;--good:#5ff0b4}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+@media(max-width:600px){#date{display:none}header .wrap{flex-wrap:nowrap}}
+html{scroll-padding-top:72px}
+body{margin:0;background:radial-gradient(1200px 700px at 25% 10%,#2a1608 0%,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3,.hud{font-family:"Chakra Petch","IBM Plex Sans",sans-serif;font-weight:600;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:5;background:rgba(4,10,20,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:14px;min-height:60px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-size:24px}
+.brand i{width:12px;height:12px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+.clock{margin-inline-start:auto;text-align:end;color:var(--mute);font-size:14px}
+.clock b{display:block;color:var(--ice);font-family:"Chakra Petch";font-size:20px;font-weight:600}
+nav{display:flex;gap:6px}
+nav a{color:var(--mute);text-decoration:none;padding:8px 10px;border-radius:8px;font-size:14px}
+nav a:hover{color:var(--ink);background:var(--panel2)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding:22px 0 10px}
+@media(min-width:920px){.hero{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}
+.core{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:380px;border:1px solid var(--line);border-radius:18px;background:radial-gradient(circle at 50% 45%,rgba(255,110,40,.16),transparent 62%),var(--panel);overflow:hidden}
+#orb{width:100%;max-width:520px;aspect-ratio:1;display:block}
+.state{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:var(--ice);font-size:15px}
+.state small{display:block;color:var(--mute);font-size:13px}
+.ticks{position:absolute;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;color:var(--mute);font-size:13px;gap:10px;flex-wrap:wrap}
+.ticks b{color:var(--ice);font-family:"Chakra Petch";font-size:20px;display:block}
+.console{display:flex;flex-direction:column;gap:14px}
+.card{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:16px}
+.brief h2{font-size:clamp(26px,3.4vw,38px);color:var(--ice)}
+.brief p{margin:10px 0 0;color:var(--ink);white-space:pre-wrap}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--panel2);font-weight:600}
+.btn:hover{border-color:var(--cyan)}
+.btn.main{background:var(--cyan);color:#021226;border-color:var(--cyan)}
+.btn[disabled]{opacity:.5;cursor:default}
+.chat{flex:1;display:flex;flex-direction:column;min-height:300px}
+#log{flex:1;overflow-y:auto;max-height:420px;display:flex;flex-direction:column;gap:10px;padding:4px 2px 10px}
+.msg{max-width:88%;padding:10px 13px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.you{align-self:flex-end;background:#123a66;border:1px solid var(--line2)}
+.msg.j{align-self:flex-start;background:var(--panel2);border:1px solid var(--line)}
+.msg.j::before{content:"Jarvis";display:block;font:600 12px "Chakra Petch";color:var(--cyan);margin-bottom:2px}
+.msg.sys{align-self:center;color:var(--mute);font-size:13px;background:none;padding:2px}
+.ask{display:flex;gap:8px}
+.ask input{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--line2);background:#06101f;padding:0 14px;font-size:16px}
+.mic{width:48px;height:48px;border-radius:50%;border:1px solid var(--line2);background:var(--panel2);display:grid;place-items:center;flex:none}
+.mic.on{background:var(--bad);border-color:var(--bad)}
+.mic svg{width:20px;height:20px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{border:1px solid var(--line);background:none;border-radius:999px;padding:6px 12px;font-size:14px;color:var(--mute);min-height:36px}
+.chip:hover{color:var(--ink);border-color:var(--cyan)}
+section{padding:26px 0}
+section>h2{font-size:clamp(26px,3vw,34px);margin-bottom:6px}
+section>p.sub{color:var(--mute);margin:0 0 16px}
+.dept{margin-top:18px}
+.dept h3{font-size:20px;color:var(--ice);margin-bottom:10px;display:flex;gap:10px;align-items:baseline}
+.line{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:0 0 12px;font-size:14px;color:var(--mute)}
+.line li{display:flex;align-items:center;gap:6px}
+.line li+li::before{content:"→";color:var(--cyan)}
+.line b{color:var(--ice);font-weight:500}
+.ap{padding:12px 0;border-bottom:1px solid var(--line)}
+.ap p{margin:4px 0 8px;font-size:15px;white-space:pre-wrap}
+.ap .btn{min-height:40px;padding:0 14px}
+.ap .no{color:var(--bad)}
+.needs h3{font-size:16px;color:var(--mute);margin:16px 0 4px}
+.dept h3 span{font:400 14px "IBM Plex Sans";color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px}
+.w{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:14px;display:flex;flex-direction:column;gap:8px}
+.w header{all:unset;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.w h4{margin:0;font:600 18px "Chakra Petch"}
+.w .role{color:var(--mute);font-size:14px;margin:0}
+.pill{flex:none;font-size:13px;padding:3px 9px;border-radius:999px;white-space:nowrap;border:1px solid}
+.s-ok{color:var(--good);border-color:rgba(95,240,180,.4)}
+.s-warn{color:var(--warn);border-color:rgba(255,181,71,.4)}
+.s-bad{color:var(--bad);border-color:rgba(255,111,94,.45)}
+.s-blocked,.s-idle{color:var(--mute);border-color:var(--line2)}
+.w .sum{margin:0;font-size:15px}
+.mets{display:flex;gap:14px;flex-wrap:wrap}
+.mets div{font-size:13px;color:var(--mute)}
+.mets b{display:block;font:600 22px "Chakra Petch";color:var(--ice)}
+.w details{font-size:14px}
+.w summary{cursor:pointer;color:var(--cyan);min-height:32px;display:flex;align-items:center}
+.w ul{margin:6px 0 0;padding-inline-start:18px}
+.w li{margin-bottom:6px}
+.sev{font-size:12px;font-weight:600}
+.when{color:var(--mute);font-size:13px;margin-top:auto}
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:900px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}}
+.needs li{padding:10px 0;border-bottom:1px solid var(--line);list-style:none}
+.needs ul{margin:0;padding:0}
+.needs b{color:var(--warn);font-weight:600;font-size:13px;display:block}
+.jobs form{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.jobs input,.jobs select{min-height:44px;border-radius:10px;border:1px solid var(--line2);background:#06101f;padding:0 12px;font-size:16px}
+.jobs input{flex:1 1 220px}
+.job{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.job input[type=checkbox]{width:22px;height:22px;margin-top:2px;accent-color:var(--cyan);flex:none}
+.job .t{flex:1}
+.job .o{font-size:13px;color:var(--mute)}
+.job.done .t{text-decoration:line-through;color:var(--mute)}
+.x{background:none;border:0;color:var(--mute);width:36px;height:36px;border-radius:8px;flex:none}
+.x:hover{color:var(--bad);background:var(--panel2)}
+.empty{color:var(--mute);font-size:15px}
+.note{color:var(--mute);font-size:13px}
+footer{padding:30px 0 50px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand hud"><i></i>Jarvis <span style="color:var(--mute);font-size:16px;font-weight:500">Next Level</span></div>
+  <nav><a href="#workers">Workers</a><a href="#jobs">Jobs</a></nav>
+  <div class="clock"><b id="time">--:--</b><span id="date"></span></div>
+</div></header>
+
+<main class="wrap">
+  <div class="hero">
+    <div class="core">
+      <div class="ticks">
+        <div>Workers reporting<b id="kWorkers">–</b></div>
+        <div style="text-align:center">Open jobs<b id="kJobs">–</b></div>
+        <div style="text-align:end">Needs you<b id="kNeeds">–</b></div>
+      </div>
+      <canvas id="orb" aria-hidden="true"></canvas>
+      <div class="state"><span id="stateTxt">Online</span><small id="stateSub">Say or type what you need</small></div>
+    </div>
+
+    <div class="console">
+      <div class="card brief">
+        <h2 id="greet">Good evening, boss</h2>
+        <p id="briefTxt">Press “Brief me” and I’ll pull every worker’s latest report into one update.</p>
+        <div class="row" style="margin-top:12px">
+          <button class="btn main" id="briefBtn">Brief me</button>
+          <button class="btn" id="voiceBtn" hidden>Voice replies: on</button>
+          <button class="btn" id="stopBtn" hidden>Stop talking</button>
+        </div>
+      </div>
+      <div class="card chat">
+        <div class="chips" id="chips"></div>
+        <div id="log" aria-live="polite"></div>
+        <form class="ask" id="askForm">
+          <button type="button" class="mic" id="micBtn" hidden aria-label="Talk to Jarvis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+          <input id="ask" autocomplete="off" placeholder="Ask Jarvis anything…" aria-label="Message Jarvis">
+          <button class="btn main" id="sendBtn">Send</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <section id="workers">
+    <h2>Your workers</h2>
+    <p class="sub">8 workers, one job each. They write reports here and Jarvis reads them all. Anything that spends money or changes the live app waits for your OK under Needs you.</p>
+    <div class="dept"><ol class="line" id="line"></ol><div class="grid" id="gAll"></div></div>
+  </section>
+
+  <section id="jobs">
+    <div class="two">
+      <div class="card needs">
+        <h2 style="font-size:24px;margin-bottom:8px">Needs you</h2>
+        <div id="aps"></div>
+        <h3>Setup only you can do</h3>
+        <ul id="needs"></ul>
+      </div>
+      <div class="card jobs">
+        <h2 style="font-size:24px;margin-bottom:12px">Jobs board</h2>
+        <form id="jobForm">
+          <input id="jobText" placeholder="New job, e.g. make 3 hook ideas about volcanoes" aria-label="New job">
+          <select id="jobOwner" aria-label="Who does it"></select>
+          <button class="btn main">Add</button>
+        </form>
+        <div id="jobList"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">Jarvis HQ · reports are written by your worker sessions · <span id="dbState">connecting…</span></div></footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const use = n => window.claude?.use ? window.claude.use(n) : Promise.resolve(null);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const WORKERS = [
+ {
+  "id": "finance",
+  "name": "Finance",
+  "role": "Money in, trials to paid, cancellations, costs, profit",
+  "every": "Daily",
+  "setup": "Stripe account and a list of your costs"
+ },
+ {
+  "id": "users",
+  "name": "Users",
+  "role": "Sign-ups, active users, who comes back, what they use",
+  "every": "Daily",
+  "setup": "App database with logins (Supabase)"
+ },
+ {
+  "id": "support",
+  "name": "Support",
+  "role": "Help inbox, drafts replies for you, spots repeat questions",
+  "every": "Every few hours",
+  "setup": "App database with logins (Supabase)"
+ },
+ {
+  "id": "bughunter",
+  "name": "Bug hunter",
+  "role": "Uses the app like a real person and reads the code for anything broken",
+  "every": "Daily",
+  "setup": ""
+ },
+ {
+  "id": "builder",
+  "name": "Builder",
+  "role": "Fixes bugs and builds approved features, sends changes for your OK",
+  "every": "On demand",
+  "setup": ""
+ },
+ {
+  "id": "product",
+  "name": "Product",
+  "role": "Reads feedback and usage, suggests what to build next",
+  "every": "Weekly",
+  "setup": "Users and Support running first"
+ },
+ {
+  "id": "marketing",
+  "name": "Marketing",
+  "role": "Turns new features into posts, promo Shorts and pushes",
+  "every": "Weekly",
+  "setup": ""
+ },
+ {
+  "id": "planner",
+  "name": "Planner",
+  "role": "Your daily plan for the app: what to approve, fix and finish",
+  "every": "Daily",
+  "setup": ""
+ }
+];
+const PIPE = [];
+const OWNERS = [{id:"you",name:"You"},{id:"jarvis",name:"Jarvis"},...WORKERS.map(w=>({id:w.id,name:w.name}))];
+const STATUS = {ok:"Running",warn:"Heads up",bad:"Problem",blocked:"Needs setup",idle:"Waiting"};
+
+let reports = {}, jobs = [], approvals = [], db = null, sample = null, tts = null, dict = null;
+let voiceOn = true, busy = false, history = [];
+let energy = 0.25, mode = "idle";
+
+/* ---------- clock & greeting ---------- */
+function tick(){
+  const d = new Date();
+  $("time").textContent = d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+  $("date").textContent = d.toLocaleDateString([], {weekday:"long",day:"numeric",month:"long"});
+  const h = d.getHours();
+  $("greet").textContent = (h<12?"Good morning":h<18?"Good afternoon":"Good evening")+", boss";
+}
+tick(); setInterval(tick, 15000);
+
+/* ---------- state ---------- */
+function setMode(m, sub){
+  mode = m;
+  const t = {idle:"Online",listening:"Listening",thinking:"Thinking",speaking:"Speaking"};
+  $("stateTxt").textContent = t[m] || "Online";
+  $("stateSub").textContent = sub || (m==="idle" ? "Say or type what you need" : "");
+}
+
+/* ---------- orb ---------- */
+const cv = $("orb"), cx = cv.getContext("2d");
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const N = 900, pts = [];
+for (let i=0;i<N;i++){ const y = 1 - (i/(N-1))*2, r = Math.sqrt(1-y*y), th = i*2.39996; pts.push([Math.cos(th)*r, y, Math.sin(th)*r, Math.random()]); }
+let rot = 0, W = 0, H = 0;
+const ro = new ResizeObserver(() => { const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio||1, 2); W = r.width; H = r.height; cv.width = W*dpr; cv.height = H*dpr; cx.setTransform(dpr,0,0,dpr,0,0); if (still) draw(0); });
+ro.observe(cv);
+function draw(t){
+  const target = {idle:.25,listening:.7,thinking:.9,speaking:.75}[mode];
+  energy += (target - energy)*0.05;
+  cx.clearRect(0,0,W,H);
+  const R = Math.min(W,H)*0.3, mx = W/2, my = H/2;
+  const g = cx.createRadialGradient(mx,my,0,mx,my,R*1.6);
+  g.addColorStop(0,`rgba(255,175,110,${.35+energy*.35})`); g.addColorStop(.35,"rgba(255,110,40,.18)"); g.addColorStop(1,"rgba(0,0,0,0)");
+  cx.fillStyle = g; cx.beginPath(); cx.arc(mx,my,R*1.6,0,7); cx.fill();
+  rot += 0.002 + energy*0.01;
+  const cr = Math.cos(rot), sr = Math.sin(rot), pulse = 1 + Math.sin(t/220)*0.03*energy*(mode==="speaking"?3:1);
+  cx.globalCompositeOperation = "lighter";
+  for (const [x,y,z,s] of pts){
+    const X = x*cr - z*sr, Z = x*sr + z*cr;
+    const jitter = 1 + (mode==="thinking" ? Math.sin(t/120 + s*40)*0.04 : 0);
+    const k = R*pulse*jitter, px = mx + X*k, py = my + y*k, a = (Z+1.2)/2.2;
+    cx.fillStyle = `rgba(255,${150+s*70|0},${80+s*80|0},${a*(.35+energy*.5)})`;
+    cx.fillRect(px, py, 1.2+a*1.3, 1.2+a*1.3);
+  }
+  cx.globalCompositeOperation = "source-over";
+  cx.strokeStyle = "rgba(255,160,90,.35)"; cx.lineWidth = 1;
+  for (let i=0;i<3;i++){ cx.beginPath(); cx.arc(mx,my,R*(1.28+i*.14), rot*(i%2?-1:1)*2 + i, rot*(i%2?-1:1)*2 + i + 4.2); cx.stroke(); }
+  cx.setLineDash([2,8]); cx.beginPath(); cx.arc(mx,my,R*1.75,0,7); cx.stroke(); cx.setLineDash([]);
+  if (!still) requestAnimationFrame(draw);
+}
+if (!still) requestAnimationFrame(draw);
+
+/* ---------- render workers / needs / jobs ---------- */
+function ago(ms){
+  if (!ms) return "never";
+  const m = Math.round((Date.now()-ms)/60000);
+  if (m < 1) return "just now"; if (m < 60) return m+" min ago";
+  const h = Math.round(m/60); if (h < 24) return h+" h ago";
+  return Math.round(h/24)+" days ago";
+}
+function workerCard(w){
+  const r = reports[w.id] || {};
+  const st = STATUS[r.status] ? r.status : "idle";
+  const mets = Array.isArray(r.metrics) ? r.metrics.slice(0,3) : [];
+  const finds = Array.isArray(r.findings) ? r.findings : [];
+  const open = jobs.filter(j => j.owner===w.id && !j.done).length;
+  return `<article class="w">
+    <header><div><h4>${esc(w.name)}</h4><p class="role">${esc(w.role)}</p></div><span class="pill s-${st}">${STATUS[st]}</span></header>
+    ${r.summary ? `<p class="sum">${esc(r.summary)}</p>` : `<p class="sum empty">No report yet.</p>`}
+    ${mets.length ? `<div class="mets">${mets.map(m=>`<div><b>${esc(m.value)}</b>${esc(m.label)}</div>`).join("")}</div>` : ""}
+    ${finds.length ? `<details><summary>${finds.length} finding${finds.length>1?"s":""}</summary><ul>${finds.map(f=>`<li><span class="sev ${f.severity==="high"?"s-bad":f.severity==="medium"?"s-warn":"s-idle"}" style="border:0">${esc(f.severity||"")}</span> <b>${esc(f.title)}</b><br>${esc(f.detail||"")}</li>`).join("")}</ul></details>` : ""}
+    ${st==="blocked"&&w.setup ? `<p class="role">Needs: ${esc(w.setup)}</p>` : ""}
+    <div class="when">${esc(w.every)} · last report ${esc(ago(r.updatedAt))}${open ? ` · ${open} job${open>1?"s":""} queued` : ""}</div>
+  </article>`;
+}
+function renderWorkers(){
+  $("gAll").innerHTML = WORKERS.map(workerCard).join("");
+  const reporting = WORKERS.filter(w => reports[w.id]?.updatedAt).length;
+  $("kWorkers").textContent = reporting + "/" + WORKERS.length;
+  const needs = [];
+  for (const w of WORKERS) for (const n of (reports[w.id]?.needs || [])) needs.push({who:w.name, text:n});
+  const pend = approvals.filter(a=>a.status==="pending");
+  $("kNeeds").textContent = needs.length + pend.length;
+  $("aps").innerHTML = pend.length ? pend.map(a=>{ const w = WORKERS.find(x=>x.id===a.from); return `<div class="ap" data-id="${esc(a.id)}"><b style="color:var(--warn);font-size:13px">${esc(w?w.name:a.from||"Jarvis")} wants your OK</b><div><b>${esc(a.title)}</b></div>${a.detail?`<p>${esc(a.detail)}</p>`:""}<div class="row"><button class="btn main" data-d="approved">Approve</button><button class="btn no" data-d="rejected">Reject</button></div></div>`; }).join("") : `<p class="empty">No approvals waiting.</p>`;
+  $("needs").innerHTML = needs.length ? needs.map(n=>`<li><b>${esc(n.who)}</b>${esc(n.text)}</li>`).join("") : `<li class="empty">Nothing waiting on you.</li>`;
+}
+function renderJobs(){
+  const list = [...jobs].sort((a,b)=> (a.done-b.done) || (b.createdAt||0)-(a.createdAt||0));
+  $("kJobs").textContent = jobs.filter(j=>!j.done).length;
+  $("jobList").innerHTML = list.length ? list.map(j=>{
+    const o = OWNERS.find(x=>x.id===j.owner);
+    return `<div class="job${j.done?" done":""}" data-id="${esc(j.id)}"><input type="checkbox" ${j.done?"checked":""} aria-label="Done"><div class="t">${esc(j.text)}<div class="o">${esc(o?o.name:j.owner)}${j.result?" · "+esc(j.result):""}</div></div><button class="x" aria-label="Delete job">✕</button></div>`;
+  }).join("") : `<p class="empty">No jobs yet. Add one, or ask Jarvis to queue work.</p>`;
+  renderWorkers();
+}
+$("line").hidden = !PIPE.length;
+$("line").innerHTML = PIPE.map(id=>`<li><b>${esc(WORKERS.find(w=>w.id===id).name)}</b></li>`).join("");
+async function decide(id, d){ if (!db) throw new Error("no storage"); await db.doc("approvals/"+id).update({status:d, decidedAt:Date.now()}); }
+$("aps").addEventListener("click", async e => { const b = e.target.closest("button[data-d]"); if (!b) return; try { await decide(b.closest(".ap").dataset.id, b.dataset.d); } catch(err){ sys("Couldn't save that decision."); } });
+$("jobOwner").innerHTML = OWNERS.map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join("");
+renderWorkers(); renderJobs();
+
+/* ---------- db ---------- */
+async function addJob(text, owner){
+  if (!db) throw new Error("Storage isn't connected yet");
+  const ref = db.collection("tasks").doc();
+  const job = {text:String(text).slice(0,500), owner: OWNERS.some(o=>o.id===owner) ? owner : "you", done:false, createdAt:Date.now(), source:"hq"};
+  await ref.set(job);
+  return {id:ref.id, ...job};
+}
+$("jobForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const t = $("jobText").value.trim(); if (!t) return;
+  try { await addJob(t, $("jobOwner").value); $("jobText").value = ""; } catch(err){ sys("Couldn't save that job: "+(err.message||err.code)); }
+});
+$("jobList").addEventListener("click", async e => {
+  const row = e.target.closest(".job"); if (!row || !db) return;
+  const ref = db.doc("tasks/"+row.dataset.id);
+  try {
+    if (e.target.matches("input[type=checkbox]")) await ref.update({done:e.target.checked, doneAt:Date.now()});
+    else if (e.target.closest(".x")) await ref.delete();
+  } catch(err){ sys("Couldn't update that job."); }
+});
+
+(async () => {
+  db = await use("db");
+  if (!db) { $("dbState").textContent = "storage unavailable in this view"; return; }
+  const timer = setTimeout(()=> $("dbState").textContent = "reports can't be reached yet", 10000);
+  db.collection("workers").onSnapshot(s => {
+    if (!s.metadata.fromCache) { clearTimeout(timer); $("dbState").textContent = "live"; }
+    reports = {}; for (const d of s.docs) reports[d.id] = d.data();
+    renderWorkers();
+  }, () => { clearTimeout(timer); $("dbState").textContent = "reports unavailable"; });
+  db.collection("approvals").onSnapshot(s => { approvals = s.docs.map(d => ({id:d.id, ...d.data()})); renderWorkers(); }, () => {});
+  db.collection("tasks").onSnapshot(s => {
+    jobs = s.docs.map(d => ({id:d.id, ...d.data()}));
+    renderJobs();
+  }, () => {});
+})();
+
+/* ---------- chat ---------- */
+function bubble(cls, text){
+  const d = document.createElement("div"); d.className = "msg "+cls; d.textContent = text;
+  $("log").appendChild(d); $("log").scrollTop = $("log").scrollHeight; return d;
+}
+function sys(t){ bubble("sys", t); }
+
+const CHIPS = ["What needs my attention?", "Any problems in the app?", "How's the money looking?", "What should we build next?", "What should I work on today?", "Anything to approve?"];
+$("chips").innerHTML = CHIPS.map(c=>`<button type="button" class="chip">${esc(c)}</button>`).join("");
+$("chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) send(b.textContent); });
+
+const BRAIN = `You are Jarvis, the AI chief of staff for one person you call "boss", running their app business, Next Level: a sports performance tracker web app (football, rugby, hockey, golf, tennis, cricket, gym, nutrition, weekly planner). People log matches and training and get analysis and tips. Plans are £10 a month or £100 a year after a free trial. (The boss's YouTube channel has its own separate Jarvis; you only handle Next Level.)
+Your workers: ${WORKERS.map(w=>w.id+" = "+w.name+" ("+w.role+"; runs "+w.every.toLowerCase()+")").join("; ")}.
+Workers write reports (get_reports). Jobs live on the jobs board: get_jobs, add_job (owner = "you", "jarvis" or a worker id), complete_job. Approvals are things workers want the boss to OK: get_approvals, and decide_approval only when the boss clearly says approve or reject.
+Golden rule: anything that spends money or changes the live app needs the boss's approval first.
+Style: a sharp, warm, slightly witty British assistant. Short answers (2-6 sentences) unless asked for detail, since replies may be read aloud. Plain text only: no markdown, no asterisks; simple numbered lines for lists. Base facts on the reports; if a worker has no report or needs setup, say so and never invent numbers. When the boss asks for work a worker does, queue it with add_job and say which worker picks it up. For quick creative asks (ideas, hooks, titles, short scripts) do them yourself right away.`;
+
+const TOOLS = [
+  {name:"get_reports", description:"Get every worker's latest report: status, summary, metrics, findings, what they need from the boss, and when they last reported.", inputSchema:{type:"object",properties:{}},
+   execute: async () => WORKERS.map(w => { const r = reports[w.id]||{}; return {worker:w.id, name:w.name, status:r.status||"idle", summary:r.summary||"no report yet", metrics:r.metrics||[], findings:(r.findings||[]).slice(0,8), needs:r.needs||[], lastReport:ago(r.updatedAt)}; })},
+  {name:"get_jobs", description:"List jobs on the jobs board.", inputSchema:{type:"object",properties:{}},
+   execute: async () => jobs.map(j=>({id:j.id,text:j.text,owner:j.owner,done:!!j.done,result:j.result||""}))},
+  {name:"add_job", description:"Add a job to the board for the boss, Jarvis or a worker.", inputSchema:{type:"object",properties:{text:{type:"string"},owner:{type:"string",enum:OWNERS.map(o=>o.id)}},required:["text","owner"]},
+   execute: async ({text, owner}) => { const j = await addJob(text, owner); return {added:j.id}; }},
+  {name:"get_approvals", description:"List things waiting for the boss's approval.", inputSchema:{type:"object",properties:{}},
+   execute: async () => approvals.filter(a=>a.status==="pending").map(a=>({id:a.id,from:a.from,title:a.title,detail:a.detail||""}))},
+  {name:"decide_approval", description:"Approve or reject a pending approval, only when the boss clearly said so.", inputSchema:{type:"object",properties:{id:{type:"string"},decision:{type:"string",enum:["approved","rejected"]}},required:["id","decision"]},
+   execute: async ({id, decision}) => { await decide(id, decision); return {id, decision}; }},
+  {name:"complete_job", description:"Mark a job done.", inputSchema:{type:"object",properties:{id:{type:"string"}},required:["id"]},
+   execute: async ({id}) => { if (!db) throw new Error("no storage"); await db.doc("tasks/"+id).update({done:true, doneAt:Date.now()}); return {done:id}; }}
+];
+
+async function speak(text){
+  if (!tts || !voiceOn || !text) return;
+  try { await tts.speak(text.slice(0,2000), {voice:"rounded"}); } catch(e){}
+}
+
+async function send(text){
+  text = String(text||"").trim();
+  if (!text || busy) return;
+  if (!sample) { sys("Jarvis's brain isn't available in this view. Open the page on claude.ai while signed in."); return; }
+  busy = true; $("sendBtn").disabled = true; $("ask").value = "";
+  bubble("you", text);
+  history.push({role:"user", content:text});
+  history = history.slice(-14);
+  const msgs = history.map((m,i) => i===0 && m.role==="user" ? {role:"user", content: BRAIN + "\n\nToday is " + new Date().toDateString() + ".\n\nBoss: " + m.content} : m);
+  if (msgs[0].role !== "user") msgs.shift();
+  const out = bubble("j", "…");
+  setMode("thinking");
+  try {
+    const r = await sample(msgs, {tools:TOOLS, cache:false, onText: ({text}) => { out.textContent = text; $("log").scrollTop = $("log").scrollHeight; }});
+    const answer = (r.text||"").trim() || "Done.";
+    out.textContent = answer;
+    history.push({role:"assistant", content:answer});
+    setMode("speaking"); await speak(answer);
+  } catch(e){
+    out.textContent = e.code==="rate_limited" ? "I'm being rate-limited, boss. Give me a minute." : e.code==="not_granted" ? "I need permission to think. Allow it when the page asks." : "Something went wrong on my side. Try that again.";
+    history.pop();
+  }
+  setMode("idle"); busy = false; $("sendBtn").disabled = false;
+  try { window.claude?.hot?.snapshot?.(() => ({history})); } catch(e){}
+}
+$("askForm").addEventListener("submit", e => { e.preventDefault(); send($("ask").value); });
+
+$("briefBtn").addEventListener("click", async () => {
+  if (!sample || busy) { if (!sample) sys("Briefings need Jarvis's brain, which isn't available in this view."); return; }
+  busy = true; $("briefBtn").disabled = true; setMode("thinking", "Reading every report");
+  try {
+    const data = await TOOLS[0].execute(); const js = await TOOLS[1].execute();
+    const r = await sample(BRAIN + "\n\nGive the boss their briefing now, as Jarvis would aloud: greet them for the " + $("greet").textContent.split(",")[0].toLowerCase().replace("good ","") + ", then the 3 to 5 most important things for the business, then what needs them today. Under 120 words, plain text.\n\nReports: " + JSON.stringify(data) + "\n\nOpen jobs: " + JSON.stringify(js.filter(j=>!j.done)) + "\n\nWaiting for approval: " + JSON.stringify(await TOOLS.find(t=>t.name==="get_approvals").execute()), {cache:false, onText:({text}) => $("briefTxt").textContent = text});
+    $("briefTxt").textContent = r.text;
+    setMode("speaking"); await speak(r.text);
+  } catch(e){ $("briefTxt").textContent = "I couldn't put the briefing together just now. Try again in a moment."; }
+  setMode("idle"); busy = false; $("briefBtn").disabled = false;
+});
+
+/* ---------- capabilities ---------- */
+(async () => {
+  sample = await use("sample");
+  if (!sample) { $("briefBtn").disabled = true; sys("Chat needs to be opened on claude.ai to work."); }
+})();
+(async () => {
+  tts = await use("tts");
+  if (!tts) return;
+  $("voiceBtn").hidden = false;
+  $("voiceBtn").addEventListener("click", () => { voiceOn = !voiceOn; $("voiceBtn").textContent = "Voice replies: " + (voiceOn?"on":"off"); if (!voiceOn) tts.stop(); });
+  $("stopBtn").addEventListener("click", () => tts.stop());
+  tts.onState(({state}) => { $("stopBtn").hidden = state !== "speaking"; if (state === "speaking") setMode("speaking"); else if (mode==="speaking") setMode("idle"); });
+})();
+(async () => {
+  dict = await use("dictation");
+  if (!dict) return;
+  const mic = $("micBtn"); mic.hidden = false;
+  let heard = "", listening = false;
+  dict.onPartial(({text}) => { $("ask").value = (heard + " " + text).trim(); });
+  dict.onFinal(({text}) => { heard = (heard + " " + text).trim(); $("ask").value = heard; });
+  dict.onState(({state}) => {
+    listening = state === "listening";
+    mic.classList.toggle("on", listening);
+    mic.setAttribute("aria-label", listening ? "Stop listening" : "Talk to Jarvis");
+    if (listening) setMode("listening", "Go ahead, I'm listening");
+    else { if (mode==="listening") setMode("idle"); const t = heard; heard = ""; if (t) send(t); }
+  });
+  mic.addEventListener("click", () => {
+    if (listening) { dict.stop().catch(()=>{}); return; }
+    try { tts?.stop(); } catch(e){}
+    heard = ""; dict.start().catch(e => { if (e?.code === "not_granted") mic.hidden = true; });
+  });
+})();
+
+/* ---------- keep chat across updates ---------- */
+const boot = d => { if (Array.isArray(d?.history)) { history = d.history; for (const m of history) bubble(m.role==="user"?"you":"j", m.content); } if (!history.length) bubble("j", "Systems online. I'm watching Next Level. Ask me anything, or press Brief me."); };
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
