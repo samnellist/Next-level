@@ -65,6 +65,15 @@ section>h2{font-size:clamp(26px,3vw,34px);margin-bottom:6px}
 section>p.sub{color:var(--mute);margin:0 0 16px}
 .dept{margin-top:18px}
 .dept h3{font-size:20px;color:var(--ice);margin-bottom:10px;display:flex;gap:10px;align-items:baseline}
+.line{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:0 0 12px;font-size:14px;color:var(--mute)}
+.line li{display:flex;align-items:center;gap:6px}
+.line li+li::before{content:"→";color:var(--cyan)}
+.line b{color:var(--ice);font-weight:500}
+.ap{padding:12px 0;border-bottom:1px solid var(--line)}
+.ap p{margin:4px 0 8px;font-size:15px;white-space:pre-wrap}
+.ap .btn{min-height:40px;padding:0 14px}
+.ap .no{color:var(--bad)}
+.needs h3{font-size:16px;color:var(--mute);margin:16px 0 4px}
 .dept h3 span{font:400 14px "IBM Plex Sans";color:var(--mute)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px}
 .w{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:14px;display:flex;flex-direction:column;gap:8px}
@@ -150,15 +159,18 @@ footer{padding:30px 0 50px;color:var(--mute);font-size:14px;border-top:1px solid
 
   <section id="workers">
     <h2>Your workers</h2>
-    <p class="sub">Each worker does one job, writes a report here and Jarvis reads them all. Workers run on a schedule, or when you queue them a job.</p>
+    <p class="sub">15 workers, one job each. They write reports here, Jarvis reads them all. Anything that goes public, spends money or changes the live app waits for your OK under Needs you.</p>
     <div class="dept"><h3>Next Level <span>the app</span></h3><div class="grid" id="gNL"></div></div>
-    <div class="dept"><h3>YouTube <span>What Would Happen If</span></h3><div class="grid" id="gYT"></div></div>
+    <div class="dept"><h3>YouTube <span>What Would Happen If</span></h3><ol class="line" id="line"></ol><div class="grid" id="gYT"></div></div>
+    <div class="dept"><h3>You <span>your own day</span></h3><div class="grid" id="gME"></div></div>
   </section>
 
   <section id="jobs">
     <div class="two">
       <div class="card needs">
         <h2 style="font-size:24px;margin-bottom:8px">Needs you</h2>
+        <div id="aps"></div>
+        <h3>Setup only you can do</h3>
         <ul id="needs"></ul>
       </div>
       <div class="card jobs">
@@ -182,19 +194,26 @@ const use = n => window.claude?.use ? window.claude.use(n) : Promise.resolve(nul
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 const WORKERS = [
-  {id:"finance", dept:"nl", name:"Finance", role:"Money in and out, costs, subscriptions"},
-  {id:"problems", dept:"nl", name:"Problems", role:"Bugs, help inbox, things that break"},
-  {id:"people", dept:"nl", name:"People count", role:"Sign-ups, active users, what they use"},
-  {id:"promo", dept:"nl", name:"App content", role:"Turns app updates into posts and videos"},
-  {id:"video", dept:"yt", name:"Video maker", role:"Builds Shorts with Max, voice and captions"},
-  {id:"hooks", dept:"yt", name:"Hook checker", role:"Scores hooks before posting, checks retention after"},
-  {id:"analyst", dept:"yt", name:"Analyst", role:"What’s working, why, and what to copy"},
-  {id:"comments", dept:"yt", name:"Comments", role:"Reads comments and drafts replies for you"}
+  {id:"finance", dept:"nl", name:"Finance", role:"Money in, trials to paid, cancellations, costs, profit", every:"Daily", setup:"Stripe account and a list of your costs"},
+  {id:"users", dept:"nl", name:"Users", role:"Sign-ups, active users, who comes back, what they use", every:"Daily", setup:"App database with logins (Supabase)"},
+  {id:"support", dept:"nl", name:"Support", role:"Help inbox, drafts replies for you, spots repeat questions", every:"Every few hours", setup:"App database with logins (Supabase)"},
+  {id:"bughunter", dept:"nl", name:"Bug hunter", role:"Uses the app like a real person and reads the code for anything broken", every:"Daily", setup:""},
+  {id:"builder", dept:"nl", name:"Builder", role:"Fixes bugs and builds approved features, sends changes for your OK", every:"On demand", setup:""},
+  {id:"product", dept:"nl", name:"Product", role:"Reads feedback and usage, suggests what to build next", every:"Weekly", setup:"Users and Support running first"},
+  {id:"marketing", dept:"nl", name:"Marketing", role:"Turns new features into posts, promo Shorts and pushes", every:"Weekly", setup:""},
+  {id:"scout", dept:"yt", name:"Trend scout", role:"Finds what-would-happen-if topics, watches rival channels, keeps the idea bank", every:"Daily", setup:""},
+  {id:"script", dept:"yt", name:"Scriptwriter", role:"Writes scripts in the channel's style using the Analyst's rules", every:"On demand", setup:""},
+  {id:"hooks", dept:"yt", name:"Hook checker", role:"Scores and fixes the first 2 seconds, checks 3-second hold after posting", every:"Each video", setup:"YouTube Analytics access (for after-posting checks)"},
+  {id:"video", dept:"yt", name:"Video maker", role:"Builds the Short in Blender: Max, voice, captions, end card", every:"On demand", setup:""},
+  {id:"publisher", dept:"yt", name:"Publisher", role:"Titles, descriptions, hashtags, posting times, content calendar", every:"Each video", setup:"YouTube upload access"},
+  {id:"analyst", dept:"yt", name:"Analyst", role:"Ranks videos, explains why winners won, writes rules to copy", every:"Daily", setup:"YouTube Data and Analytics access"},
+  {id:"community", dept:"yt", name:"Community", role:"Drafts comment replies, finds ideas in comments, flags spam", every:"Daily", setup:"YouTube access"},
+  {id:"planner", dept:"me", name:"Planner", role:"Your daily plan: what to film, approve and finish, plus the morning brief", every:"Daily", setup:"Google Calendar (optional)"}
 ];
 const OWNERS = [{id:"you",name:"You"},{id:"jarvis",name:"Jarvis"},...WORKERS.map(w=>({id:w.id,name:w.name}))];
 const STATUS = {ok:"Running",warn:"Heads up",bad:"Problem",blocked:"Needs setup",idle:"Waiting"};
 
-let reports = {}, jobs = [], db = null, sample = null, tts = null, dict = null;
+let reports = {}, jobs = [], approvals = [], db = null, sample = null, tts = null, dict = null;
 let voiceOn = true, busy = false, history = [];
 let energy = 0.25, mode = "idle";
 
@@ -269,17 +288,21 @@ function workerCard(w){
     ${r.summary ? `<p class="sum">${esc(r.summary)}</p>` : `<p class="sum empty">No report yet.</p>`}
     ${mets.length ? `<div class="mets">${mets.map(m=>`<div><b>${esc(m.value)}</b>${esc(m.label)}</div>`).join("")}</div>` : ""}
     ${finds.length ? `<details><summary>${finds.length} finding${finds.length>1?"s":""}</summary><ul>${finds.map(f=>`<li><span class="sev ${f.severity==="high"?"s-bad":f.severity==="medium"?"s-warn":"s-idle"}" style="border:0">${esc(f.severity||"")}</span> <b>${esc(f.title)}</b><br>${esc(f.detail||"")}</li>`).join("")}</ul></details>` : ""}
-    <div class="when">Last report ${esc(ago(r.updatedAt))}${open ? ` · ${open} job${open>1?"s":""} queued` : ""}</div>
+    ${st==="blocked"&&w.setup ? `<p class="role">Needs: ${esc(w.setup)}</p>` : ""}
+    <div class="when">${esc(w.every)} · last report ${esc(ago(r.updatedAt))}${open ? ` · ${open} job${open>1?"s":""} queued` : ""}</div>
   </article>`;
 }
 function renderWorkers(){
   $("gNL").innerHTML = WORKERS.filter(w=>w.dept==="nl").map(workerCard).join("");
   $("gYT").innerHTML = WORKERS.filter(w=>w.dept==="yt").map(workerCard).join("");
+  $("gME").innerHTML = WORKERS.filter(w=>w.dept==="me").map(workerCard).join("");
   const reporting = WORKERS.filter(w => reports[w.id]?.updatedAt).length;
   $("kWorkers").textContent = reporting + "/" + WORKERS.length;
   const needs = [];
   for (const w of WORKERS) for (const n of (reports[w.id]?.needs || [])) needs.push({who:w.name, text:n});
-  $("kNeeds").textContent = needs.length;
+  const pend = approvals.filter(a=>a.status==="pending");
+  $("kNeeds").textContent = needs.length + pend.length;
+  $("aps").innerHTML = pend.length ? pend.map(a=>{ const w = WORKERS.find(x=>x.id===a.from); return `<div class="ap" data-id="${esc(a.id)}"><b style="color:var(--warn);font-size:13px">${esc(w?w.name:a.from||"Jarvis")} wants your OK</b><div><b>${esc(a.title)}</b></div>${a.detail?`<p>${esc(a.detail)}</p>`:""}<div class="row"><button class="btn main" data-d="approved">Approve</button><button class="btn no" data-d="rejected">Reject</button></div></div>`; }).join("") : `<p class="empty">No approvals waiting.</p>`;
   $("needs").innerHTML = needs.length ? needs.map(n=>`<li><b>${esc(n.who)}</b>${esc(n.text)}</li>`).join("") : `<li class="empty">Nothing waiting on you.</li>`;
 }
 function renderJobs(){
@@ -291,6 +314,9 @@ function renderJobs(){
   }).join("") : `<p class="empty">No jobs yet. Add one, or ask Jarvis to queue work.</p>`;
   renderWorkers();
 }
+$("line").innerHTML = ["scout","script","hooks","video","publisher","analyst"].map(id=>`<li><b>${esc(WORKERS.find(w=>w.id===id).name)}</b></li>`).join("");
+async function decide(id, d){ if (!db) throw new Error("no storage"); await db.doc("approvals/"+id).update({status:d, decidedAt:Date.now()}); }
+$("aps").addEventListener("click", async e => { const b = e.target.closest("button[data-d]"); if (!b) return; try { await decide(b.closest(".ap").dataset.id, b.dataset.d); } catch(err){ sys("Couldn't save that decision."); } });
 $("jobOwner").innerHTML = OWNERS.map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join("");
 renderWorkers(); renderJobs();
 
@@ -325,6 +351,7 @@ $("jobList").addEventListener("click", async e => {
     reports = {}; for (const d of s.docs) reports[d.id] = d.data();
     renderWorkers();
   }, () => { clearTimeout(timer); $("dbState").textContent = "reports unavailable"; });
+  db.collection("approvals").onSnapshot(s => { approvals = s.docs.map(d => ({id:d.id, ...d.data()})); renderWorkers(); }, () => {});
   db.collection("tasks").onSnapshot(s => {
     jobs = s.docs.map(d => ({id:d.id, ...d.data()}));
     renderJobs();
@@ -338,16 +365,18 @@ function bubble(cls, text){
 }
 function sys(t){ bubble("sys", t); }
 
-const CHIPS = ["What needs my attention?","How's the channel doing?","Any problems in the app?","Give me 5 video ideas","What should I work on today?"];
+const CHIPS = ["What needs my attention?","How's the channel doing?","Any problems in the app?","Give me 5 video ideas","What should I work on today?","Anything to approve?"];
 $("chips").innerHTML = CHIPS.map(c=>`<button type="button" class="chip">${esc(c)}</button>`).join("");
 $("chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) send(b.textContent); });
 
 const BRAIN = `You are Jarvis, the AI chief of staff for one person you call "boss". You run two businesses for them:
-1) Next Level: a sports performance tracker web app (football, rugby, hockey, golf, cricket and more). People log matches and training and get analysis and tips.
+1) Next Level: a sports performance tracker web app (football, rugby, hockey, golf, tennis, cricket, gym, nutrition, weekly planner). Plans are £10 a month or £100 a year after a free trial.
 2) A YouTube Shorts channel, "What Would Happen If", starring a mascot called Max, made in Blender with an AI voiceover and captions.
-You manage worker agents: ${WORKERS.map(w=>w.id+" ("+w.name+": "+w.role+")").join("; ")}.
-Workers write reports, which you read with get_reports. Jobs live on the jobs board: read with get_jobs, add with add_job (owner = "you" for the boss, "jarvis", or a worker id), tick off with complete_job.
-Rules: speak like a sharp, warm, slightly witty British assistant. Keep answers short (2-6 sentences) unless asked for detail, because replies may be read aloud. Plain text only: no markdown, no asterisks, no headings; use simple numbered lines for lists. Always base facts on the reports; if a worker has no report or needs setup, say so plainly and never invent numbers. When the boss asks for work a worker does, queue it with add_job and say which worker will pick it up on its next run. For creative asks (video ideas, hooks, titles, scripts) just do them yourself right away.`;
+Your workers: ${WORKERS.map(w=>w.id+" = "+w.name+" ("+w.role+"; runs "+w.every.toLowerCase()+")").join("; ")}.
+YouTube production line: Trend scout, then Scriptwriter, then Hook checker, then Video maker, then Publisher, then Analyst, whose lessons feed back to the Scout and Scriptwriter.
+Workers write reports (get_reports). Jobs live on the jobs board: get_jobs, add_job (owner = "you", "jarvis" or a worker id), complete_job. Approvals are things workers want the boss to OK: get_approvals, and decide_approval only when the boss clearly says approve or reject.
+Golden rule: anything that goes public, spends money or changes the live app needs the boss's approval first.
+Style: a sharp, warm, slightly witty British assistant. Short answers (2-6 sentences) unless asked for detail, since replies may be read aloud. Plain text only: no markdown, no asterisks; simple numbered lines for lists. Base facts on the reports; if a worker has no report or needs setup, say so and never invent numbers. When the boss asks for work a worker does, queue it with add_job and say which worker picks it up. For quick creative asks (ideas, hooks, titles, short scripts) do them yourself right away.`;
 
 const TOOLS = [
   {name:"get_reports", description:"Get every worker's latest report: status, summary, metrics, findings, what they need from the boss, and when they last reported.", inputSchema:{type:"object",properties:{}},
@@ -356,6 +385,10 @@ const TOOLS = [
    execute: async () => jobs.map(j=>({id:j.id,text:j.text,owner:j.owner,done:!!j.done,result:j.result||""}))},
   {name:"add_job", description:"Add a job to the board for the boss, Jarvis or a worker.", inputSchema:{type:"object",properties:{text:{type:"string"},owner:{type:"string",enum:OWNERS.map(o=>o.id)}},required:["text","owner"]},
    execute: async ({text, owner}) => { const j = await addJob(text, owner); return {added:j.id}; }},
+  {name:"get_approvals", description:"List things waiting for the boss's approval.", inputSchema:{type:"object",properties:{}},
+   execute: async () => approvals.filter(a=>a.status==="pending").map(a=>({id:a.id,from:a.from,title:a.title,detail:a.detail||""}))},
+  {name:"decide_approval", description:"Approve or reject a pending approval, only when the boss clearly said so.", inputSchema:{type:"object",properties:{id:{type:"string"},decision:{type:"string",enum:["approved","rejected"]}},required:["id","decision"]},
+   execute: async ({id, decision}) => { await decide(id, decision); return {id, decision}; }},
   {name:"complete_job", description:"Mark a job done.", inputSchema:{type:"object",properties:{id:{type:"string"}},required:["id"]},
    execute: async ({id}) => { if (!db) throw new Error("no storage"); await db.doc("tasks/"+id).update({done:true, doneAt:Date.now()}); return {done:id}; }}
 ];
@@ -397,7 +430,7 @@ $("briefBtn").addEventListener("click", async () => {
   busy = true; $("briefBtn").disabled = true; setMode("thinking", "Reading every report");
   try {
     const data = await TOOLS[0].execute(); const js = await TOOLS[1].execute();
-    const r = await sample(BRAIN + "\n\nGive the boss their briefing now, as Jarvis would aloud: greet them for the " + $("greet").textContent.split(",")[0].toLowerCase().replace("good ","") + ", then the 3 to 5 most important things across both businesses, then what needs them today. Under 120 words, plain text.\n\nReports: " + JSON.stringify(data) + "\n\nOpen jobs: " + JSON.stringify(js.filter(j=>!j.done)), {cache:false, onText:({text}) => $("briefTxt").textContent = text});
+    const r = await sample(BRAIN + "\n\nGive the boss their briefing now, as Jarvis would aloud: greet them for the " + $("greet").textContent.split(",")[0].toLowerCase().replace("good ","") + ", then the 3 to 5 most important things across both businesses, then what needs them today. Under 120 words, plain text.\n\nReports: " + JSON.stringify(data) + "\n\nOpen jobs: " + JSON.stringify(js.filter(j=>!j.done)) + "\n\nWaiting for approval: " + JSON.stringify(await TOOLS.find(t=>t.name==="get_approvals").execute()), {cache:false, onText:({text}) => $("briefTxt").textContent = text});
     $("briefTxt").textContent = r.text;
     setMode("speaking"); await speak(r.text);
   } catch(e){ $("briefTxt").textContent = "I couldn't put the briefing together just now. Try again in a moment."; }

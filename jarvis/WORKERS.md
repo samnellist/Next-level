@@ -33,16 +33,40 @@ reads those reports and the jobs board.
 
 ## The workers
 
-| id | Name | Job | Needs |
-|---|---|---|---|
-| `finance` | Finance | Revenue, subscriptions, costs (hosting, AI). | Stripe account + key |
-| `problems` | Problems | Scan `Index.html` for bugs, read help inbox messages, fix small bugs on a branch. | Nothing for code scans; database for help inbox |
-| `people` | People count | Sign-ups, daily/weekly active users, most-used sports and pages. | App database with accounts |
-| `promo` | App content | Turn new app features into post and Short ideas. | Nothing |
-| `video` | Video maker | Make Shorts with the `wwhi-shorts` skill for topics queued on the board. | Nothing |
-| `hooks` | Hook checker | Score hooks before posting (first 2 seconds: question, stakes, picture). After posting, check 3-second hold and average view % per video. | YouTube Analytics access for the after-posting part |
-| `analyst` | Analyst | Rank recent videos by views, retention and subs gained; explain why winners won; write "do more of this" rules for Video maker. | YouTube Data + Analytics API access |
-| `comments` | Comments | Read new comments, draft replies, put drafts on the board for approval. Never post without approval. | YouTube Data API access (OAuth) |
+Golden rule: anything that goes public, spends money or changes the live app needs the boss's OK.
+Ask for it by writing to `approvals/<new id>`:
+`{"from": "<worker id>", "title": "...", "detail": "...", "status": "pending", "createdAt": <ms>}`.
+The boss taps Approve or Reject in Jarvis HQ, which sets `status` to `approved` or `rejected`.
+
+### Next Level (the app)
+| id | Name | Job | Runs | Needs |
+|---|---|---|---|---|
+| `finance` | Finance | Money in, trials to paid, cancellations, costs, profit | Daily | Stripe + list of costs |
+| `users` | Users | Sign-ups, active users, who comes back, what they use | Daily | App database (Supabase) |
+| `support` | Support | Help inbox, drafts replies (approval), spots repeat questions | Every few hours | App database (Supabase) |
+| `bughunter` | Bug hunter | Uses the app in a headless browser and reads `Index.html` for anything broken | Daily | Nothing |
+| `builder` | Builder | Fixes bugs and builds approved features on a branch; asks approval before merge | On demand | Nothing |
+| `product` | Product | Reads feedback and usage, suggests what to build next, keeps the roadmap | Weekly | Users + Support running |
+| `marketing` | Marketing | Turns new features into posts, promo Shorts and pushes | Weekly | Nothing (social access later) |
+
+### YouTube (What Would Happen If)
+Production line: `scout` → `script` → `hooks` → `video` → `publisher` → `analyst`, and the analyst's
+rules feed back to `scout` and `script`.
+
+| id | Name | Job | Runs | Needs |
+|---|---|---|---|---|
+| `scout` | Trend scout | Finds topics, watches rival channels, keeps the idea bank | Daily | Web search; YouTube API key for rivals |
+| `script` | Scriptwriter | Writes scripts in the channel style using the analyst's rules | On demand | Nothing |
+| `hooks` | Hook checker | Scores and fixes the first 2 seconds; after posting checks 3-second hold | Each video | YouTube Analytics for after-posting |
+| `video` | Video maker | Builds the Short with the `wwhi-shorts` skill | On demand | Nothing |
+| `publisher` | Publisher | Titles, descriptions, hashtags, posting times, content calendar; uploads with approval | Each video | YouTube upload access |
+| `analyst` | Analyst | Ranks videos, explains why winners won, writes "do more of this" rules | Daily | YouTube Data + Analytics |
+| `community` | Community | Drafts comment replies (approval), finds ideas in comments, flags spam | Daily | YouTube access |
+
+### You
+| id | Name | Job | Runs | Needs |
+|---|---|---|---|---|
+| `planner` | Planner | The boss's daily plan and the morning brief | Daily | Google Calendar (optional) |
 
 ## Still to set up
 
