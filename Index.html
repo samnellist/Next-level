@@ -6412,38 +6412,16 @@ function PlanCard({ option, selected, onClick }) {
 
 function PaywallScreen({ onStart }) {
   const [plan, setPlan] = useState("yearly");
-  const [cardName, setCardName] = useState("");
-  const [cardNumber, setCardNumber] = useState("");
-  const [cardExpiry, setCardExpiry] = useState("");
-  const [cardCVC, setCardCVC] = useState("");
-  const [error, setError] = useState("");
 
   const selectedOption = PLAN_OPTIONS.find((p) => p.id === plan);
 
+  // Card payments are switched off until real checkout (Stripe) is connected.
+  // Never collect card details in this form: no card is needed to start the trial.
   function startTrial() {
-    if (!cardName.trim()) {
-      setError("Enter the name on your card.");
-      return;
-    }
-    if (cardNumber.replace(/\s/g, "").length < 12) {
-      setError("Enter a valid card number.");
-      return;
-    }
-    if (!/^\d{2}\/\d{2}$/.test(cardExpiry.trim())) {
-      setError("Enter the expiry as MM/YY.");
-      return;
-    }
-    if (cardCVC.trim().length < 3) {
-      setError("Enter a valid CVC.");
-      return;
-    }
-    setError("");
-    const last4 = cardNumber.replace(/\s/g, "").slice(-4);
     const subscription = {
       plan,
       status: "trial",
       trialStart: new Date().toISOString().slice(0, 10),
-      cardLast4: last4,
     };
     window.storage.set("subscription:data", JSON.stringify(subscription)).catch(() => {});
     onStart(subscription);
@@ -6455,8 +6433,7 @@ function PaywallScreen({ onStart }) {
       <div className="card" style={{ maxWidth: 460, width: "100%" }}>
         <h1 style={{ marginTop: 0 }}>Start your free trial</h1>
         <p className="hint">
-          14 days free, then {selectedOption.price}
-          {selectedOption.period}. Cancel anytime during your trial from Billing and you won't be charged.
+          14 days free, no card needed. After that, plans will be {PLAN_OPTIONS.map((o) => o.price + o.period).join(" or ")}.
         </p>
 
         <div style={{ display: "flex", gap: 10, marginBottom: 16 }}>
@@ -6465,36 +6442,11 @@ function PaywallScreen({ onStart }) {
           ))}
         </div>
 
-        <label className="field">
-          <span>Name on card</span>
-          <input type="text" value={cardName} onChange={(e) => setCardName(e.target.value)} />
-        </label>
-        <label className="field">
-          <span>Card number</span>
-          <input type="text" placeholder="1234 5678 9012 3456" value={cardNumber} onChange={(e) => setCardNumber(e.target.value)} />
-        </label>
-        <div className="grid">
-          <label className="field">
-            <span>Expiry (MM/YY)</span>
-            <input type="text" placeholder="MM/YY" value={cardExpiry} onChange={(e) => setCardExpiry(e.target.value)} />
-          </label>
-          <label className="field">
-            <span>CVC</span>
-            <input type="text" placeholder="123" value={cardCVC} onChange={(e) => setCardCVC(e.target.value)} />
-          </label>
-        </div>
-
-        {error && (
-          <p className="hint" style={{ color: "#C8531E" }}>
-            {error}
-          </p>
-        )}
-
         <button className="save-btn" onClick={startTrial} style={{ marginTop: 8 }}>
           Start 14-Day Free Trial
         </button>
         <p className="hint" style={{ marginTop: 8 }}>
-          Payment details are required to start your trial, but you won't be charged until day 15 — cancel anytime before then.
+          You won't be asked for payment details now. Secure card payments are coming soon.
         </p>
       </div>
     </div>
@@ -6550,7 +6502,7 @@ function BillingPage({ subscription, onUpdate }) {
         <div className="stat-row">
           <Stat label="Plan" value={planLabel(subscription)} />
           <Stat label="Status" value={subscription.status === "trial" ? "Trial" : "Active"} />
-          <Stat label="Card" value={`•••• ${subscription.cardLast4}`} />
+          <Stat label="Card" value={subscription.cardLast4 ? `•••• ${subscription.cardLast4}` : "None needed"} />
         </div>
 
         <h3 style={{ marginTop: 16 }}>Switch Plan</h3>
