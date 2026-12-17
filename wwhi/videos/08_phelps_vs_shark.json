@@ -1,0 +1,23 @@
+{
+ "name": "WWHI_08_Phelps_vs_Shark",
+ "out_dir": "build/08_phelps_vs_shark",
+ "script": "Michael Phelps raced a great white shark\u2026 and the shark wasn't even real. What would happen if Michael Phelps raced a shark? Phelps has won 23 Olympic gold medals, more than anyone in history. In 2017, he actually did it, for TV. 100 metres, in the open ocean, wearing a monofin to swim faster. But the shark was made on a computer, from real great white data. Phelps finished in 38.1 seconds. The shark: 36.1. Phelps lost by two seconds. And a real great white can burst at around 40 kilometres an hour. That's about four times faster than Phelps.",
+ "spoken": "Michael Phelps raced a great white shark\u2026 and the shark wasn't even real. What would happen if Michael Phelps raced a shark? Phelps has won 23 Olympic gold medals, more than anyone in history. In 2017, he actually did it, for TV. 100 metres, in the open ocean, wearing a monofin to swim faster. But the shark was made on a computer, from real great white data. Phelps finished in 38.1 seconds. The shark: 36.1. Phelps lost by two seconds. And a real great white can burst at around 40 kilometres an hour. That's about four times faster than Phelps.",
+ "hook": "Man vs SHARK?",
+ "end_q": "Who should Phelps race NEXT?",
+ "keywords": [
+  "shark",
+  "real",
+  "Phelps",
+  "gold",
+  "2017",
+  "ocean",
+  "monofin",
+  "computer",
+  "lost",
+  "burst",
+  "faster"
+ ],
+ "speed": 1.05,
+ "style": "cartoon"
+}

@@ -112,7 +112,7 @@ def _shoe(c, x, y, flip=1):
 TALK = None   # set to a function t -> mouth openness 0..1 to make Max speak (lip-sync)
 
 
-def draw_max(c, x, y, s=1.0, pose='stand', t=0.0, expr=None, flip=False, look=(0, 0), blink=True, helmet=False, talk=True, tg=None):
+def draw_max(c, x, y, s=1.0, pose='stand', t=0.0, expr=None, flip=False, look=(0, 0), blink=True, helmet=False, talk=True, tg=None, bib=None, medal_=False):
     expr = expr or DEFAULT_EXPR.get(pose, 'happy')
     P = pose_targets(pose, t)
     with at(c, x, y, s=s, sy=s):
@@ -142,6 +142,12 @@ def draw_max(c, x, y, s=1.0, pose='stand', t=0.0, expr=None, flip=False, look=(0
                 line(c, [(-86, 6), (86, 6)], 4, INK, 0.5)
                 # "?" logo
                 text(c, '?', 0, -92, 92, '#ffffff', ink=True, lw=7)
+                if bib is not None:   # race number pinned over the pocket
+                    rrect(c, -56, -52, 112, 66, 8, '#ffffff', lw=5, cel=False)
+                    text(c, str(bib), 0, -19, 44, INK, ink=False)
+                if medal_:
+                    line(c, [(-40, -172), (0, -110)], 10, '#ef476f'); line(c, [(40, -172), (0, -110)], 10, '#4361ee')
+                    circle(c, 0, -90, 30, '#ffd166', lw=5)
                 # strings
                 line(c, [(-18, -168), (-22, -128)], 5, '#ffffff'); line(c, [(18, -168), (22, -128)], 5, '#ffffff')
                 # head

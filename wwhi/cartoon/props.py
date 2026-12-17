@@ -1091,3 +1091,202 @@ def golf_club(c, x, y, s=1.0, rot=0):
     with at(c, x, y, rot=rot, s=s):
         line(c, [(0, 0), (0, 300)], 12, '#c0c7d1'); line(c, [(0, 0), (0, 300)], 4, '#ffffff', 0.6)
         rrect(c, -50, 290, 70, 34, 10, '#8d99ae', lw=5, cel=False)
+
+
+# ------------------------------------------------------------------ ocean
+def underwater(c, t=0, top='#1fa3d6', bot='#06324f', rays=True):
+    vgrad(c, top, bot)
+    if rays:
+        for i in range(6):
+            x = 120 + i * 180 + math.sin(t * 0.5 + i) * 30
+            p = path_poly([(x - 30, 0), (x + 30, 0), (x + 160, H), (x + 40, H)])
+            c.drawPath(p, paint('#ffffff', 0.05))
+    r = random.Random(4)
+    for i in range(24):
+        bx = r.uniform(0, W); sp = r.uniform(60, 160)
+        by = (r.uniform(0, H) - t * sp) % H
+        c.drawCircle(bx + math.sin(t * 2 + i) * 8, by, r.uniform(4, 11), paint('#ffffff', 0.35))
+        c.drawCircle(bx + math.sin(t * 2 + i) * 8, by, r.uniform(4, 11), paint('#ffffff', 0.5, stroke=2))
+
+
+def sea_surface(c, y, t=0, color='#2b9be0'):
+    vgrad(c, '#7ec8ff', '#e3f4ff', rect=(0, 0, W, y))
+    pts = [(-40 + i * 60, y + math.sin(i * 0.9 + t * 3) * 10) for i in range(22)]
+    p = path_poly(pts, closed=False); p.lineTo(W + 40, H + 40); p.lineTo(-40, H + 40); p.close()
+    pp = skia.Paint(AntiAlias=True); pp.setShader(skia.GradientShader.MakeLinear([(0, y), (0, H)], [col('#3fb4f0'), col('#0b4f80')]))
+    c.drawPath(p, pp); c.drawPath(path_poly(pts, closed=False), paint(INK, stroke=5))
+
+
+def swimmer(c, x, y, s=1.0, t=0.0, fin=True, flip=False):
+    """side view freestyle swimmer heading +x (cap, goggles, monofin)"""
+    SK = '#f0c09a'; CAP = '#e8eef7'
+    ph = t * 2 * math.pi * 1.4
+    with at(c, x, y, s=s):
+        if flip: c.scale(-1, 1)
+        roll = math.sin(ph) * 6
+        # legs together + monofin (dolphin kick)
+        k = math.sin(ph * 2) * 0.35
+        hip = (-60, 6)
+        knee = (hip[0] - 90, hip[1] + math.sin(k) * 40)
+        foot = (knee[0] - 90, knee[1] + math.sin(k * 1.6) * 60)
+        limb(c, [hip, knee, foot], 40, SK, lw=5)
+        if fin:
+            with at(c, foot[0], foot[1], rot=math.degrees(k * 1.4)):
+                poly(c, [(10, -12), (-110, -70), (-90, 0), (-110, 70), (10, 12)], '#1b1d3a', lw=5, smooth=0.3)
+        # body (black suit)
+        rrect(c, -80, -30, 190, 66, 32, '#1b1d3a', lw=6, cel=False)
+        c.drawRect(skia.Rect(-80, -6, 110, 2), paint('#3ec8f0', 0.8))
+        # far arm
+        a = ph + math.pi
+        ex, ey = 80 + math.cos(a) * 90, math.sin(a) * 70
+        limb(c, [(80, -6), (ex, ey), (ex + math.cos(a + 0.6) * 80, ey + math.sin(a + 0.6) * 60)], 26, shade(SK, 0.82), lw=5)
+        # head
+        with at(c, 145, -4 + roll):
+            circle(c, 0, 0, 42, SK, lw=6)
+            hp = skia.Path(); hp.addArc(skia.Rect(-44, -44, 44, 44), 170, 200); hp.close()
+            c.drawPath(hp, paint(CAP)); c.drawPath(hp, paint(INK, stroke=5))
+            rrect(c, 4, -14, 40, 18, 9, '#ffd166', lw=4, cel=False)
+        # near arm
+        a = ph
+        ex, ey = 80 + math.cos(a) * 90, math.sin(a) * 70
+        limb(c, [(80, -6), (ex, ey), (ex + math.cos(a + 0.6) * 80, ey + math.sin(a + 0.6) * 60)], 28, SK, lw=5)
+        # splash
+        for i in range(5):
+            q = (t * 3 + i / 5) % 1
+            c.drawCircle(150 - q * 300, -50 - math.sin(q * 3) * 30, 10 * (1 - q), paint('#ffffff', 0.7 * (1 - q)))
+
+
+def shark(c, x, y, s=1.0, t=0.0, holo=False, flip=False, mouth=0.3):
+    """side view cartoon great white heading +x. holo=True draws a glowing computer-model version"""
+    BODY, BELLY = ('#7f8fa6', '#f2f4f8') if not holo else ('#3ec8f0', '#3ec8f0')
+    sw = math.sin(t * 7) * 0.18
+    with at(c, x, y, s=s):
+        if flip: c.scale(-1, 1)
+        a = 0.35 if holo else 1.0
+        body = path_poly([(260, 6), (200, -48), (80, -78), (-60, -70), (-200, -34), (-280, -8), (-280, 8), (-200, 30), (-60, 56), (80, 60), (200, 40)], True, smooth=0.8)
+        tail = path_poly([(-270, 0), (-380, -110 + sw * 80), (-340, 0), (-370, 90 + sw * 60)], True, smooth=0.2)
+        dorsal = path_poly([(20, -70), (-30, -170), (-70, -66)], True, smooth=0.2)
+        pec = path_poly([(70, 30), (10, 120), (-10, 40)], True, smooth=0.2)
+        for p_ in (tail, dorsal):
+            c.drawPath(p_, paint(BODY, a)); c.drawPath(p_, paint(INK if not holo else '#bff3ff', stroke=6))
+        c.drawPath(body, paint(BODY, a))
+        if not holo:
+            c.save(); c.clipPath(body, doAntiAlias=True)
+            c.drawPath(path_poly([(280, 10), (100, 0), (-60, 10), (-300, 0), (-300, 120), (300, 120)], True, smooth=0.6), paint(BELLY))
+            c.restore()
+        else:
+            c.save(); c.clipPath(body, doAntiAlias=True)
+            for i in range(-300, 300, 34): line(c, [(i, -90), (i + 40, 90)], 2, '#bff3ff', 0.7)
+            for j in range(-80, 80, 26): line(c, [(-300, j), (300, j)], 2, '#bff3ff', 0.7)
+            c.restore()
+        c.drawPath(body, paint(INK if not holo else '#bff3ff', stroke=6))
+        c.drawPath(pec, paint(BODY, a)); c.drawPath(pec, paint(INK if not holo else '#bff3ff', stroke=5))
+        for gx in (110, 128, 146): arc(c, gx, 0, 12, 26, 250, 40, 4, INK if not holo else '#bff3ff', 0.6)
+        c.drawCircle(196, -16, 9, paint(INK if not holo else '#ffffff'))
+        # toothy grin
+        mp = skia.Path(); mp.moveTo(150, 20); mp.quadTo(210, 28 + 30 * mouth, 252, 12); mp.quadTo(210, 30, 150, 20); mp.close()
+        c.drawPath(mp, paint('#7a1d24' if not holo else '#bff3ff', a))
+        for i in range(6):
+            tx = 160 + i * 15
+            c.drawPath(path_poly([(tx, 21), (tx + 6, 32), (tx + 12, 21)]), paint('#ffffff'))
+        if holo:
+            glow(c, 0, 0, 380, '#3ec8f0', 0.25)
+
+
+def medal(c, x, y, s=1.0, rot=0):
+    with at(c, x, y, rot=rot, s=s):
+        poly(c, [(-40, -150), (-10, -150), (20, -40), (-10, -40)], '#ef476f', lw=5)
+        poly(c, [(40, -150), (10, -150), (-20, -40), (10, -40)], '#4361ee', lw=5)
+        circle(c, 0, 20, 70, '#ffd166', lw=7)
+        c.drawCircle(0, 20, 50, paint('#e0a93a', stroke=6))
+        text(c, '1', 0, 20, 64, '#b07d1e', ink=False)
+
+
+def tv(c, x, y, s=1.0, label='2017'):
+    with at(c, x, y, s=s):
+        rrect(c, -330, -230, 660, 430, 40, '#2b2d42', lw=8)
+        line(c, [(-120, -300), (0, -230)], 8); line(c, [(120, -300), (0, -230)], 8)
+        rrect(c, -290, -195, 580, 330, 20, '#1fa3d6', lw=5, cel=False)
+        label_pill(c, label, 0, 165, 44, '#ff5964', '#ffffff')
+
+
+def speedo(c, x, y, r, value, vmax=50, unit='km/h', t=0):
+    with at(c, x, y):
+        circle(c, 0, 0, r, '#ffffff', lw=8, cel=False)
+        arc(c, 0, 0, r * 0.82, r * 0.82, 150, 240, r * 0.12, '#e9eef7')
+        arc(c, 0, 0, r * 0.82, r * 0.82, 150, 240 * clamp(value / vmax), r * 0.12, '#ff5964')
+        a = math.radians(150 + 240 * clamp(value / vmax))
+        line(c, [(0, 0), (math.cos(a) * r * 0.7, math.sin(a) * r * 0.7)], 10)
+        circle(c, 0, 0, 16, INK, ink=False, cel=False)
+        text(c, f'{int(value)}', 0, r * 0.45, r * 0.34, INK, ink=False)
+        text(c, unit, 0, r * 0.72, r * 0.14, INK, ink=False)
+
+
+def bars_compare(c, x, y, items, maxv, k=1.0, h=520):
+    """vertical bars: items = [(label, value, colour)]"""
+    n = len(items); bw = 170
+    for i, (lab, v, colr) in enumerate(items):
+        bx = x + (i - (n - 1) / 2) * (bw + 90)
+        hh = h * v / maxv * ease_out(k)
+        rrect(c, bx - bw / 2, y - hh, bw, max(hh, 4), 20, colr, lw=6)
+        text(c, lab, bx, y + 50, 48, '#ffffff')
+        text(c, f'{v:g}', bx, y - hh - 50, 60, '#ffd400')
+
+
+# ------------------------------------------------------------------ road running
+def road(c, horizon, t=0, scroll=0.0, sky_top='#7cc6ff', sky_bot='#fff1d6', grass='#7ccf5c', city=False):
+    vgrad(c, sky_top, sky_bot, rect=(0, 0, W, horizon))
+    if city: skyline(c, horizon, t, lit=0.2, seed=6)
+    c.drawRect(skia.Rect(0, horizon, W, H), paint(grass))
+    p = path_poly([(W / 2 - 40, horizon), (W / 2 + 40, horizon), (W + 260, H), (-260, H)])
+    c.drawPath(p, paint('#5c6370')); c.drawPath(p, paint(INK, stroke=5))
+    for i in range(12):
+        q = ((i / 12) + scroll * 0.6) % 1
+        y0 = horizon + (H - horizon) * q ** 2; y1 = horizon + (H - horizon) * min(1, (q + 0.035)) ** 2
+        w0 = 3 + 14 * q ** 2
+        c.drawPath(path_poly([(W / 2 - w0, y0), (W / 2 + w0, y0), (W / 2 + w0 * 1.1, y1), (W / 2 - w0 * 1.1, y1)]), paint('#ffffff', 0.85))
+    line(c, [(0, horizon), (W, horizon)], 5)
+
+
+def mile_sign(c, x, y, mile, s=1.0):
+    with at(c, x, y, s=s):
+        limb(c, [(0, 0), (0, -300)], 16, '#8d99ae', lw=5)
+        rrect(c, -150, -470, 300, 190, 26, '#06d6a0', lw=8)
+        text(c, 'MILE', 0, -430, 50, '#ffffff', ink=False)
+        text(c, str(mile), 0, -345, 104, '#ffffff', ink=False)
+
+
+def brick_wall(c, x, y, w, h, crack=0.0):
+    rrect(c, x, y, w, h, 6, '#c0573d', lw=7, cel=False)
+    bh = 60
+    for row in range(int(h // bh)):
+        yy = y + row * bh
+        line(c, [(x, yy), (x + w, yy)], 5, '#8a3b28')
+        off = 0 if row % 2 else 60
+        for bx in range(int(x + off), int(x + w), 120): line(c, [(bx, yy), (bx, yy + bh)], 5, '#8a3b28')
+    if crack > 0:
+        cx, cy = x + w / 2, y + h / 2
+        for i in range(8):
+            a = i * math.pi / 4 + 0.3
+            line(c, [(cx, cy), (cx + math.cos(a) * 160 * crack, cy + math.sin(a) * 160 * crack)], 7, INK)
+
+
+def finish_arch(c, x, y, s=1.0, txt='FINISH'):
+    with at(c, x, y, s=s):
+        for sx in (-1, 1): rrect(c, sx * 380 - 30, -600, 60, 600, 20, '#ef476f', lw=7)
+        rrect(c, -420, -720, 840, 160, 40, '#ef476f', lw=8)
+        text(c, txt, 0, -640, 110, '#ffffff', ink=False)
+
+
+def sweat(c, x, y, s=1.0, t=0, n=3):
+    for i in range(n):
+        q = (t * 1.5 + i / n) % 1
+        dx = x + (i - 1) * 60 * s; dy = y + q * 120 * s
+        with at(c, dx, dy, s=s * (1 - q * 0.4)):
+            c.drawPath(path_poly([(0, -26), (16, 6), (0, 20), (-16, 6)], True, smooth=0.5), paint('#8fdcff', 1 - q))
+            c.drawPath(path_poly([(0, -26), (16, 6), (0, 20), (-16, 6)], True, smooth=0.5), paint(INK, (1 - q) * 0.8, stroke=3))
+
+
+def puff(c, x, y, t, s=1.0):
+    q = (t * 2.2) % 1
+    circle(c, x + q * 90 * s, y - q * 30 * s, (20 + q * 40) * s, '#ffffff', lw=4, a=0.8 * (1 - q), cel=False)
