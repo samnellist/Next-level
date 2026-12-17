@@ -71,8 +71,8 @@ rules feed back to `scout` and `script`.
 ## Still to set up
 
 - **YouTube access**: a Google Cloud project with YouTube Data API v3 and YouTube Analytics API,
-  OAuth signed in with the channel's account. Unlocks `analyst`, `hooks` (after posting), `comments`.
+  OAuth signed in with the channel's account. Unlocks `analyst`, `community`, `publisher` uploads, `hooks` (after posting).
 - **App database**: move Next Level's saving from browser storage to Supabase with logins.
-  Unlocks `people`, the help inbox for `problems`, and a real admin view.
+  Unlocks `users`, `support`, `product` and a real admin view.
 - **Payments**: Stripe Checkout in place of the home-made card form. Unlocks `finance`.
 - **Schedule**: a daily scheduled Claude Code session that runs every worker in turn.
