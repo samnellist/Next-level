@@ -860,7 +860,7 @@ function AdminPage({ onOpenInbox }) {
   );
 }
 
-function AuthScreen() {
+function AuthScreen({ onBack }) {
   const [mode, setMode] = useState("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -888,7 +888,7 @@ function AuthScreen() {
   const titles = { signin: "Sign in", signup: "Create your account", reset: "Reset your password" };
 
   return (
-    <div style={{ minHeight: "100vh", background: "#0F1F17", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
+    <div style={{ minHeight: "100vh", background: "#0F1F17", color: "#EFE9DD", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
       <style>{css}</style>
       <div className="card" style={{ maxWidth: 420, width: "100%" }}>
         <h1 style={{ marginTop: 0 }}>Welcome to Next Level</h1>
@@ -933,6 +933,11 @@ function AuthScreen() {
             </button>
           )}
         </p>
+        {onBack && (
+          <button className="tiny-btn" onClick={onBack} style={{ marginTop: 4 }}>
+            ← Back to sports
+          </button>
+        )}
       </div>
     </div>
   );
@@ -950,7 +955,7 @@ function NewPasswordScreen({ onDone }) {
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: "#0F1F17", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
+    <div style={{ minHeight: "100vh", background: "#0F1F17", color: "#EFE9DD", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
       <style>{css}</style>
       <div className="card" style={{ maxWidth: 420, width: "100%" }}>
         <h1 style={{ marginTop: 0 }}>Choose a new password</h1>
@@ -2841,7 +2846,7 @@ function CoachBot() {
   );
 }
 
-function SportHome({ onSelect }) {
+function SportHome({ onSelect, isLocked = () => false }) {
   const sports = [
     { key: "cricket", label: "Cricket", available: true },
     { key: "football", label: "Football", available: true },
@@ -2867,6 +2872,7 @@ function SportHome({ onSelect }) {
           >
             <span className="sport-name">{s.label}</span>
             {!s.available && <span className="coming-soon">Coming soon</span>}
+            {s.available && isLocked(s.key) && <span className="coming-soon">Locked</span>}
           </button>
         ))}
       </div>
@@ -6470,7 +6476,7 @@ function LoginGate({ onComplete, email }) {
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: "#0F1F17", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
+    <div style={{ minHeight: "100vh", background: "#0F1F17", color: "#EFE9DD", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
       <style>{css}</style>
       <div className="card" style={{ maxWidth: 420, width: "100%" }}>
         <h1 style={{ marginTop: 0 }}>Welcome to Next Level</h1>
@@ -6551,23 +6557,47 @@ function LoginGate({ onComplete, email }) {
   );
 }
 
-const PLAN_OPTIONS = [
-  { id: "monthly", label: "Monthly", price: "£10", period: "/month", badge: null },
-  { id: "yearly", label: "Yearly", price: "£100", period: "/year", badge: "Save ~17%" },
-];
+// ---------- Plans ----------
+const TRIAL_DAYS = 30;
+const SPORT_LABELS = { cricket: "Cricket", football: "Football", rugby: "Rugby", hockey: "Hockey", golf: "Golf", tennis: "Tennis", gym: "Gym" };
+const PLAN_PRICES = {
+  single: { label: "One sport", month: "£5", year: "£50" },
+  all: { label: "All sports", month: "£15", year: "£150" },
+};
 
-function planLabel(subscription) {
-  if (!subscription) return "";
-  const opt = PLAN_OPTIONS.find((p) => p.id === subscription.plan);
-  return opt ? `${opt.price}${opt.period}` : subscription.plan;
+// Older saved plans ("monthly"/"yearly") were all-sports plans.
+function normalizeSubscription(sub) {
+  if (!sub) return null;
+  if (sub.plan === "monthly" || sub.plan === "yearly") {
+    return { ...sub, period: sub.plan === "yearly" ? "year" : "month", plan: sub.status === "trial" ? null : "all" };
+  }
+  return sub;
 }
 
 function trialDaysLeft(subscription) {
   if (!subscription || subscription.status !== "trial") return null;
-  const start = new Date(subscription.trialStart);
-  const now = new Date();
-  const diffDays = Math.floor((now - start) / (1000 * 60 * 60 * 24));
-  return Math.max(0, 14 - diffDays);
+  const start = new Date(subscription.trialStart + "T00:00:00");
+  const diffDays = Math.floor((Date.now() - start.getTime()) / (1000 * 60 * 60 * 24));
+  return Math.max(0, TRIAL_DAYS - diffDays);
+}
+
+function planLabel(subscription) {
+  if (!subscription) return "None";
+  if (subscription.status === "trial") return "Free month (all sports)";
+  if (!subscription.plan) return "None";
+  const price = PLAN_PRICES[subscription.plan];
+  const sports = subscription.plan === "single" ? ` (${(subscription.sports || []).map((k) => SPORT_LABELS[k]).join(", ")})` : "";
+  return `${price.label}${sports}, ${price[subscription.period || "month"]}/${subscription.period || "month"}`;
+}
+
+// Can this person open a sport, or a page that comes with any plan ("extras")?
+function canUse(subscription, key, isAdmin) {
+  if (isAdmin) return true;
+  if (!subscription) return false;
+  if (subscription.status === "trial") return trialDaysLeft(subscription) > 0;
+  if (subscription.status !== "active") return false;
+  if (key === "extras") return true;
+  return subscription.plan === "all" || (subscription.sports || []).includes(key);
 }
 
 function PlanCard({ option, selected, onClick }) {
@@ -6591,120 +6621,146 @@ function PlanCard({ option, selected, onClick }) {
         {option.price}
         <span style={{ fontSize: 12, fontWeight: 400 }}>{option.period}</span>
       </div>
-      {option.badge && (
-        <div style={{ fontSize: 11, marginTop: 4, color: selected ? "#0F1F17" : "#9FB3A4" }}>{option.badge}</div>
-      )}
+      {option.badge && <div style={{ fontSize: 11, marginTop: 4, color: selected ? "#0F1F17" : "#9FB3A4" }}>{option.badge}</div>}
     </button>
   );
 }
 
-function PaywallScreen({ onStart }) {
-  const [plan, setPlan] = useState("yearly");
+function PriceList() {
+  return (
+    <div className="entry-list" style={{ marginBottom: 12 }}>
+      {Object.values(PLAN_PRICES).map((p) => (
+        <div className="entry-row" key={p.label}>
+          <span>
+            <strong>{p.label}</strong>: {p.month} a month or {p.year} a year (2 months free)
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
 
-  const selectedOption = PLAN_OPTIONS.find((p) => p.id === plan);
+function screenWrap(children) {
+  return (
+    <div style={{ minHeight: "100vh", background: "#0F1F17", color: "#EFE9DD", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
+      <style>{css}</style>
+      <div className="card" style={{ maxWidth: 460, width: "100%" }}>
+        {children}
+      </div>
+    </div>
+  );
+}
 
+function TrialScreen({ sportKey, onStart, onBack }) {
   // Card payments are switched off until real checkout (Stripe) is connected.
-  // Never collect card details in this form: no card is needed to start the trial.
+  // Never collect card details here: no card is needed to start the free month.
   function startTrial() {
-    const subscription = {
-      plan,
-      status: "trial",
-      trialStart: new Date().toISOString().slice(0, 10),
-    };
+    const subscription = { status: "trial", trialStart: new Date().toLocaleDateString("en-CA"), plan: null };
     window.storage.set("subscription:data", JSON.stringify(subscription)).catch(() => {});
     onStart(subscription);
   }
-
-  return (
-    <div style={{ minHeight: "100vh", background: "#0F1F17", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
-      <style>{css}</style>
-      <div className="card" style={{ maxWidth: 460, width: "100%" }}>
-        <h1 style={{ marginTop: 0 }}>Start your free trial</h1>
-        <p className="hint">
-          14 days free, no card needed. After that, plans will be {PLAN_OPTIONS.map((o) => o.price + o.period).join(" or ")}.
-        </p>
-
-        <div style={{ display: "flex", gap: 10, marginBottom: 16 }}>
-          {PLAN_OPTIONS.map((opt) => (
-            <PlanCard key={opt.id} option={opt} selected={plan === opt.id} onClick={() => setPlan(opt.id)} />
-          ))}
-        </div>
-
-        <button className="save-btn" onClick={startTrial} style={{ marginTop: 8 }}>
-          Start 14-Day Free Trial
+  return screenWrap(
+    <>
+      <h1 style={{ marginTop: 0 }}>Your first month is free</h1>
+      <p className="hint">
+        Try every sport{sportKey ? `, including ${SPORT_LABELS[sportKey]},` : ""} free for {TRIAL_DAYS} days. No card needed.
+      </p>
+      <p className="hint">After your free month, pick what you want to keep:</p>
+      <PriceList />
+      <button className="save-btn" onClick={startTrial} style={{ marginTop: 8 }}>
+        Start my free month
+      </button>
+      {onBack && (
+        <button className="tiny-btn" onClick={onBack} style={{ marginTop: 12 }}>
+          ← Back to sports
         </button>
-        <p className="hint" style={{ marginTop: 8 }}>
-          You won't be asked for payment details now. Secure card payments are coming soon.
-        </p>
-      </div>
-    </div>
+      )}
+    </>
   );
 }
 
-function CancelledScreen({ subscription, onResubscribe, onLogout }) {
-  return (
-    <div style={{ minHeight: "100vh", background: "#0F1F17", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
-      <style>{css}</style>
-      <div className="card" style={{ maxWidth: 420, width: "100%" }}>
-        <h1 style={{ marginTop: 0 }}>Your subscription is cancelled</h1>
-        <p className="hint">
-          You cancelled during your trial, so you weren't charged. Resubscribe anytime to get full access back.
-        </p>
-        <button className="save-btn" onClick={onResubscribe}>
-          Resubscribe
-        </button>
-        <button
-          onClick={onLogout}
-          style={{ marginTop: 8, background: "transparent", border: "1px solid #2A4433", color: "#EFE9DD", borderRadius: 8, padding: "10px 18px", cursor: "pointer" }}
-        >
-          Log Out
-        </button>
+function ChoosePlanScreen({ sportKey, subscription, onBack }) {
+  const [plan, setPlan] = useState(sportKey ? "single" : "all");
+  const [period, setPeriod] = useState("month");
+  const ended = subscription && subscription.status === "trial";
+  const options = [
+    { id: "single", label: sportKey ? `Just ${SPORT_LABELS[sportKey]}` : "One sport", price: PLAN_PRICES.single[period], period: "/" + period },
+    { id: "all", label: "All sports", price: PLAN_PRICES.all[period], period: "/" + period, badge: "Best value" },
+  ];
+  return screenWrap(
+    <>
+      <h1 style={{ marginTop: 0 }}>{ended ? "Your free month has ended" : "Choose your plan"}</h1>
+      <p className="hint">
+        {sportKey ? `${SPORT_LABELS[sportKey]} isn't in your plan yet. ` : ""}Your stats are safe and waiting for you.
+      </p>
+      <div style={{ display: "flex", gap: 10, marginBottom: 12 }}>
+        <PlanCard option={{ id: "month", label: "Monthly", price: "", period: "" }} selected={period === "month"} onClick={() => setPeriod("month")} />
+        <PlanCard option={{ id: "year", label: "Yearly", price: "", period: "", badge: "2 months free" }} selected={period === "year"} onClick={() => setPeriod("year")} />
       </div>
-    </div>
+      <div style={{ display: "flex", gap: 10, marginBottom: 16 }}>
+        {options.map((o) => (
+          <PlanCard key={o.id} option={o} selected={plan === o.id} onClick={() => setPlan(o.id)} />
+        ))}
+      </div>
+      <button className="save-btn" disabled style={{ opacity: 0.6, cursor: "default" }}>
+        Payments open soon
+      </button>
+      <p className="hint" style={{ marginTop: 8 }}>
+        Secure card payments are being switched on. Check back soon to unlock your plan.
+      </p>
+      <button className="tiny-btn" onClick={onBack} style={{ marginTop: 12 }}>
+        ← Back to sports
+      </button>
+    </>
   );
 }
 
-function BillingPage({ subscription, onUpdate }) {
+function BillingPage({ subscription, onUpdate, onStartTrial, onChoosePlan }) {
   const daysLeft = trialDaysLeft(subscription);
 
-  function cancel() {
-    const next = { ...subscription, status: "cancelled" };
+  function save(next) {
     window.storage.set("subscription:data", JSON.stringify(next)).catch(() => {});
     onUpdate(next);
   }
 
-  function switchPlan(planId) {
-    const next = { ...subscription, plan: planId };
-    window.storage.set("subscription:data", JSON.stringify(next)).catch(() => {});
-    onUpdate(next);
-  }
+  let status = "No plan yet";
+  if (subscription?.status === "trial") status = daysLeft > 0 ? `Free month: ${daysLeft} day${daysLeft === 1 ? "" : "s"} left` : "Free month ended";
+  else if (subscription?.status === "active") status = "Active";
+  else if (subscription?.status === "cancelled") status = "Cancelled";
 
   return (
     <div className="about-page">
       <h1>Billing</h1>
       <div className="card">
-        <h2>Current Plan</h2>
-        <p className="hint">
-          {subscription.status === "trial" ? `Free trial — ${daysLeft} day${daysLeft === 1 ? "" : "s"} left` : "Active subscription"}
-        </p>
+        <h2>Your plan</h2>
         <div className="stat-row">
           <Stat label="Plan" value={planLabel(subscription)} />
-          <Stat label="Status" value={subscription.status === "trial" ? "Trial" : "Active"} />
-          <Stat label="Card" value={subscription.cardLast4 ? `•••• ${subscription.cardLast4}` : "None needed"} />
+          <Stat label="Status" value={status} />
         </div>
-
-        <h3 style={{ marginTop: 16 }}>Switch Plan</h3>
-        <div style={{ display: "flex", gap: 10 }}>
-          {PLAN_OPTIONS.map((opt) => (
-            <PlanCard key={opt.id} option={opt} selected={subscription.plan === opt.id} onClick={() => switchPlan(opt.id)} />
-          ))}
-        </div>
-
-        <button
-          onClick={cancel}
-          style={{ marginTop: 16, background: "transparent", border: "1px solid #C8531E", color: "#C8531E", borderRadius: 8, padding: "10px 18px", cursor: "pointer" }}
-        >
-          Cancel Subscription
+        {!subscription && (
+          <button className="save-btn" style={{ marginTop: 16 }} onClick={onStartTrial}>
+            Start my free month
+          </button>
+        )}
+        {subscription?.status === "trial" && daysLeft > 0 && (
+          <button
+            onClick={() => save({ ...subscription, status: "cancelled", cancelledFrom: "trial" })}
+            style={{ marginTop: 16, background: "transparent", border: "1px solid #C8531E", color: "#C8531E", borderRadius: 8, padding: "10px 18px", cursor: "pointer" }}
+          >
+            Cancel free month
+          </button>
+        )}
+        {subscription?.status === "cancelled" && subscription.cancelledFrom === "trial" && trialDaysLeft({ ...subscription, status: "trial" }) > 0 && (
+          <button className="save-btn" style={{ marginTop: 16 }} onClick={() => save({ ...subscription, status: "trial", cancelledFrom: undefined })}>
+            Restart my free month
+          </button>
+        )}
+      </div>
+      <div className="card">
+        <h2>Plans</h2>
+        <PriceList />
+        <button className="tiny-btn" onClick={onChoosePlan}>
+          Choose a plan
         </button>
       </div>
     </div>
@@ -6722,6 +6778,10 @@ function App() {
   const [profileLoaded, setProfileLoaded] = useState(false);
   const [subscription, setSubscription] = useState(null);
   const [subscriptionLoaded, setSubscriptionLoaded] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [pending, setPending] = useState(null); // what they tapped before signing in: { type: "sport" | "page", key }
+  const [trialFor, setTrialFor] = useState(null);
+  const [choosePlanFor, setChoosePlanFor] = useState(null);
 
   useEffect(() => {
     sb.auth.getSession().then(({ data }) => {
@@ -6762,12 +6822,7 @@ function App() {
       try {
         const res = await window.storage.get("subscription:data");
         if (res) {
-          let sub = JSON.parse(res.value);
-          if (sub.status === "trial" && trialDaysLeft(sub) <= 0) {
-            sub = { ...sub, status: "active" };
-            window.storage.set("subscription:data", JSON.stringify(sub)).catch(() => {});
-          }
-          setSubscription(sub);
+          setSubscription(normalizeSubscription(JSON.parse(res.value)));
         }
       } catch (e) {
         // no subscription saved yet
@@ -6781,6 +6836,16 @@ function App() {
       cancelled = true;
     };
   }, [userId]);
+
+  // Back from signing in: carry on to what they tapped.
+  const readyForPending = !!(authOpen && userId && profile && profileLoaded && subscriptionLoaded && pending);
+  useEffect(() => {
+    if (!readyForPending) return;
+    const target = pending;
+    setAuthOpen(false);
+    setPending(null);
+    open(target);
+  }, [readyForPending]);
 
   if (recovering) {
     return <NewPasswordScreen onDone={() => setRecovering(false)} />;
@@ -6797,35 +6862,77 @@ function App() {
     );
   }
 
-  if (!userId) {
-    return <AuthScreen />;
+  // Opening a sport or a members' page: sign in, then the free month, then a plan.
+  function open(target) {
+    const needsAccount = !(target.type === "page" && (target.key === "home" || target.key === "about"));
+    if (needsAccount && !userId) {
+      setPending(target);
+      setAuthOpen(true);
+      return;
+    }
+    const needsPlan = target.type === "sport" || target.key === "plan" || target.key === "nutrition";
+    const accessKey = target.type === "sport" ? target.key : "extras";
+    if (needsPlan && !isAdmin && !subscription) {
+      setTrialFor(target);
+      return;
+    }
+    if (needsPlan && !canUse(subscription, accessKey, isAdmin)) {
+      setChoosePlanFor(target);
+      return;
+    }
+    if (target.type === "sport") setSport(target.key);
+    else {
+      setSport(null);
+      setPage(target.key);
+    }
   }
 
-  if (!profile) {
+  if (authOpen && !userId) {
+    return (
+      <AuthScreen
+        onBack={() => {
+          setAuthOpen(false);
+          setPending(null);
+        }}
+      />
+    );
+  }
+
+  if (userId && !profile) {
     return <LoginGate email={userEmail} onComplete={setProfile} />;
   }
 
   async function handleLogout() {
     await clearUserData();
     await sb.auth.signOut();
+    setAuthOpen(false);
+    setPending(null);
     setSport(null);
     setPage("home");
   }
 
-  if (!subscription) {
-    return <PaywallScreen onStart={setSubscription} />;
+  if (trialFor) {
+    return (
+      <TrialScreen
+        sportKey={trialFor.type === "sport" ? trialFor.key : null}
+        onBack={() => setTrialFor(null)}
+        onStart={(sub) => {
+          const target = trialFor;
+          setSubscription(sub);
+          setTrialFor(null);
+          if (target.type === "sport") setSport(target.key);
+          else setPage(target.key);
+        }}
+      />
+    );
   }
 
-  if (subscription.status === "cancelled") {
+  if (choosePlanFor) {
     return (
-      <CancelledScreen
+      <ChoosePlanScreen
+        sportKey={choosePlanFor.type === "sport" ? choosePlanFor.key : null}
         subscription={subscription}
-        onLogout={handleLogout}
-        onResubscribe={() => {
-          const next = { ...subscription, status: "trial", trialStart: new Date().toISOString().slice(0, 10) };
-          window.storage.set("subscription:data", JSON.stringify(next)).catch(() => {});
-          setSubscription(next);
-        }}
+        onBack={() => setChoosePlanFor(null)}
       />
     );
   }
@@ -6904,22 +7011,22 @@ function App() {
     <div className="landing">
       <style>{css}</style>
       <nav className="top-nav">
-        <button className={page === "home" ? "active" : ""} onClick={() => setPage("home")}>
+        <button className={page === "home" ? "active" : ""} onClick={() => open({ type: "page", key: "home" })}>
           Home
         </button>
-        <button className={page === "about" ? "active" : ""} onClick={() => setPage("about")}>
+        <button className={page === "about" ? "active" : ""} onClick={() => open({ type: "page", key: "about" })}>
           About Us
         </button>
-        <button className={page === "plan" ? "active" : ""} onClick={() => setPage("plan")}>
+        <button className={page === "plan" ? "active" : ""} onClick={() => open({ type: "page", key: "plan" })}>
           Weekly Plan
         </button>
-        <button className={page === "nutrition" ? "active" : ""} onClick={() => setPage("nutrition")}>
+        <button className={page === "nutrition" ? "active" : ""} onClick={() => open({ type: "page", key: "nutrition" })}>
           Nutrition
         </button>
-        <button className={page === "help" ? "active" : ""} onClick={() => setPage("help")}>
+        <button className={page === "help" ? "active" : ""} onClick={() => open({ type: "page", key: "help" })}>
           Help
         </button>
-        <button className={page === "billing" ? "active" : ""} onClick={() => setPage("billing")}>
+        <button className={page === "billing" ? "active" : ""} onClick={() => open({ type: "page", key: "billing" })}>
           Billing
         </button>
         {isAdmin && (
@@ -6927,11 +7034,14 @@ function App() {
             Admin
           </button>
         )}
-        <button onClick={handleLogout} style={{ marginLeft: "auto", flex: "0 0 auto", background: "#C8531E", color: "#0F1F17", borderColor: "#C8531E" }}>
-          Log Out
+        <button
+          onClick={userId ? handleLogout : () => setAuthOpen(true)}
+          style={{ marginLeft: "auto", flex: "0 0 auto", background: "#C8531E", color: "#0F1F17", borderColor: "#C8531E" }}
+        >
+          {userId ? "Log Out" : "Sign In"}
         </button>
       </nav>
-      {subscription.status === "trial" && (
+      {subscription && subscription.status === "trial" && trialDaysLeft(subscription) > 0 && (
         <div
           style={{
             maxWidth: 480,
@@ -6948,24 +7058,31 @@ function App() {
           }}
         >
           <span>
-            {trialDaysLeft(subscription)} day{trialDaysLeft(subscription) === 1 ? "" : "s"} left in your free trial
+            {trialDaysLeft(subscription)} day{trialDaysLeft(subscription) === 1 ? "" : "s"} left in your free month
           </span>
           <button
-            onClick={() => setPage("billing")}
+            onClick={() => open({ type: "page", key: "billing" })}
             style={{ background: "transparent", border: "1px solid #2A4433", color: "#9FB3A4", borderRadius: 6, padding: "4px 10px", cursor: "pointer", fontSize: 12 }}
           >
             Manage
           </button>
         </div>
       )}
-      {page === "home" && <SportHome onSelect={setSport} />}
+      {page === "home" && <SportHome onSelect={(key) => open({ type: "sport", key })} isLocked={(key) => !!userId && !!subscription && !canUse(subscription, key, isAdmin)} />}
       {page === "about" && <AboutUs />}
-      {page === "plan" && <WeeklyPlanner />}
-      {page === "nutrition" && <NutritionApp />}
-      {page === "help" && <HelpPage userId={userId} profile={profile} isAdmin={isAdmin} />}
+      {page === "plan" && userId && <WeeklyPlanner />}
+      {page === "nutrition" && userId && <NutritionApp />}
+      {page === "help" && userId && <HelpPage userId={userId} profile={profile} isAdmin={isAdmin} />}
       {page === "admin" && isAdmin && <AdminPage onOpenInbox={() => setPage("help")} />}
-      {page === "billing" && <BillingPage subscription={subscription} onUpdate={setSubscription} />}
-      <CoachBot />
+      {page === "billing" && userId && (
+        <BillingPage
+          subscription={subscription}
+          onUpdate={setSubscription}
+          onStartTrial={() => setTrialFor({ type: "page", key: "home" })}
+          onChoosePlan={() => setChoosePlanFor({ type: "page", key: "billing" })}
+        />
+      )}
+      {userId && <CoachBot />}
     </div>
   );
 }
