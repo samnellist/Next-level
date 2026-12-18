@@ -12,6 +12,8 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function me() { return request.auth.uid; }
     function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(me())); }
+    // Jarvis's own login: read-only, and never people's private logs.
+    function isJarvis() { return signedIn() && me() == 'ql7XRzQKwsX1TtMnpgOV9wzbT5f1'; }
     function team(id) { return get(/databases/$(database)/documents/teams/$(id)).data; }
     function changedOnly(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
     function startsWithMe(id) { return id.matches('^' + me() + '__.*'); }
@@ -38,7 +40,7 @@ service cloud.firestore {
 
     // Username, sports and positions: the owner and the admin app only.
     match /publicProfiles/{uid} {
-      allow read: if signedIn() && (me() == uid || isAdmin());
+      allow read: if signedIn() && (me() == uid || isAdmin() || isJarvis());
       allow write: if signedIn() && me() == uid;
     }
 
@@ -48,8 +50,8 @@ service cloud.firestore {
         || resource.data.coachUid == me()
         || me() in resource.data.members
         || exists(/databases/$(database)/documents/teams/$(teamId)/requests/$(me()))
-        || isAdmin());
-      allow list: if signedIn() && (resource.data.coachUid == me() || me() in resource.data.members || isAdmin());
+        || isAdmin() || isJarvis());
+      allow list: if signedIn() && (resource.data.coachUid == me() || me() in resource.data.members || isAdmin() || isJarvis());
       allow create: if signedIn() && request.resource.data.coachUid == me()
         && request.resource.data.verified == false;
       allow update: if signedIn() && (
@@ -103,7 +105,7 @@ service cloud.firestore {
 
     // Plans. People can start a trial or cancel; only the admin app can give free access or mark one paid.
     match /subscriptions/{id} {
-      allow read: if signedIn() && (resource.data.uid == me() || isAdmin());
+      allow read: if signedIn() && (resource.data.uid == me() || isAdmin() || isJarvis());
       allow create, update: if isAdmin() || (signedIn() && startsWithMe(id)
         && request.resource.data.uid == me()
         && request.resource.data.status in ['trial', 'cancelled']
@@ -113,7 +115,7 @@ service cloud.firestore {
 
     // Help tickets.
     match /helpTickets/{id} {
-      allow read: if signedIn() && (resource.data.uid == me() || isAdmin());
+      allow read: if signedIn() && (resource.data.uid == me() || isAdmin() || isJarvis());
       allow create: if signedIn() && request.resource.data.uid == me() && request.resource.data.status == 'open';
       allow update: if isAdmin() || (signedIn() && resource.data.uid == me()
         && changedOnly(['replies', 'status', 'updatedAt']) && request.resource.data.status == 'open');
@@ -123,7 +125,8 @@ service cloud.firestore {
     // Reports about coaches or teams.
     match /reports/{id} {
       allow create: if signedIn() && request.resource.data.reporterUid == me() && request.resource.data.status == 'open';
-      allow read, delete: if signedIn() && (resource.data.reporterUid == me() || isAdmin());
+      allow read: if signedIn() && (resource.data.reporterUid == me() || isAdmin() || isJarvis());
+      allow delete: if signedIn() && (resource.data.reporterUid == me() || isAdmin());
       allow update: if isAdmin();
     }
 
