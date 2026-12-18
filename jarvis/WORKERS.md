@@ -51,10 +51,10 @@ The boss taps Approve or Reject in Jarvis HQ, which sets `status` to `approved` 
 ### Next Level (the app)
 | id | Name | Job | Runs | Needs |
 |---|---|---|---|---|
-| `finance` | Finance | Money in, trials to paid, cancellations, costs, profit | Daily | Stripe + list of costs |
-| `users` | Users | Sign-ups, active users, who comes back, what they use | Daily | App database (Supabase) |
-| `support` | Support | Help inbox, drafts replies (approval), spots repeat questions | Every few hours | App database (Supabase) |
-| `bughunter` | Bug hunter | Uses the app in a headless browser and reads `Index.html` for anything broken | Daily | Nothing |
+| `finance` | Finance | Money in, trials to paid, cancellations, costs, profit | Daily | PayPal connected (plan IDs in the app) + list of costs |
+| `users` | Users | Sign-ups, active users, who comes back, what they use | Daily | Firebase read access for Jarvis |
+| `support` | Support | Help tickets (Firebase `helpTickets`), drafts replies (approval), spots repeat questions | Every few hours | Firebase read access for Jarvis |
+| `bughunter` | Bug hunter | Opens every page (index, the 5 sport apps, admin, support, privacy, terms) in a headless browser, never signing in, and reads the code for anything broken | Daily | Nothing |
 | `builder` | Builder | Fixes bugs and builds approved features on a branch; asks approval before merge | On demand | Nothing |
 | `product` | Product | Reads feedback and usage, suggests what to build next, keeps the roadmap | Weekly | Users + Support running |
 | `marketing` | Marketing | Turns new features into posts, promo Shorts and pushes | Weekly | Nothing (social access later) |
@@ -78,11 +78,24 @@ rules feed back to `scout` and `script`.
 |---|---|---|---|---|
 | `planner` | Planner | The boss's daily plan and the morning brief | Daily | Google Calendar (optional) |
 
+## The app
+
+Next Level Sport (nextleveluk.netlify.app) is the files at the repo root: `index.html` (sports
+picker), one app per sport (`rugby.html`, `football.html`, `hockey.html`, `cricket.html`,
+`golf.html`), `admin.html` (admin app), `support.html`, `privacy.html`, `terms.html`, `sw.js`
+(offline cache) and the icons/manifests. Accounts and data use Firebase (project
+`next-level-75393`). Payments use PayPal; the `PAYPAL` settings in each sport app are empty,
+so the paywall is off. The site is uploaded to Netlify by hand.
+
+Prices: one sport £4.99/month or £39.99/year; All Sports £14.99/£99.99; Coach team £20/£200;
+every plan starts with a 1-month free trial.
+
 ## Still to set up
 
-- **YouTube access**: a Google Cloud project with YouTube Data API v3 and YouTube Analytics API,
-  OAuth signed in with the channel's account. Unlocks `analyst`, `community`, `publisher` uploads, `hooks` (after posting).
-- **App database**: move Next Level's saving from browser storage to Supabase with logins.
-  Unlocks `users`, `support`, `product` and a real admin view.
-- **Payments**: Stripe Checkout in place of the home-made card form. Unlocks `finance`.
-- **Schedule**: a daily scheduled Claude Code session that runs every worker in turn.
+- **PayPal**: a PayPal Business account (adult owner), 6 subscription plans at the prices above,
+  and the client ID and plan IDs filled into `PAYPAL` in each sport app. Unlocks `finance`.
+- **Firebase read access for Jarvis**: a service account key, saved as a secure credential, never
+  in the repo. Unlocks `users`, `support`, `product`.
+- **Firebase security rules**: copy them into the repo (`firestore.rules`) so `bughunter` can check them.
+- **YouTube access**: a Google Cloud project with YouTube Data API v3 and YouTube Analytics API.
+  Unlocks `analyst`, `community`, `publisher` uploads, `hooks` (after posting).
