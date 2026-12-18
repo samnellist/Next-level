@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23C8531E'/%3E%3Ctext x='50' y='68' font-size='38' text-anchor='middle' fill='%230F1F17' font-family='Georgia,serif' font-weight='bold'%3ENL%3C/text%3E%3C/svg%3E" />
 <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
 <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
 <style>
   html, body { margin: 0; padding: 0; background: #0B1410; }
@@ -19,78 +20,142 @@
 <script type="text/babel" data-presets="react">
 const { useState, useEffect, useMemo } = React;
 
-// window.storage only exists inside Claude's own artifact preview. When this file
-// is hosted anywhere else (Netlify, etc.), fall back to the browser's own
-// localStorage so every feature that saves data keeps working.
-if (!window.storage) {
-  window.storage = {
-    async get(key) {
+// ---------- Accounts & saving (Supabase) ----------
+// Everything a person saves goes into their own rows in the database, so it follows
+// them to any phone or computer. A copy is kept in this browser so pages open instantly.
+const SUPABASE_URL = "https://oqdgbgarsrqxziuwilrm.supabase.co";
+const SUPABASE_KEY = "sb_publishable_V2-i7HEaix9SeYEDP_-1Pg_rhQWTWND"; // publishable key: safe to be in the page
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const store = { uid: null, data: new Map(), pending: new Map(), timer: null };
+// Keys the app saved on this device before accounts existed.
+const OLD_DEVICE_KEY = /^(profile|subscription|football|rugby|hockey|golf|tennis|gym|cricket|nutrition|weeklyplan|coachbot):/;
+
+function cacheKey(key) {
+  return "nl:" + store.uid + ":" + key;
+}
+
+function readJSON(key) {
+  try {
+    return store.data.has(key) ? JSON.parse(store.data.get(key)) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+async function syncProfileRow() {
+  if (!store.uid) return;
+  const p = readJSON("profile:data") || {};
+  const sub = readJSON("subscription:data") || {};
+  const { data } = await sb.auth.getUser();
+  await sb.from("profiles").upsert({
+    id: store.uid,
+    email: data?.user?.email || p.email || null,
+    first_name: p.firstName || null,
+    last_name: p.lastName || null,
+    age: p.age || null,
+    weight: p.weight || null,
+    plan: sub.plan || null,
+    sub_status: sub.status || null,
+    trial_start: sub.trialStart || null,
+    last_seen_at: new Date().toISOString(),
+  });
+}
+
+function queueSave(key, value) {
+  store.pending.set(key, value);
+  clearTimeout(store.timer);
+  store.timer = setTimeout(flushSaves, 600);
+}
+
+async function flushSaves() {
+  clearTimeout(store.timer);
+  if (!store.uid || store.pending.size === 0) return;
+  const uid = store.uid;
+  const rows = [...store.pending].map(([key, value]) => ({ user_id: uid, key, value, updated_at: new Date().toISOString() }));
+  store.pending.clear();
+  const { error } = await sb.from("user_data").upsert(rows);
+  if (error) {
+    // Keep them and try again shortly (e.g. no signal).
+    if (store.uid === uid) rows.forEach((r) => store.pending.has(r.key) || store.pending.set(r.key, r.value));
+    store.timer = setTimeout(flushSaves, 5000);
+    return;
+  }
+  if (rows.some((r) => r.key === "profile:data" || r.key === "subscription:data")) syncProfileRow().catch(() => {});
+}
+window.addEventListener("pagehide", () => {
+  flushSaves();
+});
+
+async function loadUserData(uid) {
+  store.uid = uid;
+  store.data = new Map();
+  store.pending = new Map();
+  try {
+    const prefix = "nl:" + uid + ":";
+    Object.keys(localStorage).forEach((k) => {
+      if (k.startsWith(prefix)) store.data.set(k.slice(prefix.length), localStorage.getItem(k));
+    });
+  } catch (e) {}
+  const { data, error } = await sb.from("user_data").select("key,value");
+  if (!error) {
+    data.forEach((row) => {
+      store.data.set(row.key, row.value);
       try {
-        const raw = localStorage.getItem("nl:" + key);
-        if (raw === null) return null;
-        return { key, value: raw };
-      } catch (e) {
-        return null;
-      }
-    },
-    async set(key, value) {
+        localStorage.setItem(cacheKey(row.key), row.value);
+      } catch (e) {}
+    });
+    if (data.length === 0) {
+      // First sign-in: bring across anything saved on this device before accounts existed.
       try {
-        localStorage.setItem("nl:" + key, value);
-        return { key, value };
-      } catch (e) {
-        return null;
-      }
-    },
-    async delete(key) {
-      try {
-        localStorage.removeItem("nl:" + key);
-        return { key, deleted: true };
-      } catch (e) {
-        return null;
-      }
-    },
-    async list(prefix) {
-      try {
-        const keys = [];
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i);
-          if (k && k.startsWith("nl:")) {
-            const stripped = k.slice(3);
-            if (!prefix || stripped.startsWith(prefix)) keys.push(stripped);
+        Object.keys(localStorage).forEach((k) => {
+          if (OLD_DEVICE_KEY.test(k) && !store.data.has(k)) {
+            const v = localStorage.getItem(k);
+            store.data.set(k, v);
+            localStorage.setItem(cacheKey(k), v);
+            localStorage.removeItem(k);
+            queueSave(k, v);
           }
-        }
-        return { keys, prefix };
-      } catch (e) {
-        return { keys: [], prefix };
-      }
-    },
-  };
+        });
+      } catch (e) {}
+    }
+  }
+  sb.from("profiles").update({ last_seen_at: new Date().toISOString() }).eq("id", uid).then(() => {}, () => {});
+}
+
+async function clearUserData() {
+  await flushSaves();
+  store.uid = null;
+  store.data = new Map();
+  store.pending = new Map();
 }
 
 window.storage = {
-  get: async (key, shared) => {
-    const k = shared ? "shared:" + key : key;
-    const v = localStorage.getItem(k);
-    if (v === null) throw new Error("not found");
-    return { key, value: v, shared: !!shared };
+  async get(key) {
+    if (!store.data.has(key)) throw new Error("not found");
+    return { key, value: store.data.get(key) };
   },
-  set: async (key, value, shared) => {
-    const k = shared ? "shared:" + key : key;
-    localStorage.setItem(k, value);
-    return { key, value, shared: !!shared };
+  async set(key, value) {
+    store.data.set(key, value);
+    try {
+      localStorage.setItem(cacheKey(key), value);
+    } catch (e) {}
+    queueSave(key, value);
+    return { key, value };
   },
-  delete: async (key, shared) => {
-    const k = shared ? "shared:" + key : key;
-    localStorage.removeItem(k);
-    return { key, deleted: true, shared: !!shared };
+  async delete(key) {
+    store.data.delete(key);
+    store.pending.delete(key);
+    try {
+      localStorage.removeItem(cacheKey(key));
+    } catch (e) {}
+    if (store.uid) await sb.from("user_data").delete().eq("key", key);
+    return { key, deleted: true };
   },
-  list: async (prefix, shared) => {
-    const p = shared ? "shared:" + (prefix || "") : (prefix || "");
-    const keys = Object.keys(localStorage).filter((k) => k.startsWith(p));
-    return { keys, prefix, shared: !!shared };
+  async list(prefix) {
+    return { keys: [...store.data.keys()].filter((k) => !prefix || k.startsWith(prefix)), prefix };
   },
 };
-
 
 // ---------- Constants ----------
 const ZONES = ["Fine Leg", "Square Leg", "Mid-wicket", "Long-on", "Long-off", "Cover", "Point", "Third Man"];
@@ -205,8 +270,6 @@ const emptyGoal = () => ({
 
 const emptyTracker = () => ({ id: Date.now() + Math.random(), name: "", unit: "" });
 
-// Change this to whatever passcode you want to use to unlock the admin inbox view.
-const ADMIN_CODE = "next level 26";
 
 // ---------- Football ----------
 const FOOTBALL_POSITIONS = ["Goalkeeper", "Defender", "Midfielder", "Forward"];
@@ -577,87 +640,56 @@ function AboutUs() {
   );
 }
 
-function HelpPage() {
-  const [visitorId, setVisitorId] = useState(null);
-  const [visitorName, setVisitorName] = useState("");
-  const [nameInput, setNameInput] = useState("");
+function HelpPage({ userId, profile, isAdmin }) {
   const [messages, setMessages] = useState([]);
+  const [loaded, setLoaded] = useState(false);
   const [text, setText] = useState("");
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [showCodeBox, setShowCodeBox] = useState(false);
-  const [codeInput, setCodeInput] = useState("");
+  const [error, setError] = useState("");
+  const [inbox, setInbox] = useState(false);
   const [replyDrafts, setReplyDrafts] = useState({});
   const [selectedThread, setSelectedThread] = useState(null);
-  const [loaded, setLoaded] = useState(false);
+  const myName = profile ? `${profile.firstName || ""} ${profile.lastName || ""}`.trim() : "";
+
+  async function refreshMessages() {
+    const { data, error } = await sb
+      .from("help_messages")
+      .select("id,user_id,sender,author_name,body,created_at")
+      .order("created_at", { ascending: true })
+      .limit(1000);
+    if (!error) setMessages(data);
+    setLoaded(true);
+  }
 
   useEffect(() => {
-    async function init() {
-      let vId;
-      try {
-        const stored = await window.storage.get("helpdesk:visitorId");
-        vId = stored.value;
-      } catch (e) {
-        vId = "v" + Date.now() + Math.random().toString(36).slice(2, 8);
-        await window.storage.set("helpdesk:visitorId", vId);
-      }
-      setVisitorId(vId);
-      try {
-        const name = await window.storage.get("helpdesk:visitorName");
-        setVisitorName(name.value);
-      } catch (e) {
-        // no name saved yet
-      }
-      await refreshMessages();
-      setLoaded(true);
-    }
-    init();
-    const poll = setInterval(refreshMessages, 5000);
+    refreshMessages();
+    const poll = setInterval(refreshMessages, 8000);
     return () => clearInterval(poll);
   }, []);
 
-  async function refreshMessages() {
-    try {
-      const m = await window.storage.get("helpdesk:messages", true);
-      setMessages(JSON.parse(m.value));
-    } catch (e) {
-      setMessages([]);
-    }
-  }
-
-  async function saveName() {
-    if (!nameInput.trim()) return;
-    setVisitorName(nameInput.trim());
-    await window.storage.set("helpdesk:visitorName", nameInput.trim());
-  }
-
   async function sendUserMessage() {
-    if (!text.trim() || !visitorId) return;
-    const next = [
-      ...messages,
-      { id: Date.now() + Math.random(), visitorId, visitorName: visitorName || "Anonymous", sender: "user", text: text.trim(), timestamp: Date.now() },
-    ];
-    setMessages(next);
-    await window.storage.set("helpdesk:messages", JSON.stringify(next), true);
-    setText("");
-  }
-
-  async function sendAdminReply(targetVisitorId) {
-    const replyText = (replyDrafts[targetVisitorId] || "").trim();
-    if (!replyText) return;
-    const next = [...messages, { id: Date.now() + Math.random(), visitorId: targetVisitorId, sender: "admin", text: replyText, timestamp: Date.now() }];
-    setMessages(next);
-    await window.storage.set("helpdesk:messages", JSON.stringify(next), true);
-    setReplyDrafts({ ...replyDrafts, [targetVisitorId]: "" });
-  }
-
-  function unlockAdmin() {
-    if (codeInput === ADMIN_CODE) {
-      setIsAdmin(true);
-      setShowCodeBox(false);
-      setCodeInput("");
-    } else {
-      alert("Incorrect code");
+    const body = text.trim().slice(0, 2000);
+    if (!body) return;
+    const { error } = await sb.from("help_messages").insert({ user_id: userId, sender: "user", author_name: myName || "Anonymous", body });
+    if (error) {
+      setError("Couldn't send that. Check your connection and try again.");
+      return;
     }
+    setError("");
+    setText("");
+    refreshMessages();
+  }
+
+  async function sendAdminReply(targetUserId) {
+    const body = (replyDrafts[targetUserId] || "").trim().slice(0, 2000);
+    if (!body) return;
+    const { error } = await sb.from("help_messages").insert({ user_id: targetUserId, sender: "admin", author_name: "Next Level", body });
+    if (error) {
+      setError("Couldn't send that reply.");
+      return;
+    }
+    setError("");
+    setReplyDrafts({ ...replyDrafts, [targetUserId]: "" });
+    refreshMessages();
   }
 
   if (!loaded) {
@@ -670,34 +702,35 @@ function HelpPage() {
 
   const threads = {};
   messages.forEach((m) => {
-    if (!threads[m.visitorId]) threads[m.visitorId] = { visitorId: m.visitorId, visitorName: "Anonymous", messages: [] };
-    threads[m.visitorId].messages.push(m);
-    if (m.sender === "user" && m.visitorName) threads[m.visitorId].visitorName = m.visitorName;
+    if (!threads[m.user_id]) threads[m.user_id] = { userId: m.user_id, name: "Anonymous", messages: [] };
+    threads[m.user_id].messages.push(m);
+    if (m.sender === "user" && m.author_name) threads[m.user_id].name = m.author_name;
   });
   const threadList = Object.values(threads).sort((a, b) => {
-    const aLast = a.messages[a.messages.length - 1]?.timestamp || 0;
-    const bLast = b.messages[b.messages.length - 1]?.timestamp || 0;
-    return bLast - aLast;
+    const aLast = a.messages[a.messages.length - 1]?.created_at || "";
+    const bLast = b.messages[b.messages.length - 1]?.created_at || "";
+    return bLast.localeCompare(aLast);
   });
 
-  if (isAdmin) {
+  if (isAdmin && inbox) {
     return (
       <div className="help-page">
         <div className="help-header-row">
           <h2>Help Inbox</h2>
-          <button className="tiny-btn" onClick={() => setIsAdmin(false)}>
-            Exit admin
+          <button className="tiny-btn" onClick={() => setInbox(false)}>
+            Close inbox
           </button>
         </div>
+        {error && <p className="hint" style={{ color: "#C8531E" }}>{error}</p>}
         {!selectedThread && (
           <div className="thread-list">
             {threadList.length === 0 && <p className="hint">No questions yet.</p>}
             {threadList.map((t) => {
               const last = t.messages[t.messages.length - 1];
               return (
-                <button key={t.visitorId} className="thread-row" onClick={() => setSelectedThread(t.visitorId)}>
-                  <strong>{t.visitorName}</strong>
-                  <span className="hint">{last ? last.text.slice(0, 50) : ""}</span>
+                <button key={t.userId} className="thread-row" onClick={() => setSelectedThread(t.userId)}>
+                  <strong>{t.name}</strong>
+                  <span className="hint">{last ? last.body.slice(0, 50) : ""}</span>
                 </button>
               );
             })}
@@ -709,13 +742,11 @@ function HelpPage() {
               ← All chats
             </button>
             <div className="chat-scroll">
-              {[...threads[selectedThread].messages]
-                .sort((a, b) => a.timestamp - b.timestamp)
-                .map((m) => (
-                  <div key={m.id} className={"chat-bubble " + (m.sender === "admin" ? "chat-admin" : "chat-user")}>
-                    {m.text}
-                  </div>
-                ))}
+              {threads[selectedThread].messages.map((m) => (
+                <div key={m.id} className={"chat-bubble " + (m.sender === "admin" ? "chat-admin" : "chat-user")}>
+                  {m.body}
+                </div>
+              ))}
             </div>
             <div className="new-match-row">
               <input
@@ -732,49 +763,206 @@ function HelpPage() {
     );
   }
 
-  const myThread = messages.filter((m) => m.visitorId === visitorId).sort((a, b) => a.timestamp - b.timestamp);
+  const myThread = messages.filter((m) => m.user_id === userId);
 
   return (
     <div className="help-page">
       <h2>Help</h2>
-      <p className="hint">Ask a question — only you and the app's creator can see this chat.</p>
-
-      {!visitorName && (
-        <div className="new-match-row">
-          <input type="text" placeholder="Your name" value={nameInput} onChange={(e) => setNameInput(e.target.value)} />
-          <button onClick={saveName}>Save</button>
-        </div>
-      )}
+      <p className="hint">Ask a question. Only you and the app's creator can see this chat.</p>
 
       <div className="chat-scroll">
-        {myThread.length === 0 && <p className="hint">No messages yet — ask away!</p>}
+        {myThread.length === 0 && <p className="hint">No messages yet. Ask away!</p>}
         {myThread.map((m) => (
           <div key={m.id} className={"chat-bubble " + (m.sender === "admin" ? "chat-admin" : "chat-user")}>
-            {m.text}
+            {m.body}
           </div>
         ))}
       </div>
 
+      {error && <p className="hint" style={{ color: "#C8531E" }}>{error}</p>}
       <div className="new-match-row">
-        <input type="text" placeholder="Type your question..." value={text} onChange={(e) => setText(e.target.value)} />
+        <input
+          type="text"
+          placeholder="Type your question..."
+          value={text}
+          maxLength={2000}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") sendUserMessage();
+          }}
+        />
         <button onClick={sendUserMessage}>Send</button>
       </div>
 
-      {!showCodeBox ? (
-        <button className="admin-link" onClick={() => setShowCodeBox(true)}>
-          Admin
+      {isAdmin && (
+        <button className="admin-link" onClick={() => setInbox(true)}>
+          Open help inbox
         </button>
-      ) : (
-        <div className="new-match-row">
-          <input
-            type="password"
-            placeholder="Admin code"
-            value={codeInput}
-            onChange={(e) => setCodeInput(e.target.value)}
-          />
-          <button onClick={unlockAdmin}>Unlock</button>
-        </div>
       )}
+    </div>
+  );
+}
+
+function AdminPage({ onOpenInbox }) {
+  const [stats, setStats] = useState(null);
+  const [people, setPeople] = useState([]);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    async function load() {
+      const [s, p] = await Promise.all([
+        sb.rpc("public_stats"),
+        sb.from("profiles").select("id,email,first_name,last_name,sub_status,created_at,last_seen_at").order("last_seen_at", { ascending: false }).limit(200),
+      ]);
+      if (s.error || p.error) setError("Couldn't load everything. Pull down to refresh or try again later.");
+      if (!s.error) setStats(s.data);
+      if (!p.error) setPeople(p.data);
+    }
+    load();
+  }, []);
+
+  const day = (iso) => (iso ? new Date(iso).toLocaleDateString() : "");
+
+  return (
+    <div className="about-page">
+      <h1>Admin</h1>
+      {error && <p className="hint" style={{ color: "#C8531E" }}>{error}</p>}
+      <div className="card">
+        <h2>Users</h2>
+        <div className="stat-row">
+          <Stat label="Total" value={stats ? stats.users_total : "…"} />
+          <Stat label="New this week" value={stats ? stats.new_7d : "…"} />
+          <Stat label="Active today" value={stats ? stats.active_today : "…"} />
+          <Stat label="Active this week" value={stats ? stats.active_7d : "…"} />
+          <Stat label="On trial" value={stats ? stats.on_trial : "…"} />
+        </div>
+        <button className="tiny-btn" style={{ marginTop: 12 }} onClick={onOpenInbox}>
+          Help inbox ({stats ? stats.help_messages_7d : "…"} messages this week)
+        </button>
+      </div>
+      <div className="card">
+        <h2>Everyone ({people.length})</h2>
+        <div className="entry-list">
+          {people.map((u) => (
+            <div className="entry-row" key={u.id}>
+              <span>
+                <strong>{`${u.first_name || ""} ${u.last_name || ""}`.trim() || "No name yet"}</strong> · {u.email}
+                <br />
+                <span className="hint">
+                  Joined {day(u.created_at)} · last seen {day(u.last_seen_at)} · {u.sub_status || "no plan"}
+                </span>
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AuthScreen() {
+  const [mode, setMode] = useState("signin");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const back = window.location.origin + window.location.pathname;
+
+  async function submit() {
+    setError("");
+    setNote("");
+    if (!email.trim().includes("@")) return setError("Enter a valid email address.");
+    if (mode !== "reset" && password.length < 8) return setError("Passwords need at least 8 characters.");
+    setBusy(true);
+    let res;
+    if (mode === "signin") res = await sb.auth.signInWithPassword({ email: email.trim(), password });
+    else if (mode === "signup") res = await sb.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: back } });
+    else res = await sb.auth.resetPasswordForEmail(email.trim(), { redirectTo: back });
+    setBusy(false);
+    if (res.error) return setError(res.error.message);
+    if (mode === "signup" && !res.data.session) setNote("Nearly there! We've emailed you a link. Tap it to confirm your account, then sign in.");
+    if (mode === "reset") setNote("If that email has an account, we've sent a link to reset your password.");
+  }
+
+  const titles = { signin: "Sign in", signup: "Create your account", reset: "Reset your password" };
+
+  return (
+    <div style={{ minHeight: "100vh", background: "#0F1F17", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
+      <style>{css}</style>
+      <div className="card" style={{ maxWidth: 420, width: "100%" }}>
+        <h1 style={{ marginTop: 0 }}>Welcome to Next Level</h1>
+        <p className="hint">{titles[mode]}. Your stats are saved to your account, so they're on every device you use.</p>
+        <label className="field">
+          <span>Email address</span>
+          <input type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+        </label>
+        {mode !== "reset" && (
+          <label className="field">
+            <span>Password</span>
+            <input
+              type="password"
+              autoComplete={mode === "signup" ? "new-password" : "current-password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") submit();
+              }}
+            />
+          </label>
+        )}
+        {error && <p className="hint" style={{ color: "#C8531E" }}>{error}</p>}
+        {note && <p className="hint" style={{ color: "#EFE9DD" }}>{note}</p>}
+        <button className="save-btn" onClick={submit} disabled={busy} style={{ marginTop: 8 }}>
+          {busy ? "Please wait…" : titles[mode]}
+        </button>
+        <p className="hint" style={{ marginTop: 12 }}>
+          {mode !== "signin" && (
+            <button className="tiny-btn" onClick={() => setMode("signin")}>
+              I have an account
+            </button>
+          )}{" "}
+          {mode !== "signup" && (
+            <button className="tiny-btn" onClick={() => setMode("signup")}>
+              Create an account
+            </button>
+          )}{" "}
+          {mode === "signin" && (
+            <button className="tiny-btn" onClick={() => setMode("reset")}>
+              Forgot password?
+            </button>
+          )}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function NewPasswordScreen({ onDone }) {
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+
+  async function save() {
+    if (password.length < 8) return setError("Passwords need at least 8 characters.");
+    const { error } = await sb.auth.updateUser({ password });
+    if (error) return setError(error.message);
+    onDone();
+  }
+
+  return (
+    <div style={{ minHeight: "100vh", background: "#0F1F17", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
+      <style>{css}</style>
+      <div className="card" style={{ maxWidth: 420, width: "100%" }}>
+        <h1 style={{ marginTop: 0 }}>Choose a new password</h1>
+        <label className="field">
+          <span>New password</span>
+          <input type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+        </label>
+        {error && <p className="hint" style={{ color: "#C8531E" }}>{error}</p>}
+        <button className="save-btn" onClick={save}>
+          Save password
+        </button>
+      </div>
     </div>
   );
 }
@@ -2334,12 +2522,12 @@ const COACH_KB = [
   {
     keywords: ["save", "does it save", "lose my data", "keep my data", "delete an entry", "remove an entry"],
     answer:
-      "Everything you log is saved automatically as soon as you hit the Save button, so it'll be there next time you open the app on this device. To remove a single entry, look for the \"Remove\" button next to it in the logged entries list.",
+      "Everything you log is saved automatically as soon as you hit the Save button, and it's kept in your account, so it'll be there whenever you sign in, on any device. To remove a single entry, look for the \"Remove\" button next to it in the logged entries list.",
   },
   {
     keywords: ["private", "who can see", "is my data shared", "visible to others"],
     answer:
-      "Your stats are stored just for you on this device/browser — they aren't shared with other people using the app, with one exception: the Help page's messaging is designed to be seen by an admin if you use it to ask a real person a question.",
+      "Your stats are saved privately in your own account. Other people using the app can't see them. The one exception is the Help page: messages you send there are read by the app's creator so they can reply.",
   },
   {
     keywords: ["tips", "drills", "what to work on", "why no tips", "no drills"],
@@ -6242,9 +6430,9 @@ function emptyProfileDraft() {
   return { email: "", firstName: "", lastName: "", age: "", weight: "" };
 }
 
-function LoginGate({ onComplete }) {
-  const [step, setStep] = useState(1);
-  const [draft, setDraft] = useState(emptyProfileDraft());
+function LoginGate({ onComplete, email }) {
+  const [step, setStep] = useState(email ? 2 : 1);
+  const [draft, setDraft] = useState({ ...emptyProfileDraft(), email: email || "" });
   const [error, setError] = useState("");
 
   function goToDetails() {
@@ -6526,13 +6714,44 @@ function BillingPage({ subscription, onUpdate }) {
 function App() {
   const [page, setPage] = useState("home");
   const [sport, setSport] = useState(null);
+  const [userId, setUserId] = useState(undefined); // undefined while checking
+  const [userEmail, setUserEmail] = useState("");
+  const [recovering, setRecovering] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [profile, setProfile] = useState(null);
   const [profileLoaded, setProfileLoaded] = useState(false);
   const [subscription, setSubscription] = useState(null);
   const [subscriptionLoaded, setSubscriptionLoaded] = useState(false);
 
   useEffect(() => {
-    async function loadProfile() {
+    sb.auth.getSession().then(({ data }) => {
+      setUserId(data.session?.user?.id ?? null);
+      setUserEmail(data.session?.user?.email ?? "");
+    });
+    const { data } = sb.auth.onAuthStateChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY") setRecovering(true);
+      setUserId(session?.user?.id ?? null);
+      setUserEmail(session?.user?.email ?? "");
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (userId === undefined) return;
+    let cancelled = false;
+    setProfileLoaded(false);
+    setSubscriptionLoaded(false);
+    setProfile(null);
+    setSubscription(null);
+    setIsAdmin(false);
+    if (userId === null) {
+      setProfileLoaded(true);
+      setSubscriptionLoaded(true);
+      return;
+    }
+    async function loadAccount() {
+      await loadUserData(userId);
+      if (cancelled) return;
       try {
         const res = await window.storage.get("profile:data");
         if (res) setProfile(JSON.parse(res.value));
@@ -6540,12 +6759,6 @@ function App() {
         // no profile saved yet
       }
       setProfileLoaded(true);
-    }
-    loadProfile();
-  }, []);
-
-  useEffect(() => {
-    async function loadSubscription() {
       try {
         const res = await window.storage.get("subscription:data");
         if (res) {
@@ -6560,11 +6773,20 @@ function App() {
         // no subscription saved yet
       }
       setSubscriptionLoaded(true);
+      const { data } = await sb.rpc("is_admin");
+      if (!cancelled) setIsAdmin(data === true);
     }
-    loadSubscription();
-  }, []);
+    loadAccount();
+    return () => {
+      cancelled = true;
+    };
+  }, [userId]);
 
-  if (!profileLoaded || !subscriptionLoaded) {
+  if (recovering) {
+    return <NewPasswordScreen onDone={() => setRecovering(false)} />;
+  }
+
+  if (userId === undefined || !profileLoaded || !subscriptionLoaded) {
     return (
       <div style={{ minHeight: "100vh", background: "#0F1F17" }}>
         <style>{css}</style>
@@ -6575,13 +6797,17 @@ function App() {
     );
   }
 
-  if (!profile) {
-    return <LoginGate onComplete={setProfile} />;
+  if (!userId) {
+    return <AuthScreen />;
   }
 
-  function handleLogout() {
-    window.storage.delete("profile:data").catch(() => {});
-    setProfile(null);
+  if (!profile) {
+    return <LoginGate email={userEmail} onComplete={setProfile} />;
+  }
+
+  async function handleLogout() {
+    await clearUserData();
+    await sb.auth.signOut();
     setSport(null);
     setPage("home");
   }
@@ -6696,6 +6922,11 @@ function App() {
         <button className={page === "billing" ? "active" : ""} onClick={() => setPage("billing")}>
           Billing
         </button>
+        {isAdmin && (
+          <button className={page === "admin" ? "active" : ""} onClick={() => setPage("admin")}>
+            Admin
+          </button>
+        )}
         <button onClick={handleLogout} style={{ marginLeft: "auto", flex: "0 0 auto", background: "#C8531E", color: "#0F1F17", borderColor: "#C8531E" }}>
           Log Out
         </button>
@@ -6731,7 +6962,8 @@ function App() {
       {page === "about" && <AboutUs />}
       {page === "plan" && <WeeklyPlanner />}
       {page === "nutrition" && <NutritionApp />}
-      {page === "help" && <HelpPage />}
+      {page === "help" && <HelpPage userId={userId} profile={profile} isAdmin={isAdmin} />}
+      {page === "admin" && isAdmin && <AdminPage onOpenInbox={() => setPage("help")} />}
       {page === "billing" && <BillingPage subscription={subscription} onUpdate={setSubscription} />}
       <CoachBot />
     </div>
