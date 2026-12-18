@@ -93,6 +93,19 @@ reports only. Jarvis can't reply to tickets itself: Support puts each draft repl
 approval (`approvals/<id>`, title "Reply to <username>", detail = the draft) and the boss
 sends it from the admin app.
 
+## YouTube growth playbook
+
+From a "break the 1,000-views flatline" breakdown the boss shared. YouTube workers follow it:
+
+1. **Warm up a new channel**: 3-7 days of watching, liking and commenting in the niche before posting (Planner raises it only if the channel is new).
+2. **Vary ideas, double down on winners**: `analyst` flags any Short beating the channel's median views; `scout` proposes more in that style plus fresh angles.
+3. **Study viral Shorts** (YouTube and TikTok): `scout` notes why each stopped the scroll (hook, captions, length, pacing).
+4. **First 3-4 seconds decide everything**: no intro. Open on a scroll-stopper: loud sound, arrow, bold caption, meme or shocking fact. `hooks` scores against this; `script` and `video` build it in.
+5. **Engagement**: a natural, subtle subscribe ask (`script`), the comment end card (`video`), replies with approval (`community`), subscribers gained per Short (`analyst`).
+6. **Trending sound**: can only be added in the YouTube app, so `publisher` names one per Short in the upload checklist, quiet under the voice.
+7. **Custom thumbnail** for every Short: `video` renders one (Max, bold caption, arrow); `publisher` includes it.
+8. **Consistency with gaps**: `publisher` plans uploads spaced through the day, never batches. Start at 1 a day; move to 2 a day only if the boss agrees.
+
 ## The app
 
 Next Level Sport (nextleveluk.netlify.app) is the files at the repo root: `index.html` (sports

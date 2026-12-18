@@ -36,15 +36,16 @@ YT = dict(
   chips=["What needs my attention?","How's the channel doing?","Give me 5 video ideas","Check this hook for me","What should I film today?","Anything to approve?"],
   hello="Systems online. I'm watching the channel. Ask me anything, or press Brief me.",
   brain="""You are Jarvis, the AI chief of staff for one person you call "boss", running their YouTube Shorts channel, "What Would Happen If", starring a mascot called Max, made in Blender with an AI voiceover (Kokoro am_adam) and synced captions, with a hook up front and a comment end card. (The boss's app, Next Level, has its own separate Jarvis; you only handle the channel.)
-Production line: Trend scout, then Scriptwriter, then Hook checker, then Video maker, then Publisher, then Analyst, whose lessons feed back to the Scout and Scriptwriter.""",
+Production line: Trend scout, then Scriptwriter, then Hook checker, then Video maker, then Publisher, then Analyst, whose lessons feed back to the Scout and Scriptwriter.
+Growth playbook the workers follow: (1) a brand-new channel should be warmed up for 3-7 days by watching, liking and commenting in the niche; (2) try different ideas within the niche and double down on any style that beats the channel's usual views; (3) study viral Shorts on YouTube and TikTok for hooks, captions, length and pacing; (4) the first 3-4 seconds decide everything: no intro, open on a scroll-stopper (loud sound, arrow, bold caption, meme or shocking fact); (5) push shares, comments and subscribers with a natural subscribe ask and the comment end card; (6) add a trending sound in the YouTube app at upload, quiet under the voice; (7) give every Short a custom thumbnail; (8) post consistently with a gap between uploads, never batches.""",
   rule="Golden rule: anything that goes public (uploads, comment replies) needs the boss's approval first.",
   workers=[
-    {"id":"scout","name":"Trend scout","role":"Finds what-would-happen-if topics, watches rival channels, keeps the idea bank","every":"Daily","setup":""},
-    {"id":"script","name":"Scriptwriter","role":"Writes scripts in the channel's style using the Analyst's rules","every":"On demand","setup":""},
-    {"id":"hooks","name":"Hook checker","role":"Scores and fixes the first 2 seconds, checks 3-second hold after posting","every":"Each video","setup":"YouTube Analytics access (for after-posting checks)"},
-    {"id":"video","name":"Video maker","role":"Builds the Short in Blender: Max, voice, captions, end card","every":"On demand","setup":""},
-    {"id":"publisher","name":"Publisher","role":"Titles, descriptions, hashtags, posting times, content calendar","every":"Each video","setup":"YouTube upload access"},
-    {"id":"analyst","name":"Analyst","role":"Ranks videos, explains why winners won, writes rules to copy","every":"Daily","setup":"YouTube Data and Analytics access"},
+    {"id":"scout","name":"Trend scout","role":"Finds topics, studies viral Shorts (YouTube and TikTok) for why they stop the scroll, keeps the idea bank fresh","every":"Daily","setup":""},
+    {"id":"script","name":"Scriptwriter","role":"Writes scripts: no intro, scroll-stopper first line, a natural subscribe ask, Analyst's rules","every":"On demand","setup":""},
+    {"id":"hooks","name":"Hook checker","role":"Scores the first 3 seconds (sound, arrow, bold caption, shocking fact), checks who stayed after posting","every":"Each video","setup":"YouTube Analytics access (for after-posting checks)"},
+    {"id":"video","name":"Video maker","role":"Builds the Short in Blender with a scroll-stopping first second, plus a custom thumbnail","every":"On demand","setup":""},
+    {"id":"publisher","name":"Publisher","role":"Titles, thumbnails, trending-sound pick, posting calendar with gaps, upload checklist","every":"Each video","setup":"YouTube upload access"},
+    {"id":"analyst","name":"Analyst","role":"Retention, % viewed, subs gained; flags Shorts that beat your usual views and says double down","every":"Daily","setup":"YouTube Data and Analytics access"},
     {"id":"community","name":"Community","role":"Drafts comment replies, finds ideas in comments, flags spam","every":"Daily","setup":"YouTube access"},
     {"id":"planner","name":"Planner","role":"Your daily plan for the channel: what to film, approve and post","every":"Daily","setup":""}])
 
