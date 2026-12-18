@@ -3,8 +3,8 @@ rules_version = '2';
 // Next Level Sport: who can read and change what in Firebase.
 // Paste into Firebase console -> Firestore Database -> Rules -> Publish.
 //
-// ADMIN SETUP CODE: replace REPLACE-WITH-YOUR-SETUP-CODE below with your own code
-// before publishing. This repo is public, so the real code is never saved here.
+// New admins can't be added: the admin account is already set up. To add one,
+// temporarily allow create on /admins with a fresh setup code, then lock it again.
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -19,8 +19,7 @@ service cloud.firestore {
     // Admin app: a login becomes the admin once, with the setup code.
     match /admins/{uid} {
       allow get: if signedIn() && (me() == uid || isAdmin());
-      allow create: if signedIn() && me() == uid
-        && request.resource.data.setupCode == 'REPLACE-WITH-YOUR-SETUP-CODE';
+      allow create: if false; // locked: the admin account is set up
       allow list, update, delete: if false;
     }
 
