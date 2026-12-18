@@ -96,6 +96,6 @@ every plan starts with a 1-month free trial.
   and the client ID and plan IDs filled into `PAYPAL` in each sport app. Unlocks `finance`.
 - **Firebase read access for Jarvis**: a service account key, saved as a secure credential, never
   in the repo. Unlocks `users`, `support`, `product`.
-- **Firebase security rules**: copy them into the repo (`firestore.rules`) so `bughunter` can check them.
+- **Firebase security rules**: `firestore.rules` in the repo (with a placeholder instead of the admin setup code, because the repo is public). Published in the Firebase console.
 - **YouTube access**: a Google Cloud project with YouTube Data API v3 and YouTube Analytics API.
   Unlocks `analyst`, `community`, `publisher` uploads, `hooks` (after posting).

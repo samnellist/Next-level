@@ -1,0 +1,137 @@
+rules_version = '2';
+
+// Next Level Sport: who can read and change what in Firebase.
+// Paste into Firebase console -> Firestore Database -> Rules -> Publish.
+//
+// ADMIN SETUP CODE: replace REPLACE-WITH-YOUR-SETUP-CODE below with your own code
+// before publishing. This repo is public, so the real code is never saved here.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(me())); }
+    function team(id) { return get(/databases/$(database)/documents/teams/$(id)).data; }
+    function changedOnly(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+    function startsWithMe(id) { return id.matches('^' + me() + '__.*'); }
+
+    // Admin app: a login becomes the admin once, with the setup code.
+    match /admins/{uid} {
+      allow get: if signedIn() && (me() == uid || isAdmin());
+      allow create: if signedIn() && me() == uid
+        && request.resource.data.setupCode == 'REPLACE-WITH-YOUR-SETUP-CODE';
+      allow list, update, delete: if false;
+    }
+
+    // Each person's own saved app data.
+    match /users/{uid}/kv/{key} {
+      allow read, write: if signedIn() && me() == uid;
+    }
+
+    // Usernames are unique: the first account to claim one keeps it.
+    match /usernames/{name} {
+      allow get: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == me();
+      allow update: if signedIn() && resource.data.uid == me() && request.resource.data.uid == me();
+      allow delete: if signedIn() && resource.data.uid == me();
+    }
+
+    // Username, sports and positions: the owner and the admin app only.
+    match /publicProfiles/{uid} {
+      allow read: if signedIn() && (me() == uid || isAdmin());
+      allow write: if signedIn() && me() == uid;
+    }
+
+    // Coach teams.
+    match /teams/{teamId} {
+      allow get: if signedIn() && (resource == null
+        || resource.data.coachUid == me()
+        || me() in resource.data.members
+        || exists(/databases/$(database)/documents/teams/$(teamId)/requests/$(me()))
+        || isAdmin());
+      allow list: if signedIn() && (resource.data.coachUid == me() || me() in resource.data.members || isAdmin());
+      allow create: if signedIn() && request.resource.data.coachUid == me()
+        && request.resource.data.verified == false;
+      allow update: if signedIn() && (
+        // the coach runs their team, but can't verify it or hand it to someone else
+        (resource.data.coachUid == me() && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['coachUid', 'verified', 'sport']))
+        // a player leaves (only takes themselves off)
+        || (me() in resource.data.members && changedOnly(['members', 'memberNames', 'memberPos'])
+            && request.resource.data.members.toSet() == resource.data.members.toSet().difference([me()].toSet()))
+        // the admin app ticks "verified"
+        || (isAdmin() && changedOnly(['verified'])));
+      allow delete: if signedIn() && (resource.data.coachUid == me() || isAdmin());
+
+      // Players asking to join.
+      match /requests/{uid} {
+        allow read: if signedIn() && (me() == uid || team(teamId).coachUid == me() || isAdmin());
+        allow create, update: if signedIn() && (
+          (me() == uid && request.resource.data.status == 'pending')
+          || (team(teamId).coachUid == me() && request.resource.data.status == 'declined'));
+        allow delete: if signedIn() && (me() == uid || team(teamId).coachUid == me() || isAdmin());
+      }
+    }
+
+    // Join codes point to a team.
+    match /teamCodes/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn() && request.resource.data.coachUid == me() && request.resource.data.verified == false;
+      allow update: if isAdmin() && changedOnly(['verified']);
+      allow delete: if signedIn() && (resource.data.coachUid == me() || isAdmin());
+    }
+
+    // Logs a player shares with their coach.
+    match /sharedLogs/{id} {
+      allow read: if signedIn() && (resource.data.uid == me() || team(resource.data.teamId).coachUid == me() || isAdmin());
+      allow create, update: if signedIn() && startsWithMe(id) && request.resource.data.uid == me();
+      allow delete: if signedIn() && resource.data.uid == me();
+    }
+
+    // Goals a coach sets for a player (id: teamId__playerUid).
+    match /coachGoals/{id} {
+      allow get: if signedIn() && (resource == null
+        || resource.data.playerUid == me() || resource.data.coachUid == me() || isAdmin());
+      allow list: if signedIn() && (resource.data.playerUid == me() || resource.data.coachUid == me() || isAdmin());
+      allow create: if signedIn() && request.resource.data.coachUid == me()
+        && team(request.resource.data.teamId).coachUid == me()
+        && id == request.resource.data.teamId + '__' + request.resource.data.playerUid;
+      allow update: if signedIn() && (
+        (resource.data.coachUid == me() && request.resource.data.coachUid == me())
+        || (resource.data.playerUid == me() && changedOnly(['goals', 'updatedAt'])));
+      allow delete: if signedIn() && (resource.data.playerUid == me() || resource.data.coachUid == me());
+    }
+
+    // Plans. People can start a trial or cancel; only the admin app can give free access or mark one paid.
+    match /subscriptions/{id} {
+      allow read: if signedIn() && (resource.data.uid == me() || isAdmin());
+      allow create, update: if isAdmin() || (signedIn() && startsWithMe(id)
+        && request.resource.data.uid == me()
+        && request.resource.data.status in ['trial', 'cancelled']
+        && !('free' in request.resource.data));
+      allow delete: if isAdmin();
+    }
+
+    // Help tickets.
+    match /helpTickets/{id} {
+      allow read: if signedIn() && (resource.data.uid == me() || isAdmin());
+      allow create: if signedIn() && request.resource.data.uid == me() && request.resource.data.status == 'open';
+      allow update: if isAdmin() || (signedIn() && resource.data.uid == me()
+        && changedOnly(['replies', 'status', 'updatedAt']) && request.resource.data.status == 'open');
+      allow delete: if signedIn() && (resource.data.uid == me() || isAdmin());
+    }
+
+    // Reports about coaches or teams.
+    match /reports/{id} {
+      allow create: if signedIn() && request.resource.data.reporterUid == me() && request.resource.data.status == 'open';
+      allow read, delete: if signedIn() && (resource.data.reporterUid == me() || isAdmin());
+      allow update: if isAdmin();
+    }
+
+    // Suspended accounts.
+    match /blocked/{uid} {
+      allow get: if signedIn() && (me() == uid || isAdmin());
+      allow list, write: if isAdmin();
+    }
+  }
+}
