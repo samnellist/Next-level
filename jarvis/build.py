@@ -9,7 +9,7 @@ def workers_js(ws):
 NL = dict(
   file="nextlevel.html", title="Jarvis · Next Level", tag="Next Level",
   search="Jarvis for Next Level is a command centre for running a sports tracker app. You talk or type to an AI assistant that reads reports from worker agents for finance, users, support, bugs and marketing, gives spoken briefings and keeps a jobs board. It looks like a dark sci-fi HUD with a glowing orange particle core, like a movie AI assistant.",
-  sub="8 workers, one job each. They write reports here and Jarvis reads them all. Anything that spends money or changes the live app waits for your OK under Needs you.",
+  sub="9 workers, one job each. They write reports here and Jarvis reads them all. Anything that spends money or changes the live app waits for your OK under Needs you.",
   colors=dict(accent="#ff9a52", ice="#ffdcc2", line="255,160,90", glow="255,175,110", mid="255,110,40", dot="`rgba(255,${150+s*70|0},${80+s*80|0},${a*(.35+energy*.5)})`"),
   pipe=[],
   chips=["What needs my attention?","Any problems in the app?","How's the money looking?","What should we build next?","What should I work on today?","Anything to approve?"],
@@ -24,6 +24,7 @@ NL = dict(
     {"id":"builder","name":"Builder","role":"Fixes bugs and builds approved features, sends changes for your OK","every":"On demand","setup":""},
     {"id":"product","name":"Product","role":"Reads feedback and usage, suggests what to build next","every":"Weekly","setup":"Users and Support running first"},
     {"id":"marketing","name":"Marketing","role":"Turns new features into posts, promo Shorts and pushes","every":"Weekly","setup":""},
+    {"id":"growth","name":"Growth","role":"Tries the app like a brand-new customer and finds the top 3 changes to win more sign-ups","every":"Weekly","setup":""},
     {"id":"planner","name":"Planner","role":"Your daily plan for the app: what to approve, fix and finish","every":"Daily","setup":""}])
 
 YT = dict(

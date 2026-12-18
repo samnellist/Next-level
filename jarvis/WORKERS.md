@@ -58,6 +58,7 @@ The boss taps Approve or Reject in Jarvis HQ, which sets `status` to `approved` 
 | `builder` | Builder | Fixes bugs and builds approved features on a branch; asks approval before merge | On demand | Nothing |
 | `product` | Product | Reads feedback and usage, suggests what to build next, keeps the roadmap | Weekly | Users + Support running |
 | `marketing` | Marketing | Turns new features into posts, promo Shorts and pushes | Weekly | Nothing (social access later) |
+| `growth` | Growth | Weekly: tries the app as a brand-new visitor (never signing up), checks rival sports apps, and gives the top 3 changes to win more sign-ups and paying users, each with why and how big a job. Each one is an approval; Builder makes the approved ones | Weekly (Wednesdays) | Nothing |
 
 ### YouTube (What Would Happen If)
 Production line: `scout` → `script` → `hooks` → `video` → `publisher` → `analyst`, and the analyst's
