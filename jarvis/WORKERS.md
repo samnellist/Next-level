@@ -78,6 +78,20 @@ rules feed back to `scout` and `script`.
 |---|---|---|---|---|
 | `planner` | Planner | The boss's daily plan and the morning brief | Daily | Google Calendar (optional) |
 
+## Reading Firebase (Users, Support, Product, Finance)
+
+`python3 jarvis/firebase_read.py` signs in as Jarvis's own Firebase login and prints a JSON
+summary: user counts (total, new today / 7 / 30 days, by sport and role), teams, plans by
+status (trial, active, free access, trials ending soon), open help tickets (with the last
+replies and how long they've waited) and open reports. It needs `JARVIS_FIREBASE_EMAIL` and
+`JARVIS_FIREBASE_PASSWORD`, which the owner sets in the Claude environment settings. If they
+aren't set, the script says so: leave those workers' reports as they are.
+
+The Firestore rules give that login read-only access to profiles, teams, plans, tickets and
+reports only. Jarvis can't reply to tickets itself: Support puts each draft reply in an
+approval (`approvals/<id>`, title "Reply to <username>", detail = the draft) and the boss
+sends it from the admin app.
+
 ## The app
 
 Next Level Sport (nextleveluk.netlify.app) is the files at the repo root: `index.html` (sports
