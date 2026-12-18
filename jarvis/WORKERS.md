@@ -87,12 +87,12 @@ picker), one app per sport (`rugby.html`, `football.html`, `hockey.html`, `crick
 `next-level-75393`). Payments use PayPal; the `PAYPAL` settings in each sport app are empty,
 so the paywall is off. The site is uploaded to Netlify by hand.
 
-Prices: one sport £4.99/month or £39.99/year; All Sports £14.99/£99.99; Coach team £20/£200;
+Prices: one sport £4.99/month or £39.99/year; All Sports £14.99/£99.99; Coach team (one sport) £20/£200; Club (coach every sport) £60/£600;
 every plan starts with a 1-month free trial.
 
 ## Still to set up
 
-- **PayPal**: a PayPal Business account (adult owner), 6 subscription plans at the prices above,
+- **PayPal**: a PayPal Business account (adult owner), 8 subscription plans at the prices above,
   and the client ID and plan IDs filled into `PAYPAL` in each sport app. Unlocks `finance`.
 - **Firebase read access for Jarvis**: a service account key, saved as a secure credential, never
   in the repo. Unlocks `users`, `support`, `product`.

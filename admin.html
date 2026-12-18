@@ -438,9 +438,9 @@ function Users({ data, reload }) {
   );
 }
 
-const PLAN_PRICE = { sport: ["£4.99/mo", "£39.99/yr"], all: ["£14.99/mo", "£99.99/yr"], team: ["£20/mo", "£200/yr"] };
+const PLAN_PRICE = { sport: ["£4.99/mo", "£39.99/yr"], all: ["£14.99/mo", "£99.99/yr"], team: ["£20/mo", "£200/yr"], club: ["£60/mo", "£600/yr"] };
 function planLabel(x) {
-  const name = x.plan === "all" ? "All Sports" : x.plan === "team" ? `Coach team · ${sportName(x.sport)}` : `${sportName(x.sport)} only`;
+  const name = x.plan === "club" ? "Club · every sport" : x.plan === "all" ? "All Sports" : x.plan === "team" ? `Coach team · ${sportName(x.sport)}` : `${sportName(x.sport)} only`;
   if (x.free) return `${name} · free (given by you)`;
   const pr = PLAN_PRICE[x.plan] || [];
   return `${name} · ${x.period === "yearly" ? pr[1] : pr[0]}`;
