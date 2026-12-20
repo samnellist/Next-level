@@ -116,10 +116,14 @@ def main():
     ids = ids[: a.videos]
     videos = {}
     for i in range(0, len(ids), 50):
-        vd = get(tok, f"{DATA}/videos", {"part": "snippet,contentDetails,statistics", "id": ",".join(ids[i:i + 50])})
+        vd = get(tok, f"{DATA}/videos", {"part": "snippet,contentDetails,statistics,status", "id": ",".join(ids[i:i + 50])})
         for v in vd.get("items", []):
             s = v.get("statistics", {})
+            status = v.get("status", {})
             videos[v["id"]] = {
+                "status": ("scheduled" if status.get("publishAt") and status.get("privacyStatus") == "private"
+                           else status.get("privacyStatus")),
+                "goes_live": (status.get("publishAt") or "")[:16].replace("T", " ") or None,
                 "id": v["id"], "title": v["snippet"]["title"], "published": v["snippet"]["publishedAt"][:10],
                 "length_s": seconds(v["contentDetails"].get("duration")),
                 "views": int(s.get("viewCount", 0)), "likes": int(s.get("likeCount", 0)),
@@ -176,15 +180,16 @@ def main():
     } for t in cm.get("items", [])]
 
     vids = [videos[i] for i in ids if i in videos]
-    views = sorted(v["views"] for v in vids)
+    live = [v for v in vids if v.get("status") == "public"]
+    views = sorted(v["views"] for v in live)
     median = views[len(views) // 2] if views else 0
     for v in vids:
-        v["vs_usual"] = round(v["views"] / median, 2) if median else None
+        v["vs_usual"] = round(v["views"] / median, 2) if median and v.get("status") == "public" else None
     out["channel_median_views"] = median
     out["videos"] = vids
     out["note"] = ("avg_pct_viewed can go over 100 on Shorts (people re-watch). retention values are the share of "
                    "viewers still watching at that point (1.0 = everyone). The Shorts 'viewed vs swiped away' figure "
-                   "isn't available through Google's API.")
+                   "isn't available through Google's API. Shorts with status 'scheduled' or 'private' aren't out yet: ignore their 0 views (goes_live is the scheduled time, UTC).")
     if not out["errors"]:
         del out["errors"]
     print(json.dumps(out, indent=1, default=str))
