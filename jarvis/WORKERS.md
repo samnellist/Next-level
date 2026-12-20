@@ -93,6 +93,21 @@ reports only. Jarvis can't reply to tickets itself: Support puts each draft repl
 approval (`approvals/<id>`, title "Reply to <username>", detail = the draft) and the boss
 sends it from the admin app.
 
+## Reading YouTube (Analyst, Hook checker, Community, Planner)
+
+`python3 jarvis/youtube_read.py > /tmp/youtube.json` signs in with the channel owner's
+read-only Google connection (`YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN` in the
+Claude environment settings) and prints: channel totals, the last 28 days (views, watch time,
+average % viewed, subscribers gained/lost, likes, comments, shares), the recent Shorts with
+per-video stats, `vs_usual` (views divided by the channel median), retention points for the
+newest few (share of viewers still watching at the start, 10%, 25%, 50%, 75% and end), and the
+latest comments. Watch-time stats lag 2-3 days behind views. It can't upload, reply or change
+anything: Community drafts replies as approvals and the boss posts them.
+
+If it says the connection expired ("invalid_grant"), put a "Reconnect YouTube" item in the
+Planner's needs: the boss gets a new refresh token from the OAuth Playground (pick the What
+Would Happen If channel) and replaces `YT_REFRESH_TOKEN`.
+
 ## YouTube growth playbook
 
 From a "break the 1,000-views flatline" breakdown the boss shared. YouTube workers follow it:

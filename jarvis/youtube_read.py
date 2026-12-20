@@ -3,7 +3,7 @@
 
 Uses the channel owner's read-only Google sign-in (scopes: youtube.readonly and
 yt-analytics.readonly) and prints one JSON summary to stdout: channel totals, the last
-28 days, and recent Shorts with views, watch time, average % viewed, subscribers gained,
+28 days, the latest comments, and recent Shorts with views, watch time, average % viewed, subscribers gained,
 likes, comments and shares, plus a retention curve for the newest few.
 
 Needs, set by the owner in the Claude environment settings (never in this repo or a chat):
@@ -161,6 +161,19 @@ def main():
             pick = lambda x: curve.get(x) or curve.get(min(curve, key=lambda k: abs(k - x)))
             videos[vid]["retention"] = {"at_start": pick(0.0), "at_10pct": pick(0.1), "at_25pct": pick(0.25),
                                         "at_50pct": pick(0.5), "at_75pct": pick(0.75), "at_end": pick(1.0)}
+
+    # Latest comments across the channel (for Community to draft replies; Jarvis never posts)
+    cm = get(tok, f"{DATA}/commentThreads", {"part": "snippet", "allThreadsRelatedToChannelId": c["id"],
+                                            "maxResults": 20, "order": "time", "textFormat": "plainText"})
+    if "error" in cm:
+        out["errors"].append(f"comments: {cm['error']}")
+    out["recent_comments"] = [{
+        "video": videos.get(t["snippet"].get("videoId"), {}).get("title"),
+        "author": t["snippet"]["topLevelComment"]["snippet"].get("authorDisplayName"),
+        "text": (t["snippet"]["topLevelComment"]["snippet"].get("textDisplay") or "")[:400],
+        "when": t["snippet"]["topLevelComment"]["snippet"].get("publishedAt", "")[:10],
+        "replies": t["snippet"].get("totalReplyCount", 0),
+    } for t in cm.get("items", [])]
 
     vids = [videos[i] for i in ids if i in videos]
     views = sorted(v["views"] for v in vids)
