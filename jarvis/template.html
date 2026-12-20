@@ -44,6 +44,8 @@ nav a:hover{color:var(--ink);background:var(--panel2)}
 .btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--panel2);font-weight:600}
 .btn:hover{border-color:var(--cyan)}
 .btn.main{background:var(--cyan);color:#021226;border-color:var(--cyan)}
+.vpick{display:inline-flex;align-items:center;gap:8px;color:var(--mute);font-size:14px}
+.vpick select{min-height:44px;border-radius:10px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink);padding:0 10px;font-size:16px}
 .btn[disabled]{opacity:.5;cursor:default}
 .chat{flex:1;display:flex;flex-direction:column;min-height:300px}
 #log{flex:1;overflow-y:auto;max-height:420px;display:flex;flex-direction:column;gap:10px;padding:4px 2px 10px}
@@ -142,6 +144,7 @@ footer{padding:30px 0 50px;color:var(--mute);font-size:14px;border-top:1px solid
         <div class="row" style="margin-top:12px">
           <button class="btn main" id="briefBtn">Brief me</button>
           <button class="btn" id="voiceBtn" hidden>Voice replies: on</button>
+          <label class="vpick" id="voiceWrap" hidden>Voice <select id="voicePick" aria-label="Jarvis voice"><option value="rounded">Rounded</option><option value="buttery">Buttery</option><option value="airy">Airy</option><option value="glassy">Glassy</option></select></label>
           <button class="btn" id="stopBtn" hidden>Stop talking</button>
         </div>
       </div>
@@ -215,6 +218,8 @@ const STATUS = {ok:"Running",warn:"Heads up",bad:"Problem",blocked:"Needs setup"
 
 let reports = {}, jobs = [], approvals = [], db = null, sample = null, tts = null, dict = null;
 let voiceOn = true, busy = false, history = [];
+let voiceName = "rounded";
+try { const v = localStorage.getItem("jarvis:voice"); if (["rounded","buttery","airy","glassy"].includes(v)) voiceName = v; } catch(e){}
 let energy = 0.25, mode = "idle";
 
 /* ---------- clock & greeting ---------- */
@@ -395,7 +400,7 @@ const TOOLS = [
 
 async function speak(text){
   if (!tts || !voiceOn || !text) return;
-  try { await tts.speak(text.slice(0,2000), {voice:"rounded"}); } catch(e){}
+  try { await tts.speak(text.slice(0,2000), {voice:voiceName}); } catch(e){}
 }
 
 async function send(text){
@@ -446,6 +451,14 @@ $("briefBtn").addEventListener("click", async () => {
   tts = await use("tts");
   if (!tts) return;
   $("voiceBtn").hidden = false;
+  $("voiceWrap").hidden = false;
+  $("voicePick").value = voiceName;
+  $("voicePick").addEventListener("change", e => {
+    voiceName = e.target.value;
+    try { localStorage.setItem("jarvis:voice", voiceName); } catch(err){}
+    const n = voiceName[0].toUpperCase() + voiceName.slice(1);
+    tts.speak("Good to meet you, boss. This is the " + n + " voice. Shall I keep it?", {voice: voiceName}).catch(() => {});
+  });
   $("voiceBtn").addEventListener("click", () => { voiceOn = !voiceOn; $("voiceBtn").textContent = "Voice replies: " + (voiceOn?"on":"off"); if (!voiceOn) tts.stop(); });
   $("stopBtn").addEventListener("click", () => tts.stop());
   tts.onState(({state}) => { $("stopBtn").hidden = state !== "speaking"; if (state === "speaking") setMode("speaking"); else if (mode==="speaking") setMode("idle"); });
