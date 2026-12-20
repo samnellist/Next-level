@@ -1670,3 +1670,107 @@ def trophy(c, x, y, s=1.0):
         arc(c, -130, -230, 60, 60, 90, 180, 16, '#ffd166'); arc(c, 130, -230, 60, 60, -90, 180, 16, '#ffd166')
         rrect(c, -24, -125, 48, 80, 8, '#ffd166', lw=5, cel=False)
         rrect(c, -110, -50, 220, 50, 10, '#8b5a2b', lw=6, cel=False)
+
+
+# ------------------------------------------------------------------ water / body
+def water_body(c, x, y, s, level, t=0):
+    """simple person silhouette filled with water up to `level` (0..1)"""
+    with at(c, x, y, s=s):
+        body = skia.Path()
+        body.addCircle(0, -560, 110)
+        body.addRRect(skia.RRect.MakeRectXY(skia.Rect(-170, -440, 170, -40), 90, 90))
+        body.addRRect(skia.RRect.MakeRectXY(skia.Rect(-150, -80, -40, 260), 50, 50))
+        body.addRRect(skia.RRect.MakeRectXY(skia.Rect(40, -80, 150, 260), 50, 50))
+        c.drawPath(body, paint('#ffffff', 0.25))
+        c.save(); c.clipPath(body, doAntiAlias=True)
+        wy = 260 - (260 + 670) * level
+        p = skia.Path(); p.moveTo(-300, wy)
+        for i in range(-300, 320, 30): p.lineTo(i, wy + math.sin(i * 0.03 + t * 4) * 10)
+        p.lineTo(300, 300); p.lineTo(-300, 300); p.close()
+        c.drawPath(p, paint('#3aa0ff', 0.9))
+        c.restore()
+        c.drawPath(body, paint(INK, stroke=7))
+
+
+def pee_strip(c, x, y, s=1.0, mark=0):
+    cols = ['#fff9c4', '#fff176', '#ffd54f', '#ffb300', '#e08a00', '#b36200']
+    with at(c, x, y, s=s):
+        for i, cc in enumerate(cols):
+            rrect(c, -330 + i * 110, -70, 100, 140, 16, cc, lw=5, cel=False)
+        poly(c, [(-280 + mark * 110, -110), (-250 + mark * 110, -150), (-310 + mark * 110, -150)], '#ff5964', lw=4)
+        text(c, 'OK', -280, 120, 40, '#06d6a0'); text(c, 'DRINK!', 270, 120, 40, '#ff5964')
+
+
+def heart(c, x, y, s=1.0, t=0, rate=1.0):
+    k = 1 + 0.12 * max(0, math.sin(t * 2 * math.pi * rate)) ** 3
+    with at(c, x, y, s=s * k):
+        p = skia.Path(); p.moveTo(0, 60)
+        p.cubicTo(-160, -40, -90, -170, 0, -90); p.cubicTo(90, -170, 160, -40, 0, 60); p.close()
+        blob(c, p, '#ef233c', True, 7, 1.0, (circle_path(60, -60, 60), '#ff6b7a'))
+
+
+def blood_drop(c, x, y, s=1.0, thick=0.0):
+    with at(c, x, y, s=s):
+        p = path_poly([(0, -170), (90, 10), (60, 110), (0, 140), (-60, 110), (-90, 10)], True, smooth=0.8)
+        blob(c, p, '#9b1022' if thick > 0.5 else '#d7263d', True, 7)
+        for i in range(int(12 * thick)):
+            r = random.Random(i); c.drawCircle(r.uniform(-50, 50), r.uniform(-60, 100), 10, paint('#6a0a18'))
+
+
+def kidney(c, x, y, s=1.0, k=1.0):
+    with at(c, x, y, s=s):
+        p = path_poly([(0, -140), (80, -110), (100, 0), (80, 110), (0, 140), (-40, 60), (-20, 0), (-40, -60)], True, smooth=0.9)
+        blob(c, p, lerp_col('#c0392b', '#6c6c78', 1 - k), True, 7)
+
+
+def lerp_col(a, b, k):
+    a = a.lstrip('#'); b = b.lstrip('#')
+    ca = [int(a[i:i + 2], 16) for i in (0, 2, 4)]; cb = [int(b[i:i + 2], 16) for i in (0, 2, 4)]
+    return '#%02x%02x%02x' % tuple(int(lerp(ca[i], cb[i], clamp(k))) for i in range(3))
+
+
+def glass(c, x, y, s=1.0, level=1.0, t=0):
+    with at(c, x, y, s=s):
+        g = path_poly([(-110, -260), (110, -260), (85, 0), (-85, 0)])
+        c.drawPath(g, paint('#e8f7ff', 0.6))
+        c.save(); c.clipPath(g, doAntiAlias=True)
+        wy = -260 * level
+        c.drawRect(skia.Rect(-120, wy + math.sin(t * 3) * 4, 120, 10), paint('#3aa0ff', 0.85)); c.restore()
+        c.drawPath(g, paint(INK, stroke=7))
+        line(c, [(-80, -230), (-60, -30)], 8, '#ffffff', 0.7)
+
+
+# ------------------------------------------------------------------ asteroid
+def asteroid(c, x, y, r, rot=0.0, glow_=False):
+    if glow_: glow(c, x, y, r * 2, '#c9a0ff', 0.35)
+    with at(c, x, y, rot=rot):
+        rr = random.Random(9)
+        pts = [(math.cos(a) * r * (0.85 + 0.25 * rr.random()), math.sin(a) * r * (0.7 + 0.2 * rr.random())) for a in [i * math.pi / 9 for i in range(18)]]
+        p = path_poly(pts, True, smooth=0.7)
+        blob(c, p, '#8a8494', True, 6, 1.0, (skia.Op(circle_path(r * 0.2, r * 0.25, r * 1.1), circle_path(-r * 0.25, -r * 0.25, r), skia.PathOp.kDifference_PathOp), '#6a6474'))
+        c.save(); c.clipPath(p, doAntiAlias=True)
+        for i in range(6): crater(c, rr.uniform(-r * 0.6, r * 0.6), rr.uniform(-r * 0.4, r * 0.4), r * rr.uniform(0.12, 0.25))
+        c.restore()
+
+
+def satellite(c, x, y, s=1.0, rot=0):
+    with at(c, x, y, rot=rot, s=s):
+        rrect(c, -110, -16, 80, 32, 4, '#4361ee', lw=3, cel=False); rrect(c, 30, -16, 80, 32, 4, '#4361ee', lw=3, cel=False)
+        rrect(c, -30, -26, 60, 52, 8, '#d8dde8', lw=4, cel=False)
+
+
+def dish(c, x, y, s=1.0):
+    with at(c, x, y, s=s):
+        p = skia.Path(); p.addArc(skia.Rect(-120, -120, 120, 120), 200, 180); p.close()
+        with at(c, 0, 0, rot=-30):
+            c.drawPath(p, paint('#e9eef7')); c.drawPath(p, paint(INK, stroke=6))
+            line(c, [(0, 0), (0, -150)], 6)
+        line(c, [(0, 40), (0, 160)], 12, '#8d99ae')
+
+
+def telescope(c, x, y, s=1.0, rot=-35):
+    with at(c, x, y, s=s):
+        line(c, [(0, 0), (-60, 160)], 8); line(c, [(0, 0), (60, 160)], 8); line(c, [(0, 0), (0, 170)], 8)
+        with at(c, 0, -10, rot=rot):
+            rrect(c, -40, -30, 260, 60, 20, '#ffffff', lw=6)
+            rrect(c, 200, -40, 50, 80, 14, '#4361ee', lw=5, cel=False)
