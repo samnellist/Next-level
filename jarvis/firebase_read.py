@@ -120,7 +120,9 @@ def summarise(token):
         "new_7d": sum(j > now - 7 * DAY_MS for j in joined),
         "new_30d": sum(j > now - 30 * DAY_MS for j in joined),
         "by_sport": {s: dict(c) for s, c in by_sport.items() if c},
-        "note": "Counts accounts by sign-up date. The app doesn't record last-active times yet.",
+        "joined_by_day_30d": dict(sorted(Counter(
+            time.strftime("%Y-%m-%d", time.gmtime(j / 1000)) for j in joined if j > now - 30 * DAY_MS).items())),
+        "note": "Counts accounts by sign-up date (UTC days). The app doesn't record last-active times yet.",
     }
 
     teams = get("teams")

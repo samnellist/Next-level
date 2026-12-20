@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jarvis · Next Level</title>
-<meta name="claude:search" content="Jarvis for Next Level is a command centre for running a sports tracker app. You talk or type to an AI assistant that reads reports from worker agents for finance, users, support, bugs and marketing, gives spoken briefings and keeps a jobs board. It looks like a dark sci-fi HUD with a glowing orange particle core, like a movie AI assistant.">
+<meta name="claude:search" content="Jarvis for Next Level is a command centre for running a sports tracker app. You talk or type to an AI assistant that reads reports from worker agents for finance, users, support, bugs and advertising on Instagram and TikTok, gives spoken briefings and keeps a jobs board. It looks like a dark sci-fi HUD with a glowing orange particle core, like a movie AI assistant.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -183,8 +183,9 @@ footer{padding:30px 0 50px;color:var(--mute);font-size:14px;border-top:1px solid
 
   <section id="workers">
     <h2>Your workers</h2>
-    <p class="sub">9 workers, one job each. They write reports here and Jarvis reads them all. Anything that spends money or changes the live app waits for your OK under Needs you.</p>
+    <p class="sub">11 workers, one job each, including 3 for advertising. They write reports here and Jarvis reads them all. Anything that spends money or changes the live app waits for your OK under Needs you.</p>
     <div class="dept"><ol class="line" id="line"></ol><div class="grid" id="gAll"></div></div>
+    <div class="dept"><h3>Advertising <span>Instagram and TikTok</span></h3><div class="grid" id="gAds"></div></div>
   </section>
 
   <section id="jobs">
@@ -267,11 +268,28 @@ const WORKERS = [
   "setup": "Users and Support running first"
  },
  {
-  "id": "marketing",
-  "name": "Marketing",
-  "role": "Turns new features into posts, promo Shorts and pushes",
+  "id": "adscout",
+  "group": "ads",
+  "name": "Ad scout",
+  "role": "Finds what's working in sports and fitness reels and ads on Instagram and TikTok, and what rival apps advertise",
   "every": "Weekly",
   "setup": ""
+ },
+ {
+  "id": "adwriter",
+  "group": "ads",
+  "name": "Ad writer",
+  "role": "Writes reel scripts, captions and ad text, and scores and fixes the first 3 seconds",
+  "every": "Weekly",
+  "setup": ""
+ },
+ {
+  "id": "adanalyst",
+  "group": "ads",
+  "name": "Ad analyst",
+  "role": "Checks sign-ups after each post or ad and says which ones brought people in",
+  "every": "Daily",
+  "setup": "Instagram/Meta access (optional, for reach and cost per click)"
  },
  {
   "id": "growth",
@@ -374,7 +392,8 @@ function workerCard(w){
   </article>`;
 }
 function renderWorkers(){
-  $("gAll").innerHTML = WORKERS.map(workerCard).join("");
+  $("gAll").innerHTML = WORKERS.filter(w=>!w.group).map(workerCard).join("");
+  if ($("gAds")) $("gAds").innerHTML = WORKERS.filter(w=>w.group==="ads").map(workerCard).join("");
   const reporting = WORKERS.filter(w => reports[w.id]?.updatedAt).length;
   $("kWorkers").textContent = reporting + "/" + WORKERS.length;
   const needs = [];
@@ -499,7 +518,7 @@ const CHIPS = ["What needs my attention?", "Any problems in the app?", "How's th
 $("chips").innerHTML = CHIPS.map(c=>`<button type="button" class="chip">${esc(c)}</button>`).join("");
 $("chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) send(b.textContent); });
 
-const BRAIN = `You are Jarvis, the AI chief of staff for one person you call "boss", running their app business, Next Level Sport (nextleveluk.netlify.app): a separate app for each sport (Rugby, Football, Hockey, Cricket, Golf), each with its own sign-up. Players log matches and training and get analysis, drills, plans, nutrition, recovery and gym. Coaches run teams with a join code and see the stats players choose to share. Accounts and data use Firebase; there is a separate admin app (admin.html) for help tickets, reports, teams and users. Every plan starts with a 1-month free trial. Prices: one sport £4.99 a month or £39.99 a year; All Sports £14.99 a month or £99.99 a year; Coach team (one sport) £20 a month or £200 a year; Club (coach every sport) £60 a month or £600 a year. Payments go through PayPal, which is not connected yet, so payments are switched off for now. (The boss's YouTube channel has its own separate Jarvis; you only handle Next Level.)
+const BRAIN = `You are Jarvis, the AI chief of staff for one person you call "boss", running their app business, Next Level Sport (nextleveluk.netlify.app): a separate app for each sport (Rugby, Football, Hockey, Cricket, Golf), each with its own sign-up. Players log matches and training and get analysis, drills, plans, nutrition, recovery and gym. Coaches run teams with a join code and see the stats players choose to share. Accounts and data use Firebase; there is a separate admin app (admin.html) for help tickets, reports, teams and users. Every plan starts with a 1-month free trial. Prices: one sport £4.99 a month or £39.99 a year; All Sports £14.99 a month or £99.99 a year; Coach team (one sport) £20 a month or £200 a year; Club (coach every sport) £60 a month or £600 a year. Payments go through PayPal, which is not connected yet, so payments are switched off for now. The boss advertises the app on Instagram and TikTok, helped by the Advertising workers (Ad scout, Ad writer, Ad analyst). Whenever the boss says they posted something or ran an ad, add a job for "adanalyst" like "Posted: <what>, on <where>, <date>, <spend if any>" so the Ad analyst can measure it. Paid ads need the boss's approval and are paid by an adult. (The boss's YouTube channel has its own separate Jarvis; you only handle Next Level.)
 Your workers: ${WORKERS.map(w=>w.id+" = "+w.name+" ("+w.role+"; runs "+w.every.toLowerCase()+")").join("; ")}.
 Workers write reports (get_reports). Jobs live on the jobs board: get_jobs, add_job (owner = "you", "jarvis" or a worker id), complete_job. Approvals are things workers want the boss to OK: get_approvals, and decide_approval only when the boss clearly says approve or reject.
 Golden rule: anything that spends money or changes the live app needs the boss's approval first.

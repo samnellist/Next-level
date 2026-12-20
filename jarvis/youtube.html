@@ -367,7 +367,8 @@ function workerCard(w){
   </article>`;
 }
 function renderWorkers(){
-  $("gAll").innerHTML = WORKERS.map(workerCard).join("");
+  $("gAll").innerHTML = WORKERS.filter(w=>!w.group).map(workerCard).join("");
+  if ($("gAds")) $("gAds").innerHTML = WORKERS.filter(w=>w.group==="ads").map(workerCard).join("");
   const reporting = WORKERS.filter(w => reports[w.id]?.updatedAt).length;
   $("kWorkers").textContent = reporting + "/" + WORKERS.length;
   const needs = [];

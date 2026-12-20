@@ -8,13 +8,13 @@ def workers_js(ws):
 
 NL = dict(
   file="nextlevel.html", title="Jarvis · Next Level", tag="Next Level",
-  search="Jarvis for Next Level is a command centre for running a sports tracker app. You talk or type to an AI assistant that reads reports from worker agents for finance, users, support, bugs and marketing, gives spoken briefings and keeps a jobs board. It looks like a dark sci-fi HUD with a glowing orange particle core, like a movie AI assistant.",
-  sub="9 workers, one job each. They write reports here and Jarvis reads them all. Anything that spends money or changes the live app waits for your OK under Needs you.",
+  search="Jarvis for Next Level is a command centre for running a sports tracker app. You talk or type to an AI assistant that reads reports from worker agents for finance, users, support, bugs and advertising on Instagram and TikTok, gives spoken briefings and keeps a jobs board. It looks like a dark sci-fi HUD with a glowing orange particle core, like a movie AI assistant.",
+  sub="11 workers, one job each, including 3 for advertising. They write reports here and Jarvis reads them all. Anything that spends money or changes the live app waits for your OK under Needs you.",
   colors=dict(accent="#ff9a52", ice="#ffdcc2", line="255,160,90", glow="255,175,110", mid="255,110,40", dot="`rgba(255,${150+s*70|0},${80+s*80|0},${a*(.35+energy*.5)})`"),
   pipe=[],
   chips=["What needs my attention?","Any problems in the app?","How's the money looking?","What should we build next?","What should I work on today?","Anything to approve?"],
   hello="Systems online. I'm watching Next Level. Ask me anything, or press Brief me.",
-  brain="""You are Jarvis, the AI chief of staff for one person you call "boss", running their app business, Next Level Sport (nextleveluk.netlify.app): a separate app for each sport (Rugby, Football, Hockey, Cricket, Golf), each with its own sign-up. Players log matches and training and get analysis, drills, plans, nutrition, recovery and gym. Coaches run teams with a join code and see the stats players choose to share. Accounts and data use Firebase; there is a separate admin app (admin.html) for help tickets, reports, teams and users. Every plan starts with a 1-month free trial. Prices: one sport £4.99 a month or £39.99 a year; All Sports £14.99 a month or £99.99 a year; Coach team (one sport) £20 a month or £200 a year; Club (coach every sport) £60 a month or £600 a year. Payments go through PayPal, which is not connected yet, so payments are switched off for now. (The boss's YouTube channel has its own separate Jarvis; you only handle Next Level.)""",
+  brain="""You are Jarvis, the AI chief of staff for one person you call "boss", running their app business, Next Level Sport (nextleveluk.netlify.app): a separate app for each sport (Rugby, Football, Hockey, Cricket, Golf), each with its own sign-up. Players log matches and training and get analysis, drills, plans, nutrition, recovery and gym. Coaches run teams with a join code and see the stats players choose to share. Accounts and data use Firebase; there is a separate admin app (admin.html) for help tickets, reports, teams and users. Every plan starts with a 1-month free trial. Prices: one sport £4.99 a month or £39.99 a year; All Sports £14.99 a month or £99.99 a year; Coach team (one sport) £20 a month or £200 a year; Club (coach every sport) £60 a month or £600 a year. Payments go through PayPal, which is not connected yet, so payments are switched off for now. The boss advertises the app on Instagram and TikTok, helped by the Advertising workers (Ad scout, Ad writer, Ad analyst). Whenever the boss says they posted something or ran an ad, add a job for "adanalyst" like "Posted: <what>, on <where>, <date>, <spend if any>" so the Ad analyst can measure it. Paid ads need the boss's approval and are paid by an adult. (The boss's YouTube channel has its own separate Jarvis; you only handle Next Level.)""",
   rule="Golden rule: anything that spends money or changes the live app needs the boss's approval first.",
   workers=[
     {"id":"finance","name":"Finance","role":"Money in, trials to paid, cancellations, costs, profit","every":"Daily","setup":"PayPal connected in the app, and a list of your costs"},
@@ -23,7 +23,9 @@ NL = dict(
     {"id":"bughunter","name":"Bug hunter","role":"Uses the app like a real person and reads the code for anything broken","every":"Daily","setup":""},
     {"id":"builder","name":"Builder","role":"Fixes bugs and builds approved features, sends changes for your OK","every":"On demand","setup":""},
     {"id":"product","name":"Product","role":"Reads feedback and usage, suggests what to build next","every":"Weekly","setup":"Users and Support running first"},
-    {"id":"marketing","name":"Marketing","role":"Turns new features into posts, promo Shorts and pushes","every":"Weekly","setup":""},
+    {"id":"adscout","group":"ads","name":"Ad scout","role":"Finds what's working in sports and fitness reels and ads on Instagram and TikTok, and what rival apps advertise","every":"Weekly","setup":""},
+    {"id":"adwriter","group":"ads","name":"Ad writer","role":"Writes reel scripts, captions and ad text, and scores and fixes the first 3 seconds","every":"Weekly","setup":""},
+    {"id":"adanalyst","group":"ads","name":"Ad analyst","role":"Checks sign-ups after each post or ad and says which ones brought people in","every":"Daily","setup":"Instagram/Meta access (optional, for reach and cost per click)"},
     {"id":"growth","name":"Growth","role":"Tries the app like a brand-new customer and finds the top 3 changes to win more sign-ups","every":"Weekly","setup":""},
     {"id":"planner","name":"Planner","role":"Your daily plan for the app: what to approve, fix and finish","every":"Daily","setup":""}])
 
@@ -61,9 +63,10 @@ for C in (NL, YT):
     s = s.replace('<div class="brand hud"><i></i>Jarvis</div>', f'<div class="brand hud"><i></i>Jarvis <span style="color:var(--mute);font-size:16px;font-weight:500">{C["tag"]}</span></div>')
     s = sub1(r'<p class="sub">15 workers[^<]*</p>', f'<p class="sub">{C["sub"]}</p>', s)
     s = sub1(r'<div class="dept"><h3>Next Level.*?id="gME"></div></div>',
-             '<div class="dept"><ol class="line" id="line"></ol><div class="grid" id="gAll"></div></div>', s, re.S)
+             '<div class="dept"><ol class="line" id="line"></ol><div class="grid" id="gAll"></div></div>'
+             + ('\n    <div class="dept"><h3>Advertising <span>Instagram and TikTok</span></h3><div class="grid" id="gAds"></div></div>' if any(w.get("group") == "ads" for w in C["workers"]) else ''), s, re.S)
     s = sub1(r'const WORKERS = \[.*?\n\];', workers_js(C["workers"]), s, re.S)
-    s = sub1(r'  \$\("gNL"\)\.innerHTML.*?\n  \$\("gME"\)\.innerHTML[^\n]*', '  $("gAll").innerHTML = WORKERS.map(workerCard).join("");', s, re.S)
+    s = sub1(r'  \$\("gNL"\)\.innerHTML.*?\n  \$\("gME"\)\.innerHTML[^\n]*', '  $("gAll").innerHTML = WORKERS.filter(w=>!w.group).map(workerCard).join("");\n  if ($("gAds")) $("gAds").innerHTML = WORKERS.filter(w=>w.group==="ads").map(workerCard).join("");', s, re.S)
     s = sub1(r'\$\("line"\)\.innerHTML = \[[^\]]*\]', '$("line").hidden = !PIPE.length;\n$("line").innerHTML = PIPE', s)
     s = s.replace("const OWNERS =", "const PIPE = " + json.dumps(C["pipe"]) + ";\nconst OWNERS =")
     s = sub1(r'const CHIPS = \[[^\]]*\];', "const CHIPS = " + json.dumps(C["chips"], ensure_ascii=False) + ";", s)

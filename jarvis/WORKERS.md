@@ -57,7 +57,9 @@ The boss taps Approve or Reject in Jarvis HQ, which sets `status` to `approved` 
 | `bughunter` | Bug hunter | Opens every page (index, the 5 sport apps, admin, support, privacy, terms) in a headless browser, never signing in, and reads the code for anything broken | Daily | Nothing |
 | `builder` | Builder | Fixes bugs and builds approved features on a branch; asks approval before merge | On demand | Nothing |
 | `product` | Product | Reads feedback and usage, suggests what to build next, keeps the roadmap | Weekly | Users + Support running |
-| `marketing` | Marketing | Turns new features into posts, promo Shorts and pushes | Weekly | Nothing (social access later) |
+| `adscout` | Ad scout (Advertising) | What's working in sports/fitness reels and ads on Instagram and TikTok right now (formats, hooks, sounds), and what rival sports apps advertise (web search, Meta Ad Library pages) | Weekly (Mondays) | Nothing |
+| `adwriter` | Ad writer (Advertising) | The week's posts: 3-5 reel scripts (made from screen recordings of the app), captions, hashtags and ad text, each hook scored out of 10 and fixed. Each is an approval; the boss posts them | Weekly (Mondays) | Nothing |
+| `adanalyst` | Ad analyst (Advertising) | Sign-ups per day around each post or ad (jobs "Posted: ..."), against the usual daily sign-ups; which posts worked | Daily | Optional: Instagram/Meta access for reach and cost per click |
 | `growth` | Growth | Weekly: tries the app as a brand-new visitor (never signing up), checks rival sports apps, and gives the top 3 changes to win more sign-ups and paying users, each with why and how big a job. Each one is an approval; Builder makes the approved ones | Weekly (Wednesdays) | Nothing |
 
 ### YouTube (What Would Happen If)
