@@ -1547,3 +1547,126 @@ def toilet(c, x, y, s=1.0):
         oval(c, 0, -230, 190, 70, '#ffffff', lw=7)
         c.drawOval(skia.Rect(-140, -260, 140, -200), paint('#bfe8ff'))
         poly(c, [(-110, -200), (110, -200), (70, 0), (-70, 0)], '#ffffff', lw=7, shadow_pts=[(20, -200), (110, -200), (70, 0), (20, 0)])
+
+
+# ------------------------------------------------------------------ seasons / tilt
+def tilted_earth(c, x, y, r, tilt=23.5, t=0, show_angle=True):
+    with at(c, x, y, rot=tilt):
+        line(c, [(0, -r * 1.45), (0, r * 1.45)], 8, '#ffffff', 0.9)
+        earth(c, 0, 0, r, rot=t * 20, t=t)
+        line(c, [(0, -r * 1.45), (0, -r)], 8, '#ffffff')
+    if show_angle and abs(tilt) > 0.5:
+        line(c, [(x, y - r * 1.5), (x, y - r * 1.05)], 6, '#ffd400', 0.9)
+        arc(c, x, y, r * 1.25, r * 1.25, -90, tilt, 8, '#ffd400')
+        text(c, f'{tilt:.1f}°', x + r * 0.55, y - r * 1.45, 64, '#ffd400')
+
+
+def day_night_clock(c, x, y, r, t=0):
+    with at(c, x, y):
+        p = skia.Path(); p.addArc(skia.Rect(-r, -r, r, r), -90, 180); p.lineTo(0, 0); p.close()
+        c.drawPath(p, paint('#ffd166'))
+        q = skia.Path(); q.addArc(skia.Rect(-r, -r, r, r), 90, 180); q.lineTo(0, 0); q.close()
+        c.drawPath(q, paint('#24305e'))
+        c.drawCircle(0, 0, r, paint(INK, stroke=8))
+        text(c, '12h', r * 0.45, 0, r * 0.3, INK, ink=False); text(c, '12h', -r * 0.45, 0, r * 0.3, '#ffffff', ink=False)
+        a = t * 2
+        line(c, [(0, 0), (math.cos(a) * r * 0.8, math.sin(a) * r * 0.8)], 10, '#ff5964')
+
+
+def beach(c, y, t=0):
+    sky(c, '#4fb3ff', '#cfeeff', sun=(860, 360))
+    water_fill(c, y, t, '#2fa0e8', 0.95)
+    dunes(c, y + 140, '#f6d695')
+    with at(c, 260, y + 160):
+        limb(c, [(0, 0), (0, -340)], 12, '#ffffff', lw=4)
+        p = skia.Path(); p.addArc(skia.Rect(-180, -420, 180, -260), 180, 180); p.close()
+        c.drawPath(p, paint('#ff5964')); c.drawPath(p, paint(INK, stroke=6))
+
+
+def snow_scene(c, y, t=0):
+    vgrad(c, '#9fb7d6', '#e8f0fa')
+    for i in range(70):
+        r = random.Random(i); x = (r.uniform(0, W) + math.sin(t + i) * 20) % W; yy = (r.uniform(0, H) + t * r.uniform(60, 140)) % H
+        c.drawCircle(x, yy, r.uniform(4, 9), paint('#ffffff'))
+    c.drawRect(skia.Rect(0, y, W, H), paint('#ffffff')); line(c, [(0, y), (W, y)], 5)
+    with at(c, 760, y + 20):
+        for k, (w_, hh) in enumerate(((220, 0), (170, -150), (120, -280))): poly(c, [(-w_, hh), (0, hh - 200), (w_, hh)], '#2f8a4f', lw=6)
+        poly(c, [(0, -540), (14, -505), (50, -505), (20, -485), (30, -450), (0, -470), (-30, -450), (-20, -485), (-50, -505), (-14, -505)], '#ffd400', lw=4)
+    with at(c, 300, y + 40):
+        circle(c, 0, -90, 100, '#ffffff', lw=6); circle(c, 0, -260, 70, '#ffffff', lw=6)
+        poly(c, [(0, -260), (60, -250), (0, -240)], '#f78c40', lw=3)
+        c.drawCircle(-20, -280, 7, paint(INK)); c.drawCircle(20, -280, 7, paint(INK))
+
+
+def blossom_tree(c, x, y, s=1.0, k=1.0):
+    with at(c, x, y, s=s):
+        rrect(c, -16, -200, 32, 205, 12, '#8b5a2b', lw=5)
+        for dx, dy, r_ in ((-70, -240, 80), (70, -240, 80), (0, -300, 100), (0, -220, 80)):
+            circle(c, dx, dy, r_, '#ffb7d0' if k > 0.5 else '#9bd17f', lw=5)
+
+
+def apple_tree(c, x, y, s=1.0, wilt=0.0):
+    with at(c, x, y, s=s):
+        rrect(c, -18, -220, 36, 225, 12, '#8b5a2b', lw=5)
+        leaf = '#4caf50' if wilt < 0.5 else '#a3a052'
+        for dx, dy, r_ in ((-80, -260, 90), (80, -260, 90), (0, -330, 110), (0, -240, 90)):
+            circle(c, dx, dy - wilt * 10, r_ * (1 - wilt * 0.25), leaf, lw=5)
+        r = random.Random(2)
+        for i in range(int(9 * (1 - wilt)) + 1):
+            circle(c, r.uniform(-120, 120), r.uniform(-380, -200), 20, '#ef233c', lw=4)
+
+
+def scarf(c, x, y, s=1.0):
+    """draw a scarf on Max standing at (x,y) feet with scale s"""
+    with at(c, x, y, s=s):
+        rrect(c, -80, -410, 160, 46, 22, '#ef233c', lw=5, cel=False)
+        rrect(c, 30, -380, 44, 150, 16, '#ef233c', lw=5, cel=False)
+        for k in range(3): line(c, [(-70 + k * 50, -408), (-60 + k * 50, -368)], 6, '#ffffff', 0.8)
+
+
+# ------------------------------------------------------------------ football pitch
+def pitch(c, horizon=700, night=0.0, t=0):
+    top = '#0b1030' if night > 0.5 else '#4fb3ff'; bot = '#1d2a6b' if night > 0.5 else '#cfeeff'
+    vgrad(c, top, bot, rect=(0, 0, W, horizon))
+    if night > 0.5: stars(c, 60, seed=4, rect=(0, 0, W, horizon - 100), t=t)
+    for x in (120, 960):
+        rrect(c, x - 10, horizon - 520, 20, 520, 6, '#8d99ae', lw=4, cel=False)
+        rrect(c, x - 70, horizon - 580, 140, 70, 10, '#ffffff' if night > 0.5 else '#c0c7d1', lw=5, cel=False)
+        if night > 0.5: glow(c, x, horizon - 545, 260, '#fff6c8', 0.45)
+    c.drawRect(skia.Rect(0, horizon - 120, W, horizon), paint('#3d4a6b'))
+    r = random.Random(1)
+    for i in range(40): c.drawCircle(r.uniform(0, W), horizon - r.uniform(20, 110), 10, paint(r.choice(SHIRTS)))
+    for i in range(10):
+        y0 = horizon + (H - horizon) * (i / 10) ** 1.3; y1 = horizon + (H - horizon) * ((i + 1) / 10) ** 1.3
+        c.drawRect(skia.Rect(0, y0, W, y1), paint('#4caf50' if i % 2 else '#5cbf5c'))
+    line(c, [(0, horizon), (W, horizon)], 6)
+    p = path_poly([(140, horizon + 30), (940, horizon + 30), (1150, H), (-70, H)])
+    c.drawPath(p, paint('#ffffff', 0.9, stroke=8))
+    c.drawOval(skia.Rect(W / 2 - 240, horizon + 330, W / 2 + 240, horizon + 520), paint('#ffffff', 0.9, stroke=8))
+    line(c, [(60, horizon + 425), (W - 60, horizon + 425)], 8, '#ffffff', 0.9)
+    if night > 0.5:
+        c.drawRect(skia.Rect(0, horizon, W, H), paint('#000020', 0.25))
+
+
+def player(c, x, y, s=1.0, seed=0, kit='#ef233c', t=0, tired=0.0, run=True):
+    person(c, x, y, s, seed=seed, walk=(t * 8 if run else None))
+    with at(c, x, y, s=s):
+        rrect(c, -24, -118, 48, 64, 18, kit, lw=4, cel=False)
+        text(c, str(seed % 20 + 1), 0, -88, 26, '#ffffff', ink=False)
+    if tired > 0.3: sweat(c, x, y - 190 * s, s * 0.5, t, n=2)
+
+
+def scoreboard(c, x, y, s, hours, score='0 - 0'):
+    with at(c, x, y, s=s):
+        rrect(c, -320, -110, 640, 220, 20, '#1b1d3a', lw=7, cel=False)
+        text(c, score, 0, -45, 70, '#ffffff', ink=False)
+        h = int(hours); m = int((hours - h) * 60)
+        text(c, f'{h:03d}:{m:02d}', 0, 45, 80, '#ffd400', ink=False)
+
+
+def trophy(c, x, y, s=1.0):
+    with at(c, x, y, s=s):
+        poly(c, [(-130, -300), (130, -300), (90, -120), (-90, -120)], '#ffd166', lw=7, shadow_pts=[(20, -300), (130, -300), (90, -120), (20, -120)])
+        arc(c, -130, -230, 60, 60, 90, 180, 16, '#ffd166'); arc(c, 130, -230, 60, 60, -90, 180, 16, '#ffd166')
+        rrect(c, -24, -125, 48, 80, 8, '#ffd166', lw=5, cel=False)
+        rrect(c, -110, -50, 220, 50, 10, '#8b5a2b', lw=6, cel=False)
