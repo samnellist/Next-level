@@ -1424,3 +1424,126 @@ def photo(c, x, y, w, h, rot=0, label='NASA PHOTO'):
         c.restore()
         c.drawRect(skia.Rect(-w / 2, -h / 2, w / 2, h / 2), paint(INK, stroke=4))
         text(c, label, 0, h / 2 + 50, 44, INK, ink=False)
+
+
+# ------------------------------------------------------------------ ice
+def ice_lake(c, y, t=0, crack=0.0, hole=None):
+    """frozen lake surface from y down; hole=(x, y, rx) open water"""
+    vgrad(c, '#bfe6ff', '#eef8ff', rect=(0, 0, W, y))
+    pts = [(-100 + i * 140, y - 60 - 40 * abs(math.sin(i * 1.3))) for i in range(11)]
+    p = path_poly(pts, closed=False, smooth=1.0); p.lineTo(W + 100, y + 10); p.lineTo(-100, y + 10); p.close()
+    c.drawPath(p, paint('#8fb4cf'))
+    for x in (120, 300, 860, 990): 
+        with at(c, x, y - 20, s=0.7):
+            poly(c, [(0, -260), (-70, -60), (-40, -60), (-100, 40), (100, 40), (40, -60), (70, -60)], '#2f6b4f', lw=5)
+    pp = skia.Paint(AntiAlias=True); pp.setShader(skia.GradientShader.MakeLinear([(0, y), (0, H)], [col('#dff3ff'), col('#9fd0ef')]))
+    c.drawRect(skia.Rect(0, y, W, H), pp); line(c, [(0, y), (W, y)], 5)
+    for i in range(10):
+        rr = random.Random(i); x0 = rr.uniform(0, W); y0 = rr.uniform(y + 50, H)
+        line(c, [(x0, y0), (x0 + rr.uniform(60, 200), y0 + rr.uniform(-10, 10))], 4, '#ffffff', 0.6)
+    if crack > 0:
+        cx, cy = W / 2, y + 380
+        r = random.Random(7)
+        for i in range(9):
+            a = i * 0.7 + 0.3; L = 420 * crack * r.uniform(0.6, 1.0)
+            pts = [(cx, cy)]
+            for k in range(1, 5): pts.append((cx + math.cos(a) * L * k / 4 + r.uniform(-20, 20), cy + math.sin(a) * L * k / 4 * 0.45 + r.uniform(-10, 10)))
+            line(c, pts, 6, '#3a6f9a')
+    if hole:
+        hx, hy, rx = hole
+        p = path_poly([(hx + math.cos(a) * rx * (1 + 0.12 * math.sin(a * 5)), hy + math.sin(a) * rx * 0.38 * (1 + 0.12 * math.sin(a * 5))) for a in [i * math.pi / 12 for i in range(24)]], True, smooth=0.5)
+        c.drawPath(p, paint('#13405e')); c.drawPath(p, paint(INK, stroke=6))
+        for i in range(5):
+            q = (t * 0.7 + i / 5) % 1
+            c.drawOval(skia.Rect(hx - rx * q * 0.8, hy - rx * 0.3 * q, hx + rx * q * 0.8, hy + rx * 0.3 * q), paint('#5ab8ff', (1 - q) * 0.6, stroke=4))
+
+
+def water_over(c, hx, hy, rx, t):
+    """front lip of the ice hole + water surface so a character looks submerged"""
+    p = skia.Path(); p.addRect(skia.Rect(hx - rx - 40, hy, hx + rx + 40, H))
+    pp = skia.Paint(AntiAlias=True); pp.setShader(skia.GradientShader.MakeLinear([(0, hy), (0, hy + 300)], [col('#13405e', 0.92), col('#0a2638', 0.97)]))
+    c.save(); c.clipPath(oval_path(hx, hy, rx, rx * 0.38), doAntiAlias=True); c.restore()
+    wave = [(hx - rx + i * rx / 8, hy + math.sin(i + t * 4) * 6) for i in range(17)]
+    w = path_poly(wave, closed=False); w.lineTo(hx + rx, hy + rx * 0.38); w.lineTo(hx - rx, hy + rx * 0.38); w.close()
+    c.drawPath(w, paint('#13405e', 0.92))
+    c.drawPath(path_poly(wave, closed=False), paint('#8fdcff', stroke=5))
+    lip = skia.Op(oval_path(hx, hy + 30, rx * 1.4, rx * 0.6), oval_path(hx, hy, rx, rx * 0.38), skia.PathOp.kDifference_PathOp)
+    clipr = skia.Path(); clipr.addRect(skia.Rect(hx - rx * 1.5, hy, hx + rx * 1.5, hy + rx))
+    lip = skia.Op(lip, clipr, skia.PathOp.kIntersect_PathOp)
+    c.drawPath(lip, paint('#dff3ff')); c.drawPath(lip, paint(INK, stroke=5))
+
+
+def under_ice(c, t):
+    vgrad(c, '#0e5f8f', '#031623')
+    c.drawRect(skia.Rect(0, 0, W, 300), paint('#cfeaff', 0.85)); line(c, [(0, 300), (W, 300)], 6)
+    glow(c, W / 2, 300, 240, '#ffffff', 0.5)
+    c.drawOval(skia.Rect(W / 2 - 180, 260, W / 2 + 180, 340), paint('#1b6aa0'))
+    r = random.Random(1)
+    for i in range(30):
+        x = W / 2 + r.uniform(-240, 240); y = (r.uniform(400, H) - t * r.uniform(150, 400)) % (H - 300) + 300
+        c.drawCircle(x, y, r.uniform(6, 16), paint('#ffffff', 0.5))
+
+
+def frost(c, x, y, s, t, k=1.0):
+    r = random.Random(3)
+    for i in range(16):
+        px = x + r.uniform(-220, 220) * s; py = y + r.uniform(-500, -100) * s
+        with at(c, px, py, rot=r.uniform(0, 90), s=s * r.uniform(0.5, 1.0) * k):
+            for a in range(3): line(c, [(-14, 0), (14, 0)], 4, '#e8f7ff'); c.rotate(60)
+
+
+def one_ten_one(c, x, y, s=1.0, hi=None):
+    with at(c, x, y, s=s):
+        for i, (lab, sub) in enumerate((('1', 'MINUTE'), ('10', 'MINUTES'), ('1', 'HOUR'))):
+            cx = (i - 1) * 300; on = hi is None or hi == i
+            circle(c, cx, 0, 120, '#ffd400' if on else '#4a6a86', lw=8, cel=False)
+            text(c, lab, cx, -10, 130, INK if on else '#cfe3f2', ink=False)
+            text(c, sub, cx, 160, 50, '#ffffff', lw=7)
+
+
+# ------------------------------------------------------------------ body / gum
+def gum_blob(c, x, y, r, t=0):
+    pts = [(x + math.cos(a) * r * (1 + 0.12 * math.sin(a * 3 + t * 3)), y + math.sin(a) * r * 0.8 * (1 + 0.1 * math.cos(a * 2 + t * 2))) for a in [i * math.pi / 8 for i in range(16)]]
+    poly(c, pts, '#ff8fc1', lw=6, smooth=1.0)
+    c.drawCircle(x - r * 0.3, y - r * 0.3, r * 0.18, paint('#ffffff', 0.7))
+
+
+def gum_pack(c, x, y, s=1.0, rot=0):
+    with at(c, x, y, rot=rot, s=s):
+        rrect(c, -170, -90, 340, 180, 20, '#06d6a0', lw=7)
+        for i in range(5): rrect(c, -150 + i * 62, -120, 50, 70, 8, '#ffffff', lw=4, cel=False)
+        text(c, 'GUM', 0, 20, 80, '#ffffff', ink=False)
+
+
+def gut_map(c, x, y, s=1.0, t=0, pos=None):
+    """cartoon digestive tract; pos 0..1 = where a gum blob is (mouth->stomach->intestines->out)"""
+    with at(c, x, y, s=s):
+        # torso outline
+        rrect(c, -300, -620, 600, 1100, 260, '#ffd9c2', lw=8)
+        line(c, [(0, -760), (0, -470)], 40, '#ff9fb5')     # throat
+        c.drawPath(path_poly([(0, -470), (120, -440), (180, -340), (120, -230), (-40, -220), (-80, -300), (-40, -420)], True, smooth=0.8), paint('#ff7a9a'))
+        c.drawPath(path_poly([(0, -470), (120, -440), (180, -340), (120, -230), (-40, -220), (-80, -300), (-40, -420)], True, smooth=0.8), paint(INK, stroke=6))
+        tube = [(-40, -220), (-160, -150), (160, -100), (-160, -40), (160, 20), (-160, 80), (160, 140), (-160, 200), (160, 260), (0, 340), (0, 440)]
+        p = path_poly(tube, closed=False, smooth=1.0)
+        c.drawPath(p, paint(INK, stroke=58)); c.drawPath(p, paint('#ff9fb5', stroke=46))
+        if pos is not None:
+            # path: throat -> stomach -> tube
+            path = [(0, -760), (0, -470), (60, -340)] + tube
+            seg = pos * (len(path) - 1); i = min(int(seg), len(path) - 2); u = seg - i
+            gx = lerp(path[i][0], path[i + 1][0], u); gy = lerp(path[i][1], path[i + 1][1], u)
+            gum_blob(c, gx, gy, 26, t)
+
+
+def doctor(c, x, y, s=1.0, t=0):
+    person(c, x, y, s, seed=21)
+    with at(c, x, y, s=s):
+        rrect(c, -30, -118, 60, 70, 14, '#ffffff', lw=4, cel=False)
+        arc(c, 0, -100, 16, 20, 0, 180, 3, '#2b2d42')
+
+
+def toilet(c, x, y, s=1.0):
+    with at(c, x, y, s=s):
+        rrect(c, -110, -420, 220, 160, 20, '#ffffff', lw=7)
+        oval(c, 0, -230, 190, 70, '#ffffff', lw=7)
+        c.drawOval(skia.Rect(-140, -260, 140, -200), paint('#bfe8ff'))
+        poly(c, [(-110, -200), (110, -200), (70, 0), (-70, 0)], '#ffffff', lw=7, shadow_pts=[(20, -200), (110, -200), (70, 0), (20, 0)])
