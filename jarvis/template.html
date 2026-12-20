@@ -92,6 +92,26 @@ section>p.sub{color:var(--mute);margin:0 0 16px}
 .mets div{font-size:13px;color:var(--mute)}
 .mets b{display:block;font:600 22px "Chakra Petch";color:var(--ice)}
 .w details{font-size:14px}
+#sum{width:min(760px,100vw);max-width:100vw;max-height:100dvh;height:100dvh;margin:0 auto;padding:0;border:0;background:var(--bg);color:var(--ink)}
+@media(min-width:800px){#sum{height:auto;max-height:92vh;margin-top:4vh;border:1px solid var(--line2);border-radius:18px}}
+#sum::backdrop{background:rgba(2,6,14,.75)}
+.sumtop{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 18px;background:rgba(4,10,20,.95);border-bottom:1px solid var(--line)}
+.sumtop h2{font-size:26px;margin-inline-end:auto;color:var(--ice)}
+#sumBody{padding:6px 18px 40px}
+#sumBody h3{font-size:19px;color:var(--ice);margin:22px 0 8px;display:flex;gap:8px;align-items:baseline}
+#sumBody h3 span{font:400 14px "IBM Plex Sans";color:var(--mute)}
+.sumlead{font-size:17px;margin:14px 0 0;padding:14px;border-radius:14px;background:var(--panel2);border:1px solid var(--line)}
+.sumlist{list-style:none;margin:0;padding:0}
+.sumlist li{padding:10px 0;border-bottom:1px solid var(--line)}
+.sumlist li b{display:block}
+.sumlist li small{color:var(--mute);font-size:14px}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px}
+.nums div{padding:10px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:13px;color:var(--mute)}
+.nums b{display:block;font:600 22px "Chakra Petch";color:var(--ice)}
+.wrow{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.wrow .pill{margin-top:2px}
+.wrow p{margin:0;font-size:15px}
+.wrow strong{display:block}
 .w summary{cursor:pointer;color:var(--cyan);min-height:32px;display:flex;align-items:center}
 .w ul{margin:6px 0 0;padding-inline-start:18px}
 .w li{margin-bottom:6px}
@@ -121,7 +141,7 @@ footer{padding:30px 0 50px;color:var(--mute);font-size:14px;border-top:1px solid
 <body>
 <header><div class="wrap">
   <div class="brand hud"><i></i>Jarvis</div>
-  <nav><a href="#workers">Workers</a><a href="#jobs">Jobs</a></nav>
+  <nav><a href="#summary">Summary</a><a href="#workers">Workers</a><a href="#jobs">Jobs</a></nav>
   <div class="clock"><b id="time">--:--</b><span id="date"></span></div>
 </div></header>
 
@@ -142,7 +162,8 @@ footer{padding:30px 0 50px;color:var(--mute);font-size:14px;border-top:1px solid
         <h2 id="greet">Good evening, boss</h2>
         <p id="briefTxt">Press “Brief me” and I’ll pull every worker’s latest report into one update.</p>
         <div class="row" style="margin-top:12px">
-          <button class="btn main" id="briefBtn">Brief me</button>
+          <button class="btn main" id="sumBtn">Summary</button>
+          <button class="btn" id="briefBtn">Brief me</button>
           <button class="btn" id="voiceBtn" hidden>Voice replies: on</button>
           <label class="vpick" id="voiceWrap" hidden>Voice <select id="voicePick" aria-label="Jarvis voice"><option value="buttery">Buttery</option><option value="rounded">Rounded</option><option value="airy">Airy</option><option value="glassy">Glassy</option></select></label>
           <button class="btn" id="stopBtn" hidden>Stop talking</button>
@@ -188,6 +209,14 @@ footer{padding:30px 0 50px;color:var(--mute);font-size:14px;border-top:1px solid
     </div>
   </section>
 </main>
+<dialog id="sum" aria-labelledby="sumTitle">
+  <div class="sumtop">
+    <h2 id="sumTitle">Summary</h2>
+    <button class="btn" id="sumSpeak" hidden>Read it to me</button>
+    <button class="btn main" id="sumClose">Close</button>
+  </div>
+  <div id="sumBody"></div>
+</dialog>
 <footer><div class="wrap">Jarvis HQ · reports are written by your worker sessions · <span id="dbState">connecting…</span></div></footer>
 
 <script>
@@ -309,7 +338,57 @@ function renderWorkers(){
   $("kNeeds").textContent = needs.length + pend.length;
   $("aps").innerHTML = pend.length ? pend.map(a=>{ const w = WORKERS.find(x=>x.id===a.from); return `<div class="ap" data-id="${esc(a.id)}"><b style="color:var(--warn);font-size:13px">${esc(w?w.name:a.from||"Jarvis")} wants your OK</b><div><b>${esc(a.title)}</b></div>${a.detail?`<p>${esc(a.detail)}</p>`:""}<div class="row"><button class="btn main" data-d="approved">Approve</button><button class="btn no" data-d="rejected">Reject</button></div></div>`; }).join("") : `<p class="empty">No approvals waiting.</p>`;
   $("needs").innerHTML = needs.length ? needs.map(n=>`<li><b>${esc(n.who)}</b>${esc(n.text)}</li>`).join("") : `<li class="empty">Nothing waiting on you.</li>`;
+  renderSummary();
 }
+const SEV = {high:0, medium:1, low:2};
+function summaryData(){
+  const pend = approvals.filter(a=>a.status==="pending");
+  const needs = []; for (const w of WORKERS) for (const n of (reports[w.id]?.needs || [])) needs.push({who:w.name, text:n});
+  const plan = reports.planner || {};
+  const problems = [];
+  for (const w of WORKERS) if (w.id !== "planner") for (const f of (reports[w.id]?.findings || [])) if (f.severity === "high" || f.severity === "medium") problems.push({who:w.name, ...f});
+  problems.sort((a,b)=>SEV[a.severity]-SEV[b.severity]);
+  const nums = []; for (const w of WORKERS) if (w.id !== "planner") for (const m of (reports[w.id]?.metrics || [])) nums.push({who:w.name, ...m});
+  return {pend, needs, plan, problems, nums, openJobs: jobs.filter(j=>!j.done).length};
+}
+function renderSummary(){
+  const d = summaryData();
+  const ap = d.pend.map(a=>{ const w = WORKERS.find(x=>x.id===a.from); return `<div class="ap" data-id="${esc(a.id)}"><b style="color:var(--warn);font-size:13px">${esc(w?w.name:a.from||"Jarvis")} wants your OK</b><div><b>${esc(a.title)}</b></div>${a.detail?`<p>${esc(a.detail)}</p>`:""}<div class="row"><button class="btn main" data-d="approved">Approve</button><button class="btn no" data-d="rejected">Reject</button></div></div>`; }).join("");
+  const todo = (d.plan.findings || []).map(f=>`<li><b>${esc(f.title)}</b><small>${esc(f.detail||"")}</small></li>`).join("");
+  $("sumBody").innerHTML = `
+    <p class="sumlead">${esc(d.plan.summary || "No plan yet. The Planner writes one on the next run.")}</p>
+    <h3>Do now <span>${d.pend.length + d.needs.length} waiting</span></h3>
+    ${ap || ""}${d.needs.length ? `<ul class="sumlist">${d.needs.map(n=>`<li><b>${esc(n.text)}</b><small>${esc(n.who)}</small></li>`).join("")}</ul>` : ""}
+    ${!ap && !d.needs.length ? `<p class="empty">Nothing needs you right now.</p>` : ""}
+    <h3>To-dos <span>from the Planner</span></h3>
+    ${todo ? `<ul class="sumlist">${todo}</ul>` : `<p class="empty">No to-dos yet.</p>`}
+    <h3>Key numbers</h3>
+    ${d.nums.length ? `<div class="nums">${d.nums.map(m=>`<div><b>${esc(m.value)}</b>${esc(m.label)} · ${esc(m.who)}</div>`).join("")}</div>` : `<p class="empty">No numbers yet.</p>`}
+    <h3>Problems spotted <span>${d.problems.length}</span></h3>
+    ${d.problems.length ? `<ul class="sumlist">${d.problems.map(f=>`<li><b><span class="sev ${f.severity==="high"?"s-bad":"s-warn"}">${esc(f.severity)}</span> ${esc(f.title)}</b><small>${esc(f.who)}: ${esc(f.detail||"")}</small></li>`).join("")}</ul>` : `<p class="empty">No problems flagged.</p>`}
+    <h3>Every worker <span>${d.openJobs} job${d.openJobs===1?"":"s"} queued</span></h3>
+    ${WORKERS.map(w=>{ const r = reports[w.id] || {}; const st = STATUS[r.status] ? r.status : "idle"; return `<div class="wrow"><span class="pill s-${st}">${STATUS[st]}</span><p><strong>${esc(w.name)}</strong>${esc(r.summary || "No report yet.")}</p></div>`; }).join("")}`;
+}
+function summaryText(){
+  const d = summaryData();
+  const bits = [d.plan.summary || "Here's where things stand."];
+  bits.push(d.pend.length ? `You have ${d.pend.length} thing${d.pend.length>1?"s":""} waiting for your OK.` : "Nothing is waiting for your OK.");
+  const todo = (d.plan.findings || []).slice(0,3).map(f=>f.title);
+  if (todo.length) bits.push("Your top to-dos: " + todo.join(". ") + ".");
+  const high = d.problems.filter(p=>p.severity==="high").slice(0,2).map(p=>p.title);
+  if (high.length) bits.push("Biggest problems: " + high.join(". ") + ".");
+  return bits.join(" ");
+}
+function openSummary(){ renderSummary(); const dl = $("sum"); if (!dl.open) { try { dl.showModal(); } catch(e){ dl.setAttribute("open",""); } } }
+function closeSummary(){ const dl = $("sum"); if (dl.open) dl.close(); if (location.hash === "#summary") history.replaceState(null, "", location.pathname + location.search); }
+$("sumBtn").addEventListener("click", openSummary);
+$("sumClose").addEventListener("click", closeSummary);
+$("sum").addEventListener("close", () => { if (location.hash === "#summary") history.replaceState(null, "", location.pathname + location.search); });
+$("sumBody").addEventListener("click", async e => { const b = e.target.closest("button[data-d]"); if (!b) return; try { await decide(b.closest(".ap").dataset.id, b.dataset.d); } catch(err){ sys("Couldn't save that decision."); } });
+$("sumSpeak").addEventListener("click", () => { setMode("speaking"); speak(summaryText()).finally(()=>setMode("idle")); });
+const hashSummary = () => { if (location.hash === "#summary") openSummary(); };
+addEventListener("hashchange", hashSummary);
+setTimeout(hashSummary, 0);
 function renderJobs(){
   const list = [...jobs].sort((a,b)=> (a.done-b.done) || (b.createdAt||0)-(a.createdAt||0));
   $("kJobs").textContent = jobs.filter(j=>!j.done).length;
@@ -451,6 +530,7 @@ $("briefBtn").addEventListener("click", async () => {
   tts = await use("tts");
   if (!tts) return;
   $("voiceBtn").hidden = false;
+  $("sumSpeak").hidden = false;
   $("voiceWrap").hidden = false;
   $("voicePick").value = voiceName;
   $("voicePick").addEventListener("change", e => {
