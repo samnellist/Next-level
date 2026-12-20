@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jarvis Calendar</title>
+<meta name="claude:search" content="Jarvis Calendar is a personal daily planner in the style of a movie AI assistant. You add everyday and weekly things to do with a time, tick them off each day, get a pop-up and a spoken reminder when each one is due, and anything you missed is flagged and reminded twice the next day or week.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#040a14;--panel:#08142a;--panel2:#0b1b36;--line:rgba(110,200,255,.16);--line2:rgba(110,200,255,.32);--ink:#e8f4ff;--mute:#8eaecb;--cyan:#5fd4ff;--ice:#bfefff;--warn:#ffb547;--bad:#ff6f5e;--good:#5ff0b4}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:radial-gradient(900px 600px at 30% 0%,#0a2347 0%,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;min-height:100dvh;-webkit-tap-highlight-color:transparent;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{font-family:"Chakra Petch","IBM Plex Sans",sans-serif;font-weight:600;line-height:1.1;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:5;background:rgba(4,10,20,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+header .wrap{display:flex;align-items:center;gap:12px;min-height:58px}
+.brand{display:flex;align-items:center;gap:10px;font-size:22px}
+.brand i{width:11px;height:11px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+.clock{margin-inline-start:auto;text-align:end;color:var(--mute);font-size:13px}
+.clock b{display:block;color:var(--ice);font:600 20px "Chakra Petch"}
+.hero{display:flex;align-items:center;gap:14px;padding:16px 0 6px}
+#orb{width:96px;height:96px;flex:none}
+.hero h2{font-size:26px;color:var(--ice)}
+.hero p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.bar{height:8px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;margin:12px 0 4px}
+.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--good));transition:width .4s ease}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--panel2);font-weight:600}
+.btn.main{background:var(--cyan);color:#021226;border-color:var(--cyan)}
+.btn.warn{background:var(--warn);color:#241500;border-color:var(--warn)}
+.btn[disabled]{opacity:.5}
+section{padding:18px 0 4px}
+section>h3{font-size:20px;color:var(--ice);margin-bottom:8px;display:flex;align-items:baseline;gap:8px}
+section>h3 span{font:400 14px "IBM Plex Sans";color:var(--mute)}
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.item{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.item.missed{border-color:rgba(255,181,71,.55);background:linear-gradient(90deg,rgba(255,181,71,.10),var(--panel) 60%)}
+.item.late{border-color:rgba(255,111,94,.5)}
+.item.done{opacity:.55}
+.item.done .t{text-decoration:line-through}
+.tick{width:34px;height:34px;flex:none;border-radius:10px;border:2px solid var(--line2);background:none;display:grid;place-items:center;padding:0}
+.tick svg{width:20px;height:20px;opacity:0}
+.item.done .tick{background:var(--good);border-color:var(--good)}
+.item.done .tick svg{opacity:1}
+.item .body{flex:1}
+.item .t{font-weight:600;display:block;overflow-wrap:anywhere}
+.item small{color:var(--mute);font-size:13px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;margin-inline-start:6px;border:1px solid}
+.tag.w{color:var(--warn);border-color:rgba(255,181,71,.5)}
+.tag.r{color:var(--bad);border-color:rgba(255,111,94,.5)}
+.tag.c{color:var(--cyan);border-color:var(--line2)}
+.time{font:600 18px "Chakra Petch";color:var(--ice);flex:none}
+.empty{color:var(--mute);padding:14px;border:1px dashed var(--line2);border-radius:14px;text-align:center}
+form.add{display:grid;gap:10px;padding:14px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+form.add label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+form.add input,form.add select{min-height:46px;border-radius:10px;border:1px solid var(--line2);background:#06101f;padding:0 12px;font-size:16px;width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.seg button{min-height:44px;border:0;background:none;color:var(--mute);font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--cyan);color:#021226}
+.mic{width:46px;height:46px;flex:none;border-radius:10px;border:1px solid var(--line2);background:var(--panel2);display:grid;place-items:center}
+.mic.on{background:var(--bad);border-color:var(--bad)}
+.mic svg{width:20px;height:20px}
+.manage .item{padding:10px 12px}
+.del{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,111,94,.45);background:none;color:var(--bad);font-weight:600;flex:none}
+dialog#pop{width:min(440px,calc(100vw - 32px));border:1px solid var(--cyan);border-radius:20px;background:var(--panel);color:var(--ink);padding:22px;box-shadow:0 0 60px rgba(95,212,255,.25)}
+dialog#pop::backdrop{background:rgba(2,6,14,.78)}
+#pop .k{font:600 13px "Chakra Petch";letter-spacing:.06em;color:var(--cyan)}
+#pop.miss .k{color:var(--warn)}
+#pop.miss{border-color:var(--warn)}
+#pop h2{font-size:30px;margin:6px 0 6px;color:var(--ice);overflow-wrap:anywhere}
+#pop p{margin:0 0 16px;color:var(--mute)}
+#pop .row .btn{flex:1}
+footer{color:var(--mute);font-size:13px;padding:28px 0 36px;text-align:center}
+.note{font-size:14px;color:var(--mute);margin:6px 0 0}
+@media (hover:hover){.btn:hover{border-color:var(--cyan)}.del:hover{background:rgba(255,111,94,.12)}}
+@media (prefers-reduced-motion:reduce){.bar span{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand"><i></i><h1 style="font-size:22px">JARVIS · DAY</h1></div>
+  <div class="clock"><b id="time">--:--</b><span id="date"></span></div>
+</div></header>
+
+<main class="wrap">
+  <div class="hero">
+    <canvas id="orb" aria-hidden="true"></canvas>
+    <div>
+      <h2 id="greet">Hello, boss</h2>
+      <p id="status">Loading your day…</p>
+    </div>
+  </div>
+  <div class="bar" aria-hidden="true"><span id="barFill"></span></div>
+  <div class="row" style="margin-top:10px">
+    <button class="btn main" id="briefBtn">Read my day</button>
+    <button class="btn" id="voiceBtn" hidden>Voice: on</button>
+  </div>
+
+  <section id="missedSec" hidden>
+    <h3>Do it now <span>missed last time</span></h3>
+    <ul class="list" id="missedList"></ul>
+  </section>
+
+  <section>
+    <h3>Today <span id="todayCount"></span></h3>
+    <ul class="list" id="todayList"><li class="empty">Loading…</li></ul>
+  </section>
+
+  <section id="weekSec" hidden>
+    <h3>This week <span>weekly jobs still to do</span></h3>
+    <ul class="list" id="weekList"></ul>
+  </section>
+
+  <section>
+    <h3>Add something</h3>
+    <form class="add" id="addForm" autocomplete="off">
+      <label>What do you need to do?
+        <div class="row" style="flex-wrap:nowrap">
+          <input id="fTitle" required maxlength="80" placeholder="e.g. Brush teeth, Homework, Gym">
+          <button type="button" class="mic" id="micBtn" hidden aria-label="Say it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+        </div>
+      </label>
+      <div class="seg" role="group" aria-label="How often">
+        <button type="button" id="optDaily" aria-pressed="true">Every day</button>
+        <button type="button" id="optWeekly" aria-pressed="false">Once a week</button>
+      </div>
+      <div class="two">
+        <label>Time<input type="time" id="fTime" required value="17:00"></label>
+        <label id="dayWrap" hidden>Day
+          <select id="fDay">
+            <option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option><option value="0">Sunday</option>
+          </select>
+        </label>
+      </div>
+      <button class="btn main" id="addBtn">Add it</button>
+      <p class="note" id="addNote" role="status"></p>
+    </form>
+  </section>
+
+  <section class="manage">
+    <h3>All my reminders <span id="allCount"></span></h3>
+    <ul class="list" id="allList"></ul>
+  </section>
+</main>
+
+<dialog id="pop" aria-labelledby="popTitle">
+  <div class="k" id="popKind">REMINDER</div>
+  <h2 id="popTitle"></h2>
+  <p id="popSub"></p>
+  <div class="row">
+    <button class="btn main" id="popDone">Done ✓</button>
+    <button class="btn" id="popSnooze">In 10 min</button>
+  </div>
+</dialog>
+
+<footer><span id="dbState">Connecting…</span></footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const use = n => window.claude?.use ? window.claude.use(n) : Promise.resolve(null);
+const DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="#021226" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>';
+
+let db = null, tts = null, voiceOn = true;
+let tasks = [], done = new Set(), loaded = {tasks:false, done:false};
+const shown = new Set();          // reminders already popped this session
+const snoozed = {};               // key -> ms
+let queue = [], popKey = null;
+
+/* ---------- dates ---------- */
+const pad = n => String(n).padStart(2,"0");
+const dkey = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const monday = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay()+6)%7)); return x; };
+const at = (day, hhmm) => { const [h,m] = hhmm.split(":").map(Number); const x = new Date(day.getFullYear(), day.getMonth(), day.getDate()); x.setHours(h, m, 0, 0); return x; };
+const nice = hhmm => { const [h,m] = hhmm.split(":").map(Number); return (h%12||12) + (m ? ":"+pad(m) : "") + (h<12?"am":"pm"); };
+
+/* the period a task belongs to: a day for daily jobs, a week (starting Monday) for weekly ones */
+function period(t, now){ return t.repeat === "weekly" ? "w"+dkey(monday(now)) : dkey(now); }
+function prevPeriod(t, now){ return t.repeat === "weekly" ? "w"+dkey(addDays(monday(now),-7)) : dkey(addDays(now,-1)); }
+function dueAt(t, now){ return t.repeat === "weekly" ? at(addDays(monday(now), (t.day+6)%7), t.time) : at(now, t.time); }
+const doneKey = (t, p) => t.id + "__" + p;
+function missedLast(t, now){
+  const lastDue = t.repeat === "weekly" ? dueAt(t, addDays(now,-7)) : dueAt(t, addDays(now,-1));
+  return (t.createdAt||0) < lastDue.getTime() && !done.has(doneKey(t, prevPeriod(t, now)));
+}
+
+/* ---------- clock ---------- */
+function clock(){
+  const d = new Date();
+  $("time").textContent = d.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+  $("date").textContent = d.toLocaleDateString([], {weekday:"long", day:"numeric", month:"short"});
+  const h = d.getHours();
+  $("greet").textContent = (h<12?"Good morning":h<18?"Good afternoon":"Good evening") + ", boss";
+}
+
+/* ---------- orb ---------- */
+const cv = $("orb"), cx = cv.getContext("2d"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const pts = []; for (let i=0;i<260;i++){ const y = 1-(i/259)*2, r = Math.sqrt(1-y*y), th = i*2.39996; pts.push([Math.cos(th)*r, y, Math.sin(th)*r]); }
+let rot = 0, energy = .3;
+(function size(){ const dpr = Math.min(devicePixelRatio||1, 2); cv.width = 96*dpr; cv.height = 96*dpr; cx.setTransform(dpr,0,0,dpr,0,0); })();
+function draw(){
+  cx.clearRect(0,0,96,96);
+  const g = cx.createRadialGradient(48,48,0,48,48,46); g.addColorStop(0,`rgba(120,220,255,${.3+energy*.4})`); g.addColorStop(1,"rgba(0,0,0,0)");
+  cx.fillStyle = g; cx.beginPath(); cx.arc(48,48,46,0,7); cx.fill();
+  rot += .004 + energy*.01; const c = Math.cos(rot), s = Math.sin(rot);
+  for (const [x,y,z] of pts){ const X = x*c - z*s, Z = x*s + z*c, a = (Z+1.2)/2.2; cx.fillStyle = `rgba(190,239,255,${a*.8})`; cx.fillRect(48+X*28, 48+y*28, 1.4, 1.4); }
+  cx.strokeStyle = "rgba(110,200,255,.4)"; cx.beginPath(); cx.arc(48,48,38, rot*2, rot*2+4.2); cx.stroke();
+  if (!still) requestAnimationFrame(draw);
+}
+draw();
+
+/* ---------- render ---------- */
+function rowHTML(t, now, opts){
+  const p = opts.prev ? prevPeriod(t, now) : period(t, now);
+  const isDone = done.has(doneKey(t, p));
+  const late = !isDone && !opts.prev && dueAt(t, now) < now;
+  const miss = !opts.prev && missedLast(t, now);
+  const when = t.repeat === "weekly" ? DAYS[t.day] + " " + nice(t.time) : nice(t.time);
+  const tags = (opts.prev ? `<span class="tag w">Missed ${t.repeat==="weekly"?"last week":"yesterday"}</span>` : "")
+    + (miss && !isDone ? `<span class="tag w">Missed last time · reminding twice</span>` : "")
+    + (late && !miss ? `<span class="tag r">Late</span>` : "")
+    + (t.repeat === "weekly" && !opts.prev ? `<span class="tag c">Weekly</span>` : "");
+  const li = document.createElement("li");
+  li.className = "item" + (isDone ? " done" : "") + (opts.prev || miss ? " missed" : late ? " late" : "");
+  li.innerHTML = `<button class="tick" aria-label="Tick off" aria-pressed="${isDone}">${TICK}</button>
+    <div class="body"><span class="t"></span><small>${when}</small>${tags}</div>
+    <span class="time">${nice(t.time)}</span>`;
+  li.querySelector(".t").textContent = t.title;
+  li.querySelector(".tick").addEventListener("click", () => toggle(t, p, !isDone));
+  return li;
+}
+
+function render(){
+  if (!loaded.tasks || !loaded.done) return;
+  const now = new Date();
+  const today = tasks.filter(t => t.repeat === "daily" || (t.repeat === "weekly" && t.day === now.getDay())).sort((a,b) => a.time.localeCompare(b.time));
+  const missed = tasks.filter(t => missedLast(t, now) && !done.has(doneKey(t, period(t, now))));
+  const weekLeft = tasks.filter(t => t.repeat === "weekly" && t.day !== now.getDay() && !done.has(doneKey(t, period(t, now))));
+
+  const fill = (el, arr, opts) => { el.replaceChildren(...arr.map(t => rowHTML(t, now, opts))); };
+  $("missedSec").hidden = !missed.length; fill($("missedList"), missed, {prev:true});
+  if (today.length) fill($("todayList"), today, {});
+  else $("todayList").innerHTML = `<li class="empty">Nothing for today yet. Add your everyday jobs below.</li>`;
+  $("weekSec").hidden = !weekLeft.length; fill($("weekList"), weekLeft.sort((a,b) => ((a.day+6)%7)-((b.day+6)%7)), {});
+
+  const doneToday = today.filter(t => done.has(doneKey(t, period(t, now)))).length;
+  $("todayCount").textContent = today.length ? `${doneToday} of ${today.length} done` : "";
+  $("barFill").style.width = today.length ? (doneToday/today.length*100) + "%" : "0";
+  const left = today.length - doneToday;
+  $("status").textContent = !tasks.length ? "Add your everyday and weekly jobs and I'll remind you."
+    : missed.length ? `${missed.length} missed from last time. Do ${missed.length>1?"them":"it"} now.`
+    : left ? `${left} still to do today.` : "All done for today. Nice work.";
+  energy = missed.length ? .9 : left ? .5 : .25;
+
+  const all = [...tasks].sort((a,b) => (a.repeat===b.repeat ? 0 : a.repeat==="daily" ? -1 : 1) || a.time.localeCompare(b.time));
+  $("allCount").textContent = tasks.length ? `${tasks.filter(t=>t.repeat==="daily").length} daily · ${tasks.filter(t=>t.repeat==="weekly").length} weekly` : "";
+  $("allList").replaceChildren(...all.map(t => {
+    const li = document.createElement("li"); li.className = "item";
+    li.innerHTML = `<div class="body"><span class="t"></span><small>${t.repeat === "weekly" ? "Every " + DAYS[t.day] : "Every day"} at ${nice(t.time)}</small></div><button class="del">Delete</button>`;
+    li.querySelector(".t").textContent = t.title;
+    const del = li.querySelector(".del");
+    del.addEventListener("click", () => { if (del.dataset.sure) return remove(t); del.dataset.sure = "1"; del.textContent = "Tap again"; setTimeout(() => { del.textContent = "Delete"; delete del.dataset.sure; }, 4000); });
+    return li;
+  }));
+  if (!tasks.length) $("allList").innerHTML = `<li class="empty">No reminders yet.</li>`;
+  checkDue();
+}
+
+/* ---------- reminders (pop-up + voice) ---------- */
+function say(text){ if (tts && voiceOn) tts.speak(text, {voice:"buttery"}).catch(()=>{}); }
+function checkDue(){
+  if (!loaded.tasks || !loaded.done) return;
+  const now = new Date(), ms = now.getTime();
+  for (const t of tasks){
+    const p = period(t, now); if (done.has(doneKey(t, p))) continue;
+    const due = dueAt(t, now).getTime();
+    const twice = missedLast(t, now);
+    // missed last time: remind straight away ("do it now") AND again at its time
+    if (twice) push(t, p, "now", ms, true);
+    if (ms >= due && ms - due < 6*3600e3) push(t, p, "due", ms, twice);
+    // missed ones also get a second nudge 30 minutes after the time
+    if (twice && ms >= due + 30*60e3 && ms - due < 6*3600e3) push(t, p, "again", ms, true);
+  }
+  next();
+}
+function push(t, p, slot, ms, miss){
+  const key = doneKey(t, p) + ":" + slot;
+  if (shown.has(key) || (snoozed[key] && snoozed[key] > ms)) return;
+  if (!queue.some(q => q.key === key)) queue.push({key, t, p, miss, slot});
+}
+function next(){
+  if ($("pop").open || !queue.length) return;
+  const q = queue.shift(); popKey = q;
+  if (done.has(doneKey(q.t, q.p))) { shown.add(q.key); return next(); }
+  const pop = $("pop"); pop.classList.toggle("miss", q.miss);
+  $("popKind").textContent = q.miss ? "YOU MISSED THIS LAST TIME" : "IT'S TIME";
+  $("popTitle").textContent = q.t.title;
+  $("popSub").textContent = q.miss ? "Do it now, boss. Tick it off when it's done." : `Due at ${nice(q.t.time)}. Tick it off when it's done.`;
+  pop.showModal();
+  say(q.miss ? `Boss, you missed ${q.t.title} last time. Do it now.` : `Boss, it's time to ${q.t.title}.`);
+}
+$("popDone").addEventListener("click", () => { const q = popKey; shown.add(q.key); $("pop").close(); toggle(q.t, q.p, true); });
+$("popSnooze").addEventListener("click", () => { const q = popKey; snoozed[q.key] = Date.now() + 10*60e3; $("pop").close(); });
+$("pop").addEventListener("close", () => { if (popKey && !snoozed[popKey.key]) shown.add(popKey.key); popKey = null; tts?.stop?.(); setTimeout(next, 400); });
+$("pop").addEventListener("cancel", e => { e.preventDefault(); $("popSnooze").click(); });
+
+/* ---------- writes ---------- */
+async function toggle(t, p, on){
+  if (!db) return;
+  const key = doneKey(t, p);
+  if (on) done.add(key); else done.delete(key);
+  render();
+  try {
+    if (on) await db.doc("done/" + key).set({task: t.id, period: p, title: t.title, doneAt: Date.now()});
+    else await db.doc("done/" + key).delete();
+    if (on) say(["Nice one.","Done. Good work, boss.","Ticked off."][Math.floor(Math.random()*3)]);
+  } catch(e){ if (on) done.delete(key); else done.add(key); render(); $("dbState").textContent = "Couldn't save that. Try again."; }
+}
+async function remove(t){
+  if (!db) return;
+  try { await db.doc("tasks/" + t.id).delete(); } catch(e){ $("dbState").textContent = "Couldn't delete that. Try again."; }
+}
+
+/* ---------- add form ---------- */
+let repeat = "daily";
+function setRepeat(r){ repeat = r; $("optDaily").setAttribute("aria-pressed", r==="daily"); $("optWeekly").setAttribute("aria-pressed", r==="weekly"); $("dayWrap").hidden = r !== "weekly"; }
+$("optDaily").addEventListener("click", () => setRepeat("daily"));
+$("optWeekly").addEventListener("click", () => setRepeat("weekly"));
+$("fDay").value = String(new Date().getDay());
+$("addForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const title = $("fTitle").value.trim(), time = $("fTime").value;
+  if (!title || !time) return;
+  if (!db) { $("addNote").textContent = "Open this on claude.ai to save reminders."; return; }
+  const id = "t" + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+  const doc = {title, time, repeat, createdAt: Date.now()};
+  if (repeat === "weekly") doc.day = Number($("fDay").value);
+  $("addBtn").disabled = true;
+  try {
+    await db.doc("tasks/" + id).set(doc);
+    $("fTitle").value = ""; $("addNote").textContent = `Added: ${title}, ${repeat === "weekly" ? "every " + DAYS[doc.day] : "every day"} at ${nice(time)}.`;
+  } catch(err){ $("addNote").textContent = "Couldn't save that. Try again."; }
+  $("addBtn").disabled = false;
+});
+
+/* ---------- brief ---------- */
+$("briefBtn").addEventListener("click", () => {
+  const now = new Date();
+  const today = tasks.filter(t => t.repeat === "daily" || t.day === now.getDay()).sort((a,b) => a.time.localeCompare(b.time));
+  const left = today.filter(t => !done.has(doneKey(t, period(t, now))));
+  const missed = tasks.filter(t => missedLast(t, now) && !done.has(doneKey(t, period(t, now))));
+  let s = $("greet").textContent + ". ";
+  if (missed.length) s += `First, you missed ${missed.map(t=>t.title).join(", ")} last time, so do ${missed.length>1?"those":"that"} now. `;
+  s += left.length ? `Today you've got ${left.map(t => t.title + " at " + nice(t.time)).join(", ")}.` : today.length ? "Everything for today is done. Great work." : "You've nothing planned yet. Add your jobs below.";
+  if (tts) { voiceOn = true; $("voiceBtn").textContent = "Voice: on"; say(s); } else $("status").textContent = s;
+});
+
+/* ---------- capabilities ---------- */
+(async () => {
+  const timer = setTimeout(() => { if (!db) $("dbState").textContent = "Still connecting… open this on claude.ai to save your reminders."; }, 10000);
+  db = await use("db");
+  clearTimeout(timer);
+  if (!db) { $("dbState").textContent = "Open this on claude.ai to save your reminders."; $("todayList").innerHTML = `<li class="empty">Open this on claude.ai to see your day.</li>`; return; }
+  $("dbState").textContent = "Saved to your Jarvis · phone reminders come from your scheduled Jarvis check";
+  db.collection("tasks").onSnapshot(snap => {
+    tasks = snap.docs.map(d => ({id: d.id, ...d.data()})).filter(t => t.title && /^\d\d:\d\d$/.test(t.time||""));
+    loaded.tasks = true; render();
+  }, () => { $("dbState").textContent = "Couldn't load your reminders."; });
+  db.collection("done").onSnapshot(snap => {
+    done = new Set(snap.docs.map(d => d.id)); loaded.done = true; render();
+  }, () => {});
+})();
+(async () => {
+  tts = await use("tts"); if (!tts) return;
+  $("voiceBtn").hidden = false;
+  $("voiceBtn").addEventListener("click", () => { voiceOn = !voiceOn; $("voiceBtn").textContent = "Voice: " + (voiceOn ? "on" : "off"); if (!voiceOn) tts.stop(); });
+})();
+(async () => {
+  const dict = await use("dictation"); if (!dict) return;
+  const mic = $("micBtn"); mic.hidden = false; let on = false;
+  dict.onPartial(({text}) => { $("fTitle").value = text; });
+  dict.onFinal(({text}) => { $("fTitle").value = text.replace(/[.!?]$/,""); });
+  dict.onState(({state}) => { on = state === "listening"; mic.classList.toggle("on", on); });
+  mic.addEventListener("click", () => { if (on) dict.stop().catch(()=>{}); else dict.start().catch(()=>{ mic.hidden = true; }); });
+})();
+
+clock();
+setInterval(() => { clock(); render(); }, 20000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { clock(); render(); } });
+}
+</script>
+</body>
+</html>
