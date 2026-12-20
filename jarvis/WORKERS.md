@@ -132,12 +132,15 @@ From a "break the 1,000-views flatline" breakdown the boss shared. YouTube worke
 7. **Custom thumbnail** for every Short: `video` renders one (Max, bold caption, arrow); `publisher` includes it.
 8. **Consistency with gaps**: 2 Shorts a day (the boss's choice), spaced out: around 12:00 and 18:00 UK time, since most viewers are in the UK. Never upload in batches.
 
-### Sunday batch (14 Shorts a week)
-On Sundays the boss asks Claude in a Claude Code chat to "make this week's 14 Shorts from Jarvis":
+### Two batches a week (2 Shorts a day)
+- **Sunday: 8 Shorts** for Monday to Thursday.
+- **Wednesday: 6 Shorts** for Friday to Sunday.
+
+The boss asks Claude in a Claude Code chat to "make this batch from Jarvis" (Sunday's 8 or Wednesday's 6):
 1. Read Jarvis · YouTube: the analyst's rules, scout's idea bank and hook scores, and the playbook.
-2. Pick 14 topics (mix: body, whole planet, sport stars vs animals; nothing repeated from the last 4 weeks).
-3. Write 14 scripts (30-35 s: scroll-stopper first line, wow fact by second 4, subscribe line, comment question, last line loops into the first) and put each in Jarvis as an approval from "script" (title = the topic, detail = the full script).
-4. Build the approved ones with the wwhi-shorts skill (with a custom thumbnail), and give each a posting slot: 2 a day, Monday to Sunday, 12:00 and 18:00.
+2. Pick the topics (mix: body, whole planet, sport stars vs animals; nothing repeated from the last 4 weeks).
+3. Write the scripts (30-35 s: scroll-stopper first line, wow fact by second 4, subscribe line, comment question, last line loops into the first) and put each in Jarvis as an approval from "script" (title = the topic, detail = the full script).
+4. Build the approved ones with the wwhi-shorts skill (with a custom thumbnail), and give each a posting slot: 2 a day at about 12:00 and 18:00 UK, covering exactly the batch's days.
 5. The boss uploads them; the analyst checks them on the next runs.
 
 ## The app
