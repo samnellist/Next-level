@@ -130,7 +130,15 @@ From a "break the 1,000-views flatline" breakdown the boss shared. YouTube worke
 5. **Engagement**: a natural, subtle subscribe ask (`script`), the comment end card (`video`), replies with approval (`community`), subscribers gained per Short (`analyst`).
 6. **Trending sound**: can only be added in the YouTube app, so `publisher` names one per Short in the upload checklist, quiet under the voice.
 7. **Custom thumbnail** for every Short: `video` renders one (Max, bold caption, arrow); `publisher` includes it.
-8. **Consistency with gaps**: `publisher` plans uploads spaced through the day, never batches. Start at 1 a day; move to 2 a day only if the boss agrees.
+8. **Consistency with gaps**: 2 Shorts a day (the boss's choice), spaced out: around 12:00 and 18:00 UK time, since most viewers are in the UK. Never upload in batches.
+
+### Sunday batch (14 Shorts a week)
+On Sundays the boss asks Claude in a Claude Code chat to "make this week's 14 Shorts from Jarvis":
+1. Read Jarvis · YouTube: the analyst's rules, scout's idea bank and hook scores, and the playbook.
+2. Pick 14 topics (mix: body, whole planet, sport stars vs animals; nothing repeated from the last 4 weeks).
+3. Write 14 scripts (30-35 s: scroll-stopper first line, wow fact by second 4, subscribe line, comment question, last line loops into the first) and put each in Jarvis as an approval from "script" (title = the topic, detail = the full script).
+4. Build the approved ones with the wwhi-shorts skill (with a custom thumbnail), and give each a posting slot: 2 a day, Monday to Sunday, 12:00 and 18:00.
+5. The boss uploads them; the analyst checks them on the next runs.
 
 ## The app
 
