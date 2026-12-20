@@ -158,6 +158,7 @@ footer{color:var(--mute);font-size:13px;padding:28px 0 36px;text-align:center}
     <button class="btn main" id="popDone">Done ✓</button>
     <button class="btn" id="popSnooze">In 10 min</button>
   </div>
+  <button class="btn" id="popRead" hidden style="width:100%;margin-top:8px">🔊 Read it out</button>
 </dialog>
 
 <footer><span id="dbState">Connecting…</span></footer>
@@ -306,8 +307,9 @@ function next(){
   $("popTitle").textContent = q.t.title;
   $("popSub").textContent = q.miss ? "Do it now, boss. Tick it off when it's done." : `Due at ${nice(q.t.time)}. Tick it off when it's done.`;
   pop.showModal();
-  say(q.miss ? `Boss, you missed ${q.t.title} last time. Do it now.` : `Boss, it's time to ${q.t.title}.`);
+  $("popRead").hidden = !tts;
 }
+$("popRead").addEventListener("click", () => { const q = popKey; if (!q || !tts) return; tts.speak(q.miss ? `Boss, you missed ${q.t.title} last time. Do it now.` : `Boss, it's time to ${q.t.title}.`, {voice:"buttery"}).catch(()=>{}); });
 $("popDone").addEventListener("click", () => { const q = popKey; shown.add(q.key); $("pop").close(); toggle(q.t, q.p, true); });
 $("popSnooze").addEventListener("click", () => { const q = popKey; snoozed[q.key] = Date.now() + 10*60e3; $("pop").close(); });
 $("pop").addEventListener("close", () => { if (popKey && !snoozed[popKey.key]) shown.add(popKey.key); popKey = null; tts?.stop?.(); setTimeout(next, 400); });
@@ -322,7 +324,6 @@ async function toggle(t, p, on){
   try {
     if (on) await db.doc("done/" + key).set({task: t.id, period: p, title: t.title, doneAt: Date.now()});
     else await db.doc("done/" + key).delete();
-    if (on) say(["Nice one.","Done. Good work, boss.","Ticked off."][Math.floor(Math.random()*3)]);
   } catch(e){ if (on) done.delete(key); else done.add(key); render(); $("dbState").textContent = "Couldn't save that. Try again."; }
 }
 async function remove(t){
