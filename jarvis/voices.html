@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis voice test</title>
+<meta name="claude:search" content="A small page for hearing four assistant voices. Tap a voice and it reads a short Jarvis-style greeting aloud, so you can pick a favourite. Dark sci-fi style with glowing buttons.">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#040a14;--panel:#08142a;--line:rgba(110,200,255,.25);--ink:#e8f4ff;--mute:#8eaecb;--cyan:#5fd4ff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(900px 600px at 50% 0%,#0a2347,var(--bg) 70%);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;display:flex;justify-content:center;padding:28px 18px}
+main{width:100%;max-width:520px}
+h1{font:600 clamp(30px,8vw,42px)/1.05 "Chakra Petch",sans-serif;margin:0 0 6px;color:#bfefff}
+p{color:var(--mute);margin:0 0 20px}
+.v{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin-bottom:12px;padding:16px 18px;min-height:76px;border-radius:16px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}
+.v:hover,.v:focus-visible{border-color:var(--cyan);outline:none}
+.v.on{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan),0 0 24px rgba(95,212,255,.25)}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan);flex:none;opacity:.35}
+.v.on .dot{opacity:1;animation:p 1s ease-in-out infinite}
+@keyframes p{50%{transform:scale(1.4)}}
+@media(prefers-reduced-motion:reduce){.v.on .dot{animation:none}}
+.v b{font:600 20px "Chakra Petch",sans-serif;display:block}
+.v span{color:var(--mute);font-size:14px}
+#msg{min-height:24px;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>Pick Jarvis's voice</h1>
+<p>Tap a voice to hear it. Then tell Claude which one you want.</p>
+<div id="list"></div>
+<div id="msg">Loading voices…</div>
+</main>
+<script>
+{
+const voices = [["rounded","Rounded","Full and calm (current)"],["buttery","Buttery","Warm and smooth"],["airy","Airy","Light and soft"],["glassy","Glassy","Crisp and clear"]];
+const list = document.getElementById("list"), msg = document.getElementById("msg");
+list.innerHTML = voices.map(([id,n,d]) => `<button class="v" data-v="${id}"><i class="dot"></i><div><b>${n}</b><span>${d}</span></div></button>`).join("");
+let tts = null;
+(async () => {
+  tts = window.claude?.use ? await window.claude.use("tts") : null;
+  msg.textContent = tts ? "" : "Voices can't play here. Open this page on claude.ai while signed in.";
+})();
+list.addEventListener("click", async e => {
+  const b = e.target.closest(".v"); if (!b) return;
+  if (!tts) { msg.textContent = "Voices can't play here. Open this page on claude.ai while signed in."; return; }
+  list.querySelectorAll(".v").forEach(x => x.classList.toggle("on", x === b));
+  const name = b.querySelector("b").textContent;
+  msg.textContent = "Playing " + name + "…";
+  try {
+    await tts.speak("Good evening, boss. This is the " + name + " voice. Your channel had eight thousand views this month, and I've got two comment replies waiting for your approval.", {voice: b.dataset.v, language: "en"});
+    msg.textContent = "That was " + name + ".";
+  } catch (err) {
+    msg.textContent = err && err.code === "not_granted" ? "Voice is switched off for this page." : "Couldn't play that one. Try again.";
+  }
+  b.classList.remove("on");
+});
+}
+</script>
+</body>
+</html>
