@@ -144,7 +144,7 @@ footer{padding:30px 0 50px;color:var(--mute);font-size:14px;border-top:1px solid
         <div class="row" style="margin-top:12px">
           <button class="btn main" id="briefBtn">Brief me</button>
           <button class="btn" id="voiceBtn" hidden>Voice replies: on</button>
-          <label class="vpick" id="voiceWrap" hidden>Voice <select id="voicePick" aria-label="Jarvis voice"><option value="rounded">Rounded</option><option value="buttery">Buttery</option><option value="airy">Airy</option><option value="glassy">Glassy</option></select></label>
+          <label class="vpick" id="voiceWrap" hidden>Voice <select id="voicePick" aria-label="Jarvis voice"><option value="buttery">Buttery</option><option value="rounded">Rounded</option><option value="airy">Airy</option><option value="glassy">Glassy</option></select></label>
           <button class="btn" id="stopBtn" hidden>Stop talking</button>
         </div>
       </div>
@@ -218,8 +218,8 @@ const STATUS = {ok:"Running",warn:"Heads up",bad:"Problem",blocked:"Needs setup"
 
 let reports = {}, jobs = [], approvals = [], db = null, sample = null, tts = null, dict = null;
 let voiceOn = true, busy = false, history = [];
-let voiceName = "rounded";
-try { const v = localStorage.getItem("jarvis:voice"); if (["rounded","buttery","airy","glassy"].includes(v)) voiceName = v; } catch(e){}
+let voiceName = "buttery";
+try { const v = localStorage.getItem("jarvis:voice:v2"); if (["rounded","buttery","airy","glassy"].includes(v)) voiceName = v; } catch(e){}
 let energy = 0.25, mode = "idle";
 
 /* ---------- clock & greeting ---------- */
@@ -455,7 +455,7 @@ $("briefBtn").addEventListener("click", async () => {
   $("voicePick").value = voiceName;
   $("voicePick").addEventListener("change", e => {
     voiceName = e.target.value;
-    try { localStorage.setItem("jarvis:voice", voiceName); } catch(err){}
+    try { localStorage.setItem("jarvis:voice:v2", voiceName); } catch(err){}
     const n = voiceName[0].toUpperCase() + voiceName.slice(1);
     tts.speak("Good to meet you, boss. This is the " + n + " voice. Shall I keep it?", {voice: voiceName}).catch(() => {});
   });
