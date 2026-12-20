@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis Day</title>
+<meta name="apple-mobile-web-app-title" content="Jarvis Day">
+<link rel="apple-touch-icon" href="/jarvis-day-icon.png">
+<link rel="icon" href="/jarvis-day-icon.png">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#040a14">
+<style>
+body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#040a14;color:#e8f4ff;font:17px/1.5 system-ui,sans-serif;text-align:center;padding:24px}
+img{width:120px;height:120px;border-radius:28px}
+h1{font-size:28px;margin:18px 0 8px}
+ol{text-align:left;display:inline-block;margin:8px 0 20px;padding-left:22px}
+a{display:inline-block;padding:12px 22px;border-radius:12px;background:#5fd4ff;color:#021226;font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+  <img src="/jarvis-day-icon.png" alt="">
+  <h1>Jarvis Day</h1>
+  <div id="setup">
+    <p>Put me on your Home Screen:</p>
+    <ol><li>Tap <b>Share</b> (square with the arrow)</li><li>Tap <b>Add to Home Screen</b></li><li>Tap <b>Add</b></li></ol>
+    <p><a id="open" href="https://claude.ai/artifact/E8zsWKM89s7WnZL3hLs6bR">Open Jarvis Day</a></p>
+  </div>
+</main>
+<script>
+{
+  const target = "https://claude.ai/artifact/E8zsWKM89s7WnZL3hLs6bR";
+  const p = new URLSearchParams(location.search);
+  if (p.has("go")) { document.getElementById("setup").textContent = "Opening…"; location.replace(target); }
+  else history.replaceState(null, "", location.pathname + "?go=1");
+}
+</script>
+</body>
+</html>
