@@ -1,8 +1,8 @@
 # What Would Happen If: batch for Mon 21 to Thu 24 December 2026
 
 8 Shorts, 2 a day (12:00 and 18:00 UK). Picked from Jarvis's analysis: 97% of views come from the
-Shorts feed; the best-watched topics are the body and the whole planet, plus sport stars vs
-animals; viewers drop between seconds 4 and 10 and at the very end; almost nobody subscribes or
+Shorts feed; the best-watched topics are the body and the whole planet, plus sport (no
+more races: the boss wants new kinds of sport ideas); viewers drop between seconds 4 and 10 and at the very end; almost nobody subscribes or
 comments. So every script: question first, wow fact by second 4, a natural follow line, a
 comment question, and a last line that loops back into the first.
 
@@ -22,17 +22,16 @@ What would happen if a solar storm knocked out every power grid tonight? It's ha
 - **Description:** The Sun has knocked out power before… could it happen again? 👇 #whatwouldhappenif #solarstorm #space #facts #shorts
 - **Pinned comment:** Could you survive a week with no power?
 
-## 02 · Mon 21 Dec · 18:00 · Haaland vs an ostrich
-**Script (~95 words)**
-What would happen if Erling Haaland raced an ostrich? Haaland is one of the fastest players in football, clocked at about 36 kilometres an hour. An ostrich hits 70. That's twice as fast. On your marks… go. By halfway, the ostrich is already crossing the line. Haaland is still chasing. Rematch: give Haaland a ball. Penalty. Haaland smashes it at over 100 kilometres an hour, and now the ball beats the bird. Follow for more what-ifs, because next time, the ostrich wants a rematch. So would you back Haaland… against an ostrich?
+## 02 · Mon 21 Dec · 18:00 · Golf on the Moon
+**Script (~105 words)**
+What would happen if you hit a golf ball on the Moon? In 1971, astronaut Alan Shepard actually did it, and said the ball flew for miles and miles and miles. It didn't. In 2021, an expert tracked the balls down in NASA photos. The first went 24 yards, straight into a crater. The second, about 40. Why so short? A stiff spacesuit and a one-handed swing. But a pro golfer, swinging freely? With a sixth of Earth's gravity and no air, the ball could fly for kilometres, and hang in the sky for about a minute. Follow for more what-ifs. Would you play a round of golf on the Moon?
 
-- **Hook pill:** Who wins?!
-- **End question:** Haaland or the ostrich: who's your money on?
-- **Look:** stadium at sunset, photo-finish shot, Max as the referee; palette sky blue/orange
-- **Title:** What if Haaland raced an ostrich? 🦩 (use 🏃 if 🦩 looks wrong)
-- **Description:** The fastest striker vs the fastest bird on land 👇 #whatwouldhappenif #haaland #football #facts #shorts
-- **Pinned comment:** Haaland or the ostrich: who's your money on?
-- **Note:** "over 100 km/h" is for a hard penalty, not a measured Haaland penalty. Keep it as "smashes it" if unsure.
+- **Hook pill:** It REALLY happened!
+- **End question:** How far do you think YOU could hit it on the Moon?
+- **Look:** grey lunar surface, Earth in the sky, a ball on a tee, slow-motion swing, the ball arcing for ages; Max in a spacesuit; palette grey/black with blue Earth
+- **Title:** What if you hit a golf ball on the Moon? ⛳
+- **Description:** An astronaut actually did it… here's how far it really went 👇 #whatwouldhappenif #golf #moon #facts #shorts
+- **Pinned comment:** How far do you think YOU could hit it on the Moon?
 
 ## 03 · Tue 22 Dec · 12:00 · Falling through the ice
 **Script (~105 words)**
@@ -67,16 +66,16 @@ What would happen if Earth stopped tilting? Right now, Earth leans over by 23 an
 - **Description:** Goodbye summer… and goodbye snow 👇 #whatwouldhappenif #earth #seasons #facts #shorts
 - **Pinned comment:** Summer or winter: which would you miss most?
 
-## 06 · Wed 23 Dec · 18:00 · Man vs horse over a marathon
-**Script (~105 words)**
-What would happen if a human raced a horse over 22 miles? In a sprint, the horse wins easily. But this race is real. Every year in Wales, runners take on horses over 22 miles of hills, bogs and rivers. A horse can gallop at 70 kilometres an hour, but only for a few minutes. Humans are built for distance. We sweat to cool down, while horses overheat. For 24 years, the horses always won. Then, in 2004, a man finally beat them. Since then, humans have won it five times. Follow for more what-ifs. So who would you bet on, over 22 miles: a human or a horse?
+## 06 · Wed 23 Dec · 18:00 · A football match that never stops
+**Script (~100 words)**
+What would happen if a football match never stopped? A pro footballer runs about 11 kilometres a game. Now keep going for a whole week. That's 112 matches back to back. By hour six, legs are cramping and players need thousands of calories just to keep running. By day two, nobody has slept properly and the mistakes pile up. And this actually happened. In 2019, two teams in Germany played one match for 168 hours straight, a full week, sleeping in shifts. That's the world record. Follow for a new what-if every day. Could you last one day in a football match that never stopped?
 
-- **Hook pill:** Can a HUMAN win?
-- **End question:** Could you beat a horse over 22 miles?
-- **Look:** Welsh hills, river crossing, runner vs horse, Max cheering at the finish; palette green/brown
-- **Title:** What if a human raced a horse? 🐎
-- **Description:** In a sprint, no chance. Over 22 miles… 👇 #whatwouldhappenif #running #horses #facts #shorts
-- **Pinned comment:** Could you beat a horse over 22 miles?
+- **Hook pill:** A WEEK-long match?!
+- **End question:** How long could YOU keep playing?
+- **Look:** floodlit pitch, day/night cycling fast, a scoreboard clock racing past 100 hours, exhausted players, Max as a tired linesman; palette floodlight white/green
+- **Title:** What if a football match never stopped? ⚽
+- **Description:** One real match lasted a whole week 👇 #whatwouldhappenif #football #worldrecord #facts #shorts
+- **Pinned comment:** How long could YOU keep playing?
 
 ## 07 · Thu 24 Dec · 12:00 · No water
 **Script (~100 words)**
@@ -103,8 +102,8 @@ What would happen if an asteroid flew closer to Earth than our satellites? You d
 ---
 
 ## Sources checked
-- Haaland's top speed (~36.0–36.5 km/h): bundesliga.com, premierleague.com
-- Man v Horse (22 miles, Wales; humans first won in 2004, five human wins since): en.wikipedia.org/wiki/Man_versus_Horse_Marathon, wales.com
+- Shepard's Moon golf (1971; 2021 analysis: 24 yards and about 40 yards): usga.org, astronomy.com, space.com
+- Longest football match (168 hours, Germany, 2019): guinnessworldrecords.com
 - Apophis (13 Apr 2029, ~375 m, under 32,000 km, visible from Europe, no impact risk for 100+ years): esa.int/Space_Safety/Planetary_Defence/Apophis, livescience.com
 - Gum myth and blockages: kidshealth.org, scientificamerican.com
 - Solar storms (Carrington 1859, Quebec 1989): well documented; ostrich top speed ~70 km/h; 1-10-1 cold-water rule; ~3 days without water: standard references
