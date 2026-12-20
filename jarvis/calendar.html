@@ -68,6 +68,12 @@ form.add input,form.add select{min-height:46px;border-radius:10px;border:1px sol
 .mic.on{background:var(--bad);border-color:var(--bad)}
 .mic svg{width:20px;height:20px}
 .manage .item{padding:10px 12px}
+.pz{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:none;color:var(--ice);font-weight:600;flex:none}
+.item.paused{opacity:.6}
+.pause{display:grid;gap:10px;padding:14px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.pause.on{border-color:rgba(255,181,71,.55);background:linear-gradient(90deg,rgba(255,181,71,.12),var(--panel) 70%)}
+.pause p{margin:0}
+.pause input{min-height:46px;border-radius:10px;border:1px solid var(--line2);background:#06101f;padding:0 12px;font-size:16px;width:100%}
 .del{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,111,94,.45);background:none;color:var(--bad);font-weight:600;flex:none}
 dialog#pop{width:min(440px,calc(100vw - 32px));border:1px solid var(--cyan);border-radius:20px;background:var(--panel);color:var(--ink);padding:22px;box-shadow:0 0 60px rgba(95,212,255,.25)}
 dialog#pop::backdrop{background:rgba(2,6,14,.78)}
@@ -102,6 +108,13 @@ footer{color:var(--mute);font-size:13px;padding:28px 0 36px;text-align:center}
     <button class="btn main" id="briefBtn">Read my day</button>
     <button class="btn" id="voiceBtn" hidden>Voice: on</button>
   </div>
+
+  <section id="pauseBanner" hidden>
+    <div class="pause on">
+      <p><b>⏸ Everything is paused</b><br><small id="pauseTxt" style="color:var(--mute)"></small></p>
+      <button class="btn warn" id="resumeAll">Turn reminders back on</button>
+    </div>
+  </section>
 
   <section id="missedSec" hidden>
     <h3>Do it now <span>missed last time</span></h3>
@@ -144,6 +157,15 @@ footer{color:var(--mute);font-size:13px;padding:28px 0 36px;text-align:center}
     </form>
   </section>
 
+  <section id="pauseSec">
+    <h3>Pause <span>holidays or injuries</span></h3>
+    <div class="pause">
+      <p style="color:var(--mute);font-size:15px">Pause everything for a holiday, or pause single jobs below (e.g. gym when you're injured). Paused jobs don't remind you and don't count as missed.</p>
+      <label style="font-size:14px;color:var(--mute);display:grid;gap:4px">Back on (optional)<input type="date" id="pauseUntil"></label>
+      <button class="btn" id="pauseAll">⏸ Pause everything</button>
+    </div>
+  </section>
+
   <section class="manage">
     <h3>All my reminders <span id="allCount"></span></h3>
     <ul class="list" id="allList"></ul>
@@ -171,7 +193,7 @@ const DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Satur
 const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="#021226" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>';
 
 let db = null, tts = null, voiceOn = true;
-let tasks = [], done = new Set(), loaded = {tasks:false, done:false};
+let tasks = [], done = new Set(), loaded = {tasks:false, done:false}, gpause = {};
 const shown = new Set();          // reminders already popped this session
 const snoozed = {};               // key -> ms
 let queue = [], popKey = null;
@@ -189,9 +211,19 @@ function period(t, now){ return t.repeat === "weekly" ? "w"+dkey(monday(now)) : 
 function prevPeriod(t, now){ return t.repeat === "weekly" ? "w"+dkey(addDays(monday(now),-7)) : dkey(addDays(now,-1)); }
 function dueAt(t, now){ return t.repeat === "weekly" ? at(addDays(monday(now), (t.day+6)%7), t.time) : at(now, t.time); }
 const doneKey = (t, p) => t.id + "__" + p;
+/* pauses: {on, until "YYYY-MM-DD" or "", resumedAt ms}. A pause with a date ends on that day. */
+const pauseOn = (p, now) => !!(p && p.on && (!p.until || dkey(now) < p.until));
+function pauseEnd(p, now){
+  if (!p) return 0;
+  if (p.on && p.until && dkey(now) >= p.until) { const [y,m,d] = p.until.split("-").map(Number); return new Date(y, m-1, d).getTime(); }
+  return p.resumedAt || 0;
+}
+const isPaused = (t, now) => pauseOn(gpause, now) || pauseOn(t.pause, now);
 function missedLast(t, now){
+  if (isPaused(t, now)) return false;
   const lastDue = t.repeat === "weekly" ? dueAt(t, addDays(now,-7)) : dueAt(t, addDays(now,-1));
-  return (t.createdAt||0) < lastDue.getTime() && !done.has(doneKey(t, prevPeriod(t, now)));
+  const start = Math.max(t.createdAt||0, pauseEnd(t.pause, now), pauseEnd(gpause, now));
+  return start < lastDue.getTime() && !done.has(doneKey(t, prevPeriod(t, now)));
 }
 
 /* ---------- clock ---------- */
@@ -243,14 +275,18 @@ function rowHTML(t, now, opts){
 function render(){
   if (!loaded.tasks || !loaded.done) return;
   const now = new Date();
-  const today = tasks.filter(t => t.repeat === "daily" || (t.repeat === "weekly" && t.day === now.getDay())).sort((a,b) => a.time.localeCompare(b.time));
-  const missed = tasks.filter(t => missedLast(t, now) && !done.has(doneKey(t, period(t, now))));
-  const weekLeft = tasks.filter(t => t.repeat === "weekly" && t.day !== now.getDay() && !done.has(doneKey(t, period(t, now))));
+  const live = tasks.filter(t => !isPaused(t, now));
+  const today = live.filter(t => t.repeat === "daily" || (t.repeat === "weekly" && t.day === now.getDay())).sort((a,b) => a.time.localeCompare(b.time));
+  const missed = live.filter(t => missedLast(t, now) && !done.has(doneKey(t, period(t, now))));
+  const weekLeft = live.filter(t => t.repeat === "weekly" && t.day !== now.getDay() && !done.has(doneKey(t, period(t, now))));
+  const gOn = pauseOn(gpause, now);
+  $("pauseBanner").hidden = !gOn; $("pauseSec").hidden = gOn;
+  if (gOn) $("pauseTxt").textContent = gpause.until ? `No reminders until ${new Date(gpause.until+"T12:00").toLocaleDateString([], {weekday:"long", day:"numeric", month:"long"})}. Nothing counts as missed.` : "No reminders until you turn them back on. Nothing counts as missed.";
 
   const fill = (el, arr, opts) => { el.replaceChildren(...arr.map(t => rowHTML(t, now, opts))); };
   $("missedSec").hidden = !missed.length; fill($("missedList"), missed, {prev:true});
   if (today.length) fill($("todayList"), today, {});
-  else $("todayList").innerHTML = `<li class="empty">Nothing for today yet. Add your everyday jobs below.</li>`;
+  else $("todayList").innerHTML = gOn ? `<li class="empty">Paused. Enjoy the break.</li>` : `<li class="empty">Nothing for today yet. Add your everyday jobs below.</li>`;
   $("weekSec").hidden = !weekLeft.length; fill($("weekList"), weekLeft.sort((a,b) => ((a.day+6)%7)-((b.day+6)%7)), {});
 
   const doneToday = today.filter(t => done.has(doneKey(t, period(t, now)))).length;
@@ -258,6 +294,7 @@ function render(){
   $("barFill").style.width = today.length ? (doneToday/today.length*100) + "%" : "0";
   const left = today.length - doneToday;
   $("status").textContent = !tasks.length ? "Add your everyday and weekly jobs and I'll remind you."
+    : gOn ? "Everything's paused. Enjoy the break."
     : missed.length ? `${missed.length} missed from last time. Do ${missed.length>1?"them":"it"} now.`
     : left ? `${left} still to do today.` : "All done for today. Nice work.";
   energy = missed.length ? .9 : left ? .5 : .25;
@@ -265,9 +302,11 @@ function render(){
   const all = [...tasks].sort((a,b) => (a.repeat===b.repeat ? 0 : a.repeat==="daily" ? -1 : 1) || a.time.localeCompare(b.time));
   $("allCount").textContent = tasks.length ? `${tasks.filter(t=>t.repeat==="daily").length} daily · ${tasks.filter(t=>t.repeat==="weekly").length} weekly` : "";
   $("allList").replaceChildren(...all.map(t => {
-    const li = document.createElement("li"); li.className = "item";
-    li.innerHTML = `<div class="body"><span class="t"></span><small>${t.repeat === "weekly" ? "Every " + DAYS[t.day] : "Every day"} at ${nice(t.time)}</small></div><button class="del">Delete</button>`;
+    const tp = pauseOn(t.pause, now);
+    const li = document.createElement("li"); li.className = "item" + (tp ? " paused" : "");
+    li.innerHTML = `<div class="body"><span class="t"></span><small>${t.repeat === "weekly" ? "Every " + DAYS[t.day] : "Every day"} at ${nice(t.time)}</small>${tp ? `<span class="tag w">Paused</span>` : ""}</div><button class="pz">${tp ? "▶ Resume" : "⏸ Pause"}</button><button class="del">Delete</button>`;
     li.querySelector(".t").textContent = t.title;
+    li.querySelector(".pz").addEventListener("click", () => setTaskPause(t, !tp));
     const del = li.querySelector(".del");
     del.addEventListener("click", () => { if (del.dataset.sure) return remove(t); del.dataset.sure = "1"; del.textContent = "Tap again"; setTimeout(() => { del.textContent = "Delete"; delete del.dataset.sure; }, 4000); });
     return li;
@@ -282,6 +321,7 @@ function checkDue(){
   if (!loaded.tasks || !loaded.done) return;
   const now = new Date(), ms = now.getTime();
   for (const t of tasks){
+    if (isPaused(t, now)) continue;
     const p = period(t, now); if (done.has(doneKey(t, p))) continue;
     const due = dueAt(t, now).getTime();
     const twice = missedLast(t, now);
@@ -326,6 +366,22 @@ async function toggle(t, p, on){
     else await db.doc("done/" + key).delete();
   } catch(e){ if (on) done.delete(key); else done.add(key); render(); $("dbState").textContent = "Couldn't save that. Try again."; }
 }
+async function setTaskPause(t, on){
+  if (!db) return;
+  try { await db.doc("tasks/" + t.id).update({pause: on ? {on:true, until:"", at:Date.now()} : {on:false, until:"", resumedAt:Date.now()}}); }
+  catch(e){ $("dbState").textContent = "Couldn't save that. Try again."; }
+}
+async function setAllPause(on, until){
+  if (!db) return;
+  try { await db.doc("settings/pause").set(on ? {on:true, until: until||"", at:Date.now()} : {on:false, until:"", resumedAt:Date.now()}); }
+  catch(e){ $("dbState").textContent = "Couldn't save that. Try again."; }
+}
+$("pauseAll").addEventListener("click", () => {
+  const u = $("pauseUntil").value;
+  if (u && u <= dkey(new Date())) { $("pauseUntil").focus(); return; }
+  setAllPause(true, u);
+});
+$("resumeAll").addEventListener("click", () => setAllPause(false));
 async function remove(t){
   if (!db) return;
   try { await db.doc("tasks/" + t.id).delete(); } catch(e){ $("dbState").textContent = "Couldn't delete that. Try again."; }
@@ -356,7 +412,8 @@ $("addForm").addEventListener("submit", async e => {
 /* ---------- brief ---------- */
 $("briefBtn").addEventListener("click", () => {
   const now = new Date();
-  const today = tasks.filter(t => t.repeat === "daily" || t.day === now.getDay()).sort((a,b) => a.time.localeCompare(b.time));
+  if (pauseOn(gpause, now)) { const s0 = "Everything's paused, boss. Enjoy the break."; if (tts) say(s0); else $("status").textContent = s0; return; }
+  const today = tasks.filter(t => !isPaused(t, now) && (t.repeat === "daily" || t.day === now.getDay())).sort((a,b) => a.time.localeCompare(b.time));
   const left = today.filter(t => !done.has(doneKey(t, period(t, now))));
   const missed = tasks.filter(t => missedLast(t, now) && !done.has(doneKey(t, period(t, now))));
   let s = $("greet").textContent + ". ";
@@ -376,6 +433,7 @@ $("briefBtn").addEventListener("click", () => {
     tasks = snap.docs.map(d => ({id: d.id, ...d.data()})).filter(t => t.title && /^\d\d:\d\d$/.test(t.time||""));
     loaded.tasks = true; render();
   }, () => { $("dbState").textContent = "Couldn't load your reminders."; });
+  db.doc("settings/pause").onSnapshot(snap => { gpause = snap.exists ? snap.data() : {}; render(); }, () => {});
   db.collection("done").onSnapshot(snap => {
     done = new Set(snap.docs.map(d => d.id)); loaded.done = true; render();
   }, () => {});
