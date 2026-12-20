@@ -104,6 +104,17 @@ newest few (share of viewers still watching at the start, 10%, 25%, 50%, 75% and
 latest comments. Watch-time stats lag 2-3 days behind views. It can't upload, reply or change
 anything: Community drafts replies as approvals and the boss posts them.
 
+It also gives Studio-style breakdowns for the 28 days: `traffic_sources` (SHORTS = the Shorts
+feed), `audience_age_gender`, `top_countries`, `devices` and `by_day`. Not available to apps:
+the Shorts "viewed vs swiped away" rate, impressions and click-through rate (the boss can share
+Studio screenshots of those).
+
+**Making changes** (`jarvis/youtube_act.py`): post a comment reply, update a title/description/
+tags, or set a custom thumbnail. Only for an approval whose status is "approved": `db_get` it
+first, pass its id as `--approval`, then set the approval's `done: true` and `result`. Never act on
+anything pending, rejected or not in an approval. Uploads stay with the boss (Google keeps
+videos uploaded by unverified apps private).
+
 If it says the connection expired ("invalid_grant"), put a "Reconnect YouTube" item in the
 Planner's needs: the boss gets a new refresh token from the OAuth Playground (pick the What
 Would Happen If channel) and replaces `YT_REFRESH_TOKEN`.

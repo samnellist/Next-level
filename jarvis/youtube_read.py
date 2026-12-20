@@ -3,7 +3,7 @@
 
 Uses the channel owner's read-only Google sign-in (scopes: youtube.readonly and
 yt-analytics.readonly) and prints one JSON summary to stdout: channel totals, the last
-28 days, the latest comments, and recent Shorts with views, watch time, average % viewed, subscribers gained,
+28 days (with traffic sources, age/gender, countries, devices and day by day), the latest comments, and recent Shorts with views, watch time, average % viewed, subscribers gained,
 likes, comments and shares, plus a retention curve for the newest few.
 
 Needs, set by the owner in the Claude environment settings (never in this repo or a chat):
@@ -137,6 +137,23 @@ def main():
     }))
     out["last_period"] = tot[0] if tot else None
 
+    # Studio-style breakdowns for the period
+    def breakdown(dim, metrics, sort=None, n=None):
+        p = {"ids": "channel==MINE", "startDate": str(start), "endDate": str(today), "dimensions": dim, "metrics": metrics}
+        if sort:
+            p["sort"] = sort
+        if n:
+            p["maxResults"] = n
+        r = get(tok, ANALYTICS, p)
+        if "error" in r:
+            out["errors"].append(f"{dim}: {r['error']}")
+        return rows(r)
+    out["traffic_sources"] = breakdown("insightTrafficSourceType", "views,estimatedMinutesWatched", "-views")
+    out["audience_age_gender"] = breakdown("ageGroup,gender", "viewerPercentage")
+    out["top_countries"] = breakdown("country", "views,averageViewPercentage", "-views", 10)
+    out["devices"] = breakdown("deviceType", "views", "-views")
+    out["by_day"] = breakdown("day", "views,subscribersGained,subscribersLost,likes", "day")
+
     # Per-video analytics, lifetime of each video
     per = get(tok, ANALYTICS, {
         "ids": "channel==MINE", "startDate": "2005-01-01", "endDate": str(today), "dimensions": "video",
@@ -172,6 +189,8 @@ def main():
     if "error" in cm:
         out["errors"].append(f"comments: {cm['error']}")
     out["recent_comments"] = [{
+        "comment_id": t["snippet"]["topLevelComment"]["id"],
+        "video_id": t["snippet"].get("videoId"),
         "video": videos.get(t["snippet"].get("videoId"), {}).get("title"),
         "author": t["snippet"]["topLevelComment"]["snippet"].get("authorDisplayName"),
         "text": (t["snippet"]["topLevelComment"]["snippet"].get("textDisplay") or "")[:400],
