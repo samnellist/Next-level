@@ -1,0 +1,30 @@
+{
+ "name": "WWHI_10_Solar_Storm",
+ "out_dir": "build/10_solar_storm",
+ "script": "What would happen if a solar storm knocked out every power grid tonight? It's happened before. In 1859, a storm from the Sun made telegraph wires spark and catch fire. Tonight, the sky glows green and red, even over Spain. Then the lights go out. No Wi-Fi. No phone signal. Card machines stop working. Water pumps slow down, so taps can run dry within days. In 1989, a smaller storm blacked out six million people in Quebec. But the giant transformers that burn out can take a year to replace. Follow for a new what-if every day, because the Sun could do this again tonight.",
+ "spoken": "What would happen if a solar storm knocked out every power grid tonight? It's happened before. In 1859, a storm from the Sun made telegraph wires spark and catch fire. Tonight, the sky glows green and red, even over Spain. Then the lights go out. No Wi-Fi. No phone signal. Card machines stop working. Water pumps slow down, so taps can run dry within days. In 1989, a smaller storm blacked out six million people in Quebec. But the giant transformers that burn out can take a year to replace. Follow for a new what-if every day, because the Sun could do this again tonight.",
+ "hook": "Would YOU cope?",
+ "end_q": "Could you survive a week with no power?",
+ "keywords": [
+  "solar",
+  "storm",
+  "1859",
+  "fire",
+  "green",
+  "red",
+  "lights",
+  "Wi-Fi",
+  "signal",
+  "dry",
+  "1989",
+  "million",
+  "transformers",
+  "year",
+  "tonight"
+ ],
+ "speed": 1.05,
+ "style": "cartoon",
+ "title": "What if a solar storm hit tonight? \u2600\ufe0f",
+ "description": "The Sun has knocked out power before\u2026 could it happen again? \ud83d\udc47 #whatwouldhappenif #solarstorm #space #facts #shorts",
+ "pinned": "Could you survive a week with no power?"
+}

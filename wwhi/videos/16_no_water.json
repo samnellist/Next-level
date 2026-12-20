@@ -1,0 +1,26 @@
+{
+ "name": "WWHI_16_No_Water",
+ "out_dir": "build/16_no_water",
+ "script": "What would happen if you stopped drinking water? Your body is about 60 percent water, and it notices fast. Lose just 2 percent and your brain slows down: worse focus, headaches, bad mood. Day one: you're tired, dizzy, and your pee turns dark. Day two: your blood gets thicker, and your heart beats faster to push it round. Day three: your kidneys start to shut down. Most people can only survive about three days without water. Without food? You could last weeks. Follow for a new what-if every day, and grab a drink, before you stop drinking water.",
+ "spoken": "What would happen if you stopped drinking water? Your body is about 60 percent water, and it notices fast. Lose just 2 percent and your brain slows down: worse focus, headaches, bad mood. Day one: you're tired, dizzy, and your pee turns dark. Day two: your blood gets thicker, and your heart beats faster to push it round. Day three: your kidneys start to shut down. Most people can only survive about three days without water. Without food? You could last weeks. Follow for a new what-if every day, and grab a drink, before you stop drinking water.",
+ "hook": "3 DAYS?!",
+ "end_q": "How many glasses of water do you drink a day?",
+ "keywords": [
+  "water",
+  "60",
+  "2",
+  "brain",
+  "dark",
+  "thicker",
+  "heart",
+  "kidneys",
+  "three",
+  "weeks",
+  "drink"
+ ],
+ "speed": 1.05,
+ "style": "cartoon",
+ "title": "What if you stopped drinking water? \ud83d\udca7",
+ "description": "Your body would notice in hours, not days \ud83d\udc47 #whatwouldhappenif #body #health #facts #shorts",
+ "pinned": "How many glasses of water do you drink a day?"
+}

@@ -94,6 +94,11 @@ def pose_targets(pose, t):
         else: u = ease((k - 0.6) / 0.4); fx, fy = lerp(190, 36, u), lerp(-230, 0, u); lean = lerp(12, 0, u)
         P['fr'] = (fx, fy); P['leg_bend_r'] = -1 if fx < 0 else 1
         P['hl'] = (-200, -360); P['hr'] = (130, -250); P['bend_l'] = -1; P['lean'] = lean; P['fl'] = (-50, 0)
+    elif pose == 'swing':   # two-handed golf swing; t drives the phase (see swing_angle)
+        a = swing_angle(t)
+        hx, hy = 0 + math.cos(a) * 200, -392 + math.sin(a) * 200
+        P['hl'] = (hx - 10, hy); P['hr'] = (hx + 10, hy); P['bend_l'] = -1; P['bend_r'] = 1
+        P['fl'] = (-60, 0); P['fr'] = (60, 0); P['lean'] = math.cos(a) * 6; P['tilt'] = 8
     elif pose == 'tired':
         P['hl'] = (-80, -160); P['hr'] = (80, -160); P['lean'] = 10; P['tilt'] = 14 + math.sin(t * 1.2) * 3; P['dy'] = 22
     return P
@@ -107,6 +112,15 @@ def _shoe(c, x, y, flip=1):
     with at(c, x, y):
         rrect(c, -30 * flip - (0 if flip > 0 else 0), -20, 60, 26, 13, SHOE, lw=5, cel=False)
         line(c, [(-26, 4), (26, 4)], 5, SOLE)
+
+
+def swing_angle(t):
+    """club/hands angle (radians, screen coords) over a 2.2 s swing loop: back-swing, strike, follow-through"""
+    k = (t % 2.2) / 2.2
+    if k < 0.45: return math.radians(lerp(90, 210, ease(k / 0.45)))           # wind up over the right shoulder
+    if k < 0.6: return math.radians(lerp(210, 60, ease_in((k - 0.45) / 0.15)))  # fast strike down through the ball
+    if k < 0.8: return math.radians(lerp(60, -30, ease_out((k - 0.6) / 0.2)))   # follow through
+    return math.radians(lerp(-30, 90, ease((k - 0.8) / 0.2)))
 
 
 TALK = None   # set to a function t -> mouth openness 0..1 to make Max speak (lip-sync)

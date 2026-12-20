@@ -1290,3 +1290,137 @@ def sweat(c, x, y, s=1.0, t=0, n=3):
 def puff(c, x, y, t, s=1.0):
     q = (t * 2.2) % 1
     circle(c, x + q * 90 * s, y - q * 30 * s, (20 + q * 40) * s, '#ffffff', lw=4, a=0.8 * (1 - q), cel=False)
+
+
+# ------------------------------------------------------------------ space weather / power
+def sun_flare(c, x, y, r, t=0, flare=0.0):
+    glow(c, x, y, r * 2.2, '#ffb347', 0.55)
+    for i in range(14):
+        a = i * 2 * math.pi / 14 + t * 0.3
+        L = r * (1.25 + 0.12 * math.sin(t * 3 + i * 1.7))
+        line(c, [(x + math.cos(a) * r * 0.95, y + math.sin(a) * r * 0.95), (x + math.cos(a) * L, y + math.sin(a) * L)], r * 0.12, '#ffcf5c', 0.8)
+    pp = skia.Paint(AntiAlias=True)
+    pp.setShader(skia.GradientShader.MakeRadial((x - r * 0.3, y - r * 0.3), r * 1.3, [col('#fff3b0'), col('#ffb000'), col('#ff6a00')], [0, 0.5, 1]))
+    c.drawCircle(x, y, r, pp); c.drawCircle(x, y, r, paint(INK, stroke=LW))
+    for i in range(6):
+        rr = random.Random(i)
+        c.drawCircle(x + rr.uniform(-0.5, 0.5) * r, y + rr.uniform(-0.5, 0.5) * r, r * rr.uniform(0.05, 0.1), paint('#e05a00', 0.5))
+    if flare > 0:   # coronal mass ejection blob heading right
+        fx = x + r + flare * 900
+        glow(c, fx, y, 160 + flare * 120, '#ff7a00', 0.6)
+        circle(c, fx, y, 60 + flare * 70, '#ffb347', ink=False, cel=False, a=0.8)
+
+
+def magnetosphere(c, x, y, r, t=0, hit=0.0):
+    for k in range(4):
+        rr = r * (1.4 + k * 0.45)
+        squash = 1 - 0.25 * hit
+        c.drawOval(skia.Rect(x - rr * squash, y - rr * 0.75, x + rr * 1.3, y + rr * 0.75), paint('#8fdcff', 0.35 - k * 0.06, stroke=6))
+
+
+def aurora(c, y0, t, k=1.0, colors=('#3cff9e', '#ff4f7b')):
+    for band, cc in enumerate(colors):
+        for i in range(36):
+            x = i * 32 - 40
+            h = 380 + 160 * math.sin(i * 0.35 + t * 1.2 + band * 2) + 80 * math.sin(i * 0.9 - t * 2)
+            yb = y0 + band * 120 + 60 * math.sin(i * 0.25 + t + band)
+            p = skia.Paint(AntiAlias=True)
+            p.setShader(skia.GradientShader.MakeLinear([(0, yb - h), (0, yb)], [col(cc, 0), col(cc, 0.55 * k)]))
+            c.drawRect(skia.Rect(x, yb - h, x + 34, yb), p)
+
+
+def night_city(c, base, t=0, lit=1.0, seed=6):
+    skyline(c, base, t, lit=lit, seed=seed, palette=('#2b3150', '#343b60', '#262b47', '#3b4370'))
+    c.drawRect(skia.Rect(0, base, W, H), paint('#1d2036')); line(c, [(0, base), (W, base)], 5)
+
+
+def telegraph(c, x, y, s=1.0, t=0, fire=0.0):
+    with at(c, x, y, s=s):
+        limb(c, [(0, 0), (0, -700)], 34, '#8b5a2b', lw=6)
+        limb(c, [(-160, -640), (160, -640)], 20, '#8b5a2b', lw=5)
+        for sx in (-130, -50, 50, 130):
+            circle(c, sx, -660, 14, '#bfe8ff', lw=4, cel=False)
+            line(c, [(sx, -660), (sx + 600, -620)], 4, INK); line(c, [(sx, -660), (sx - 600, -620)], 4, INK)
+        if fire > 0:
+            for i in range(10):
+                rr = random.Random(i + int(t * 10))
+                burst(c, rr.uniform(-140, 140), -660, 6, 30 + 40 * fire * rr.random(), 6, '#fff3a0', 0.9, width=4)
+            for i in range(3):
+                fx = -80 + i * 80; fh = 90 + 30 * math.sin(t * 9 + i)
+                poly(c, [(fx - 30, -640), (fx, -640 - fh * fire), (fx + 30, -640)], '#ff8a00', lw=4, smooth=0.6)
+                poly(c, [(fx - 14, -640), (fx, -640 - fh * fire * 0.6), (fx + 14, -640)], '#ffd400', lw=0, smooth=0.6)
+
+
+def torch_beam(c, x, y, ang=-20, length=700, a=0.35):
+    with at(c, x, y, rot=ang):
+        p = path_poly([(0, -14), (length, -170), (length, 170), (0, 14)])
+        pp = skia.Paint(AntiAlias=True)
+        pp.setShader(skia.GradientShader.MakeLinear([(0, 0), (length, 0)], [col('#fff6c8', a), col('#fff6c8', 0)]))
+        c.drawPath(p, pp)
+        rrect(c, -70, -18, 80, 36, 10, '#2b2d42', lw=4, cel=False)
+
+
+def no_icon(c, x, y, r, kind):
+    with at(c, x, y):
+        circle(c, 0, 0, r, '#ffffff', lw=8, cel=False)
+        if kind == 'wifi':
+            for k in range(3): arc(c, 0, r * 0.35, r * (0.3 + k * 0.22), r * (0.3 + k * 0.22), 225, 90, 12, INK)
+            c.drawCircle(0, r * 0.35, 12, paint(INK))
+        else:
+            for k in range(4): rrect(c, -r * 0.5 + k * r * 0.28, r * 0.4 - (k + 1) * r * 0.2, r * 0.18, (k + 1) * r * 0.2, 4, INK, ink=False, cel=False)
+        line(c, [(-r * 0.7, -r * 0.7), (r * 0.7, r * 0.7)], 18, '#ff5964')
+
+
+def tap(c, x, y, s=1.0, t=0, flow=1.0):
+    with at(c, x, y, s=s):
+        rrect(c, -200, -60, 220, 60, 20, '#c0c7d1', lw=6)
+        rrect(c, -10, -60, 60, 160, 20, '#c0c7d1', lw=6)
+        rrect(c, -150, -110, 50, 60, 12, '#8d99ae', lw=5, cel=False)
+        if flow > 0.05:
+            line(c, [(20, 100), (20, 100 + 500 * flow)], 26 * flow, '#5ab8ff', 0.8)
+        else:
+            q = (t * 0.8) % 1
+            if q < 0.6:
+                with at(c, 20, 110 + q * 300): c.drawPath(path_poly([(0, -22), (14, 4), (0, 18), (-14, 4)], True, smooth=0.5), paint('#5ab8ff'))
+
+
+def transformer(c, x, y, s=1.0, t=0, burn=0.0):
+    with at(c, x, y, s=s):
+        rrect(c, -260, -420, 520, 420, 20, '#8d99ae', lw=8)
+        for i in range(9): rrect(c, -240 + i * 56, -380, 26, 340, 8, '#6c7489', lw=4, cel=False)
+        for sx in (-150, 0, 150):
+            limb(c, [(sx, -420), (sx, -560)], 40, '#e9e2d8', lw=5)
+            for k in range(4): c.drawOval(skia.Rect(sx - 34, -440 - k * 34 - 10, sx + 34, -440 - k * 34 + 10), paint('#c9c0b0')); 
+        label_pill(c, 'DANGER', 0, -200, 44, '#ffd400')
+        if burn > 0:
+            for i in range(5):
+                q = (t * 0.6 + i / 5) % 1
+                circle(c, -120 + i * 60 + q * 40, -560 - q * 400, 50 + q * 80, '#3a3a44', ink=False, cel=False, a=0.7 * (1 - q) * burn)
+            for i in range(4):
+                fx = -180 + i * 120; fh = 160 + 50 * math.sin(t * 8 + i)
+                poly(c, [(fx - 60, -420), (fx, -420 - fh * burn), (fx + 60, -420)], '#ff6a00', lw=5, smooth=0.6)
+                poly(c, [(fx - 30, -420), (fx, -420 - fh * burn * 0.6), (fx + 30, -420)], '#ffd400', lw=0, smooth=0.6)
+
+
+def golf_ball(c, x, y, r=14, a=1.0):
+    circle(c, x, y, r, '#ffffff', lw=max(2, r * 0.2), a=a, cel=False)
+    if r > 10:
+        for i in range(5): c.drawCircle(x - r * 0.35 + (i % 3) * r * 0.35, y - r * 0.2 + (i // 3) * r * 0.4, r * 0.09, paint('#c9ced8', a))
+
+
+def tee(c, x, y, s=1.0):
+    with at(c, x, y, s=s):
+        poly(c, [(-14, -20), (14, -20), (4, 40), (-4, 40)], '#ff5964', lw=4)
+
+
+def photo(c, x, y, w, h, rot=0, label='NASA PHOTO'):
+    with at(c, x, y, rot=rot):
+        rrect(c, -w / 2 - 24, -h / 2 - 24, w + 48, h + 110, 8, '#ffffff', lw=6, cel=False)
+        c.save(); c.clipPath(rrect_path(-w / 2, -h / 2, w, h, 4), doAntiAlias=True)
+        c.drawRect(skia.Rect(-w / 2, -h / 2, w / 2, h / 2), paint('#8a909d'))
+        r = random.Random(3)
+        for i in range(16):
+            crater(c, r.uniform(-w / 2, w / 2), r.uniform(-h / 2, h / 2), r.uniform(20, 60), a=0.8)
+        c.restore()
+        c.drawRect(skia.Rect(-w / 2, -h / 2, w / 2, h / 2), paint(INK, stroke=4))
+        text(c, label, 0, h / 2 + 50, 44, INK, ink=False)
