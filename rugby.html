@@ -1407,6 +1407,12 @@ const NL_ICONS = {
   plus: '<path d="M12 5v14M5 12h14"/>',
   list: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  pause: '<path d="M9 5v14M15 5v14"/>',
+  play: '<path d="M8 5l11 7-11 7z"/>',
+  trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/>',
+  pulse: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
   pitch: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/><circle cx="12" cy="12" r="2.5"/>',
 };
 function NLIcon({ name, size = 22 }) {
@@ -1416,8 +1422,711 @@ function NLIcon({ name, size = 22 }) {
     <svg className="nl-icon" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" dangerouslySetInnerHTML={{ __html: d }} />
   );
 }
-const NL_TAB_ICON = { streak: "flame", trophies: "trophy", nutrition: "utensils", recovery: "recovery" };
+const NL_TAB_ICON = { streak: "flame", trophies: "trophy", nutrition: "utensils", recovery: "recovery", speed: "bolt", cardio: "pulse", plan: "calendar", planbuilder: "sliders" };
 const NL_SETTINGS_ICON = { allsports: "home", profile: "user", account: "sliders", about: "info", help: "message", privacy: "lock", terms: "file" };
+
+// ---------- My Week planner (Plan tab) ----------
+// Activities repeat every day or on chosen days. Each day: tick it, cross it
+// (with a reason) or pause it. A day counts towards the plan streak when every
+// activity that isn't paused is ticked. Saved under the new key "myweek:data".
+const NL_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const NL_DAYS_LONG = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const NL_WEEK_KEY = "myweek:data";
+function nlWeekday(ymd) {
+  return (skParse(ymd).getDay() + 6) % 7;
+}
+function nlNewId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+function nlPausedOn(a, d) {
+  return (a.pauses || []).some((p) => p.from <= d && (!p.to || d <= p.to));
+}
+function nlActsOn(data, d) {
+  return data.acts
+    .filter((a) => (a.every || (a.days || []).includes(nlWeekday(d))) && (a.from || "0000-00-00") <= d && (!a.removed || d < a.removed))
+    .sort((x, y) => (x.time || "99:99").localeCompare(y.time || "99:99"));
+}
+function nlDayScore(data, d) {
+  const acts = nlActsOn(data, d).filter((a) => !nlPausedOn(a, d));
+  const st = data.log[d] || {};
+  const done = acts.filter((a) => (st[a.id] || {}).s === "done").length;
+  return { done, total: acts.length };
+}
+function nlPlanStreak(data) {
+  const today = skYmd(new Date());
+  if (!data.acts.length) return 0;
+  const first = data.acts.reduce((m, a) => (a.from && a.from < m ? a.from : m), today);
+  let n = 0;
+  const t = nlDayScore(data, today);
+  if (t.total && t.done === t.total) n++;
+  let d = skAddDays(today, -1);
+  for (let i = 0; i < 400 && d >= first; i++) {
+    const s = nlDayScore(data, d);
+    if (s.total) {
+      if (s.done === s.total) n++;
+      else break;
+    }
+    d = skAddDays(d, -1);
+  }
+  return n;
+}
+function nlRepeatLabel(a) {
+  if (a.every || (a.days || []).length === 7) return "Every day";
+  const ds = (a.days || []).slice().sort();
+  if (ds.length === 1) return "Every " + NL_DAYS_LONG[ds[0]];
+  return ds.map((i) => NL_DAYS[i]).join(", ");
+}
+async function nlLoadWeek() {
+  const r = await safeGet(NL_WEEK_KEY);
+  try {
+    const v = r ? JSON.parse(r.value) : null;
+    if (v && Array.isArray(v.acts)) return { acts: v.acts, log: v.log || {} };
+  } catch (e) {}
+  return { acts: [], log: {} };
+}
+function nlSaveWeek(data) {
+  const cutoff = skAddDays(skYmd(new Date()), -180);
+  const log = {};
+  Object.keys(data.log || {}).forEach((d) => {
+    if (d >= cutoff) log[d] = data.log[d];
+  });
+  return window.storage.set(NL_WEEK_KEY, JSON.stringify({ acts: data.acts, log })).catch(() => {});
+}
+async function nlAddToWeek(name, opts = {}) {
+  const data = await nlLoadWeek();
+  const today = skYmd(new Date());
+  data.acts.push({ id: nlNewId(), name: String(name).slice(0, 80), time: opts.time || "", every: !!opts.every, days: opts.days || [nlWeekday(today)], from: today, pauses: [] });
+  await nlSaveWeek(data);
+  nlSaved(`Added to My Week (${NL_DAYS_LONG[nlWeekday(today)]}s)`);
+}
+// Logs a finished Speed or Cardio session into the existing streak log, so it counts.
+async function nlLogStreak(work, mins, km) {
+  const key = streakLogKey(NL.ns);
+  const r = await safeGet(key);
+  let list = [];
+  try {
+    list = r ? JSON.parse(r.value) : [];
+    if (!Array.isArray(list)) list = [];
+  } catch (e) {
+    list = [];
+  }
+  list.push({ id: nlNewId(), type: "fitness", date: skYmd(new Date()), mins: Math.max(0, Math.min(600, Math.round(Number(mins) || 0))), km: Math.max(0, Number(km) || 0), reps: 0, work: String(work).slice(0, 150), notes: "", created: Date.now() });
+  try {
+    await window.storage.set(key, JSON.stringify(list));
+    nlSaved("Saved ✓ Counts towards your streak");
+    setTimeout(() => nlStreakCheck(), 300);
+  } catch (e) {
+    nlToast("Couldn't save. Check your connection and try again.");
+  }
+}
+
+function MyWeek({ onBuilder }) {
+  const today = skYmd(new Date());
+  const [data, setData] = useState(null);
+  const [sel, setSel] = useState(today);
+  const [adding, setAdding] = useState(false);
+  const [form, setForm] = useState({ name: "", time: "", every: false, days: [nlWeekday(today)] });
+  const [err, setErr] = useState("");
+  const [missFor, setMissFor] = useState(null);
+  const [why, setWhy] = useState("");
+  const [manage, setManage] = useState(false);
+  useEffect(() => {
+    nlLoadWeek().then(setData);
+  }, []);
+  if (!data) return <div className="about-page"><LoadingSkeleton label="Loading your week" /></div>;
+
+  const mon = skMonday();
+  const days = Array.from({ length: 7 }, (_, i) => skAddDays(mon, i));
+  const tScore = nlDayScore(data, today);
+  const streak = nlPlanStreak(data);
+  const weekSoFar = days.filter((d) => d <= today).reduce((acc, d) => { const s = nlDayScore(data, d); return { done: acc.done + s.done, total: acc.total + s.total }; }, { done: 0, total: 0 });
+  const selActs = nlActsOn(data, sel);
+  const selScore = nlDayScore(data, sel);
+  const selLog = data.log[sel] || {};
+  const isFuture = sel > today;
+  const active = data.acts.filter((a) => !a.removed || a.removed > today);
+
+  function commit(next) {
+    setData(next);
+    nlSaveWeek(next);
+  }
+  function setStatus(a, s, reason) {
+    const before = nlDayScore(data, sel);
+    const dayLog = { ...(data.log[sel] || {}) };
+    if (s) dayLog[a.id] = reason ? { s, why: reason } : { s };
+    else delete dayLog[a.id];
+    const next = { ...data, log: { ...data.log, [sel]: dayLog } };
+    commit(next);
+    const after = nlDayScore(next, sel);
+    if (s === "done") {
+      if (after.total && after.done === after.total && before.done !== before.total) nlCelebrate("streak", `Day complete: ${after.done}/${after.total} ✓`);
+      else {
+        nlSound("save");
+        nlVibrate(15);
+      }
+    }
+  }
+  function togglePause(a) {
+    const pauses = [...(a.pauses || [])];
+    const open = pauses.find((p) => !p.to);
+    let np;
+    if (open) np = open.from >= today ? pauses.filter((p) => p !== open) : pauses.map((p) => (p === open ? { ...p, to: skAddDays(today, -1) } : p));
+    else np = [...pauses, { from: today, to: null }];
+    commit({ ...data, acts: data.acts.map((x) => (x.id === a.id ? { ...x, pauses: np } : x)) });
+    nlToast(open ? `${a.name} is back on your plan` : `${a.name} paused`);
+  }
+  function addActivity() {
+    const name = form.name.trim();
+    if (!name) return setErr("Give the activity a name.");
+    if (!form.every && !form.days.length) return setErr("Pick at least one day, or choose Every day.");
+    const a = { id: nlNewId(), name: name.slice(0, 80), time: form.time, every: form.every, days: form.every ? [0, 1, 2, 3, 4, 5, 6] : form.days.slice().sort(), from: today, pauses: [] };
+    commit({ ...data, acts: [...data.acts, a] });
+    setForm({ name: "", time: "", every: false, days: [nlWeekday(sel)] });
+    setErr("");
+    setAdding(false);
+    nlSaved(`Added ✓ ${nlRepeatLabel(a)}`);
+  }
+  function removeAct(a) {
+    if (!window.confirm(`Remove "${a.name}" from your plan? Past days keep their ticks.`)) return;
+    const acts = a.from >= today ? data.acts.filter((x) => x.id !== a.id) : data.acts.map((x) => (x.id === a.id ? { ...x, removed: today } : x));
+    commit({ ...data, acts });
+    nlToast("Removed");
+  }
+  function toggleDay(i) {
+    const has = form.days.includes(i);
+    setForm({ ...form, every: false, days: has ? form.days.filter((x) => x !== i) : [...form.days, i] });
+  }
+  const rangeLabel = `${skParse(mon).toLocaleDateString("en-GB", { day: "numeric", month: "short" })} to ${skParse(days[6]).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`;
+  const selTitle = sel === today ? "Today" : NL_DAYS_LONG[nlWeekday(sel)];
+
+  return (
+    <div className="about-page nl-myweek">
+      <h1>My Week</h1>
+      <p className="hint" style={{ marginTop: -8 }}>{rangeLabel}</p>
+      <div className="nl-week-grid" style={{ marginBottom: 14 }}>
+        <div className="stat-cell"><div className="stat-num">{tScore.total ? `${tScore.done}/${tScore.total}` : "0"}</div><div className="stat-label">Today</div></div>
+        <div className="stat-cell"><div className="stat-num">{streak}</div><div className="stat-label">Plan streak</div></div>
+        <div className="stat-cell"><div className="stat-num">{weekSoFar.total ? `${weekSoFar.done}/${weekSoFar.total}` : "0"}</div><div className="stat-label">This week</div></div>
+      </div>
+
+      <div className="nl-days" role="tablist" aria-label="Days this week" style={{ gridTemplateColumns: days.map((d) => (d === today ? "minmax(0, 1.7fr)" : "minmax(0, 1fr)")).join(" ") }}>
+        {days.map((d, i) => {
+          const s = nlDayScore(data, d);
+          const full = s.total > 0 && s.done === s.total && d <= today;
+          return (
+            <button
+              key={d}
+              type="button"
+              role="tab"
+              aria-selected={d === sel}
+              aria-label={`${NL_DAYS_LONG[i]} ${skParse(d).getDate()}: ${s.total ? `${s.done} of ${s.total} done` : "nothing planned"}`}
+              className={"nl-day" + (d === today ? " today" : "") + (d === sel ? " sel" : "") + (full ? " full" : "") + (d < today ? " past" : "")}
+              onClick={() => (setSel(d), setMissFor(null))}
+            >
+              <span className="nl-day-name">{NL_DAYS[i]}</span>
+              <span className="nl-day-num">{skParse(d).getDate()}</span>
+              <span className="nl-day-bar" aria-hidden="true"><i style={{ transform: `scaleX(${s.total ? s.done / s.total : 0})` }} /></span>
+              <span className="nl-day-count">{s.total ? `${s.done}/${s.total}` : "Rest"}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className={"card nl-dayplan" + (sel === today ? " is-today" : "")}>
+        <div className="nl-dayplan-hd">
+          <h2>{selTitle}</h2>
+          <span className="hint" style={{ margin: 0 }}>
+            {skParse(sel).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}
+            {selScore.total ? ` · ${selScore.done} of ${selScore.total} done` : ""}
+          </span>
+        </div>
+        {selActs.length === 0 && (
+          <EmptyState icon="🗓️" text={`Nothing planned for ${selTitle === "Today" ? "today" : selTitle}. Add things you do every day, like a 6:00 wake-up, or one-off sessions like upper body on Mondays.`} action="Add an activity" onAction={() => (setForm({ ...form, days: [nlWeekday(sel)] }), setAdding(true))} />
+        )}
+        {selActs.map((a) => {
+          const st = selLog[a.id] || {};
+          const paused = nlPausedOn(a, sel);
+          return (
+            <div key={a.id} className={"nl-act" + (st.s === "done" ? " done" : "") + (st.s === "miss" ? " miss" : "") + (paused ? " paused" : "")}>
+              <div className="nl-act-main">
+                {a.time && <span className="nl-act-time">{a.time}</span>}
+                <span className="nl-act-name">{a.name}</span>
+                <span className="nl-act-sub">
+                  {paused ? "Paused" : st.s === "done" ? "Done ✓" : st.s === "miss" ? `Missed: ${st.why}` : nlRepeatLabel(a)}
+                </span>
+              </div>
+              <div className="nl-act-btns">
+                {!isFuture && !paused && (
+                  <button type="button" className={"nl-ic ok" + (st.s === "done" ? " on" : "")} aria-label={st.s === "done" ? `Undo ${a.name}` : `Mark ${a.name} done`} onClick={() => setStatus(a, st.s === "done" ? null : "done")}>
+                    <NLIcon name="check" size={20} />
+                  </button>
+                )}
+                {!isFuture && !paused && (
+                  <button type="button" className={"nl-ic no" + (st.s === "miss" ? " on" : "")} aria-label={st.s === "miss" ? `Undo missed ${a.name}` : `I didn't do ${a.name}`} onClick={() => (st.s === "miss" ? setStatus(a, null) : (setMissFor(a.id), setWhy("")))}>
+                    <NLIcon name="close" size={20} />
+                  </button>
+                )}
+                <button type="button" className={"nl-ic" + (paused ? " on" : "")} aria-label={paused ? `Resume ${a.name}` : `Pause ${a.name}`} onClick={() => togglePause(a)}>
+                  <NLIcon name={paused ? "play" : "pause"} size={20} />
+                </button>
+              </div>
+              {missFor === a.id && (
+                <div className="nl-why">
+                  <input type="text" maxLength={120} autoFocus placeholder="Why not? e.g. rained off, felt ill" value={why} onChange={(e) => setWhy(e.target.value)} aria-label={`Why didn't you do ${a.name}?`} />
+                  <div className="nl-why-btns">
+                    <button type="button" className="nl-btn" disabled={why.trim().length < 2} onClick={() => (setStatus(a, "miss", why.trim()), setMissFor(null))}>Save</button>
+                    <button type="button" className="nl-btn-ghost" onClick={() => setMissFor(null)}>Cancel</button>
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })}
+        {isFuture && selActs.length > 0 && <p className="hint" style={{ margin: "10px 0 0" }}>You can tick these off on the day.</p>}
+        {!adding && selActs.length > 0 && (
+          <button type="button" className="nl-btn-ghost nl-add" onClick={() => (setForm({ ...form, days: [nlWeekday(sel)] }), setAdding(true))}>
+            <NLIcon name="plus" size={18} />
+            Add an activity
+          </button>
+        )}
+      </div>
+
+      {adding && (
+        <div className="card">
+          <h2>New activity</h2>
+          <label className="field">
+            <span>What is it?</span>
+            <input type="text" maxLength={80} autoFocus placeholder="e.g. Upper body gym, Wake up, Stretch" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+          </label>
+          <label className="field" style={{ marginTop: 10 }}>
+            <span>Time (optional)</span>
+            <input type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} />
+          </label>
+          <p className="nl-label">How often?</p>
+          <div className="sk-pick" style={{ gridTemplateColumns: "1fr 1fr", margin: "0 0 10px" }}>
+            <button type="button" className={form.every ? "active" : ""} aria-pressed={form.every} onClick={() => setForm({ ...form, every: true })}>Every day</button>
+            <button type="button" className={!form.every ? "active" : ""} aria-pressed={!form.every} onClick={() => setForm({ ...form, every: false })}>Pick days</button>
+          </div>
+          {!form.every && (
+            <div className="nl-daypick">
+              {NL_DAYS.map((n, i) => (
+                <button key={n} type="button" className={form.days.includes(i) ? "active" : ""} aria-pressed={form.days.includes(i)} onClick={() => toggleDay(i)}>{n}</button>
+              ))}
+            </div>
+          )}
+          {err && <p className="hint" style={{ color: "#F87171" }}>{err}</p>}
+          <button type="button" className="save-btn" onClick={addActivity}>Add to my week</button>
+          <button type="button" className="nl-btn-ghost" style={{ width: "100%", marginTop: 8 }} onClick={() => (setAdding(false), setErr(""))}>Cancel</button>
+        </div>
+      )}
+
+      {active.length > 0 && (
+        <div className="card">
+          <button type="button" className="nl-collapse" aria-expanded={manage} onClick={() => setManage(!manage)}>
+            <span className="nl-collapse-title">All activities ({active.length})</span>
+            <span className="nl-chev">{manage ? "Hide" : "Edit"}</span>
+          </button>
+          {manage && active.map((a) => (
+            <div key={a.id} className="nl-act">
+              <div className="nl-act-main">
+                <span className="nl-act-name">{a.time ? `${a.time} · ` : ""}{a.name}</span>
+                <span className="nl-act-sub">{nlRepeatLabel(a)}{nlPausedOn(a, today) ? " · Paused" : ""}</span>
+              </div>
+              <div className="nl-act-btns">
+                <button type="button" className="nl-ic" aria-label={`Remove ${a.name}`} onClick={() => removeAct(a)}><NLIcon name="trash" size={20} /></button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div className="card nl-builder-link">
+        <h2>Not sure what to plan?</h2>
+        <p className="hint" style={{ fontSize: 14, color: "#C5CDD8" }}>The plan builder sets out a full training week around your free days and your position. Pick what you like and add it here.</p>
+        <button type="button" className="nl-btn" style={{ width: "100%" }} onClick={onBuilder}>
+          <NLIcon name="sliders" size={18} />
+          Open the plan builder
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ---------- Speed and Cardio (Fitness tab) ----------
+const NL_SPEED_DRILLS = [
+  { id: "askip", g: "warm", name: "A-skips", dose: "2 × 20 m", mins: 3, cue: "Knee up, toe up, punch the ground under your hips." },
+  { id: "highknee", g: "warm", name: "High knees", dose: "2 × 15 m", mins: 2, cue: "Quick feet, tall posture." },
+  { id: "legswing", g: "warm", name: "Leg swings", dose: "10 each way, each leg", mins: 3, cue: "Loosen the hips before you sprint." },
+  { id: "build", g: "warm", name: "Build-up runs", dose: "3 × 40 m at 60, 75, 90%", mins: 4, cue: "Never sprint cold." },
+  { id: "fall10", g: "accel", name: "Falling starts", dose: "5 × 10 m, walk back", mins: 6, cue: "Lean until you have to run, then drive hard." },
+  { id: "sprint10", g: "accel", name: "10 m sprints from a 3-point start", dose: "6 reps, 60 s rest", mins: 8, cue: "Push the ground back, stay low for 5 steps." },
+  { id: "hill15", g: "accel", name: "Hill sprints", dose: "6 × 15 m, walk back", mins: 8, cue: "Big arm drive, short powerful steps." },
+  { id: "resisted", g: "accel", name: "Partner or band resisted sprints", dose: "5 × 10 m", mins: 7, cue: "Strong 45° lean against the pull." },
+  { id: "flying20", g: "top", name: "Flying 20s", dose: "4 × (20 m build + 20 m fast), 2-3 min rest", mins: 12, cue: "Relaxed face and shoulders at full speed." },
+  { id: "sprint30", g: "top", name: "30 m sprints", dose: "4 reps, full recovery", mins: 10, cue: "Tall hips, front-side knee drive." },
+  { id: "inout", g: "top", name: "In-and-outs", dose: "3 × 60 m (fast-float-fast)", mins: 9, cue: "Hold your speed while you relax." },
+  { id: "minihurdle", g: "top", name: "Mini-hurdle runs", dose: "4 × 20 m", mins: 6, cue: "Step over, not up. Quick contacts." },
+  { id: "shuttle", g: "cod", name: "5-10-5 shuttle", dose: "5 reps, 60 s rest", mins: 7, cue: "Plant low, push off the outside foot." },
+  { id: "tdrill", g: "cod", name: "T-drill", dose: "4 reps", mins: 6, cue: "Shuffle without crossing your feet." },
+  { id: "mirror", g: "cod", name: "Reactive mirror drill", dose: "6 × 8 s with a partner", mins: 6, cue: "React to their hips, not their feet." },
+  { id: "curve", g: "cod", name: "Curved sprints", dose: "4 × 30 m on an arc", mins: 6, cue: "Lean into the bend like a winger cutting in." },
+  { id: "rsa", g: "repeat", name: "Repeat sprints", dose: "2 sets of 6 × 30 m every 30 s, 3 min between", mins: 12, cue: "Hold your speed on the last rep." },
+  { id: "shuttle20", g: "repeat", name: "20 m shuttles", dose: "4 × (4 × 20 m), 90 s rest", mins: 10, cue: "Turn fast, drive out of the turn." },
+  { id: "broad", g: "power", name: "Broad jumps", dose: "3 × 4, stick the landing", mins: 5, cue: "Swing the arms, jump out not up." },
+  { id: "pogo", g: "power", name: "Pogo jumps", dose: "3 × 15", mins: 4, cue: "Stiff ankles, quick off the floor." },
+  { id: "bound", g: "power", name: "Bounding", dose: "3 × 20 m", mins: 5, cue: "Long, springy strides with a big knee drive." },
+  { id: "splitjump", g: "power", name: "Split-squat jumps", dose: "3 × 5 each leg", mins: 5, cue: "Land soft, switch fast." },
+];
+const NL_GOLF_SPEED_DRILLS = [
+  { id: "openbook", g: "warm", name: "Open books", dose: "8 each side", mins: 3, cue: "Rotate through the upper back, not the lower back." },
+  { id: "hipswing", g: "warm", name: "Hip swings and lunges", dose: "10 each leg", mins: 3, cue: "Get the hips moving before you swing hard." },
+  { id: "practice", g: "warm", name: "Easy practice swings", dose: "10 swings building to 80%", mins: 3, cue: "Smooth tempo first." },
+  { id: "overspeed", g: "over", name: "Overspeed swings (light club or alignment stick)", dose: "3 sets × 5 each side", mins: 8, cue: "Swing as fast as you can, both ways." },
+  { id: "normalfast", g: "over", name: "Max-effort swings with your driver", dose: "3 sets × 5", mins: 6, cue: "Full speed, hold the finish." },
+  { id: "stepthrough", g: "over", name: "Step-through speed swings", dose: "3 × 5", mins: 5, cue: "Step towards the target as you start down." },
+  { id: "leadarm", g: "over", name: "Lead-arm-only fast swings", dose: "2 × 8", mins: 4, cue: "Whoosh past the ball, not at it." },
+  { id: "mbrot", g: "rot", name: "Med-ball rotational throws", dose: "3 × 6 each side", mins: 6, cue: "Hips first, then chest, then arms." },
+  { id: "mbseat", g: "rot", name: "Seated rotation throws", dose: "3 × 6 each side", mins: 5, cue: "Rotate hard from the trunk." },
+  { id: "cablechop", g: "rot", name: "Band or cable chops", dose: "3 × 10 each side", mins: 5, cue: "Fast on the way across, slow on the way back." },
+  { id: "jumpsq", g: "power", name: "Jump squats", dose: "3 × 5", mins: 4, cue: "Push the ground away, land soft." },
+  { id: "countermove", g: "power", name: "Countermovement jumps", dose: "3 × 5", mins: 4, cue: "Dip and explode, like the push off the ground in your swing." },
+  { id: "lateralbound", g: "power", name: "Lateral bounds", dose: "3 × 5 each way", mins: 5, cue: "Load the trail leg, push to the lead side." },
+];
+const NL_SPEED_GROUPS = { warm: "Warm-up", accel: "Acceleration (first steps)", top: "Top speed", cod: "Change of direction", repeat: "Repeat sprints", power: "Power & jumps", over: "Overspeed swings", rot: "Rotational power" };
+function nlSportKey() {
+  return String((typeof ACTIVITY_OPTIONS !== "undefined" && ACTIVITY_OPTIONS[0]) || "").toLowerCase();
+}
+function nlSpeedPlans(pos) {
+  const sport = nlSportKey();
+  if (sport === "golf") {
+    return [
+      { title: "Clubhead speed session", why: "Overspeed swings train your body to move the club faster. Do it 2 or 3 times a week, fresh, before practice.", ids: ["openbook", "hipswing", "practice", "overspeed", "normalfast", "stepthrough"] },
+      { title: "Rotational power", why: "Speed comes from the ground and your hips. Med-ball throws build that power.", ids: ["openbook", "hipswing", "mbrot", "mbseat", "cablechop", "jumpsq"] },
+      { title: "Short speed top-up", why: "15 minutes when you're short on time. Keeps the speed you've built.", ids: ["practice", "overspeed", "leadarm", "countermove"] },
+    ];
+  }
+  const p = String(pos || "").toLowerCase();
+  const top = { title: "Top-speed day", why: "Hitting full speed over 20 to 40 m wins the races down the line.", ids: ["askip", "highknee", "build", "flying20", "sprint30", "inout", "bound"] };
+  const accel = { title: "First-step speed", why: "Most sprints in a game are short. The first 5 to 10 m decide who gets there first.", ids: ["askip", "legswing", "build", "fall10", "sprint10", "hill15", "broad"] };
+  const agile = { title: "Agility and repeat sprints", why: "Turning fast and sprinting again and again, late in the game.", ids: ["askip", "highknee", "build", "shuttle", "mirror", "curve", "rsa"] };
+  let order = [accel, top, agile];
+  let lead = "";
+  if (/wing|full.?back|striker|forward|attack|centre forward|winger|outside/.test(p) && !/row/.test(p)) (order = [top, accel, agile]), (lead = "top speed");
+  else if (/mid|scrum|half|back row|flanker|number 8|no\.? ?8|centre|link|all.?rounder/.test(p)) (order = [agile, accel, top]), (lead = "agility and repeat sprints");
+  else if (/bat/.test(p)) lead = "quick first steps for running between the wickets";
+  else if (/bowl/.test(p)) lead = "a fast, rhythmic run-up";
+  else if (/keep|goal/.test(p)) (order = [agile, accel, top]), (lead = "reactions and quick feet");
+  else if (p) lead = "explosive first steps";
+  return order.map((s, i) => (i === 0 && pos ? { ...s, best: `Best for ${pos}${lead ? `: ${lead}` : ""}` } : s));
+}
+async function nlLoadList(key) {
+  const r = await safeGet(key);
+  try {
+    const v = r ? JSON.parse(r.value) : [];
+    return Array.isArray(v) ? v : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function SavedSessions({ title, list, onOpen, onDone, onWeek, onRemove }) {
+  if (!list.length) return null;
+  return (
+    <div className="card">
+      <h2>{title}</h2>
+      {list.map((s) => (
+        <div key={s.id} className="nl-act">
+          <div className="nl-act-main">
+            <span className="nl-act-name">{s.name}</span>
+            <span className="nl-act-sub">{s.sub}</span>
+          </div>
+          <div className="nl-act-btns">
+            <button type="button" className="nl-ic ok" aria-label={`Log ${s.name} as done today`} onClick={() => onDone(s)}><NLIcon name="check" size={20} /></button>
+            <button type="button" className="nl-ic" aria-label={`Add ${s.name} to My Week`} onClick={() => onWeek(s)}><NLIcon name="calendar" size={20} /></button>
+            <button type="button" className="nl-ic" aria-label={`Open ${s.name}`} onClick={() => onOpen(s)}><NLIcon name="list" size={20} /></button>
+            <button type="button" className="nl-ic" aria-label={`Delete ${s.name}`} onClick={() => onRemove(s)}><NLIcon name="trash" size={20} /></button>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function SpeedTraining({ profile }) {
+  const golf = nlSportKey() === "golf";
+  const drills = golf ? NL_GOLF_SPEED_DRILLS : NL_SPEED_DRILLS;
+  const byId = (id) => drills.find((d) => d.id === id);
+  const pos = profile && profile.mainPosition;
+  const plans = nlSpeedPlans(pos);
+  const [items, setItems] = useState([]);
+  const [name, setName] = useState("");
+  const [saved, setSaved] = useState(null);
+  const [openGroup, setOpenGroup] = useState(null);
+  useEffect(() => {
+    nlLoadList("speed:sessions").then(setSaved);
+  }, []);
+  const mins = items.reduce((a, id) => a + ((byId(id) || {}).mins || 0), 0);
+  const groups = [...new Set(drills.map((d) => d.g))];
+  function use(plan) {
+    setItems(plan.ids.slice());
+    setName(plan.title);
+    setTimeout(() => nlFocus("nl-speed-build"), 50);
+  }
+  function saveList(next) {
+    setSaved(next);
+    window.storage.set("speed:sessions", JSON.stringify(next)).catch(() => {});
+  }
+  function save() {
+    if (!items.length) return;
+    const s = { id: nlNewId(), name: (name.trim() || "My speed session").slice(0, 60), items: items.slice(), mins, created: Date.now() };
+    saveList([s, ...(saved || [])].slice(0, 30));
+    nlSaved("Session saved ✓");
+  }
+  const sessionName = name.trim() || "My speed session";
+  return (
+    <div className="about-page">
+      <h1>{golf ? "Swing speed" : "Speed"}</h1>
+      <p>{golf ? "More clubhead speed means more distance. Pick a session or build your own, then log it when you're done." : "Get quicker off the mark and faster at full speed. Pick a session made for your position, or build your own."}</p>
+      {!pos && !golf && <p className="hint">Set your main position in Settings, Account Settings to get sessions made for it.</p>}
+
+      {plans.map((pl, i) => (
+        <div key={pl.title} className={"card nl-idea" + (i === 0 ? " lead" : "")}>
+          {pl.best && <span className="nl-badge">{pl.best}</span>}
+          <h2>{pl.title}</h2>
+          <p className="hint" style={{ fontSize: 14, color: "#C5CDD8" }}>{pl.why}</p>
+          <ol className="nl-drill-list">
+            {pl.ids.map((id) => byId(id)).filter(Boolean).map((d) => (
+              <li key={d.id}><b>{d.name}</b> <span>{d.dose}</span></li>
+            ))}
+          </ol>
+          <p className="hint" style={{ margin: "8px 0 12px" }}>About {pl.ids.reduce((a, id) => a + ((byId(id) || {}).mins || 0), 0)} minutes</p>
+          <button type="button" className={i === 0 ? "nl-btn" : "nl-btn-ghost"} style={{ width: "100%" }} onClick={() => use(pl)}>Use this session</button>
+        </div>
+      ))}
+
+      <div className="card" id="nl-speed-build" tabIndex={-1}>
+        <h2>Build your session</h2>
+        <label className="field">
+          <span>Session name</span>
+          <input type="text" maxLength={60} placeholder="e.g. Tuesday sprints" value={name} onChange={(e) => setName(e.target.value)} />
+        </label>
+        {items.length === 0 ? (
+          <p className="hint" style={{ marginTop: 12 }}>Tap "Use this session" above, or add drills from the list below.</p>
+        ) : (
+          <ol className="nl-build-list">
+            {items.map((id, idx) => {
+              const d = byId(id);
+              if (!d) return null;
+              return (
+                <li key={id + idx}>
+                  <div className="nl-act-main">
+                    <span className="nl-act-name">{d.name}</span>
+                    <span className="nl-act-sub">{d.dose}. {d.cue}</span>
+                  </div>
+                  <button type="button" className="nl-ic" aria-label={`Remove ${d.name}`} onClick={() => setItems(items.filter((_, k) => k !== idx))}><NLIcon name="close" size={18} /></button>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+        {items.length > 0 && <p className="hint">About {mins} minutes</p>}
+        <div className="nl-3btn">
+          <button type="button" className="nl-btn" disabled={!items.length} onClick={() => nlLogStreak(`Speed: ${sessionName}`, mins, 0)}>Done today</button>
+          <button type="button" className="nl-btn-ghost" disabled={!items.length} onClick={save}>Save</button>
+          <button type="button" className="nl-btn-ghost" disabled={!items.length} onClick={() => nlAddToWeek(sessionName)}>Add to My Week</button>
+        </div>
+      </div>
+
+      <div className="card">
+        <h2>Drill library</h2>
+        {groups.map((g) => (
+          <div key={g} className="nl-lib-group">
+            <button type="button" className="nl-collapse" aria-expanded={openGroup === g} onClick={() => setOpenGroup(openGroup === g ? null : g)}>
+              <span className="nl-collapse-title">{NL_SPEED_GROUPS[g]}</span>
+              <span className="nl-chev">{openGroup === g ? "Hide" : "Show"}</span>
+            </button>
+            {openGroup === g && drills.filter((d) => d.g === g).map((d) => (
+              <div key={d.id} className="nl-act">
+                <div className="nl-act-main">
+                  <span className="nl-act-name">{d.name}</span>
+                  <span className="nl-act-sub">{d.dose}. {d.cue}</span>
+                </div>
+                <div className="nl-act-btns">
+                  <button type="button" className={"nl-ic ok" + (items.includes(d.id) ? " on" : "")} aria-label={items.includes(d.id) ? `${d.name} is in your session` : `Add ${d.name}`} onClick={() => !items.includes(d.id) && (setItems([...items, d.id]), nlToast(`Added ${d.name}`))}>
+                    <NLIcon name={items.includes(d.id) ? "check" : "plus"} size={20} />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+
+      <SavedSessions
+        title="My speed sessions"
+        list={(saved || []).map((s) => ({ ...s, sub: `${s.items.length} drills · about ${s.mins} min` }))}
+        onOpen={(s) => (setItems(s.items.slice()), setName(s.name), setTimeout(() => nlFocus("nl-speed-build"), 50))}
+        onDone={(s) => nlLogStreak(`Speed: ${s.name}`, s.mins, 0)}
+        onWeek={(s) => nlAddToWeek(s.name)}
+        onRemove={(s) => window.confirm(`Delete "${s.name}"?`) && saveList(saved.filter((x) => x.id !== s.id))}
+      />
+      <p className="hint">Sprint when you're fresh, not after a hard session. Stop if anything feels sharp or tight.</p>
+    </div>
+  );
+}
+
+const NL_CARDIO = {
+  run: {
+    label: "Run",
+    ideas: [
+      { t: "Easy run", mins: 30, km: 5, how: "Conversational pace, you could chat in full sentences.", why: "Builds the engine that helps you recover between sprints." },
+      { t: "Intervals", mins: 30, km: 5, how: "10 min easy, then 6 × 2 min hard with 90 s easy jog, then 5 min easy.", why: "Copies the stop-start running of a game." },
+      { t: "Tempo run", mins: 25, km: 5, how: "10 min easy, 10 min comfortably hard, 5 min easy.", why: "Raises the pace you can hold before you tire." },
+      { t: "Hill repeats", mins: 30, km: 4, how: "8 × 30 s hard uphill, walk back down to recover.", why: "Strength and power without lots of miles." },
+      { t: "Long run", mins: 50, km: 8, how: "Steady and easy the whole way. Add 5 to 10 min a week.", why: "Stamina for the whole game." },
+    ],
+  },
+  bike: {
+    label: "Bike",
+    ideas: [
+      { t: "Easy ride", mins: 45, km: 15, how: "Steady, easy gear, smooth pedalling.", why: "Fitness with less pounding on your legs." },
+      { t: "Bike intervals", mins: 35, km: 12, how: "10 min easy, then 5 × 3 min hard with 2 min easy, then 5 min easy.", why: "Big fitness gains in a short time." },
+      { t: "Sprint efforts", mins: 30, km: 10, how: "8 × 20 s all-out, 1 min 40 s easy between.", why: "Power and repeat-sprint fitness." },
+      { t: "Recovery spin", mins: 20, km: 6, how: "Very light and easy, high cadence.", why: "Flushes the legs the day after a game." },
+    ],
+  },
+  swim: {
+    label: "Swim",
+    ideas: [
+      { t: "Easy swim", mins: 30, km: 1, how: "20 × 50 m steady, 15 s rest between.", why: "Low-impact fitness and recovery." },
+      { t: "Swim intervals", mins: 30, km: 1.2, how: "Warm up 200 m, then 8 × 100 m strong with 20 s rest, cool down 200 m.", why: "Lungs and stamina with no impact." },
+      { t: "Technique and kick", mins: 25, km: 0.8, how: "Alternate 50 m catch-up drill and 50 m kick with a float.", why: "Better technique makes every length easier." },
+      { t: "Recovery swim", mins: 20, km: 0.6, how: "Relaxed lengths, any stroke, plus easy stretches in the water.", why: "Loosens you up the day after a game." },
+    ],
+  },
+};
+function nlCardioTip() {
+  const s = nlSportKey();
+  if (s === "golf") return "Golf tip: easy rides or brisk walks build the stamina to stay sharp over 18 holes.";
+  if (s === "cricket") return "Cricket tip: intervals and repeat runs match the bursts of a long day in the field.";
+  return "Tip: one interval session and one easy session a week works well alongside your training and games.";
+}
+
+function CardioTraining() {
+  const [modeKey, setModeKey] = useState("run");
+  const mode = NL_CARDIO[modeKey];
+  const [pick, setPick] = useState(0);
+  const idea = mode.ideas[pick] || mode.ideas[0];
+  const [form, setForm] = useState({ name: idea.t, mins: idea.mins, km: idea.km || "", notes: "" });
+  const [saved, setSaved] = useState(null);
+  useEffect(() => {
+    nlLoadList("cardio:sessions").then(setSaved);
+  }, []);
+  function choose(mk, i) {
+    const id = NL_CARDIO[mk].ideas[i];
+    setModeKey(mk);
+    setPick(i);
+    setForm({ name: id.t, mins: id.mins, km: id.km || "", notes: "" });
+  }
+  function saveList(next) {
+    setSaved(next);
+    window.storage.set("cardio:sessions", JSON.stringify(next)).catch(() => {});
+  }
+  const valid = (Number(form.mins) || 0) > 0;
+  const label = `${mode.label}: ${form.name.trim() || idea.t}`;
+  return (
+    <div className="about-page">
+      <h1>Cardio</h1>
+      <p>Run, bike or swim. Start from an idea and change it to suit you, then log it when you're done.</p>
+      <div className="sk-pick" role="tablist" aria-label="Type of cardio">
+        {Object.keys(NL_CARDIO).map((k) => (
+          <button key={k} type="button" role="tab" aria-selected={modeKey === k} className={modeKey === k ? "active" : ""} onClick={() => choose(k, 0)}>{NL_CARDIO[k].label}</button>
+        ))}
+      </div>
+      <div className="card">
+        <h2>Ideas</h2>
+        {mode.ideas.map((it, i) => (
+          <button key={it.t} type="button" className={"nl-idea-row" + (pick === i ? " on" : "")} aria-pressed={pick === i} onClick={() => choose(modeKey, i)}>
+            <span className="nl-act-name">{it.t} <span className="nl-act-time">{it.mins} min</span></span>
+            <span className="nl-act-sub">{it.how}</span>
+            <span className="nl-idea-why">{it.why}</span>
+          </button>
+        ))}
+        <p className="hint" style={{ marginTop: 10 }}>{nlCardioTip()}</p>
+      </div>
+      <div className="card">
+        <h2>Your session</h2>
+        <label className="field">
+          <span>Name</span>
+          <input type="text" maxLength={60} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+        </label>
+        <div className="grid" style={{ marginTop: 10 }}>
+          <label className="field">
+            <span>Minutes</span>
+            <input type="number" inputMode="numeric" min="1" value={form.mins} onChange={(e) => setForm({ ...form, mins: e.target.value })} />
+          </label>
+          <label className="field">
+            <span>Distance (km, optional)</span>
+            <input type="number" inputMode="decimal" step="0.1" min="0" value={form.km} onChange={(e) => setForm({ ...form, km: e.target.value })} />
+          </label>
+        </div>
+        <label className="field" style={{ marginTop: 10 }}>
+          <span>How (edit it to suit you)</span>
+          <textarea className="sk-notes" maxLength={300} value={form.notes || idea.how} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
+        </label>
+        <div className="nl-3btn">
+          <button type="button" className="nl-btn" disabled={!valid} onClick={() => nlLogStreak(label, form.mins, form.km)}>Done today</button>
+          <button type="button" className="nl-btn-ghost" disabled={!valid} onClick={() => (saveList([{ id: nlNewId(), name: label, mode: modeKey, mins: Number(form.mins) || 0, km: Number(form.km) || 0, how: form.notes || idea.how, created: Date.now() }, ...(saved || [])].slice(0, 30)), nlSaved("Session saved ✓"))}>Save</button>
+          <button type="button" className="nl-btn-ghost" disabled={!valid} onClick={() => nlAddToWeek(label)}>Add to My Week</button>
+        </div>
+      </div>
+      <SavedSessions
+        title="My cardio sessions"
+        list={(saved || []).map((s) => ({ ...s, sub: `${s.mins} min${s.km ? ` · ${s.km} km` : ""}` }))}
+        onOpen={(s) => { setModeKey(s.mode || "run"); setForm({ name: s.name.replace(/^\w+: /, ""), mins: s.mins, km: s.km || "", notes: s.how || "" }); setTimeout(() => window.scrollTo({ top: 0, behavior: nlReduceMotion() ? "auto" : "smooth" }), 30); }}
+        onDone={(s) => nlLogStreak(s.name, s.mins, s.km)}
+        onWeek={(s) => nlAddToWeek(s.name)}
+        onRemove={(s) => window.confirm(`Delete "${s.name}"?`) && saveList(saved.filter((x) => x.id !== s.id))}
+      />
+    </div>
+  );
+}
+
+// ---------- Sport History: Matches tab ----------
+function MatchHistoryPanel({ items, matchWord, onRemove, onLog }) {
+  const plural = matchWord === "Match" ? "Matches" : matchWord + "s";
+  const shown = items.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.id > a.id ? 1 : -1));
+  const weekAgo = Date.now() - 7 * 864e5;
+  const fmt = (d) => (d ? String(d).split("-").reverse().join("/") : "");
+  return (
+    <section>
+      <div className="card">
+        <h2>{matchWord} History</h2>
+        <div className="stat-row">
+          <Stat label={`${plural} logged`} value={items.length} />
+          <Stat label="This week" value={items.filter((i) => i.date && new Date(i.date).getTime() >= weekAgo).length} />
+        </div>
+        {items.length === 0 && <EmptyState icon="🏟️" text={`No ${plural.toLowerCase()} logged yet. Log one and it shows here.`} action={`Log a ${matchWord.toLowerCase()}`} onAction={onLog} />}
+        {shown.length > 0 && (
+          <div className="entry-list">
+            {shown.map((i) => (
+              <div className="entry-row" key={i.id} style={{ alignItems: "flex-start" }}>
+                <span style={{ flex: 1 }}>
+                  <strong style={{ color: "#EEF1F5" }}>{i.opponent ? `vs ${i.opponent}` : matchWord}</strong>
+                  <span className="hint" style={{ margin: 0 }}> · {fmt(i.date)}{i.result ? ` · ${i.result}` : ""}</span>
+                  {i.summary && <span style={{ display: "block", fontSize: 13, color: "#9AA4B2", marginTop: 2 }}>{i.summary}</span>}
+                </span>
+                {onRemove && (
+                  <button onClick={() => window.confirm(`Remove this ${matchWord.toLowerCase()} log? This can't be undone.`) && onRemove(i.id)}>Remove</button>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
 
 function NumberField({ label, value, onChange, min = 0 }) {
   const [text, setText] = useState(value === undefined || value === null ? "" : String(value));
@@ -3259,11 +3968,11 @@ function streakStats(sessions) {
   return { runs, current, best, today, dbl: current ? current.doubles : 0, todayCount: count[today] || 0, minsByDay };
 }
 
-function StreakPage({ profile }) {
+function StreakPage({ profile, onLog }) {
   const ns = profile && profile.username ? rugbyUserPrefix(profile.username) : "";
   const [own, setOwn] = useState([]);
   const [all, setAll] = useState(null);
-  const [view, setView] = useState("log");
+  const [view, setView] = useState("history");
   const [logType, setLogType] = useState("training");
   const [histType, setHistType] = useState("training");
   const [form, setForm] = useState({ date: skYmd(new Date()), mins: "", work: "", km: "", reps: "", notes: "" });
@@ -3481,7 +4190,7 @@ function StreakPage({ profile }) {
         </div>
         <div className="card">
           <h2>Past streaks</h2>
-          {past.length === 0 && <EmptyState icon="🏁" text="Finished streaks show here. Log a session today to start one." action="Log a session" onAction={() => setView("log")} />}
+          {past.length === 0 && <EmptyState icon="🏁" text="Finished streaks show here. Log a session today to start one." action="Log a session" onAction={onLog} />}
           {past.map((r) => (
             <div className="sk-item" key={r.start}>
               <div className="sk-item-hd">
@@ -3512,7 +4221,7 @@ function StreakPage({ profile }) {
           {list.length} {STREAK_TYPES[histType].toLowerCase()} session{list.length === 1 ? "" : "s"} · {skHrs(sumMins(list))} hours
           {histType === "fitness" && km ? ` · ${Math.round(km * 10) / 10} km` : ""}
         </p>
-        {list.length === 0 && <EmptyState icon="📜" text={`No ${STREAK_TYPES[histType].toLowerCase()} sessions yet. Log your first one.`} action={`Log ${STREAK_TYPES[histType].toLowerCase()}`} onAction={() => { setLogType(histType); setView("log"); }} />}
+        {list.length === 0 && <EmptyState icon="📜" text={`No ${STREAK_TYPES[histType].toLowerCase()} sessions yet. Log your first one.`} action={`Log ${STREAK_TYPES[histType].toLowerCase()}`} onAction={onLog} />}
         {list.map(sessionRow)}
       </div>
     );
@@ -3527,7 +4236,7 @@ function StreakPage({ profile }) {
       {tally}
       {all.length ? streakBar : (
         <div className="card">
-          <EmptyState icon="🔥" text="No streak yet. Log your first session to light it up." action="Log my first session" onAction={() => { setView("log"); setTimeout(() => nlFocus("nl-sk-mins"), 60); }} />
+          <EmptyState icon="🔥" text="No streak yet. Log a training session, match or gym workout to light it up." action="Log a session" onAction={onLog} />
         </div>
       )}
       {all.length > 0 && (
@@ -3553,19 +4262,9 @@ function StreakPage({ profile }) {
           {shareBusy ? "Making your image…" : (<><NLIcon name="share" size={20} />Share my streak</>)}
         </button>
       )}
-      <div className="entry-filter-strip">
-        <button type="button" className={view === "log" ? "active" : ""} onClick={() => setView("log")}>
-          <NLIcon name="plus" size={18} />
-          Log a session
-        </button>
-        <button type="button" className={view === "history" ? "active" : ""} onClick={() => setView("history")}>
-          <NLIcon name="list" size={18} />
-          History
-        </button>
-      </div>
-      {view === "log" && logView}
       {view === "history" && (
         <>
+          <h2 className="nl-sk-h">Your sessions</h2>
           <div className="sk-pick sk-pick4">
             {["training", "fitness", "gym", "streak"].map((t) => (
               <button key={t} type="button" className={histType === t ? "active" : ""} aria-pressed={histType === t} onClick={() => setHistType(t)}>
@@ -3594,7 +4293,7 @@ function StreakPage({ profile }) {
 // Fitness = Nutrition + Recovery) — picked with these tabs at the top.
 function SubTabs({ tabs, page, onPick }) {
   return (
-    <div className="sub-tabs" role="tablist">
+    <div className={"sub-tabs" + (tabs.length > 2 ? " nl-many" : "")} role="tablist">
       {tabs.map(([key, label]) => (
         <button key={key} type="button" role="tab" aria-selected={page === key} className={page === key ? "active" : ""} onClick={() => onPick(key)}>
           <NLIcon name={NL_TAB_ICON[key]} size={18} />
@@ -3663,14 +4362,10 @@ function trainingLabel(t) {
 
 // ---------- Self-assessment ratings (shared across sports) ----------
 const RATING_DIMENSIONS = [
-  { key: "mind", label: "Mind" },
-  { key: "body", label: "Body" },
-  { key: "focus", label: "Focus" },
   { key: "effort", label: "Effort" },
+  { key: "focus", label: "Focus" },
   { key: "confidence", label: "Confidence" },
-  { key: "clarity", label: "Clarity" },
-  { key: "execution", label: "Execution" },
-  { key: "intensity", label: "Intensity" },
+  { key: "body", label: "Body" },
 ];
 
 function emptyRatings() {
@@ -3726,13 +4421,25 @@ function RatingRow({ label, value, onChange }) {
 }
 
 function SelfAssessment({ ratings, onChange }) {
+  const [open, setOpen] = useState(false);
+  const vals = RATING_DIMENSIONS.map((d) => ratings[d.key]).filter((v) => typeof v === "number");
+  const avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
   return (
     <div className="card">
-      <h3>How did it feel?</h3>
-      <p className="hint">Rate yourself from 1 (low) to 10 (high) for this session.</p>
-      {RATING_DIMENSIONS.map((d) => (
-        <RatingRow key={d.key} label={d.label} value={ratings[d.key]} onChange={(v) => onChange({ ...ratings, [d.key]: v })} />
-      ))}
+      <button type="button" className="nl-collapse" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span>
+          <span className="nl-collapse-title">How did it feel?</span>
+          <span className="hint">{open ? "Rate yourself from 1 (low) to 10 (high)." : `Optional. Average ${avg == null ? "-" : avg.toFixed(1)}/10. Tap to rate.`}</span>
+        </span>
+        <span className="nl-chev">{open ? "Hide" : "Rate"}</span>
+      </button>
+      {open && (
+        <div style={{ marginTop: 12 }}>
+          {RATING_DIMENSIONS.map((d) => (
+            <RatingRow key={d.key} label={d.label} value={ratings[d.key]} onChange={(v) => onChange({ ...ratings, [d.key]: v })} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -5948,6 +6655,7 @@ function GenericFieldsGrid({ fields, draft, onChange }) {
 // start a new one by choosing what you're doing — this determines which stat
 // fields you'll see next, similar to picking a position.
 function TrainingTypeBar({ sessions, selectedId, onSelect, categories, onCreateCategory }) {
+  const activeCat = (sessions.find((t) => t.id === selectedId) || {}).category || null;
   return (
     <div className="card match-bar">
       <h3>Training</h3>
@@ -5966,7 +6674,7 @@ function TrainingTypeBar({ sessions, selectedId, onSelect, categories, onCreateC
       </p>
       <div className="sport-grid" style={{ marginTop: 8 }}>
         {categories.map((c) => (
-          <button key={c.key} type="button" className="sport-tile" onClick={() => onCreateCategory(c)}>
+          <button key={c.key} type="button" className={"sport-tile" + (activeCat === c.key ? " nl-tile-on" : "")} aria-pressed={activeCat === c.key} onClick={() => { const today = new Date().toISOString().slice(0, 10); const same = sessions.slice().reverse().find((t) => t.category === c.key && t.date === today); same ? onSelect(same.id) : onCreateCategory(c); }}>
             <span className="sport-name">{c.label}</span>
           </button>
         ))}
@@ -8921,6 +9629,7 @@ function RugbyApp({ onBack, profile, onProfileChange }) {
   const singlePosition = RUGBY_POSITIONS.length === 1 && !RUGBY_SUB_POSITIONS[RUGBY_POSITIONS[0]];
   const [subPosition, setSubPosition] = useState(null);
   const [mode, setMode] = useState(null);
+  const [histKind, setHistKind] = useState(null);
   const [tab, setTab] = useState("track");
   const [matches, setMatches] = useState([]);
   const [selectedMatchId, setSelectedMatchId] = useState(null);
@@ -9390,8 +10099,10 @@ function RugbyApp({ onBack, profile, onProfileChange }) {
     if (mode === "match") {
       setAnalysisKind("match");
       setAnalysisEntryFilter("all");
+      setHistKind("match");
       setTab("analysis");
     } else {
+      setHistKind("training");
       setTab("history");
     }
     window.scrollTo(0, 0);
@@ -9907,7 +10618,30 @@ function RugbyApp({ onBack, profile, onProfileChange }) {
             onEnd={endSeason}
           />
         )}
-        {tab === "history" && mode === "training" && (
+        {tab === "history" && (
+          <div className="sk-pick nl-hist-pick" role="tablist" aria-label="History">
+            <button type="button" role="tab" aria-selected={(histKind || (mode === "training" ? "training" : "match")) === "match"} className={(histKind || (mode === "training" ? "training" : "match")) === "match" ? "active" : ""} onClick={() => setHistKind("match")}>
+              {RUGBY_UI.matchWord === "Match" ? "Matches" : RUGBY_UI.matchWord + "s"}
+            </button>
+            <button type="button" role="tab" aria-selected={(histKind || (mode === "training" ? "training" : "match")) === "training"} className={(histKind || (mode === "training" ? "training" : "match")) === "training" ? "active" : ""} onClick={() => setHistKind("training")}>
+              Training
+            </button>
+          </div>
+        )}
+        {tab === "history" && (histKind || (mode === "training" ? "training" : "match")) === "match" && (
+          <MatchHistoryPanel
+            matchWord={RUGBY_UI.matchWord}
+            onLog={() => setTab("track")}
+            onRemove={removeEntry}
+            items={entries
+              .filter((e) => e.mode !== "training")
+              .map((e) => {
+                const m = matches.find((x) => x.id === e.matchId) || {};
+                return { id: e.id, date: e.date, result: m.result, opponent: m.opponent, summary: rugbyEntrySummary(e) };
+              })}
+          />
+        )}
+        {tab === "history" && (histKind || (mode === "training" ? "training" : "match")) === "training" && (
           <TrainingHistoryPanel
             onLog={() => setTab("track")}
             items={entries
@@ -9917,7 +10651,7 @@ function RugbyApp({ onBack, profile, onProfileChange }) {
             onRemove={removeEntry}
           />
         )}
-        {tab === "history" && mode !== "training" && (
+        {tab === "history" && (histKind || (mode === "training" ? "training" : "match")) === "match" && (
           <SeasonHistoryPanel
             onLog={() => setTab("track")}
             seasons={seasons}
@@ -14261,7 +14995,7 @@ function App() {
       return false;
     }
   });
-  const [lastTab, setLastTab] = useState({ progress: "streak", fitness: "nutrition" });
+  const [lastTab, setLastTab] = useState({ progress: "streak", fitness: "nutrition", plan: "plan" });
   const [sport, setSport] = useState(null);
   const [profile, setProfile] = useState(null);
   const [profileLoaded, setProfileLoaded] = useState(false);
@@ -14366,7 +15100,8 @@ function App() {
   // scorecard or guided timer is running — see useFocusMode).
   function goPage(p) {
     if (p === "streak" || p === "trophies") setLastTab((t) => ({ ...t, progress: p }));
-    if (p === "nutrition" || p === "recovery") setLastTab((t) => ({ ...t, fitness: p }));
+    if (["nutrition", "recovery", "speed", "cardio"].includes(p)) setLastTab((t) => ({ ...t, fitness: p }));
+    if (p === "plan" || p === "planbuilder") setLastTab((t) => ({ ...t, plan: p }));
     setSport(null);
     setPage(p);
     window.scrollTo(0, 0);
@@ -14384,13 +15119,13 @@ function App() {
         </button>
       )}
       {!isCoach && (
-        <button className={!sport && page === "plan" ? "active" : ""} onClick={() => goPage("plan")}>
+        <button className={!sport && ["plan", "planbuilder"].includes(page) ? "active" : ""} onClick={() => goPage(lastTab.plan || "plan")}>
           <span className="nav-icon"><NLIcon name="calendar" /></span>
           Plan
         </button>
       )}
       {!isCoach && (
-        <button className={!sport && ["nutrition", "recovery"].includes(page) ? "active" : ""} onClick={() => goPage(lastTab.fitness)}>
+        <button className={!sport && ["nutrition", "recovery", "speed", "cardio"].includes(page) ? "active" : ""} onClick={() => goPage(lastTab.fitness)}>
           <span className="nav-icon"><NLIcon name="dumbbell" /></span>
           Fitness
         </button>
@@ -14464,8 +15199,11 @@ function App() {
       {!isCoach && ["streak", "trophies"].includes(page) && (
         <SubTabs tabs={[["streak", "Streak"], ["trophies", "Trophies"]]} page={page} onPick={goPage} />
       )}
-      {!isCoach && ["nutrition", "recovery"].includes(page) && (
-        <SubTabs tabs={[["nutrition", "Nutrition"], ["recovery", "Recovery"]]} page={page} onPick={goPage} />
+      {!isCoach && ["nutrition", "recovery", "speed", "cardio"].includes(page) && (
+        <SubTabs tabs={[["nutrition", "Nutrition"], ["recovery", "Recovery"], ["speed", "Speed"], ["cardio", "Cardio"]]} page={page} onPick={goPage} />
+      )}
+      {!isCoach && ["plan", "planbuilder"].includes(page) && (
+        <SubTabs tabs={[["plan", "My Week"], ["planbuilder", "Plan builder"]]} page={page} onPick={goPage} />
       )}
       <main key={page} className="nl-page">
       {page === "home" && (
@@ -14480,7 +15218,7 @@ function App() {
           }
         />
       )}
-      {!isCoach && page === "streak" && <StreakPage profile={profile} />}
+      {!isCoach && page === "streak" && <StreakPage profile={profile} onLog={() => setSport("rugby")} />}
       {isCoach && page === "home" && (
         <p className="hint" style={{ textAlign: "center", padding: "0 20px" }}>
           As a coach you see what your players share — open {ACTIVITY_OPTIONS[0]} for your teams, or Gym for their workouts.
@@ -14489,10 +15227,13 @@ function App() {
       {page === "profile" && <ProfilePage />}
       {page === "account" && <AccountSettingsPage onProfileChange={setProfile} />}
       {page === "about" && <AboutUs />}
-      {!isCoach && page === "plan" && <WeeklyPlanner />}
+      {!isCoach && page === "plan" && <MyWeek onBuilder={() => goPage("planbuilder")} />}
+      {!isCoach && page === "planbuilder" && <WeeklyPlanner />}
       {!isCoach && page === "nutrition" && <NutritionApp />}
       {!isCoach && page === "recovery" && <RecoveryApp />}
-      {!isCoach && page === "trophies" && <AchievementsPage onLog={() => goPage("streak")} />}
+      {!isCoach && page === "speed" && <SpeedTraining profile={profile} />}
+      {!isCoach && page === "cardio" && <CardioTraining />}
+      {!isCoach && page === "trophies" && <AchievementsPage onLog={() => setSport("rugby")} />}
       {page === "help" && <HelpPage />}
       {page === "settings" && <SettingsPage onNavigate={setPage} onLogout={handleLogout} />}
       </main>
@@ -14503,7 +15244,7 @@ function App() {
               localStorage.setItem("nlx:tourDone", "1");
             } catch (e) {}
             setTour(false);
-            if (go) goPage("streak");
+            if (go) setSport("rugby");
           }}
         />
       )}
@@ -15306,6 +16047,71 @@ button, [role="button"], [role="tab"], .sport-tile, .nl-btn, .nl-btn-ghost, .bot
   .nl-pop { animation: none; }
   .nl-switch-knob { transition: none; }
 }
+/* ===== Round 2: training tidy-up, History tabs, My Week, Speed, Cardio ===== */
+.sub-tabs.nl-many { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.sub-tabs.nl-many button { flex-direction: column; gap: 2px; font-size: 11.5px; padding: 6px 2px; }
+.nl-tile-on { border-color: var(--nl-accent) !important; background: #15233B !important; box-shadow: inset 0 0 0 1px var(--nl-accent) !important; }
+.nl-collapse { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; background: transparent; border: none; padding: 0; text-align: left; color: inherit; font-family: inherit; cursor: pointer; }
+.nl-collapse-title { display: block; font-family: var(--nl-font-head); font-size: 15px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: #9AA4B2; }
+.nl-collapse .hint { display: block; margin: 2px 0 0; }
+.nl-chev { color: var(--nl-accent-text); font-weight: 600; font-size: 14px; flex-shrink: 0; }
+.nl-hist-pick { grid-template-columns: 1fr 1fr; margin: 16px 0 0; }
+.nl-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin: 4px 0 14px; }
+.nl-day { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px; min-height: 86px; background: #0A0F18; border: 1px solid #1E2A3D; border-radius: var(--nl-radius); color: #9AA4B2; font-family: inherit; cursor: pointer; transition: transform 0.16s var(--ease-out), border-color 0.15s ease, background-color 0.15s ease; }
+.nl-day-name { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+.nl-day-num { font-family: var(--nl-font-head); font-size: 22px; font-weight: 700; color: #EEF1F5; line-height: 1; }
+.nl-day-bar { width: 70%; height: 4px; border-radius: 4px; background: #1E2A3D; overflow: hidden; }
+.nl-day-bar i { display: block; height: 100%; background: var(--nl-accent); transform-origin: left; transition: transform 0.2s var(--ease-out); }
+.nl-day-count { font-size: 11px; font-variant-numeric: tabular-nums; }
+.nl-day.today { border-color: var(--nl-accent); background: #15233B; color: #C5CDD8; transform: translateY(-3px); box-shadow: 0 10px 20px -12px rgba(0, 0, 0, 0.8); }
+.nl-day.sel { box-shadow: inset 0 0 0 2px var(--nl-accent-text); }
+.nl-day.today.sel { box-shadow: inset 0 0 0 2px var(--nl-accent-text), 0 10px 20px -12px rgba(0, 0, 0, 0.8); }
+.nl-day.full .nl-day-bar i { background: #5FBF7F; }
+.nl-day.full .nl-day-count { color: #8FD9A0; }
+.nl-dayplan.is-today { border-color: rgba(96, 165, 250, 0.35); }
+.nl-dayplan-hd { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 6px; flex-wrap: wrap; }
+.nl-dayplan-hd h2 { margin: 0; }
+.nl-act { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid #182233; }
+.nl-act-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.nl-act-time { font-size: 12px; font-weight: 700; color: var(--nl-accent-text); font-variant-numeric: tabular-nums; }
+.nl-act-name { font-size: 15px; font-weight: 600; color: #EEF1F5; overflow-wrap: anywhere; }
+.nl-act-sub { font-size: 12.5px; color: #9AA4B2; overflow-wrap: anywhere; line-height: 1.4; }
+.nl-act.done .nl-act-name { color: #8FD9A0; }
+.nl-act.miss .nl-act-sub { color: #FCA5A5; }
+.nl-act.paused .nl-act-main { opacity: 0.55; }
+.nl-act-btns { display: flex; gap: 6px; }
+.nl-ic { width: 44px; height: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border-radius: var(--nl-radius); border: 1px solid #1E2A3D; background: #0A0F18; color: #9AA4B2; cursor: pointer; }
+.nl-ic.ok.on { background: #1E3A24; border-color: #3D8A4E; color: #8FD9A0; }
+.nl-ic.no.on { background: #4C1D24; border-color: #7F1D1D; color: #FCA5A5; }
+.nl-ic.on:not(.ok):not(.no) { background: #15233B; border-color: var(--nl-accent); color: var(--nl-accent-text); }
+.nl-why { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px; }
+.nl-why input { width: 100%; background: #0A0F18; border: 1px solid #1E2A3D; color: #F2F4F7; border-radius: var(--nl-radius); padding: 0 12px; font-size: 16px; font-family: inherit; }
+.nl-why-btns, .nl-3btn { display: flex; gap: 8px; flex-wrap: wrap; }
+.nl-why-btns > * { flex: 1; }
+.nl-3btn { margin-top: 14px; }
+.nl-3btn > * { flex: 1 1 30%; }
+.nl-3btn > .nl-btn { flex-basis: 100%; }
+.nl-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.nl-btn:disabled, .nl-btn-ghost:disabled { opacity: 0.45; cursor: not-allowed; }
+.nl-add { width: 100%; margin-top: 12px; gap: 8px; }
+.nl-label { font-size: 12px; color: #9AA4B2; margin: 14px 0 6px; }
+.nl-daypick { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-bottom: 4px; }
+.nl-daypick button { background: #0A0F18; border: 1px solid #1E2A3D; color: #C5CDD8; border-radius: var(--nl-radius); font-size: 12px; font-weight: 600; font-family: inherit; padding: 0; cursor: pointer; }
+.nl-daypick button.active { background: var(--nl-accent); border-color: var(--nl-accent); color: #0A0F18; }
+.nl-builder-link h2 { margin-bottom: 6px; }
+.nl-idea.lead { border-color: rgba(96, 165, 250, 0.3); }
+.nl-badge { display: inline-block; font-size: 12px; font-weight: 600; color: var(--nl-accent-text); background: rgba(59, 130, 246, 0.12); border-radius: 999px; padding: 3px 10px; margin-bottom: 8px; }
+.nl-drill-list { margin: 8px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #DDE3EA; }
+.nl-drill-list span { color: #9AA4B2; font-size: 13px; }
+.nl-build-list { list-style: none; margin: 12px 0 8px; padding: 0; }
+.nl-build-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid #182233; }
+.nl-lib-group { padding: 6px 0; border-bottom: 1px solid #182233; }
+.nl-lib-group:last-child { border-bottom: none; }
+.nl-lib-group .nl-collapse { min-height: 44px; }
+.nl-idea-row { display: flex; flex-direction: column; gap: 3px; width: 100%; text-align: left; padding: 12px; margin-bottom: 8px; background: #0A0F18; border: 1px solid #1E2A3D; border-radius: var(--nl-radius); color: inherit; font-family: inherit; cursor: pointer; }
+.nl-idea-row.on { border-color: var(--nl-accent); background: #15233B; }
+.nl-idea-why { font-size: 12.5px; color: var(--nl-accent-text); }
+@media (prefers-reduced-motion: reduce) { .nl-day, .nl-day-bar i { transition: none; } .nl-day.today { transform: none; } }
 `;
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
