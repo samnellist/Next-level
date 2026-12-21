@@ -369,6 +369,21 @@ function Teams({ data, reload }) {
   );
 }
 
+// Removes an account's records that the admin is allowed to delete: profile,
+// username, subscriptions, help messages, reports, suspension and any teams or
+// families they run. (Their private logs under users/{uid} can only be removed
+// from the Firebase console.) Use this after deleting the login in Firebase Auth.
+async function removeAccountRecords(u, data) {
+  const del = (ref) => ref.delete().catch(() => {});
+  await del(db.collection("publicProfiles").doc(u.id));
+  if (u.username) await del(db.collection("usernames").doc(String(u.username).toLowerCase()));
+  await del(db.collection("blocked").doc(u.id));
+  await Promise.all((data.subs || []).filter((x) => x.uid === u.id).map((x) => del(db.collection("subscriptions").doc(x.id))));
+  await Promise.all((data.tickets || []).filter((t) => t.uid === u.id).map((t) => del(db.collection("helpTickets").doc(t.id))));
+  await Promise.all((data.reports || []).filter((r) => r.reporterUid === u.id).map((r) => del(db.collection("reports").doc(r.id))));
+  for (const t of (data.teams || []).filter((t) => t.coachUid === u.id)) await deleteTeam(t).catch(() => {});
+}
+
 function Users({ data, reload }) {
   const [q, setQ] = useState("");
   const [sport, setSport] = useState("all");
@@ -395,6 +410,23 @@ function Users({ data, reload }) {
     await db.collection("blocked").doc(u.id).delete();
     reload();
   }
+  const [busy, setBusy] = useState(false);
+  async function remove(u) {
+    if (!window.confirm(`Remove ${u.username} from the admin app? This deletes their profile, username, subscriptions, help messages and any teams they run. Do this after deleting their login in Firebase Authentication.`)) return;
+    setBusy(true);
+    await removeAccountRecords(u, data);
+    setBusy(false);
+    reload();
+  }
+  async function removeAll() {
+    const others = data.users.filter((u) => !auth.currentUser || u.id !== auth.currentUser.uid);
+    const typed = window.prompt(`This removes all ${others.length} accounts from the admin app (not your own). Type DELETE to confirm.`);
+    if (typed !== "DELETE") return;
+    setBusy(true);
+    for (const u of others) await removeAccountRecords(u, data);
+    setBusy(false);
+    reload();
+  }
   return (
     <>
       <div className="row" style={{ marginBottom: 12 }}>
@@ -407,6 +439,12 @@ function Users({ data, reload }) {
         </select>
       </div>
       <p className="hint">{shown.length} account{shown.length === 1 ? "" : "s"}. You only see usernames and what they've signed up for — never anyone's private logs.</p>
+      {data.users.length > 0 && (
+        <div className="card">
+          <p className="hint" style={{ marginTop: 0 }}>Deleted people in Firebase Authentication but they still show here? Their profiles are still saved. Remove them below.</p>
+          <button className="danger" disabled={busy} onClick={removeAll}>{busy ? "Removing…" : "Remove all accounts"}</button>
+        </div>
+      )}
       {shown.map((u) => {
         const regs = regsOf(u);
         const sports = Object.keys(regs).filter((k) => (regs[k] || []).length);
@@ -430,6 +468,7 @@ function Users({ data, reload }) {
                 <button onClick={() => giveFree(u)}>🎁 Give free access</button>
               )}
               {blocked.has(u.id) ? <button onClick={() => unsuspend(u)}>Unsuspend</button> : <button className="danger" onClick={() => suspend(u)}>Suspend</button>}
+              <button className="danger" disabled={busy} onClick={() => remove(u)}>Remove</button>
             </div>
           </div>
         );
