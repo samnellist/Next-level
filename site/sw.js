@@ -128,3 +128,15 @@ self.addEventListener("fetch", (event) => {
     )
   );
 });
+
+// Tapping a My Week reminder opens the app on the plan.
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || "./";
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      const open = list.find((c) => new URL(c.url).pathname === new URL(url, self.location.href).pathname);
+      return open ? open.focus().then((c) => c.navigate && c.navigate(url)) : self.clients.openWindow(url);
+    })
+  );
+});

@@ -952,43 +952,6 @@ async function nlStreakCheck(silent) {
   } catch (e) {}
 }
 
-const NL_TOUR = [
-  { icon: "📝", title: "Log a session", text: "Pick your sport and log a match or training in under a minute. Gym, food and recovery count too." },
-  { icon: "📊", title: "See your analysis", text: "Every log turns into clear stats, personal bests and drills for what to work on next." },
-  { icon: "🔥", title: "Build your streak", text: "Log something every day to grow your streak. Two sessions in one day earns a ×2." },
-];
-function WelcomeTour({ onClose }) {
-  const [i, setI] = useState(0);
-  const nextRef = useRef(null);
-  const s = NL_TOUR[i];
-  const last = i === NL_TOUR.length - 1;
-  useEffect(() => {
-    if (nextRef.current) nextRef.current.focus();
-  }, [i]);
-  return (
-    <div className="nl-tour" role="dialog" aria-modal="true" aria-labelledby="nl-tour-title" onKeyDown={(e) => e.key === "Escape" && onClose(false)}>
-      <div className="nl-tour-card" key={i}>
-        <button type="button" className="nl-tour-skip" onClick={() => onClose(false)}>
-          Skip
-        </button>
-        <div className="nl-tour-icon" aria-hidden="true">{s.icon}</div>
-        <p className="nl-tour-step">
-          Step {i + 1} of {NL_TOUR.length}
-        </p>
-        <h2 id="nl-tour-title">{s.title}</h2>
-        <p className="nl-tour-text">{s.text}</p>
-        <div className="nl-tour-dots" aria-hidden="true">
-          {NL_TOUR.map((_, k) => (
-            <span key={k} className={k === i ? "on" : ""} />
-          ))}
-        </div>
-        <button ref={nextRef} type="button" className="nl-btn nl-tour-next" onClick={() => (last ? onClose(true) : setI(i + 1))}>
-          {last ? "Log my first session" : "Next"}
-        </button>
-      </div>
-    </div>
-  );
-}
 
 // ---------- Sound effects (Web Audio, no audio files) ----------
 // OFF by default. The Settings switch saves "on"/"off" on this phone only.
@@ -1057,6 +1020,7 @@ if (typeof document !== "undefined") {
 }
 function nlSaved(msg) {
   nlSound("save");
+  nlFamSyncSoon();
   nlToast(msg || "Saved ✓");
 }
 function SoundToggle() {
@@ -1407,6 +1371,9 @@ const NL_ICONS = {
   plus: '<path d="M12 5v14M5 12h14"/>',
   list: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2a5 5 0 0 1 5.5 4.8"/>',
+  back: '<path d="M15 5l-7 7 7 7"/>',
+  bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   pause: '<path d="M9 5v14M15 5v14"/>',
   play: '<path d="M8 5l11 7-11 7z"/>',
@@ -1423,7 +1390,7 @@ function NLIcon({ name, size = 22 }) {
   );
 }
 const NL_TAB_ICON = { streak: "flame", trophies: "trophy", nutrition: "utensils", recovery: "recovery", speed: "bolt", cardio: "pulse", plan: "calendar", planbuilder: "sliders" };
-const NL_SETTINGS_ICON = { allsports: "home", profile: "user", account: "sliders", about: "info", help: "message", privacy: "lock", terms: "file" };
+const NL_SETTINGS_ICON = { guide: "bulb", join: "users", allsports: "home", profile: "user", account: "sliders", about: "info", help: "message", privacy: "lock", terms: "file" };
 
 // ---------- My Week planner (Plan tab) ----------
 // Activities repeat every day or on chosen days. Each day: tick it, cross it
@@ -1500,7 +1467,7 @@ async function nlAddToWeek(name, opts = {}) {
   nlSaved(`Added to My Week (${NL_DAYS_LONG[nlWeekday(today)]}s)`);
 }
 // Logs a finished Speed or Cardio session into the existing streak log, so it counts.
-async function nlLogStreak(work, mins, km) {
+async function nlLogStreak(work, mins, km, who) {
   const key = streakLogKey(NL.ns);
   const r = await safeGet(key);
   let list = [];
@@ -1510,9 +1477,10 @@ async function nlLogStreak(work, mins, km) {
   } catch (e) {
     list = [];
   }
-  list.push({ id: nlNewId(), type: "fitness", date: skYmd(new Date()), mins: Math.max(0, Math.min(600, Math.round(Number(mins) || 0))), km: Math.max(0, Number(km) || 0), reps: 0, work: String(work).slice(0, 150), notes: "", created: Date.now() });
+  list.push({ id: nlNewId(), type: "fitness", date: skYmd(new Date()), mins: Math.max(0, Math.min(600, Math.round(Number(mins) || 0))), km: Math.max(0, Number(km) || 0), reps: 0, work: String(work).slice(0, 150), notes: "", created: Date.now(), forTeam: nlForTeam(who), forFamily: nlForFam(who) });
   try {
     await window.storage.set(key, JSON.stringify(list));
+    if (nlForTeam(who)) shareWithCoach("fitness", list.filter((x) => x.forTeam).slice(-40));
     nlSaved("Saved ✓ Counts towards your streak");
     setTimeout(() => nlStreakCheck(), 300);
   } catch (e) {
@@ -1557,6 +1525,7 @@ function MyWeek({ onBuilder }) {
     else delete dayLog[a.id];
     const next = { ...data, log: { ...data.log, [sel]: dayLog } };
     commit(next);
+    nlFamSyncSoon();
     const after = nlDayScore(next, sel);
     if (s === "done") {
       if (after.total && after.done === after.total && before.done !== before.total) nlCelebrate("streak", `Day complete: ${after.done}/${after.total} ✓`);
@@ -1740,6 +1709,8 @@ function MyWeek({ onBuilder }) {
         </div>
       )}
 
+      <ReminderCard />
+
       <div className="card nl-builder-link">
         <h2>Not sure what to plan?</h2>
         <p className="hint" style={{ fontSize: 14, color: "#C5CDD8" }}>The plan builder sets out a full training week around your free days and your position. Pick what you like and add it here.</p>
@@ -1862,6 +1833,8 @@ function SpeedTraining({ profile }) {
   const [name, setName] = useState("");
   const [saved, setSaved] = useState(null);
   const [openGroup, setOpenGroup] = useState(null);
+  const [who, setWho] = useState("me");
+  const team = useMyTeam();
   useEffect(() => {
     nlLoadList("speed:sessions").then(setSaved);
   }, []);
@@ -1930,8 +1903,9 @@ function SpeedTraining({ profile }) {
           </ol>
         )}
         {items.length > 0 && <p className="hint">About {mins} minutes</p>}
+        <LogForPicker title="Who is this session for?" value={who} onChange={setWho} team={team} />
         <div className="nl-3btn">
-          <button type="button" className="nl-btn" disabled={!items.length} onClick={() => nlLogStreak(`Speed: ${sessionName}`, mins, 0)}>Done today</button>
+          <button type="button" className="nl-btn" disabled={!items.length} onClick={() => nlLogStreak(`Speed: ${sessionName}`, mins, 0, who)}>Done today</button>
           <button type="button" className="nl-btn-ghost" disabled={!items.length} onClick={save}>Save</button>
           <button type="button" className="nl-btn-ghost" disabled={!items.length} onClick={() => nlAddToWeek(sessionName)}>Add to My Week</button>
         </div>
@@ -1966,7 +1940,7 @@ function SpeedTraining({ profile }) {
         title="My speed sessions"
         list={(saved || []).map((s) => ({ ...s, sub: `${s.items.length} drills · about ${s.mins} min` }))}
         onOpen={(s) => (setItems(s.items.slice()), setName(s.name), setTimeout(() => nlFocus("nl-speed-build"), 50))}
-        onDone={(s) => nlLogStreak(`Speed: ${s.name}`, s.mins, 0)}
+        onDone={(s) => nlLogStreak(`Speed: ${s.name}`, s.mins, 0, who)}
         onWeek={(s) => nlAddToWeek(s.name)}
         onRemove={(s) => window.confirm(`Delete "${s.name}"?`) && saveList(saved.filter((x) => x.id !== s.id))}
       />
@@ -2016,6 +1990,8 @@ function CardioTraining() {
   const [modeKey, setModeKey] = useState("run");
   const mode = NL_CARDIO[modeKey];
   const [pick, setPick] = useState(0);
+  const [who, setWho] = useState("me");
+  const team = useMyTeam();
   const idea = mode.ideas[pick] || mode.ideas[0];
   const [form, setForm] = useState({ name: idea.t, mins: idea.mins, km: idea.km || "", notes: "" });
   const [saved, setSaved] = useState(null);
@@ -2074,8 +2050,9 @@ function CardioTraining() {
           <span>How (edit it to suit you)</span>
           <textarea className="sk-notes" maxLength={300} value={form.notes || idea.how} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
         </label>
+        <LogForPicker title="Who is this session for?" value={who} onChange={setWho} team={team} />
         <div className="nl-3btn">
-          <button type="button" className="nl-btn" disabled={!valid} onClick={() => nlLogStreak(label, form.mins, form.km)}>Done today</button>
+          <button type="button" className="nl-btn" disabled={!valid} onClick={() => nlLogStreak(label, form.mins, form.km, who)}>Done today</button>
           <button type="button" className="nl-btn-ghost" disabled={!valid} onClick={() => (saveList([{ id: nlNewId(), name: label, mode: modeKey, mins: Number(form.mins) || 0, km: Number(form.km) || 0, how: form.notes || idea.how, created: Date.now() }, ...(saved || [])].slice(0, 30)), nlSaved("Session saved ✓"))}>Save</button>
           <button type="button" className="nl-btn-ghost" disabled={!valid} onClick={() => nlAddToWeek(label)}>Add to My Week</button>
         </div>
@@ -2084,7 +2061,7 @@ function CardioTraining() {
         title="My cardio sessions"
         list={(saved || []).map((s) => ({ ...s, sub: `${s.mins} min${s.km ? ` · ${s.km} km` : ""}` }))}
         onOpen={(s) => { setModeKey(s.mode || "run"); setForm({ name: s.name.replace(/^\w+: /, ""), mins: s.mins, km: s.km || "", notes: s.how || "" }); setTimeout(() => window.scrollTo({ top: 0, behavior: nlReduceMotion() ? "auto" : "smooth" }), 30); }}
-        onDone={(s) => nlLogStreak(s.name, s.mins, s.km)}
+        onDone={(s) => nlLogStreak(s.name, s.mins, s.km, who)}
         onWeek={(s) => nlAddToWeek(s.name)}
         onRemove={(s) => window.confirm(`Delete "${s.name}"?`) && saveList(saved.filter((x) => x.id !== s.id))}
       />
@@ -2125,6 +2102,776 @@ function MatchHistoryPanel({ items, matchWord, onRemove, onLog }) {
         )}
       </div>
     </section>
+  );
+}
+
+// ---------- Sharing choices: Just me / team / family / both ----------
+function nlForTeam(v) {
+  return v === "team" || v === "both";
+}
+function nlForFam(v) {
+  return v === "family" || v === "both";
+}
+function nlForLabel(v) {
+  return v === "both" ? "Shared with team and family" : v === "team" ? "Shared with team" : v === "family" ? "Shared with family" : "Just me";
+}
+function nlGoJoin() {
+  if (NL.goJoin) NL.goJoin();
+}
+
+// ---------- Families ----------
+// A family is a private group, saved like a team (so it follows the existing
+// Firebase rules) but marked sport "family" so team screens never show it.
+// The person who makes it runs it: they share the code and accept people.
+// Points come from logs shared with the family plus ticked My Week activities.
+const NL_FAM = { data: null, loaded: false, subs: new Set() };
+const NL_PTS = { match: 10, training: 8, gym: 8, fitness: 6, meal: 2, tick: 2, day: 5 };
+function nlFamNotify() {
+  NL_FAM.subs.forEach((f) => f(NL_FAM.data));
+}
+function useMyFamily() {
+  const [f, setF] = useState(NL_FAM.data);
+  useEffect(() => {
+    NL_FAM.subs.add(setF);
+    if (!NL_FAM.loaded) nlFamRefresh();
+    else setF(NL_FAM.data);
+    return () => NL_FAM.subs.delete(setF);
+  }, []);
+  return f;
+}
+function nlFamIn(f) {
+  return !!f && (f.status === "member" || f.status === "owner");
+}
+async function nlFamShape(id, t, pendingOnly) {
+  const names = t.memberNames || {};
+  const isOwner = t.coachUid === CLOUD.uid;
+  const fam = { id: String(id), name: t.name, code: t.code || "", ownerUid: t.coachUid, ownerName: t.coachName, isOwner, status: isOwner ? "owner" : "member", members: (t.members || []).map((u) => ({ uid: u, name: names[u] || u })), pending: [], scores: t.scores || {}, scoresAt: t.scoresAt || 0 };
+  if (isOwner && !pendingOnly) {
+    const reqs = await cloudDb.collection("teams").doc(String(id)).collection("requests").get().catch(() => ({ docs: [] }));
+    reqs.docs.forEach((r) => {
+      const q = r.data();
+      if (q.status === "pending") fam.pending.push({ uid: r.id, name: q.username });
+    });
+  }
+  return fam;
+}
+async function nlFamCloudLoad() {
+  const col = cloudDb.collection("teams");
+  const none = { docs: [] };
+  const [own, mem] = await Promise.all([col.where("coachUid", "==", CLOUD.uid).get().catch(() => none), col.where("members", "array-contains", CLOUD.uid).get().catch(() => none)]);
+  const doc = [...own.docs, ...mem.docs].find((d) => d.data().sport === "family");
+  if (doc) return nlFamShape(doc.id, doc.data());
+  const pend = CLOUD.cache.get("family:myId");
+  if (pend) {
+    try {
+      const r = await col.doc(String(pend)).collection("requests").doc(CLOUD.uid).get();
+      if (r.exists) {
+        const t = await col.doc(String(pend)).get();
+        if (t.exists) {
+          const sh = await nlFamShape(pend, t.data(), true);
+          sh.status = r.data().status === "declined" ? "declined" : "pending";
+          return sh;
+        }
+      }
+    } catch (e) {}
+  }
+  return null;
+}
+async function nlFamRefresh() {
+  try {
+    if (CLOUD.enabled && CLOUD.uid) NL_FAM.data = await nlFamCloudLoad();
+    else {
+      const r = await safeGet("family:local");
+      NL_FAM.data = r ? JSON.parse(r.value) : null;
+    }
+  } catch (e) {}
+  NL_FAM.loaded = true;
+  nlFamNotify();
+  if (nlFamIn(NL_FAM.data)) nlFamSyncSoon();
+  return NL_FAM.data;
+}
+function nlMyName() {
+  const p = CLOUD.enabled && CLOUD.uid ? cloudMyProfile() : null;
+  return (p && p.username) || NL.username || "You";
+}
+async function nlFamCreate(name) {
+  const me = nlMyName();
+  const code = newTeamCode();
+  const id = String(Date.now());
+  if (CLOUD.enabled && CLOUD.uid) {
+    const ref = cloudDb.collection("teams").doc(id);
+    await ref.set({ name, nameLower: name.toLowerCase(), sport: "family", kind: "family", coachUid: CLOUD.uid, coachName: me, code, members: [], memberNames: {}, memberPos: {}, verified: false, createdAt: Date.now() });
+    await ref.update({ members: [CLOUD.uid], [`memberNames.${CLOUD.uid}`]: me });
+    await cloudDb.collection("teamCodes").doc(code).set({ teamId: id, teamName: name, coachName: me, coachUid: CLOUD.uid, sport: "family", verified: false });
+  } else {
+    await window.storage.set("family:local", JSON.stringify({ id, name, code, ownerName: me, isOwner: true, status: "owner", members: [{ uid: "me", name: me }], pending: [], scores: {} }));
+  }
+  return nlFamRefresh();
+}
+async function nlFamJoin(code) {
+  const c = cleanTeamCode(code);
+  if (c.length !== 6) return { error: "Family codes have 6 letters and numbers, like HQ7-4KD." };
+  if (!(CLOUD.enabled && CLOUD.uid)) return { error: "Joining a family needs you to be online and signed in." };
+  const d = await cloudDb.collection("teamCodes").doc(c).get();
+  if (!d.exists) return { error: "We couldn't find a family with that code. Check it with whoever made the family." };
+  const t = d.data();
+  if (t.sport !== "family") return { error: "That's a team code, not a family code. Use it in the team box above." };
+  await cloudDb.collection("teams").doc(String(t.teamId)).collection("requests").doc(CLOUD.uid).set({ username: nlMyName(), status: "pending", position: "", at: Date.now() });
+  await window.storage.set("family:myId", String(t.teamId));
+  await nlFamRefresh();
+  return { ok: true, name: t.teamName };
+}
+async function nlFamAnswer(uid, name, accept) {
+  const f = NL_FAM.data;
+  if (!f || !(CLOUD.enabled && CLOUD.uid)) return;
+  const ref = cloudDb.collection("teams").doc(String(f.id));
+  const FV = window.firebase.firestore.FieldValue;
+  if (accept) {
+    await ref.update({ members: FV.arrayUnion(uid), [`memberNames.${uid}`]: name });
+    await ref.collection("requests").doc(uid).delete().catch(() => {});
+  } else await ref.collection("requests").doc(uid).set({ username: name, status: "declined", position: "", at: Date.now() });
+  return nlFamRefresh();
+}
+async function nlFamLeave() {
+  const f = NL_FAM.data;
+  if (!f) return;
+  if (CLOUD.enabled && CLOUD.uid) {
+    const FV = window.firebase.firestore.FieldValue;
+    if (f.isOwner) await cloudDeleteTeam({ id: f.id, code: f.code }).catch(() => {});
+    else if (f.status === "member") await cloudDb.collection("teams").doc(String(f.id)).update({ members: FV.arrayRemove(CLOUD.uid), [`memberNames.${CLOUD.uid}`]: FV.delete() }).catch(() => {});
+    else await cloudDb.collection("teams").doc(String(f.id)).collection("requests").doc(CLOUD.uid).delete().catch(() => {});
+    await window.storage.delete("family:myId").catch(() => {});
+  } else await window.storage.delete("family:local").catch(() => {});
+  NL_FAM.data = null;
+  nlFamNotify();
+}
+async function nlMyPoints() {
+  const mon = skMonday();
+  const sport = { total: 0, week: 0, weekOf: mon, recent: [] };
+  const common = { total: 0, week: 0, weekOf: mon, recent: [] };
+  const add = (b, p, d) => {
+    b.total += p;
+    if (d >= mon) b.week += p;
+  };
+  const all = await loadAllStreakSessions(NL.ns);
+  all
+    .filter((s) => s.fam)
+    .forEach((s) => {
+      const b = s.source === "gym" ? common : sport;
+      add(b, s.match ? NL_PTS.match : NL_PTS[s.type] || NL_PTS.fitness, s.date);
+      b.recent.push({ w: s.work || "Session", d: s.date });
+    });
+  try {
+    const r = await safeGet("nutrition:meals");
+    const meals = r ? JSON.parse(r.value) : [];
+    (Array.isArray(meals) ? meals : []).filter((m) => m && m.forFamily && m.date).forEach((m) => add(common, NL_PTS.meal, m.date));
+  } catch (e) {}
+  const wk = await nlLoadWeek();
+  Object.keys(wk.log || {}).forEach((d) => {
+    add(common, Object.values(wk.log[d]).filter((x) => x.s === "done").length * NL_PTS.tick, d);
+    const sc = nlDayScore(wk, d);
+    if (sc.total && sc.done === sc.total) add(common, NL_PTS.day, d);
+  });
+  [sport, common].forEach((b) => (b.recent = b.recent.sort((x, y) => String(y.d).localeCompare(String(x.d))).slice(0, 3)));
+  return { sport, common, week: sport.week + common.week, total: sport.total + common.total, recent: [...sport.recent, ...common.recent].sort((x, y) => String(y.d).localeCompare(String(x.d))).slice(0, 3) };
+}
+let nlFamTimer = null;
+function nlFamSyncSoon() {
+  clearTimeout(nlFamTimer);
+  nlFamTimer = setTimeout(() => nlFamSyncPoints().catch(() => {}), 1200);
+}
+async function nlFamSyncPoints() {
+  const f = NL_FAM.data;
+  if (!nlFamIn(f)) return;
+  const pts = await nlMyPoints();
+  const me = nlMyName();
+  if (CLOUD.enabled && CLOUD.uid) {
+    const put = (kind, p) =>
+      cloudDb.collection("sharedLogs").doc(`${CLOUD.uid}__${f.id}__x-${kind}`).set({ uid: CLOUD.uid, username: me, teamId: String(f.id), sport: "family", kind, entries: [p], updatedAt: Date.now() }).catch(() => {});
+    await Promise.all([put("points-" + nlSportKey(), pts.sport), put("points-common", pts.common)]);
+    if (f.isOwner) await nlFamOwnerScores(f);
+  } else {
+    const local = { ...f, scores: { me: { name: me, total: pts.total, week: pts.week, recent: pts.recent } }, scoresAt: Date.now() };
+    NL_FAM.data = local;
+    await window.storage.set("family:local", JSON.stringify(local)).catch(() => {});
+    nlFamNotify();
+  }
+}
+async function nlFamOwnerScores(f) {
+  const mon = skMonday();
+  const scores = {};
+  await Promise.all(
+    f.members.map(async (m) => {
+      const snap = await cloudDb.collection("sharedLogs").where("teamId", "==", String(f.id)).where("uid", "==", m.uid).get().catch(() => null);
+      let total = 0;
+      let week = 0;
+      let recent = [];
+      if (snap)
+        snap.forEach((d) => {
+          const s = d.data();
+          if (!String(s.kind || "").startsWith("points")) return;
+          const p = (s.entries || [])[0] || {};
+          total += Number(p.total) || 0;
+          if (p.weekOf === mon) week += Number(p.week) || 0;
+          recent = recent.concat(p.recent || []);
+        });
+      recent.sort((x, y) => String(y.d).localeCompare(String(x.d)));
+      scores[m.uid] = { name: m.name, total, week, recent: recent.slice(0, 3) };
+    })
+  );
+  await cloudDb.collection("teams").doc(String(f.id)).update({ scores, scoresAt: Date.now() }).catch(() => {});
+  NL_FAM.data = { ...f, scores, scoresAt: Date.now() };
+  nlFamNotify();
+}
+
+// Replaces the old two-button picker: only shows the choices you can use.
+function LogForPicker({ value, onChange, team, onJoinTeam, title, noFamily }) {
+  const fam = useMyFamily();
+  const isMember = team && team.status === "member";
+  const famOn = !noFamily && nlFamIn(fam);
+  const opts = [["me", "Just me", "Private. Only you can see it."]];
+  if (isMember) opts.push(["team", "My team", `Shared with ${team.name}'s coach.`]);
+  if (famOn) opts.push(["family", "My family", `Shared with ${fam.name}. Earns family points.`]);
+  if (isMember && famOn) opts.push(["both", "Team and family", "Shared with both."]);
+  const keys = opts.map((o) => o[0]).join(",");
+  useEffect(() => {
+    if (opts.length === 1 && value !== "me") onChange("me");
+    else if (value && !opts.some((o) => o[0] === value)) onChange("me");
+  }, [keys, value]);
+  if (opts.length === 1) {
+    const waiting = team && team.status === "pending" ? `Waiting for ${team.name}'s coach to accept you.` : fam && fam.status === "pending" ? `Waiting for ${fam.name} to accept you.` : "";
+    return (
+      <div className="card nl-who-solo">
+        <div style={{ minWidth: 0 }}>
+          <span className="nl-collapse-title">{title || "Who is this log for?"}</span>
+          <span className="hint" style={{ margin: "4px 0 0", display: "block" }}>{waiting ? `Just you for now. ${waiting}` : "Just you. Join a team or family to share it with them."}</span>
+        </div>
+        <button type="button" className="nl-btn-ghost" onClick={nlGoJoin}>Join</button>
+      </div>
+    );
+  }
+  return (
+    <div className="card">
+      <h3 style={{ marginTop: 0 }}>{title || "Who is this log for?"}</h3>
+      <div className="nl-who">
+        {opts.map(([k, t, s]) => (
+          <button key={k} type="button" className={"nl-who-opt" + (value === k ? " on" : "")} aria-pressed={value === k} onClick={() => onChange(k)}>
+            <span className="nl-who-t">{value === k ? "✓ " : ""}{t}</span>
+            <span className="nl-who-s">{s}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function JoinPage({ profile, onFamily }) {
+  const fam = useMyFamily();
+  const team = useMyTeam();
+  const [teamNow, setTeamNow] = useState(null);
+  const [code, setCode] = useState("");
+  const [fcode, setFcode] = useState("");
+  const [fname, setFname] = useState("");
+  const [msg, setMsg] = useState("");
+  const [fmsg, setFmsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [fmode, setFmode] = useState("join");
+  const sportName = ACTIVITY_OPTIONS[0];
+  const t = teamNow || team;
+  const online = CLOUD.enabled && CLOUD.uid;
+  async function askTeam() {
+    const c = cleanTeamCode(code);
+    if (c.length !== 6) return setMsg("Team codes have 6 letters and numbers, like HQ7-4KD.");
+    if (!online) return setMsg("Joining a team needs you to be online and signed in.");
+    setBusy(true);
+    try {
+      const found = await cloudFindTeamByCode(c);
+      if (!found) setMsg("We couldn't find that code. Check it with your coach.");
+      else if (found.wrongSport) setMsg(found.wrongSport === "family" ? "That's a family code. Use it in the family box below." : `That code is for a ${found.wrongSport} team. Open Next Level ${found.wrongSport} to join it.`);
+      else {
+        await cloudRequestJoin(found, (profile && profile.mainPosition) || "");
+        setTeamNow({ id: found.id, name: found.name, status: "pending" });
+        setMsg("");
+        nlSaved(`Request sent to ${found.name}`);
+      }
+    } catch (e) {
+      setMsg("Couldn't send that. Check your connection and try again.");
+    }
+    setBusy(false);
+  }
+  async function famGo() {
+    setBusy(true);
+    setFmsg("");
+    try {
+      if (fmode === "make") {
+        const n = fname.trim();
+        if (n.length < 2) {
+          setBusy(false);
+          return setFmsg("Give your family a name, like The Nellists.");
+        }
+        await nlFamCreate(n.slice(0, 40));
+        nlCelebrate("goal", `${n} is ready ✓`);
+        onFamily();
+      } else {
+        const r = await nlFamJoin(fcode);
+        if (r.error) setFmsg(r.error);
+        else nlSaved(`Request sent to ${r.name}`);
+      }
+    } catch (e) {
+      setFmsg("Couldn't do that. Check your connection and try again.");
+    }
+    setBusy(false);
+  }
+  return (
+    <div className="about-page">
+      <h1>Join</h1>
+      <p>Train with others. Your team's coach sees the logs you share with them. Your family plays together and earns points as one.</p>
+
+      <div className="card">
+        <h2>Your {sportName} team</h2>
+        {t && t.status === "member" && <p className="nl-ok-line">You're in <b>{t.name}</b>. Choose "My team" when you log to share it with your coach.</p>}
+        {t && t.status === "pending" && <p className="hint" style={{ fontSize: 14 }}>Waiting for <b>{t.name}</b>'s coach to accept you.</p>}
+        {(!t || t.status === "declined") && (
+          <>
+            <p className="hint" style={{ fontSize: 14, color: "#C5CDD8" }}>Ask your coach for your team's 6-character code.</p>
+            <label className="field">
+              <span>Team code</span>
+              <input type="text" autoCapitalize="characters" maxLength={8} placeholder="e.g. HQ7-4KD" value={code} onChange={(e) => setCode(e.target.value)} />
+            </label>
+            {msg && <p className="hint" style={{ color: "#F87171" }}>{msg}</p>}
+            <button type="button" className="save-btn" disabled={busy} onClick={askTeam}>Ask to join</button>
+          </>
+        )}
+      </div>
+
+      <div className="card">
+        <h2>Your family</h2>
+        {nlFamIn(fam) && (
+          <>
+            <p className="nl-ok-line">You're in <b>{fam.name}</b>.</p>
+            <button type="button" className="save-btn" onClick={onFamily}>Open family</button>
+          </>
+        )}
+        {fam && fam.status === "pending" && (
+          <>
+            <p className="hint" style={{ fontSize: 14 }}>Waiting for <b>{fam.name}</b> to accept you.</p>
+            <button type="button" className="nl-btn-ghost" style={{ width: "100%" }} onClick={() => window.confirm("Cancel your request to join?") && nlFamLeave()}>Cancel request</button>
+          </>
+        )}
+        {(!fam || fam.status === "declined") && (
+          <>
+            {fam && fam.status === "declined" && <p className="hint" style={{ color: "#FCA5A5" }}>{fam.name} didn't accept that request. Check the code and try again.</p>}
+            <div className="sk-pick" style={{ gridTemplateColumns: "1fr 1fr", margin: "0 0 12px" }}>
+              <button type="button" className={fmode === "join" ? "active" : ""} aria-pressed={fmode === "join"} onClick={() => (setFmode("join"), setFmsg(""))}>Join a family</button>
+              <button type="button" className={fmode === "make" ? "active" : ""} aria-pressed={fmode === "make"} onClick={() => (setFmode("make"), setFmsg(""))}>Make a family</button>
+            </div>
+            {fmode === "join" ? (
+              <label className="field">
+                <span>Family code</span>
+                <input type="text" autoCapitalize="characters" maxLength={8} placeholder="e.g. 7KD-QH4" value={fcode} onChange={(e) => setFcode(e.target.value)} />
+              </label>
+            ) : (
+              <label className="field">
+                <span>Family name</span>
+                <input type="text" maxLength={40} placeholder="e.g. The Nellists" value={fname} onChange={(e) => setFname(e.target.value)} />
+              </label>
+            )}
+            <p className="hint" style={{ marginTop: 8 }}>{fmode === "join" ? "Whoever made the family can find the code on their Family page." : "You'll get a code to give your family. You accept each person who asks to join."}</p>
+            {fmsg && <p className="hint" style={{ color: "#F87171" }}>{fmsg}</p>}
+            <button type="button" className="save-btn" disabled={busy} onClick={famGo}>{fmode === "join" ? "Ask to join" : "Make my family"}</button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function FamilyPage({ onJoin }) {
+  const fam = useMyFamily();
+  const [mine, setMine] = useState(null);
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    nlMyPoints().then(setMine).catch(() => {});
+    nlFamRefresh();
+  }, []);
+  if (!fam || !nlFamIn(fam)) {
+    return (
+      <div className="about-page">
+        <h1>Family</h1>
+        <div className="card">
+          <EmptyState icon="👨‍👩‍👧" text={fam && fam.status === "pending" ? `Waiting for ${fam.name} to accept you.` : "You're not in a family yet. Make one, or join with a code."} action="Make or join a family" onAction={onJoin} />
+        </div>
+      </div>
+    );
+  }
+  const meUid = CLOUD.enabled && CLOUD.uid ? CLOUD.uid : "me";
+  const rows = fam.members
+    .map((m) => {
+      const s = (fam.scores || {})[m.uid] || {};
+      const live = m.uid === meUid && mine;
+      return { ...m, me: m.uid === meUid, week: live ? mine.week : s.week || 0, total: live ? mine.total : s.total || 0, recent: live ? mine.recent : s.recent || [] };
+    })
+    .sort((a, b) => b.week - a.week || b.total - a.total);
+  const famWeek = rows.reduce((a, r) => a + r.week, 0);
+  const goal = Math.max(60, rows.length * 60);
+  const pct = Math.min(1, famWeek / goal);
+  const short = (d) => (d ? skParse(d).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "");
+  function copy() {
+    const text = fmtTeamCode(fam.code);
+    try {
+      navigator.clipboard.writeText(text).then(() => (setCopied(true), setTimeout(() => setCopied(false), 1500))).catch(() => {});
+    } catch (e) {}
+  }
+  return (
+    <div className="about-page">
+      <h1>{fam.name}</h1>
+      <p className="hint" style={{ marginTop: -8 }}>{rows.length} {rows.length === 1 ? "person" : "people"} · run by {fam.isOwner ? "you" : fam.ownerName}</p>
+
+      <div className="card nl-fam-goal">
+        <div className="nl-dayplan-hd">
+          <h2>This week together</h2>
+          <span className="nl-fam-pts">{famWeek} / {goal} pts</span>
+        </div>
+        <div className="nl-fam-bar" aria-hidden="true"><i style={{ transform: `scaleX(${pct})` }} /></div>
+        <p className="hint" style={{ margin: "10px 0 0", fontSize: 13.5, color: "#C5CDD8" }}>
+          {pct >= 1 ? "Family goal smashed this week ✓" : `${goal - famWeek} points to go as a family. Every log you share with the family and every ticked plan activity helps.`}
+        </p>
+      </div>
+
+      <div className="card">
+        <h2>Leaderboard</h2>
+        {rows.map((r, i) => (
+          <div key={r.uid} className={"nl-fam-row" + (r.me ? " me" : "")}>
+            <span className="nl-fam-rank">{i + 1}</span>
+            <div className="nl-act-main">
+              <span className="nl-act-name">{r.name}{r.me ? " (you)" : ""}</span>
+              <span className="nl-act-sub">{r.recent && r.recent[0] ? `Last: ${r.recent[0].w} · ${short(r.recent[0].d)}` : "No shared logs yet"}</span>
+            </div>
+            <div className="nl-fam-score"><b>{r.week}</b><span>this week</span><span>{r.total} all time</span></div>
+          </div>
+        ))}
+        {!fam.isOwner && <p className="hint" style={{ marginTop: 10 }}>Everyone else's points update when {fam.ownerName} opens the app.</p>}
+      </div>
+
+      {fam.isOwner && fam.pending.length > 0 && (
+        <div className="card">
+          <h2>Asking to join</h2>
+          {fam.pending.map((p) => (
+            <div key={p.uid} className="nl-act">
+              <div className="nl-act-main"><span className="nl-act-name">{p.name}</span></div>
+              <div className="nl-act-btns">
+                <button type="button" className="nl-ic ok" aria-label={`Accept ${p.name}`} onClick={() => nlFamAnswer(p.uid, p.name, true).then(() => nlToast(`${p.name} joined`))}><NLIcon name="check" size={20} /></button>
+                <button type="button" className="nl-ic no" aria-label={`Decline ${p.name}`} onClick={() => nlFamAnswer(p.uid, p.name, false)}><NLIcon name="close" size={20} /></button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div className="card">
+        <h2>Family code</h2>
+        <div className="nl-code-row">
+          <span className="nl-code">{fmtTeamCode(fam.code)}</span>
+          <button type="button" className="nl-btn-ghost" onClick={copy}>{copied ? "Copied ✓" : "Copy"}</button>
+        </div>
+        <p className="hint" style={{ marginTop: 10 }}>{fam.isOwner ? "Give this to your family. They tap Home, Team & family, Join a family, then you accept them here." : `Want someone else in? Give them this code. ${fam.ownerName} accepts them.`}</p>
+      </div>
+
+      <div className="card">
+        <h2>How points work</h2>
+        <ul className="nl-pts-list">
+          <li><b>{NL_PTS.match}</b> a match or round you share with the family</li>
+          <li><b>{NL_PTS.training}</b> a training session or gym workout you share</li>
+          <li><b>{NL_PTS.fitness}</b> a speed or cardio session you share</li>
+          <li><b>{NL_PTS.meal}</b> a meal you share</li>
+          <li><b>{NL_PTS.tick}</b> each My Week activity you tick off</li>
+          <li><b>+{NL_PTS.day}</b> a day where you tick off everything</li>
+        </ul>
+        <p className="hint">To share a log, choose "My family" (or "Team and family") when you save it.</p>
+      </div>
+
+      <button type="button" className="nl-btn-ghost nl-danger" style={{ width: "100%" }} onClick={() => window.confirm(fam.isOwner ? `Delete ${fam.name} for everyone? Points and the code go too.` : `Leave ${fam.name}?`) && nlFamLeave()}>
+        {fam.isOwner ? "Delete family" : "Leave family"}
+      </button>
+    </div>
+  );
+}
+
+// ---------- My Week reminders ----------
+// Uses the phone's notifications while the app is open or running in the
+// background. Without permission it falls back to a pop-up inside the app.
+const NL_NOTIFY_KEY = "myweek:notify";
+async function nlNotifyLoad() {
+  const r = await safeGet(NL_NOTIFY_KEY);
+  try {
+    const v = r ? JSON.parse(r.value) : null;
+    if (v && typeof v === "object") return { on: !!v.on, summary: v.summary || "07:30" };
+  } catch (e) {}
+  return { on: false, summary: "07:30" };
+}
+function nlCanNotify() {
+  return typeof window !== "undefined" && "Notification" in window;
+}
+function nlToMin(hm) {
+  const [h, m] = String(hm || "0:0").split(":").map(Number);
+  return (h || 0) * 60 + (m || 0);
+}
+async function nlShowNote(title, body, tag) {
+  try {
+    if (nlCanNotify() && Notification.permission === "granted") {
+      const reg = navigator.serviceWorker ? await navigator.serviceWorker.getRegistration() : null;
+      const opts = { body, tag, icon: "icon-192.png", badge: "icon-192.png", data: { url: location.pathname + "?open=plan" } };
+      if (reg && reg.showNotification) return await reg.showNotification(title, opts);
+      return new Notification(title, opts);
+    }
+  } catch (e) {}
+  nlToast(`${title}. ${body}`);
+  nlSound("save");
+}
+let nlReminderTimer = null;
+function nlStartReminders() {
+  if (nlReminderTimer) return;
+  const tick = async () => {
+    const cfg = await nlNotifyLoad();
+    if (!cfg.on) return;
+    const now = new Date();
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    const today = skYmd(now);
+    const seenKey = "nlx:notified:" + today;
+    let seen = [];
+    try {
+      seen = JSON.parse(localStorage.getItem(seenKey) || "[]");
+    } catch (e) {}
+    const mark = (id) => {
+      seen.push(id);
+      try {
+        localStorage.setItem(seenKey, JSON.stringify(seen));
+      } catch (e) {}
+    };
+    const data = await nlLoadWeek();
+    const st = data.log[today] || {};
+    const acts = nlActsOn(data, today).filter((a) => !nlPausedOn(a, today));
+    if (acts.length && nowMin >= nlToMin(cfg.summary) && !seen.includes("summary")) {
+      mark("summary");
+      const left = acts.filter((a) => !st[a.id]);
+      nlShowNote(`Today's plan: ${acts.length} ${acts.length === 1 ? "activity" : "activities"}`, left.length ? left.map((a) => (a.time ? `${a.time} ${a.name}` : a.name)).join(", ") : "All done. Nice work.", "nl-summary");
+    }
+    acts.forEach((a) => {
+      if (!a.time || seen.includes(a.id) || st[a.id]) return;
+      const t = nlToMin(a.time);
+      if (nowMin >= t && nowMin <= t + 30) {
+        mark(a.id);
+        nlShowNote(`${a.time} · ${a.name}`, "On your plan now. Tick it off in My Week when it's done.", "nl-" + a.id);
+      }
+    });
+  };
+  NL.reminderTick = tick;
+  tick();
+  nlReminderTimer = setInterval(tick, 30000);
+}
+function ReminderCard() {
+  const [cfg, setCfg] = useState(null);
+  const [perm, setPerm] = useState(nlCanNotify() ? Notification.permission : "unsupported");
+  useEffect(() => {
+    nlNotifyLoad().then(setCfg);
+  }, []);
+  if (!cfg) return null;
+  function save(next) {
+    setCfg(next);
+    window.storage.set(NL_NOTIFY_KEY, JSON.stringify(next)).catch(() => {});
+  }
+  async function flip() {
+    const on = !cfg.on;
+    if (on && nlCanNotify() && Notification.permission === "default") {
+      try {
+        const p = await Notification.requestPermission();
+        setPerm(p);
+      } catch (e) {}
+    }
+    save({ ...cfg, on });
+    if (on) {
+      nlStartReminders();
+      if (NL.reminderTick) NL.reminderTick();
+      nlSaved("Reminders on ✓");
+    } else nlToast("Reminders off");
+  }
+  const ios = nlIsIOS() && !nlStandalone();
+  return (
+    <div className="card">
+      <div className="nl-setting" style={{ padding: 0, border: "none", background: "transparent", boxShadow: "none" }}>
+        <span className="nl-row-icon"><NLIcon name="bell" /></span>
+        <span style={{ flex: 1 }}>
+          <span id="nl-rem-label" style={{ display: "block", color: "#F2F4F7", fontSize: 15, fontWeight: 600 }}>Reminders</span>
+          <span style={{ display: "block", color: "#9AA4B2", fontSize: 12, marginTop: 2 }}>A morning list of what's on today, then a nudge at each activity's time.</span>
+        </span>
+        <button type="button" role="switch" aria-checked={cfg.on} aria-labelledby="nl-rem-label" className={"nl-switch" + (cfg.on ? " on" : "")} onClick={flip}>
+          <span className="nl-switch-knob" />
+        </button>
+      </div>
+      {cfg.on && (
+        <label className="field" style={{ marginTop: 12 }}>
+          <span>Morning list at</span>
+          <input type="time" value={cfg.summary} onChange={(e) => save({ ...cfg, summary: e.target.value || "07:30" })} />
+        </label>
+      )}
+      {cfg.on && perm === "denied" && <p className="hint" style={{ marginTop: 10, color: "#FCA5A5" }}>Notifications are blocked for this app in your phone settings. You'll still get reminders inside the app while it's open.</p>}
+      {cfg.on && ios && <p className="hint" style={{ marginTop: 10 }}>On iPhone, add the app to your Home Screen to get notifications.</p>}
+      {cfg.on && <p className="hint" style={{ marginTop: 10 }}>Reminders arrive while the app is open or running in the background.</p>}
+    </div>
+  );
+}
+
+// ---------- Welcome tour (first open, or from Settings) ----------
+function WelcomeTour({ onClose }) {
+  const sport = ACTIVITY_OPTIONS[0];
+  const steps = [
+    { icon: "👋", title: "Welcome to Next Level", text: `Everything for your ${sport.toLowerCase()} in one place. Here's a quick look round. It takes 30 seconds.` },
+    { icon: "📝", title: `Log your ${sport.toLowerCase()}`, text: `Tap ${sport} on Home to log a ${sport === "Golf" ? "round" : "match"} or training. You get stats, analysis and drills for what to work on next.` },
+    { icon: "💪", title: "Gym and fitness", text: "Log workouts in Gym. Under Fitness you'll find nutrition, recovery, speed sessions for your position and cardio ideas." },
+    { icon: "🗓️", title: "Plan your week", text: "In Plan, add what you do each day, from a 6:00 wake-up to Monday gym. Tick things off and keep your plan streak going." },
+    { icon: "🔥", title: "Streaks and points", text: "Everything you log builds your streak. In a family, shared logs earn points so you can push each other on." },
+    { icon: "🤝", title: "Better together", text: "Join your team so your coach can see your progress, or make a family and train together. You can do this later from Home." },
+  ];
+  const [i, setI] = useState(0);
+  const nextRef = useRef(null);
+  const s = steps[i];
+  const last = i === steps.length - 1;
+  useEffect(() => {
+    if (nextRef.current) nextRef.current.focus();
+  }, [i]);
+  return (
+    <div className="nl-tour" role="dialog" aria-modal="true" aria-labelledby="nl-tour-title" onKeyDown={(e) => e.key === "Escape" && onClose(null)}>
+      <div className="nl-tour-card" key={i}>
+        <button type="button" className="nl-tour-skip" onClick={() => onClose(null)}>Skip</button>
+        <div className="nl-tour-icon" aria-hidden="true">{s.icon}</div>
+        <p className="nl-tour-step">{i + 1} of {steps.length}</p>
+        <h2 id="nl-tour-title">{s.title}</h2>
+        <p className="nl-tour-text">{s.text}</p>
+        <div className="nl-tour-dots" aria-hidden="true">
+          {steps.map((_, k) => (
+            <span key={k} className={k === i ? "on" : ""} />
+          ))}
+        </div>
+        {!last ? (
+          <div className="nl-tour-nav">
+            {i > 0 && <button type="button" className="nl-btn-ghost" onClick={() => setI(i - 1)}>Back</button>}
+            <button ref={nextRef} type="button" className="nl-btn nl-tour-next" onClick={() => setI(i + 1)}>Next</button>
+          </div>
+        ) : (
+          <div className="nl-tour-choices">
+            <button ref={nextRef} type="button" className="nl-btn nl-tour-next" onClick={() => onClose("join")}>Join a team or family</button>
+            <button type="button" className="nl-btn-ghost" onClick={() => onClose("sport")}>Log my first {sport.toLowerCase()} session</button>
+            <button type="button" className="nl-btn-ghost" onClick={() => onClose("plan")}>Plan my week</button>
+            <button type="button" className="nl-tour-plain" onClick={() => onClose(null)}>I'll look around myself</button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ---------- How Next Level works (Settings) ----------
+function GuidePage({ isCoach, onNavigate }) {
+  const sport = ACTIVITY_OPTIONS[0];
+  const game = sport === "Golf" ? "round" : "match";
+  const [open, setOpen] = useState(isCoach ? "coach" : "start");
+  const S = ({ id, title, children }) => (
+    <div className="card nl-guide">
+      <button type="button" className="nl-collapse" aria-expanded={open === id} onClick={() => setOpen(open === id ? null : id)}>
+        <span className="nl-guide-title">{title}</span>
+        <span className="nl-chev">{open === id ? "Hide" : "Show"}</span>
+      </button>
+      {open === id && <div className="nl-guide-body">{children}</div>}
+    </div>
+  );
+  return (
+    <div className="about-page">
+      <h1>How Next Level works</h1>
+      <p>Short guides for every part of the app. Tap a topic to open it.</p>
+      {!isCoach && (
+        <button type="button" className="nl-btn" style={{ width: "100%", marginBottom: 6 }} onClick={() => NL.replayTour && NL.replayTour()}>
+          Replay the welcome tour
+        </button>
+      )}
+      <S id="start" title="Getting started">
+        <p>The bar at the bottom takes you everywhere: <b>Home</b>, <b>Progress</b> (streak and trophies), <b>Plan</b>, <b>Fitness</b> and <b>Settings</b>.</p>
+        <p>Every page has a <b>Back</b> button at the top. Inside {sport} or Gym, tap <b>← Sports</b> to get back to Home.</p>
+      </S>
+      <S id="log" title={`Logging a ${game} or training`}>
+        <ol>
+          <li>On Home, tap <b>{sport}</b>.</li>
+          <li>Pick <b>{game === "round" ? "Round" : "Match"}</b> or <b>Training</b>. Switch any time with the button at the top.</li>
+          <li>For training, tap what you did (like a skills drill), fill in the numbers, then <b>Save Entry</b>.</li>
+          <li>See your results in <b>Analysis</b>, things to work on in <b>Drills & Tips</b>, and every log in <b>History</b>.</li>
+        </ol>
+      </S>
+      <S id="gym" title="Gym">
+        <p>Home, then <b>Gym</b>. Pick a split, add exercises with sets, reps and weight, then <b>Save Workout</b>. Lift heavier than before and you'll see a new personal best.</p>
+      </S>
+      <S id="fitness" title="Fitness: nutrition, recovery, speed and cardio">
+        <ul>
+          <li><b>Nutrition</b>: log meals and get tips for your goal.</li>
+          <li><b>Recovery</b>: check how ready you are and follow guided routines.</li>
+          <li><b>Speed</b>: sessions made for your position, or build your own from the drill library.</li>
+          <li><b>Cardio</b>: run, bike and swim ideas you can change to suit you.</li>
+        </ul>
+        <p>Tap <b>Done today</b> to count a session towards your streak, or <b>Add to My Week</b> to plan it.</p>
+      </S>
+      <S id="plan" title="My Week and reminders">
+        <ol>
+          <li>Tap <b>Plan</b>. Today's block is the big one.</li>
+          <li>Tap <b>Add an activity</b>, give it a name and an optional time, then choose <b>Every day</b> or <b>Pick days</b>.</li>
+          <li>On the day, tap ✓ when it's done, ✕ if you didn't do it (add a short reason), or ⏸ to pause it if you're injured or away.</li>
+          <li>Turn on <b>Reminders</b> to get a morning list and a nudge at each activity's time.</li>
+        </ol>
+        <p>Want ideas? <b>Plan builder</b> sets out a training week around your free days.</p>
+      </S>
+      <S id="streak" title="Streaks, trophies and points">
+        <p>Log something every day to grow your <b>streak</b>. Two sessions in a day is a <b>×2 double day</b>. Trophies unlock as you go.</p>
+        <p>In My Week, days where you tick everything off build your <b>plan streak</b>. In a family, shared logs and ticked activities earn <b>points</b>.</p>
+      </S>
+      <S id="share" title="Sharing: just me, team or family">
+        <p>When you save a log you choose who it's for. You only see the choices you can use:</p>
+        <ul>
+          <li><b>Just me</b>: private.</li>
+          <li><b>My team</b>: your coach can see it. Shows once you've joined a team.</li>
+          <li><b>My family</b>: counts for family points. Shows once you're in a family.</li>
+          <li><b>Team and family</b>: both at once.</li>
+        </ul>
+      </S>
+      <S id="team" title="Joining a team (players)">
+        <ol>
+          <li>Ask your coach for the team's 6-character code.</li>
+          <li>Home, then <b>Team & family</b>. Type the code and tap <b>Ask to join</b>.</li>
+          <li>Once your coach accepts you, choose <b>My team</b> when you log.</li>
+        </ol>
+      </S>
+      <S id="coach" title="Making a team (coaches)">
+        <ol>
+          <li>Sign up as a <b>Coach</b> (on the sign-up screen, tap Coach).</li>
+          <li>On Home, tap <b>{sport}</b> to open your coach dashboard.</li>
+          <li>Under <b>Your Teams</b>, type your team name and create it. You get a join code.</li>
+          <li>Give your players the code. When they ask to join, accept them on your dashboard.</li>
+          <li>You'll see the logs they share with the team. Coaches can view but not log.</li>
+        </ol>
+      </S>
+      <S id="family" title="Making or joining a family">
+        <ol>
+          <li>Home, then <b>Team & family</b>.</li>
+          <li><b>Make a family</b>: give it a name. You get a code to share, and you accept each person who asks to join.</li>
+          <li><b>Join a family</b>: type the code you were given and tap <b>Ask to join</b>.</li>
+          <li>Open your <b>Family</b> page to see the leaderboard, this week's family goal and how points work.</li>
+        </ol>
+        <p>The family leaderboard updates when the person who made the family opens the app.</p>
+      </S>
+      <S id="more" title="Install, offline and sounds">
+        <p>Add the app to your Home Screen (iPhone: Share, then Add to Home Screen). It opens without signal and saves logs to send later. Turn sounds on or off in Settings.</p>
+      </S>
+      <S id="help" title="Getting help">
+        <p>Settings, then <b>Help</b>, to message the Next Level team. You'll see our reply there.</p>
+        <button type="button" className="nl-btn-ghost" style={{ width: "100%" }} onClick={() => onNavigate("help")}>Open Help</button>
+      </S>
+    </div>
   );
 }
 
@@ -3903,7 +4650,7 @@ async function loadAllStreakSessions(ns) {
       return [];
     }
   };
-  (await read(streakLogKey(ns))).forEach((s) => skOk(s.date) && out.push({ ...s, source: "streak" }));
+  (await read(streakLogKey(ns))).forEach((s) => skOk(s.date) && out.push({ ...s, source: "streak", fam: !!s.forFamily }));
   // Rugby section — logs live under each position the player has used.
   const labels = [...(typeof RUGBY_POSITIONS !== "undefined" ? RUGBY_POSITIONS : []), ...Object.values(typeof RUGBY_SUB_POSITIONS !== "undefined" ? RUGBY_SUB_POSITIONS : {}).flat()];
   const slugs = [...new Set(labels.map(slugify))];
@@ -3923,18 +4670,19 @@ async function loadAllStreakSessions(ns) {
           km: Number(e.distance) || 0,
           work: (cat && cat.label) || "Rugby training",
           notes: e.notes || "",
+          fam: !!e.sharedWithFamily,
         });
       } else {
         const mk = (e.matchId || e.id) + "|" + e.date;
         if (seenMatch.has(mk)) return;
         seenMatch.add(mk);
-        out.push({ id: "sp-" + e.id, source: "rugby", type: "training", match: true, date: e.date, mins: Number(e.minutesPlayed) || 0, work: "Rugby match", notes: e.notes || "" });
+        out.push({ id: "sp-" + e.id, source: "rugby", type: "training", match: true, date: e.date, mins: Number(e.minutesPlayed) || 0, work: "Rugby match", notes: e.notes || "", fam: !!e.sharedWithFamily });
       }
     });
   }
   (await read("gym:workouts")).forEach((w) => {
     if (!w || !skOk(w.date)) return;
-    out.push({ id: "gym-" + w.id, source: "gym", type: "gym", date: w.date, mins: Number(w.mins) || 0, work: w.name || "Workout", notes: "" });
+    out.push({ id: "gym-" + w.id, source: "gym", type: "gym", date: w.date, mins: Number(w.mins) || 0, work: w.name || "Workout", notes: "", fam: !!w.forFamily });
   });
   return out;
 }
@@ -4304,8 +5052,9 @@ function SubTabs({ tabs, page, onPick }) {
   );
 }
 
-const NL_TILE_ICON = { gym: "dumbbell", streak: "flame" };
+const NL_TILE_ICON = { gym: "dumbbell", streak: "flame", join: "users" };
 function nlTileDesc(key, isCoach) {
+  if (key === "join") return NL_FAM.data && nlFamIn(NL_FAM.data) ? `Your team and ${NL_FAM.data.name}` : "Join a team or make a family";
   if (key === "gym") return isCoach ? "Your players' shared workouts" : "Workouts, lifts and PBs";
   if (key === "streak") return "Your streak, history and trophies";
   return isCoach ? "Your teams and players" : "Log scores and training";
@@ -4314,7 +5063,7 @@ function SportHome({ onSelect, isCoach, extra }) {
   const sports = [
     { key: "rugby", label: "Rugby", available: true },
     { key: "gym", label: "Gym", available: true },
-    ...(isCoach ? [] : [{ key: "streak", label: "Streak", available: true }]),
+    ...(isCoach ? [] : [{ key: "streak", label: "Streak", available: true }, { key: "join", label: "Team & family", available: true }]),
   ];
   return (
     <div className="home-screen">
@@ -7529,13 +8278,14 @@ function GymApp({ onBack }) {
         goal,
         exercises: currentExercises,
         ratings,
-        forTeam: workoutFor === "team",
+        forTeam: nlForTeam(workoutFor),
+        forFamily: nlForFam(workoutFor),
         mins: Math.max(0, Math.min(600, Math.round(Number(workoutMins) || 0))),
       },
     ];
     setWorkouts(next);
     persist("gym:workouts", next);
-    if (workoutFor === "team") shareWithCoach("gym", next.filter((w) => w.forTeam).slice(-40).map(({ ratings: r, ...w }) => w));
+    if (nlForTeam(workoutFor)) shareWithCoach("gym", next.filter((w) => w.forTeam).slice(-40).map(({ ratings: r, ...w }) => w));
     setCurrentExercises([]);
     setWorkoutName("");
     setWorkoutMins("");
@@ -8636,7 +9386,7 @@ function CoachDashboard({ onExit, profile, gymView }) {
       // no matches
     }
     const extras = {};
-    for (const kind of ["plan", "nutrition", "recovery", "gym", "trophies"]) {
+    for (const kind of ["plan", "nutrition", "recovery", "gym", "fitness", "trophies"]) {
       try {
         const r = await safeGet(`${prefix}shared:${kind}`);
         if (r) extras[kind] = JSON.parse(r.value);
@@ -9299,6 +10049,7 @@ const COACH_EXTRA_TABS = [
   ["nutrition", "🍽️ Nutrition"],
   ["recovery", "🧘 Recovery"],
   ["gym", "🏋️ Gym"],
+  ["fitness", "⚡ Fitness"],
   ["trophies", "🏆 Trophies"],
 ];
 
@@ -9492,6 +10243,20 @@ function CoachExtraView({ kind, items, name }) {
       </>
     );
   }
+  if (kind === "fitness") {
+    if (!list.length) return none("speed or cardio sessions");
+    return (
+      <div className="card">
+        <h2>{list.length} fitness {list.length === 1 ? "session" : "sessions"}</h2>
+        {list.slice().reverse().map((s) => (
+          <div key={s.id} className="entry-row">
+            <span><strong style={{ color: "#EEF1F5" }}>{s.work}</strong><span className="hint" style={{ margin: 0 }}> · {s.date}</span></span>
+            <span className="hint" style={{ margin: 0 }}>{s.mins} min{s.km ? ` · ${s.km} km` : ""}</span>
+          </div>
+        ))}
+      </div>
+    );
+  }
   if (kind === "trophies") {
     if (!list.length) return none("trophies");
     return (
@@ -9520,57 +10285,6 @@ function CoachExtraView({ kind, items, name }) {
 }
 
 // Asked on every log: keep it to yourself, or share it with your team's coach.
-function LogForPicker({ value, onChange, team, onJoinTeam, title }) {
-  const isMember = team && team.status === "member";
-  const opt = (key, title, sub, disabled) => {
-    const on = value === key;
-    return (
-      <button
-        type="button"
-        disabled={disabled}
-        onClick={() => !disabled && onChange(key)}
-        style={{
-          flex: 1,
-          textAlign: "left",
-          background: on ? "#15233B" : "transparent",
-          border: "2px solid " + (on ? "#3B82F6" : "#1E2A3D"),
-          borderRadius: 10,
-          padding: "12px 12px",
-          cursor: disabled ? "not-allowed" : "pointer",
-          opacity: disabled ? 0.45 : 1,
-          fontFamily: "inherit",
-          color: "#EEF1F5",
-        }}
-      >
-        <div style={{ fontWeight: 700, fontSize: 14 }}>{on ? "✓ " : ""}{title}</div>
-        <div style={{ fontSize: 11.5, color: "#9AA4B2", marginTop: 3 }}>{sub}</div>
-      </button>
-    );
-  };
-  return (
-    <div className="card">
-      <h3 style={{ marginTop: 0 }}>{title || "Who is this log for?"}</h3>
-      <div style={{ display: "flex", gap: 8 }}>
-        {opt("me", "Just me", "Private — only you can see it.")}
-        {opt(
-          "team",
-          "My team",
-          isMember
-            ? `Shared with ${team.name}'s coach.`
-            : team && team.status === "pending"
-            ? `Waiting for ${team.name}'s coach to accept you.`
-            : "You're not in a team yet.",
-          !isMember
-        )}
-      </div>
-      {!team && onJoinTeam && (
-        <button type="button" onClick={onJoinTeam} style={{ marginTop: 10, fontSize: 12.5 }}>
-          Join a team
-        </button>
-      )}
-    </div>
-  );
-}
 
 // Teams for this sport: created by coaches, joined by players on request.
 // { id, name, coach, members: [username], pending: [username] }
@@ -10021,10 +10735,11 @@ function RugbyApp({ onBack, profile, onProfileChange }) {
         areaRatings: mode === "match" && logStyle === "rate" ? areaRatings : null,
         seasonId: activeSeasonId || null,
         goalWork: mode === "training" && goalWork.goalId ? goalWork : null,
-        sharedWithTeam: logFor === "team",
+        sharedWithTeam: nlForTeam(logFor),
+        sharedWithFamily: nlForFam(logFor),
         video: videoFile ? { local: true, name: videoFile.name || "Video", size: videoFile.size, addedAt: Date.now() } : null,
-        team: logFor === "team" && myTeam ? myTeam.name : "",
-        teamId: logFor === "team" && myTeam ? String(myTeam.id) : null,
+        team: nlForTeam(logFor) && myTeam ? myTeam.name : "",
+        teamId: nlForTeam(logFor) && myTeam ? String(myTeam.id) : null,
       },
     ];
     {
@@ -10791,7 +11506,7 @@ function RugbyApp({ onBack, profile, onProfileChange }) {
                   <span className="hint" style={{ margin: 0 }}>
                     {selectedMatchId ? matchLabel(matches.find((m) => m.id === selectedMatchId)) : "No match details entered"}
                     {" · "}
-                    {logFor === "team" ? "Shared with team" : "Just me"}
+                    {nlForLabel(logFor)}
                   </span>
                   <button type="button" onClick={() => setMatchStage("setup")} style={{ fontSize: 12 }}>
                     Edit Match Details
@@ -11215,8 +11930,10 @@ function emptyHelpMessage() {
 // A simple menu that groups the less-frequently-used pages — Profile, About
 // Us, and Help — plus Log Out, behind one bottom-nav tab instead of cluttering
 // it with four separate buttons.
-function SettingsPage({ onNavigate, onLogout }) {
+function SettingsPage({ onNavigate, onLogout, isCoach }) {
   const items = [
+    { key: "guide", icon: "💡", label: "How Next Level works", description: "Guides for every part of the app, including making a team or family." },
+    { key: "join", icon: "👥", label: "Team & family", description: "Join a team, or make or join a family." },
     { key: "allsports", icon: "🏠", label: "All Sports", description: "Back to the Next Level home page to pick another sport.", href: "index.html" },
     { key: "profile", icon: "👤", label: "Profile", description: "Your details and following." },
     { key: "account", icon: "🔧", label: "Account Settings", description: "Update your nationality, age, or main position." },
@@ -11232,7 +11949,7 @@ function SettingsPage({ onNavigate, onLogout }) {
       <SoundToggle />
       <div className="card">
         <div className="entry-list nl-settings-list">
-          {items.map((item) => (
+          {items.filter((item) => !(isCoach && item.key === "join")).map((item) => (
             <button
               key={item.key}
               type="button"
@@ -11641,6 +12358,7 @@ function AchievementsPage({ onLog }) {
       </p>
 
       <LogForPicker
+        noFamily
         title="Who can see your trophies?"
         value={trophyFor}
         onChange={(v) => {
@@ -12301,7 +13019,7 @@ function WeeklyPlanner() {
         )}
 
         <div style={{ marginTop: 16 }}>
-          <LogForPicker title="Who is this plan for?" value={planFor} onChange={setPlanFor} team={planTeam} />
+          <LogForPicker noFamily title="Who is this plan for?" value={planFor} onChange={setPlanFor} team={planTeam} />
           <button className="save-btn" onClick={generate} disabled={!canGenerate} style={!canGenerate ? { opacity: 0.5, cursor: "not-allowed" } : {}}>
             Generate My Week
           </button>
@@ -13392,7 +14110,7 @@ function RecoveryApp() {
         <Stat label="Recovery sessions this week" value={thisWeek} />
         <Stat label="Today's readiness" value={todayCheck ? `${todayCheck.score}/100` : "—"} />
       </div>
-      <LogForPicker title="Who is your recovery for?" value={recFor} onChange={chooseRecFor} team={recTeam} />
+      <LogForPicker noFamily title="Who is your recovery for?" value={recFor} onChange={chooseRecFor} team={recTeam} />
       <nav className="tabs" aria-label="Sections">
         {[["plan", "Today's Plan"], ["checkin", "Check-in"], ["routines", "Routines"], ["tips", "Tips"]].map(([k, l]) => (
           <button key={k} className={tab === k ? "active" : ""} onClick={() => setTab(k)}>
@@ -13747,11 +14465,11 @@ function NutritionApp() {
     if (!name) return;
     const id = Date.now() + Math.random();
     const check = plate.length ? plateCheck(plate, context) : null;
-    const next = [...meals, { ...draft, name, id, date: new Date().toISOString().slice(0, 10), context, plate, plateScore: check ? check.score : null, photo: !!mealPhoto, forTeam: mealFor === "team" }];
+    const next = [...meals, { ...draft, name, id, date: new Date().toISOString().slice(0, 10), context, plate, plateScore: check ? check.score : null, photo: !!mealPhoto, forTeam: nlForTeam(mealFor), forFamily: nlForFam(mealFor) }];
     if (mealPhoto) putClip("meal:" + id, mealPhoto).catch(() => {});
     setMeals(next);
     persist("nutrition:meals", next);
-    if (mealFor === "team") shareWithCoach("nutrition", next.filter((m) => m.forTeam).slice(-80).map(({ photo, ...m }) => m));
+    if (nlForTeam(mealFor)) shareWithCoach("nutrition", next.filter((m) => m.forTeam).slice(-80).map(({ photo, ...m }) => m));
     setDraft(emptyMealEntry());
     setMealPhoto(null);
     nlSaved("Saved ✓");
@@ -14889,17 +15607,18 @@ function LoginGate({ onComplete, notice, prefill }) {
             <div style={{ background: "#131B29", border: "2px solid #3B82F6", borderRadius: 10, padding: "10px 12px", marginBottom: 12, color: "#F2F4F7", fontWeight: 700, textAlign: "center" }}>
               {RUGBY_UI.emoji} You're signing up for Rugby
             </div>
-            <p className="hint">Are you signing up as a player or a coach?</p>
+            <p className="hint">Who's this account for?</p>
             <div style={{ display: "flex", gap: 6, marginBottom: 14, background: "#0A0F18", borderRadius: 10, padding: 4 }}>
               {[
-                ["player", "Player"],
+                ["player", "Personal"],
+                ["family", "Family"],
                 ["coach", "Coach"],
               ].map(([r, label]) => (
                 <button
                   key={r}
                   type="button"
-                  aria-pressed={(draft.roles || {}).rugby === r}
-                  onClick={() => { setDraft({ ...draft, roles: { rugby: r } }); setError(""); }}
+                  aria-pressed={r === "family" ? !!draft.nlFamily : !draft.nlFamily && (draft.roles || {}).rugby === r}
+                  onClick={() => { setDraft({ ...draft, roles: { rugby: r === "family" ? "player" : r }, nlFamily: r === "family" }); try { r === "family" ? localStorage.setItem("nlx:wantFamily", "1") : localStorage.removeItem("nlx:wantFamily"); } catch (e) {} setError(""); }}
                   style={{
                     flex: 1,
                     padding: "9px 0",
@@ -14909,14 +15628,15 @@ function LoginGate({ onComplete, notice, prefill }) {
                     fontFamily: "inherit",
                     fontWeight: 600,
                     fontSize: 14,
-                    background: (draft.roles || {}).rugby === r ? "#3B82F6" : "transparent",
-                    color: (draft.roles || {}).rugby === r ? "#0A0F18" : "#9AA4B2",
+                    background: (r === "family" ? !!draft.nlFamily : !draft.nlFamily && (draft.roles || {}).rugby === r) ? "#3B82F6" : "transparent",
+                    color: (r === "family" ? !!draft.nlFamily : !draft.nlFamily && (draft.roles || {}).rugby === r) ? "#0A0F18" : "#9AA4B2",
                   }}
                 >
                   {label}
                 </button>
               ))}
             </div>
+            <p className="hint nl-signup-hint">{draft.nlFamily ? "Train with your family. After signing up you'll make or join a family and earn points together." : Object.values(draft.roles || {})[0] === "coach" ? "Run a team and see what your players share. Coaches can view but not log." : "Track your own training. You can join a team or family any time."}</p>
             <p className="hint" style={{ marginTop: 0, marginBottom: 6 }}>
               You need to be 13 or over. By creating an account you agree to our{" "}
               <a href="terms.html" target="_blank" rel="noopener" style={{ color: "#8CB4FF" }}>Terms</a> and{" "}
@@ -14987,7 +15707,8 @@ function LoginGate({ onComplete, notice, prefill }) {
 }
 
 function App() {
-  const [page, setPage] = useState("home");
+  const [page, setPage] = useState(() => (typeof location !== "undefined" && /[?&]open=plan/.test(location.search) ? "plan" : "home"));
+  const [backStack, setBackStack] = useState([]);
   const [tour, setTour] = useState(() => {
     try {
       return !localStorage.getItem("nlx:tourDone");
@@ -15032,7 +15753,21 @@ function App() {
     if (!profile || !profile.username || profile.role === "coach") return;
     NL.ns = rugbyUserPrefix(profile.username);
     nlStreakCheck(true);
+    NL.username = profile.username;
+    nlFamRefresh();
+    nlStartReminders();
+    try {
+      if (localStorage.getItem("nlx:wantFamily")) {
+        localStorage.removeItem("nlx:wantFamily");
+        setPage("join");
+      }
+    } catch (e) {}
   }, [profile && profile.username, profile && profile.role]);
+  useEffect(() => {
+    const onPop = () => NL.goBack && NL.goBack();
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
 
   if (!profileLoaded) {
     return (
@@ -15099,6 +15834,12 @@ function App() {
   // The bottom bar stays on every screen (hidden only while a live tally,
   // scorecard or guided timer is running — see useFocusMode).
   function goPage(p) {
+    if (p !== page || sport) {
+      setBackStack((b) => [...b.slice(-20), page]);
+      try {
+        window.history.pushState({ nl: p }, "");
+      } catch (e) {}
+    }
     if (p === "streak" || p === "trophies") setLastTab((t) => ({ ...t, progress: p }));
     if (["nutrition", "recovery", "speed", "cardio"].includes(p)) setLastTab((t) => ({ ...t, fitness: p }));
     if (p === "plan" || p === "planbuilder") setLastTab((t) => ({ ...t, plan: p }));
@@ -15106,9 +15847,19 @@ function App() {
     setPage(p);
     window.scrollTo(0, 0);
   }
+  function goBack() {
+    const prev = backStack.length ? backStack[backStack.length - 1] : "home";
+    setBackStack((b) => b.slice(0, -1));
+    setSport(null);
+    setPage(prev);
+    window.scrollTo(0, 0);
+  }
+  NL.goBack = goBack;
+  NL.goJoin = () => goPage("join");
+  NL.replayTour = () => (setSport(null), setPage("home"), setTour(true));
   const bottomNav = (
     <nav className="bottom-nav" aria-label="Main">
-      <button className={page === "home" || sport ? "active" : ""} onClick={() => goPage("home")}>
+      <button className={["home", "join", "family"].includes(page) || sport ? "active" : ""} onClick={() => goPage("home")}>
         <span className="nav-icon"><NLIcon name="home" /></span>
         Home
       </button>
@@ -15131,7 +15882,7 @@ function App() {
         </button>
       )}
       <button
-        className={!sport && ["settings", "profile", "account", "about", "help"].includes(page) ? "active" : ""}
+        className={!sport && ["settings", "profile", "account", "about", "help", "guide"].includes(page) ? "active" : ""}
         onClick={() => goPage("settings")}
       >
         <span className="nav-icon"><NLIcon name="gear" /></span>
@@ -15196,6 +15947,14 @@ function App() {
   return (
     <div className="landing">
       <style>{css}</style>
+      {page !== "home" && (
+        <div className="nl-backbar">
+          <button type="button" className="nl-back" onClick={goBack}>
+            <NLIcon name="back" size={18} />
+            Back
+          </button>
+        </div>
+      )}
       {!isCoach && ["streak", "trophies"].includes(page) && (
         <SubTabs tabs={[["streak", "Streak"], ["trophies", "Trophies"]]} page={page} onPick={goPage} />
       )}
@@ -15208,7 +15967,7 @@ function App() {
       <main key={page} className="nl-page">
       {page === "home" && (
         <SportHome
-          onSelect={(key) => (key === "streak" ? goPage("streak") : setSport(key))}
+          onSelect={(key) => (key === "streak" || key === "join" ? goPage(key) : setSport(key))}
           isCoach={isCoach}
           extra={
             <>
@@ -15235,7 +15994,10 @@ function App() {
       {!isCoach && page === "cardio" && <CardioTraining />}
       {!isCoach && page === "trophies" && <AchievementsPage onLog={() => setSport("rugby")} />}
       {page === "help" && <HelpPage />}
-      {page === "settings" && <SettingsPage onNavigate={setPage} onLogout={handleLogout} />}
+      {page === "settings" && <SettingsPage onNavigate={goPage} onLogout={handleLogout} isCoach={isCoach} />}
+      {page === "guide" && <GuidePage isCoach={isCoach} onNavigate={goPage} />}
+      {!isCoach && page === "join" && <JoinPage profile={profile} onFamily={() => goPage("family")} />}
+      {!isCoach && page === "family" && <FamilyPage onJoin={() => goPage("join")} />}
       </main>
       {tour && !isCoach && (
         <WelcomeTour
@@ -15244,7 +16006,9 @@ function App() {
               localStorage.setItem("nlx:tourDone", "1");
             } catch (e) {}
             setTour(false);
-            if (go) setSport("rugby");
+            if (go === "join") goPage("join");
+            else if (go === "plan") goPage("plan");
+            else if (go === "sport") setSport("rugby");
           }}
         />
       )}
@@ -16112,6 +16876,46 @@ button, [role="button"], [role="tab"], .sport-tile, .nl-btn, .nl-btn-ghost, .bot
 .nl-idea-row.on { border-color: var(--nl-accent); background: #15233B; }
 .nl-idea-why { font-size: 12.5px; color: var(--nl-accent-text); }
 @media (prefers-reduced-motion: reduce) { .nl-day, .nl-day-bar i { transition: none; } .nl-day.today { transform: none; } }
+/* ===== Round 3: sharing, family, join, reminders, back bar, guide, tour ===== */
+.nl-backbar { max-width: 480px; margin: 0 auto; padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 0; }
+.nl-back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px 0 10px; border: 1px solid #1E2A3D; border-radius: 999px; background: #0A0F18; color: #C5CDD8; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.nl-backbar ~ .sub-tabs { padding-top: 10px; }
+.nl-backbar ~ .nl-page .about-page, .nl-backbar ~ .nl-page .help-page { padding-top: 14px; }
+.nl-who { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.nl-who-opt { display: flex; flex-direction: column; gap: 3px; text-align: left; padding: 12px; border-radius: var(--nl-radius); border: 2px solid #1E2A3D; background: transparent; color: #EEF1F5; font-family: inherit; cursor: pointer; }
+.nl-who-opt.on { background: #15233B; border-color: var(--nl-accent); }
+.nl-who-t { font-weight: 700; font-size: 14px; }
+.nl-who-s { font-size: 11.5px; color: #9AA4B2; line-height: 1.35; }
+.nl-who-solo { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; }
+.nl-ok-line { margin: 0 0 12px; color: #C5CDD8; font-size: 14px; line-height: 1.5; }
+.nl-ok-line b { color: #8FD9A0; }
+.nl-fam-pts { font-family: var(--nl-font-head); font-size: 20px; font-weight: 700; color: var(--nl-accent-text); font-variant-numeric: tabular-nums; }
+.nl-fam-bar { height: 10px; border-radius: 999px; background: #1E2A3D; overflow: hidden; margin-top: 8px; }
+.nl-fam-bar i { display: block; height: 100%; background: linear-gradient(90deg, #2563EB, #60A5FA); transform-origin: left; transition: transform 0.4s var(--ease-out); }
+.nl-fam-row { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid #182233; }
+.nl-fam-row:last-of-type { border-bottom: none; }
+.nl-fam-row.me .nl-act-name { color: var(--nl-accent-text); }
+.nl-fam-rank { font-family: var(--nl-font-head); font-size: 22px; font-weight: 700; color: #5E6B7D; text-align: center; }
+.nl-fam-row:first-child .nl-fam-rank { color: #F5D97A; }
+.nl-fam-score { display: flex; flex-direction: column; align-items: flex-end; font-size: 11px; color: #9AA4B2; font-variant-numeric: tabular-nums; }
+.nl-fam-score b { font-family: var(--nl-font-head); font-size: 22px; color: #F2F4F7; line-height: 1; }
+.nl-code-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.nl-code { font-family: var(--nl-font-head); font-size: 30px; font-weight: 700; letter-spacing: 2px; color: #F2F4F7; }
+.nl-pts-list { margin: 0 0 10px; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #DDE3EA; }
+.nl-pts-list b { color: var(--nl-accent-text); }
+.nl-danger { color: #FCA5A5; border-color: #7F1D1D; margin-top: 8px; }
+.nl-guide .nl-collapse { min-height: 44px; }
+.nl-guide-title { font-family: var(--nl-font-head); font-size: 19px; font-weight: 700; color: #F2F4F7; }
+.nl-guide-body { margin-top: 10px; font-size: 14px; line-height: 1.6; color: #DDE3EA; }
+.nl-guide-body p { margin: 0 0 10px; }
+.nl-guide-body ol, .nl-guide-body ul { margin: 0 0 10px; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.nl-guide-body b { color: #F2F4F7; }
+.nl-tour-nav { display: flex; gap: 8px; }
+.nl-tour-nav > * { flex: 1; }
+.nl-tour-choices { display: flex; flex-direction: column; gap: 8px; }
+.nl-tour-plain { background: transparent; border: none; color: #9AA4B2; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.nl-signup-hint { margin: -6px 0 14px; }
+@media (prefers-reduced-motion: reduce) { .nl-fam-bar i { transition: none; } }
 `;
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
