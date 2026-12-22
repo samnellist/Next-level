@@ -1038,7 +1038,7 @@ function SoundToggle() {
       <span className="nl-row-icon"><NLIcon name={on ? "volume" : "mute"} /></span>
       <span style={{ flex: 1 }}>
         <span id="nl-sound-label" style={{ display: "block", color: "#F2F4F7", fontSize: 15, fontWeight: 600 }}>Sounds</span>
-        <span style={{ display: "block", color: "#9AA4B2", fontSize: 12, marginTop: 2 }}>Short sounds when you save, your streak goes up, you set a PB or unlock a trophy.</span>
+        <span style={{ display: "block", color: "#A9B4C2", fontSize: 13, marginTop: 2 }}>Short sounds when you save, your streak goes up, you set a PB or unlock a trophy.</span>
       </span>
       <button type="button" role="switch" aria-checked={on} aria-labelledby="nl-sound-label" className={"nl-switch" + (on ? " on" : "")} onClick={flip}>
         <span className="nl-switch-knob" />
@@ -1736,7 +1736,7 @@ function MyWeek({ onBuilder }) {
       <div className="card nl-builder-link">
         <h2>Not sure what to plan?</h2>
         <p className="hint" style={{ fontSize: 14, color: "#C5CDD8" }}>The plan builder sets out a full training week around your free days and your position. Pick what you like and add it here.</p>
-        <button type="button" className="nl-btn" style={{ width: "100%" }} onClick={onBuilder}>
+        <button type="button" className="nl-second nl-btn" style={{ width: "100%" }} onClick={onBuilder}>
           <NLIcon name="sliders" size={18} />
           Open the plan builder
         </button>
@@ -2113,7 +2113,7 @@ function MatchHistoryPanel({ items, matchWord, onRemove, onLog }) {
                 <span style={{ flex: 1 }}>
                   <strong style={{ color: "#EEF1F5" }}>{i.opponent ? `vs ${i.opponent}` : matchWord}</strong>
                   <span className="hint" style={{ margin: 0 }}> · {fmt(i.date)}{i.result ? ` · ${i.result}` : ""}</span>
-                  {i.summary && <span style={{ display: "block", fontSize: 13, color: "#9AA4B2", marginTop: 2 }}>{i.summary}</span>}
+                  {i.summary && <span style={{ display: "block", fontSize: 13, color: "#A9B4C2", marginTop: 2 }}>{i.summary}</span>}
                 </span>
                 {onRemove && (
                   <button onClick={() => window.confirm(`Remove this ${matchWord.toLowerCase()} log? This can't be undone.`) && onRemove(i.id)}>Remove</button>
@@ -2724,7 +2724,7 @@ function ReminderCard() {
         <span className="nl-row-icon"><NLIcon name="bell" /></span>
         <span style={{ flex: 1 }}>
           <span id="nl-rem-label" style={{ display: "block", color: "#F2F4F7", fontSize: 15, fontWeight: 600 }}>Reminders</span>
-          <span style={{ display: "block", color: "#9AA4B2", fontSize: 12, marginTop: 2 }}>A morning list of what's on today, then a nudge at each activity's time.</span>
+          <span style={{ display: "block", color: "#A9B4C2", fontSize: 13, marginTop: 2 }}>A morning list of what's on today, then a nudge at each activity's time.</span>
         </span>
         <button type="button" role="switch" aria-checked={cfg.on} aria-labelledby="nl-rem-label" className={"nl-switch" + (cfg.on ? " on" : "")} onClick={flip}>
           <span className="nl-switch-knob" />
@@ -4200,10 +4200,14 @@ function CoachBot() {
   ];
 
   return (
-    <div className={"nl-bot" + (open ? " open" : "")} style={{ position: "fixed", bottom: "calc(84px + env(safe-area-inset-bottom, 0px))", right: 14, zIndex: 1000, fontFamily: "'Barlow', -apple-system, BlinkMacSystemFont, sans-serif" }}>
+    <div className={"nl-bot" + (open ? " open" : "")} style={{ fontFamily: "'Barlow', -apple-system, BlinkMacSystemFont, sans-serif" }}>
       {open && (
         <div
           style={{
+            position: "fixed",
+            zIndex: 1000,
+            right: 14,
+            bottom: "calc(84px + env(safe-area-inset-bottom, 0px))",
             width: 340,
             maxWidth: "88vw",
             height: 480,
@@ -4213,7 +4217,6 @@ function CoachBot() {
             borderRadius: 14,
             display: "flex",
             flexDirection: "column",
-            marginBottom: 12,
             overflow: "hidden",
             boxShadow: "0 8px 24px rgba(0,0,0,0.4)",
           }}
@@ -4249,7 +4252,7 @@ function CoachBot() {
               </div>
             ))}
             {thinking && (
-              <div style={{ alignSelf: "flex-start", color: "#9AA4B2", fontSize: 12, padding: "4px 6px" }}>Coach Bot is typing…</div>
+              <div style={{ alignSelf: "flex-start", color: "#A9B4C2", fontSize: 13, padding: "4px 6px" }}>Coach Bot is typing…</div>
             )}
           </div>
           <div style={{ padding: "8px 10px", borderTop: "1px solid #1E2A3D", display: "flex", flexWrap: "wrap", gap: 6 }}>
@@ -4260,10 +4263,10 @@ function CoachBot() {
                 style={{
                   background: "#0A0F18",
                   border: "1px solid #1E2A3D",
-                  color: "#9AA4B2",
+                  color: "#A9B4C2",
                   borderRadius: 20,
                   padding: "4px 10px",
-                  fontSize: 11,
+                  fontSize: 13,
                   cursor: "pointer",
                 }}
               >
@@ -4621,7 +4624,7 @@ function StreakPage({ profile, onLog }) {
             Delete
           </button>
         ) : (
-          <span className="hint" style={{ margin: 0, fontSize: 11 }}>Edit or delete this in {s.source === "gym" ? "Gym" : "Football"}.</span>
+          <span className="hint" style={{ margin: 0, fontSize: 13 }}>Edit or delete this in {s.source === "gym" ? "Gym" : "Football"}.</span>
         )}
       </div>
     );
@@ -4710,7 +4713,7 @@ function StreakPage({ profile, onLog }) {
       {all.length > 0 && (
         <button
           type="button"
-          className="nl-btn nl-share-btn"
+          className="nl-btn nl-second nl-share-btn"
           disabled={shareBusy}
           onClick={async () => {
             setShareBusy(true);
@@ -4779,38 +4782,68 @@ function nlTileDesc(key, isCoach) {
   if (key === "streak") return "Your streak, history and trophies";
   return isCoach ? "Your teams and players" : "Log scores and training";
 }
-function SportHome({ onSelect, isCoach, extra }) {
-  const sports = [
-    { key: "football", label: "Football", available: true },
-    { key: "gym", label: "Gym", available: true },
-    ...(isCoach ? [] : [{ key: "streak", label: "Streak", available: true }, { key: "join", label: "Team & family", available: true }]),
-  ];
+// ---------- Design pass: coach home and readable dates ----------
+// "2026-12-22" reads as "22 Dec" on screen (saved data keeps the long form).
+function nlDates(t) {
+  const y = String(new Date().getFullYear());
+  return String(t == null ? "" : t).replace(/\b(\d{4})-(\d\d)-(\d\d)\b/g, (all, yr) => {
+    const d = skParse(all);
+    return isNaN(d) ? all : d.toLocaleDateString("en-GB", yr === y ? { day: "numeric", month: "short" } : { day: "numeric", month: "short", year: "numeric" });
+  });
+}
+function NLCoachHome({ onSelect, profile, goPage, extra }) {
+  const [teams, setTeams] = useState(null);
+  useEffect(() => {
+    let live = true;
+    const me = String(profile.username || "").toLowerCase();
+    loadFootballTeams()
+      .then((l) => live && setTeams((l || []).filter((t) => String(t.coach).toLowerCase() === me)))
+      .catch(() => live && setTeams([]));
+    return () => {
+      live = false;
+    };
+  }, []);
+  const list = teams || [];
+  const players = list.reduce((n, t) => n + (t.members || []).length, 0);
+  const waiting = list.reduce((n, t) => n + (t.pending || []).length, 0);
+  const many = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+  const head = !teams ? "Your teams" : !list.length ? "Make your first team" : waiting ? `${many(waiting, "player")} waiting` : many(players, "player");
+  const sub = !teams ? "Loading…" : !list.length ? "You get a code to give your players. They join with it, then you see what they share." : waiting ? "Accept them to see what they share with you." : `In ${many(list.length, "team")}. You see what they share with you.`;
   return (
-    <div className="home-screen">
-      <button className="back-btn" style={{ marginBottom: 20 }} onClick={() => (window.location.href = "index.html")}>
-        <NLIcon name="back" size={18} /><span className="nl-bk">All Sports</span>
-      </button>
-      <div className="home-header">
-        <img className="nl-home-logo" src="icon-192.png" alt="" width="76" height="76" />
-        <h1>Next Level Football</h1>
-        <p className="home-tagline">Track it. See it. Change it.</p>
-      </div>
+    <div className="nl-home">
+      <header className="nl-top">
+        <img src="icon-192.png" alt="" width="40" height="40" />
+        <span className="nl-top-t"><b>Next Level</b>Football coach</span>
+        <button type="button" className="nl-ic" aria-label="All sports" onClick={() => (window.location.href = "index.html")}><NLIcon name="grid" size={20} /></button>
+      </header>
+      <section className="nl-hero" aria-label="Your teams">
+        <h1>{head}</h1>
+        <p>{sub}</p>
+        <button type="button" className="nl-btn nl-cta" style={{ marginTop: 18 }} onClick={() => onSelect("football")}>{!teams || list.length ? "Open your teams" : "Make a team"}</button>
+      </section>
+      {list.length > 0 && (
+        <section className="nl-panel">
+          <div className="nl-panel-hd"><h2>Teams</h2></div>
+          {list.map((t) => (
+            <button key={t.id} type="button" className="nl-todo" onClick={() => onSelect("football")}>
+              <NLIcon name="users" size={20} />
+              <span>{t.name}</span>
+              <small>{many((t.members || []).length, "player")}{(t.pending || []).length ? ` · ${t.pending.length} waiting` : ""}</small>
+              <NLIcon name="next" size={16} />
+            </button>
+          ))}
+        </section>
+      )}
       <div className="sport-grid">
-        {sports.map((s) => (
-          <button
-            key={s.key}
-            className={"sport-tile" + (s.available ? "" : " disabled")}
-            disabled={!s.available}
-            onClick={() => s.available && onSelect(s.key)}
-          >
-            <NLIcon name={NL_TILE_ICON[s.key] || "football"} size={26} />
-            <span className="sport-name">{s.label}</span>
-            <span className="nl-tile-desc">{nlTileDesc(s.key, isCoach)}</span>
-            {!s.available && <span className="coming-soon">Coming soon</span>}
+        {[["football", "football", "Players", "Stats, plans and food"], ["gym", "dumbbell", "Team gym", "Workouts they share"]].map(([k, icon, label, desc]) => (
+          <button key={k} type="button" className="sport-tile" onClick={() => onSelect(k)}>
+            <NLIcon name={icon} size={28} />
+            <span className="sport-name">{label}</span>
+            <span className="nl-tile-desc">{desc}</span>
           </button>
         ))}
       </div>
-      {extra && <div className="nl-home-extra">{extra}</div>}
+      <div className="nl-home-extra">{extra}</div>
     </div>
   );
 }
@@ -4826,7 +4859,7 @@ const emptyTraining = () => ({
 });
 
 function trainingLabel(t) {
-  return `${t.type || "Training"} — ${t.date}`;
+  return `${t.type || "Training"}, ${nlDates(t.date)}`;
 }
 
 // ---------- Self-assessment ratings (shared across sports) ----------
@@ -4861,7 +4894,7 @@ function RatingRow({ label, value, onChange }) {
     <div style={{ marginBottom: 14 }}>
       <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
         <span style={{ fontSize: 13, color: "#EEF1F5" }}>{label}</span>
-        <span style={{ fontSize: 13, color: "#9AA4B2" }}>{value == null ? "Not rated" : `${value}/10`}</span>
+        <span style={{ fontSize: 13, color: "#A9B4C2" }}>{value == null ? "Not rated" : `${value}/10`}</span>
       </div>
       <div className="nl-rate">
         {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
@@ -4875,7 +4908,7 @@ function RatingRow({ label, value, onChange }) {
               border: "1px solid #1E2A3D",
               background: value === n ? "#3B82F6" : "transparent",
               color: value === n ? "#0A0F18" : "#9AA4B2",
-              fontSize: 12,
+              fontSize: 13,
               fontWeight: value === n ? 700 : 400,
               cursor: "pointer",
               padding: 0,
@@ -5032,9 +5065,9 @@ function StatRing({ label, display, fill, status, detail }) {
           {display}
         </text>
       </svg>
-      <div style={{ fontSize: 12, color: "#EEF1F5", marginTop: 6, textAlign: "center", fontWeight: 600 }}>{label}</div>
-      <div style={{ fontSize: 11, color, marginTop: 2, fontWeight: 600 }}>{verdict}</div>
-      {detail && <div style={{ fontSize: 10.5, color: "#7E8A9A", marginTop: 1 }}>{detail}</div>}
+      <div style={{ fontSize: 13, color: "#EEF1F5", marginTop: 6, textAlign: "center", fontWeight: 600 }}>{label}</div>
+      <div style={{ fontSize: 13, color, marginTop: 2, fontWeight: 600 }}>{verdict}</div>
+      {detail && <div style={{ fontSize: 13, color: "#A9B4C2", marginTop: 1 }}>{detail}</div>}
     </div>
   );
 }
@@ -5089,8 +5122,8 @@ function StatRingsCard({ rings }) {
   if (!rings.length) return null;
   return (
     <div className="card">
-      <h2>At a Glance</h2>
-      <div style={{ display: "flex", gap: 14, fontSize: 11, color: "#9AA4B2", marginBottom: 14, flexWrap: "wrap" }}>
+      <h2>At a glance</h2>
+      <div style={{ display: "flex", gap: 14, fontSize: 13, color: "#A9B4C2", marginBottom: 14, flexWrap: "wrap" }}>
         <span><span style={{ color: "#5FBF7F" }}>●</span> Good</span>
         <span><span style={{ color: "#E0B34A" }}>●</span> OK</span>
         <span><span style={{ color: "#D9694A" }}>●</span> Needs work</span>
@@ -5119,9 +5152,9 @@ function PerMatchAveragesCard({ fields, totals, count }) {
       <h2>{count === 1 ? "This Log's Numbers" : `Per-Log Averages (${count} logs)`}</h2>
       {rows.map((r) => (
         <div key={r.label} style={{ marginBottom: 9 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, color: "#EEF1F5", marginBottom: 3 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "#EEF1F5", marginBottom: 3 }}>
             <span>{r.label}</span>
-            <span style={{ color: "#9AA4B2" }}>{Number.isInteger(r.avg) ? r.avg : r.avg.toFixed(1)}</span>
+            <span style={{ color: "#A9B4C2" }}>{Number.isInteger(r.avg) ? r.avg : r.avg.toFixed(1)}</span>
           </div>
           <div style={{ height: 7, background: "#182233", borderRadius: 4 }}>
             <div style={{ width: `${(r.avg / max) * 100}%`, height: "100%", background: "#3B82F6", borderRadius: 4 }} />
@@ -5246,7 +5279,7 @@ function ComparisonCard({ comparison, focusLabel }) {
   const red = "#D9694A";
   return (
     <div className="card">
-      <h2>Compared with Your Average</h2>
+      <h2>Compared with your average</h2>
       {comparison.baseline === 0 ? (
         <p className="hint">Log at least one more to see how this compares with your average.</p>
       ) : (
@@ -5263,7 +5296,7 @@ function ComparisonCard({ comparison, focusLabel }) {
                 <span style={{ color: "#DDE3EA" }}>{r.label}</span>
                 <span>
                   <strong style={{ color }}>{fmtNum(r.value)}</strong>
-                  <span style={{ color: "#7E8A9A" }}> vs {fmtNum(r.avg)}</span>
+                  <span style={{ color: "#A9B4C2" }}> vs {fmtNum(r.avg)}</span>
                   <span style={{ color }}>{arrow}</span>
                 </span>
               </div>
@@ -5357,7 +5390,7 @@ function LogScopePicker({ needsChoice, kind, onKind, matchCount, trainingCount, 
       >
         <div className="nl-pick-ic"><NLGlyph g={icon} size={26} /></div>
         <div style={{ fontWeight: 700, fontSize: 15, marginTop: 6 }}>{title}</div>
-        <div style={{ fontSize: 12, color: "#9AA4B2", marginTop: 4 }}>
+        <div style={{ fontSize: 13, color: "#A9B4C2", marginTop: 4 }}>
           {n} log{n === 1 ? "" : "s"}
         </div>
       </button>
@@ -5876,14 +5909,14 @@ function VideoPickField({ file, onChange }) {
       {file ? (
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <span style={{ flex: 1, color: "#EEF1F5", fontSize: 14 }}>
-            {file.name || "Video"} <span style={{ color: "#7E8A9A" }}>· {fmtSize(file.size)}</span>
+            {file.name || "Video"} <span style={{ color: "#A9B4C2" }}>· {fmtSize(file.size)}</span>
           </span>
-          <button type="button" onClick={() => onChange(null)} style={{ background: "transparent", border: "1px solid #1E2A3D", color: "#9AA4B2", borderRadius: 10, padding: "6px 12px", cursor: "pointer" }}>
+          <button type="button" onClick={() => onChange(null)} style={{ background: "transparent", border: "1px solid #1E2A3D", color: "#A9B4C2", borderRadius: 10, padding: "6px 12px", cursor: "pointer" }}>
             Remove
           </button>
         </div>
       ) : (
-        <button type="button" className="save-btn" style={{ width: "100%" }} onClick={() => inputRef.current && inputRef.current.click()}>
+        <button type="button" className="save-btn nl-second" style={{ width: "100%" }} onClick={() => inputRef.current && inputRef.current.click()}>
           Choose from Photos or Camera
         </button>
       )}
@@ -6052,7 +6085,7 @@ function VideoCard({ entry, username, onAttach, onRemove, onAnalysed }) {
   if (!entry.video) {
     return (
       <div className="card">
-        <h2>Add a Video</h2>
+        <h2>Add a video</h2>
         <p className="hint">Add a clip to this log to watch it back, add notes and get your technique analysed. It stays on this phone only.</p>
         <input
           ref={pickRef}
@@ -6076,7 +6109,7 @@ function VideoCard({ entry, username, onAttach, onRemove, onAnalysed }) {
   const rings = va ? va.results.filter((r) => r.status !== "none") : [];
   return (
     <div className="card">
-      <h2>Your Video</h2>
+      <h2>Your video</h2>
       {missing ? (
         <p className="hint">This video is saved on the phone you added it from, so it can't play here. Your notes and analysis are still below.</p>
       ) : !src ? (
@@ -6088,13 +6121,13 @@ function VideoCard({ entry, username, onAttach, onRemove, onAnalysed }) {
         </div>
       )}
       {frames && !missing && (
-        <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8, fontSize: 13, color: "#9AA4B2" }}>
+        <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8, fontSize: 13, color: "#A9B4C2" }}>
           <input type="checkbox" checked={showLines} onChange={(e) => setShowLines(e.target.checked)} /> Show body lines on the video
         </label>
       )}
       <p className="hint" style={{ marginTop: 6 }}>Only on this phone — nobody else can see it.</p>
 
-      <h3 style={{ marginBottom: 6 }}>Technique Analysis</h3>
+      <h3 style={{ marginBottom: 6 }}>Technique analysis</h3>
       {!missing && (
         <>
           <label className="field">
@@ -6150,7 +6183,7 @@ function VideoCard({ entry, username, onAttach, onRemove, onAnalysed }) {
         </div>
       )}
 
-      <h3 style={{ marginBottom: 6 }}>Your Notes</h3>
+      <h3 style={{ marginBottom: 6 }}>Your notes</h3>
       {sortedNotes.length === 0 && <p className="hint">Pause on a key moment, tap , then write what happened.</p>}
       {sortedNotes.map((n, i) => (
         <div key={i} style={{ display: "flex", gap: 10, padding: "8px 0", borderBottom: "1px solid #182233", alignItems: "flex-start" }}>
@@ -6158,7 +6191,7 @@ function VideoCard({ entry, username, onAttach, onRemove, onAnalysed }) {
             {fmtClock(n.t)}
           </button>
           <span style={{ flex: 1, fontSize: 13.5, color: "#EEF1F5", lineHeight: 1.4 }}>{n.text}</span>
-          <button type="button" aria-label="Delete note" onClick={() => deleteNote(i)} style={{ background: "none", border: "none", color: "#7E8A9A", cursor: "pointer" }}>
+          <button type="button" aria-label="Delete note" onClick={() => deleteNote(i)} style={{ background: "none", border: "none", color: "#A9B4C2", cursor: "pointer" }}>
             ✕
           </button>
         </div>
@@ -6192,7 +6225,7 @@ function VideoCard({ entry, username, onAttach, onRemove, onAnalysed }) {
           onClick={() => {
             if (window.confirm("Remove this video from the log? It will be deleted from this phone.")) onRemove();
           }}
-          style={{ marginTop: 12, background: "transparent", border: "1px solid #1E2A3D", color: "#9AA4B2", borderRadius: 10, padding: "8px 14px", cursor: "pointer" }}
+          style={{ marginTop: 12, background: "transparent", border: "1px solid #1E2A3D", color: "#A9B4C2", borderRadius: 10, padding: "8px 14px", cursor: "pointer" }}
         >
           Remove video
         </button>
@@ -6290,13 +6323,13 @@ function MyTeamCard({ profile }) {
   if (team === undefined) return null;
   return (
     <div className="card">
-      <h2>Your Football Team</h2>
+      <h2>Your Football team</h2>
       {!team ? (
         <p className="hint">You're not in a team. To join one, open Football, tap "With a team" (or "Join a team") and enter the code your coach gives you.</p>
       ) : (
         <>
           <p style={{ margin: "0 0 4px", color: "#F2F4F7", fontWeight: 700, fontSize: 16 }}>
-            {team.name} {team.verified && <span style={{ fontSize: 12, color: "#8FD9A0" }}>Verified</span>}
+            {team.name} {team.verified && <span style={{ fontSize: 13, color: "#8FD9A0" }}>Verified</span>}
           </p>
           <p className="hint" style={{ marginTop: 0 }}>
             Coach: {team.coach || "—"} · {team.status === "member" ? "You're in this team" : team.status === "pending" ? "Waiting for the coach to accept you" : "Your request was declined"}
@@ -6385,7 +6418,7 @@ function DeleteAccountCard({ profile, onDeleted }) {
   }
   return (
     <div className="card" style={{ border: "1px solid #7F1D1D" }}>
-      <h2>Delete Account</h2>
+      <h2>Delete account</h2>
       {!open ? (
         <>
           <p className="hint">Permanently delete your Next Level account and everything in it, in every sport.</p>
@@ -6511,12 +6544,12 @@ function HelpPage() {
         {!online && <p className="hint">You're offline, so this message is saved on this phone only.</p>}
       </div>
       <div className="card">
-        <h2>Your Messages</h2>
+        <h2>Your messages</h2>
         {!loaded && <LoadingSkeleton label="Loading messages" rows={2} />}
         {loaded && tickets.length === 0 && <EmptyState icon="message" text="No messages yet. Got a question? Send it and our reply shows here." action="Write a message" onAction={() => nlFocus("nl-help-msg")} />}
         {tickets.map((t) => (
           <div key={t.id} style={{ borderTop: "1px solid #1E2A3D", paddingTop: 10, marginTop: 10 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#9AA4B2" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "#A9B4C2" }}>
               <span>{fmt(t.createdAt)}</span>
               <span style={{ color: t.status === "answered" ? "#8FD9A0" : t.status === "closed" ? "#7E8A9A" : "#E0B34A", fontWeight: 700 }}>
                 {t.status === "answered" ? "Replied" : t.status === "closed" ? "Closed" : "Waiting for a reply"}
@@ -6525,7 +6558,7 @@ function HelpPage() {
             <p style={{ color: "#DDE3EA", margin: "6px 0" }}>{t.message}</p>
             {(t.replies || []).map((r, i) => (
               <div key={i} style={{ margin: "6px 0 6px " + (r.from === "admin" ? "0" : "24px"), background: r.from === "admin" ? "#15233B" : "#0A0F18", border: "1px solid #1E2A3D", borderRadius: 10, padding: "8px 10px" }}>
-                <div style={{ fontSize: 11, color: r.from === "admin" ? "#8FD9A0" : "#9AA4B2", fontWeight: 700 }}>{r.from === "admin" ? "Next Level team" : "You"} · {fmt(r.at)}</div>
+                <div style={{ fontSize: 13, color: r.from === "admin" ? "#8FD9A0" : "#9AA4B2", fontWeight: 700 }}>{r.from === "admin" ? "Next Level team" : "You"} · {fmt(r.at)}</div>
                 <div style={{ color: "#EEF1F5", fontSize: 14, marginTop: 2, whiteSpace: "pre-line" }}>{r.text}</div>
               </div>
             ))}
@@ -6573,7 +6606,7 @@ function saveLogStyle(sport, v) {
 function LogStylePicker({ value, onChange, liveSub }) {
   return (
     <div className="card" style={{ padding: 12 }}>
-      <div style={{ fontSize: 13, color: "#9AA4B2", marginBottom: 8, textAlign: "center" }}>How do you want to log this one?</div>
+      <div style={{ fontSize: 13, color: "#A9B4C2", marginBottom: 8, textAlign: "center" }}>How do you want to log this one?</div>
       <div style={{ display: "flex", gap: 8 }}>
         {LOG_STYLES.map((s) => {
           const on = value === s.key;
@@ -6599,7 +6632,7 @@ function LogStylePicker({ value, onChange, liveSub }) {
             >
               <div className="nl-pick-ic"><NLGlyph g={s.icon} size={24} /></div>
               <div style={{ fontWeight: 700, fontSize: 15, marginTop: 4 }}>{s.title}</div>
-              <div style={{ fontSize: 11, color: "#9AA4B2", marginTop: 2 }}>{s.key === "live" && liveSub ? liveSub : s.sub}</div>
+              <div style={{ fontSize: 13, color: "#A9B4C2", marginTop: 2 }}>{s.key === "live" && liveSub ? liveSub : s.sub}</div>
             </button>
           );
         })}
@@ -6677,7 +6710,7 @@ function AreaRatingsCard({ items, areas }) {
   const worst = sorted[sorted.length - 1];
   return (
     <div className="card">
-      <h2>Your Game Ratings</h2>
+      <h2>Your game ratings</h2>
       <p className="hint">
         From {res.count} rated {res.count === 1 ? "log" : "logs"}. {sorted.length > 1 && best.avg - worst.avg >= 0.5
           ? `Strongest: ${best.label} (${fmtNum(best.avg)}). Needs work: ${worst.label} (${fmtNum(worst.avg)}).`
@@ -6687,7 +6720,7 @@ function AreaRatingsCard({ items, areas }) {
         <div key={r.key} style={{ marginBottom: 10 }}>
           <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "#EEF1F5", marginBottom: 4 }}>
             <span>{r.label}</span>
-            <span style={{ color: "#9AA4B2" }}>
+            <span style={{ color: "#A9B4C2" }}>
               {fmtNum(r.avg)}/10{r.n > 1 ? ` · last ${r.last}` : ""}
             </span>
           </div>
@@ -6795,7 +6828,7 @@ function LiveMatchTally({ roleFields, moreFields, initial, onChange, onFinish, o
 
   return (
     <div className="card">
-      <h2>Live Tally</h2>
+      <h2>Live tally</h2>
       <p className="hint">Tap a button every time it happens. Minutes played and anything else go on the next screen.</p>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
         {fields.map((f) => (
@@ -6807,7 +6840,7 @@ function LiveMatchTally({ roleFields, moreFields, initial, onChange, onFinish, o
             style={{ minHeight: 86, borderRadius: 14, border: "2px solid #1E2A3D", background: "#0E1420", color: "#EEF1F5", cursor: "pointer", fontFamily: "inherit", padding: "8px 6px", touchAction: "manipulation" }}
           >
             <div style={{ fontSize: 30, fontWeight: 800, color: "#F2F4F7", lineHeight: 1.1 }}>{entry[f.key]}</div>
-            <div style={{ fontSize: 13, color: "#9AA4B2", marginTop: 4 }}>{f.label}</div>
+            <div style={{ fontSize: 13, color: "#A9B4C2", marginTop: 4 }}>{f.label}</div>
           </button>
         ))}
       </div>
@@ -6815,7 +6848,7 @@ function LiveMatchTally({ roleFields, moreFields, initial, onChange, onFinish, o
         <button
           type="button"
           onClick={() => setShowMore(!showMore)}
-          style={{ width: "100%", marginTop: 10, background: "transparent", border: "1px dashed #1E2A3D", color: "#9AA4B2", borderRadius: 10, padding: "10px", cursor: "pointer", fontFamily: "inherit" }}
+          style={{ width: "100%", marginTop: 10, background: "transparent", border: "1px dashed #1E2A3D", color: "#A9B4C2", borderRadius: 10, padding: "10px", cursor: "pointer", fontFamily: "inherit" }}
         >
           {showMore ? "Show just the key stats" : `＋ More stats (${extra.length})`}
         </button>
@@ -6896,7 +6929,7 @@ function RatingsAnalysisCard({ items }) {
 
       <h3 style={{ marginTop: 14, marginBottom: 6 }}>Full breakdown</h3>
       {sorted.map((d) => (
-        <div key={d.key} style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#9AA4B2", marginBottom: 2 }}>
+        <div key={d.key} style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "#A9B4C2", marginBottom: 2 }}>
           <span>{d.label}</span>
           <span>{d.avg.toFixed(1)}/10</span>
         </div>
@@ -6939,7 +6972,7 @@ function FocusGoalsPanel({
   return (
     <section>
       <div className="card">
-        <h2>My Goals</h2>
+        <h2>My goals</h2>
         <p className="hint">Set your own goals to work on in matches and training. They stay here until you tap Done.</p>
         <div className="new-match-row">
           <input
@@ -6970,7 +7003,7 @@ function FocusGoalsPanel({
       </div>
 
       <div className="card">
-        <h2>Coach &amp; Pro Tips</h2>
+        <h2>Coach &amp; pro tips</h2>
         <p className="hint">Goals your team coach sets for you appear here — tick them off with Done. You can also add tips a coach or professional has given you.</p>
         <label className="field">
           <span>Goal / tip</span>
@@ -7010,7 +7043,7 @@ function FocusGoalsPanel({
             .reverse()
             .map((g) => (
               <div key={g.id} className="entry-row">
-                <span style={{ textDecoration: "line-through", color: "#7E8A9A" }}>
+                <span style={{ textDecoration: "line-through", color: "#A9B4C2" }}>
                   {g.text}
                   {g.coachName ? ` — from ${g.coachName}` : ""}
                 </span>
@@ -7201,7 +7234,7 @@ function YearGroupSelect({ value, onChange }) {
           </option>
         ))}
       </select>
-      {mins ? <span style={{ fontSize: 12, color: "#9AA4B2", marginTop: 6 }}>Matches will start at {mins} minutes — the usual length for this age group.</span> : null}
+      {mins ? <span style={{ fontSize: 13, color: "#A9B4C2", marginTop: 6 }}>Matches will start at {mins} minutes — the usual length for this age group.</span> : null}
     </label>
   );
 }
@@ -7255,8 +7288,8 @@ function SeasonPanel({ season, items, onEnd, onYearGroupChange, onRemove }) {
   return (
     <section>
       <div className="card">
-        <h2>{season.name}</h2>
-        <p className="hint">Started {season.startDate}</p>
+        <h2>{nlDates(season.name)}</h2>
+        <p className="hint">Started {nlDates(season.startDate)}</p>
         {onYearGroupChange && USES_YEAR_GROUP && <YearGroupSelect value={season.yearGroup || ""} onChange={onYearGroupChange} />}
         <p className="hint">
           {items.length} {items.length === 1 ? "entry" : "entries"} logged so far.
@@ -7267,12 +7300,12 @@ function SeasonPanel({ season, items, onEnd, onYearGroupChange, onRemove }) {
       </div>
       {items.length > 0 && (
         <div className="card">
-          <h3>This Season's Log</h3>
+          <h3>This season's log</h3>
           <div className="entry-list">
             {sorted.map((i, idx) => (
               <div className="entry-row" key={idx}>
                 <span>
-                  {i.date} — {i.mode === "training" ? "Training" : i.mode === "match" ? "Match" : ""}
+                  {nlDates(i.date)} · {i.mode === "training" ? "Training" : i.mode === "match" ? "Match" : ""}
                   {i.summary ? ` — ${i.summary}` : ""}
                 </span>
                 {onRemove && i.id !== undefined && (
@@ -7311,7 +7344,7 @@ function TrainingHistoryPanel({ items, cats, onRemove, onLog }) {
   return (
     <section>
       <div className="card">
-        <h2>Training History</h2>
+        <h2>Training history</h2>
         <div className="stat-row">
           <Stat label="Sessions logged" value={items.length} />
           <Stat label="This week" value={thisWeek} />
@@ -7338,7 +7371,7 @@ function TrainingHistoryPanel({ items, cats, onRemove, onLog }) {
                 <span style={{ flex: 1 }}>
                   <strong style={{ color: "#EEF1F5" }}>{labelOf(i.category || "matchPractice")}</strong>
                   <span className="hint" style={{ margin: 0 }}> · {fmt(i.date)}</span>
-                  {i.summary && <span style={{ display: "block", fontSize: 13, color: "#9AA4B2", marginTop: 2 }}>{i.summary}</span>}
+                  {i.summary && <span style={{ display: "block", fontSize: 13, color: "#A9B4C2", marginTop: 2 }}>{i.summary}</span>}
                 </span>
                 {onRemove && (
                   <button
@@ -7363,7 +7396,7 @@ function SeasonHistoryPanel({ seasons, items, onDelete, onLog }) {
   return (
     <section>
       <div className="card">
-        <h2>Season History</h2>
+        <h2>Season history</h2>
         {pastSeasons.length === 0 && <EmptyState icon="calendar" text="No finished seasons yet. Keep logging. When you end a season, its summary shows here." action="Log a score" onAction={onLog} />}
         {pastSeasons
           .slice()
@@ -7394,7 +7427,7 @@ function SeasonSummary({ season, items, onDelete }) {
         onClick={() => setOpen(!open)}
         style={{ background: "transparent", border: "none", color: "#EEF1F5", fontSize: 14, fontWeight: 700, cursor: "pointer", padding: 0 }}
       >
-        {open ? "▾" : "▸"} {season.name} ({season.startDate} – {season.endDate})
+        {open ? "▾" : "▸"} {nlDates(season.name)} ({nlDates(season.startDate)} – {nlDates(season.endDate)})
       </button>
       {open && (
         <div style={{ marginTop: 10 }}>
@@ -7415,7 +7448,7 @@ function SeasonSummary({ season, items, onDelete }) {
                 Average self-ratings:
               </p>
               {RATING_DIMENSIONS.map((d) => (
-                <div key={d.key} style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#9AA4B2", marginBottom: 2 }}>
+                <div key={d.key} style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "#A9B4C2", marginBottom: 2 }}>
                   <span>{d.label}</span>
                   <span>{avgs[d.key].toFixed(1)}/10</span>
                 </div>
@@ -7431,7 +7464,7 @@ function SeasonSummary({ season, items, onDelete }) {
                 {items.map((i, idx) => (
                   <div className="entry-row" key={idx}>
                     <span>
-                      {i.date} — {i.mode === "training" ? "Training" : i.mode === "match" ? "Match" : ""}
+                      {nlDates(i.date)} · {i.mode === "training" ? "Training" : i.mode === "match" ? "Match" : ""}
                       {i.summary ? ` — ${i.summary}` : ""}
                     </span>
                   </div>
@@ -7444,7 +7477,7 @@ function SeasonSummary({ season, items, onDelete }) {
             <button
               type="button"
               onClick={onDelete}
-              style={{ marginTop: 14, background: "#4C1D24", color: "#FECACA", border: "none", borderRadius: 10, padding: "8px 14px", fontSize: 12, cursor: "pointer" }}
+              style={{ marginTop: 14, background: "#4C1D24", color: "#FECACA", border: "none", borderRadius: 10, padding: "8px 14px", fontSize: 13, cursor: "pointer" }}
             >
               Delete This Season From History
             </button>
@@ -7695,16 +7728,16 @@ function GymMuscleBalanceCard({ workouts }) {
   const words = { good: "Well trained", ok: "Could do more", bad: "Neglected" };
   return (
     <div className="card">
-      <h2>Muscle Balance</h2>
+      <h2>Muscle balance</h2>
       <p className="hint">Total sets per body part over your last {count} workout{count === 1 ? "" : "s"}.</p>
-      <div style={{ display: "flex", gap: 14, fontSize: 11, color: "#9AA4B2", marginBottom: 12, flexWrap: "wrap" }}>
+      <div style={{ display: "flex", gap: 14, fontSize: 13, color: "#A9B4C2", marginBottom: 12, flexWrap: "wrap" }}>
         <span><span style={{ color: colors.good }}>●</span> Well trained</span>
         <span><span style={{ color: colors.ok }}>●</span> Could do more</span>
         <span><span style={{ color: colors.bad }}>●</span> Neglected</span>
       </div>
       {rows.map((r) => (
         <div key={r.group} style={{ marginBottom: 10 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, color: "#EEF1F5", marginBottom: 3 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "#EEF1F5", marginBottom: 3 }}>
             <span>{r.group}</span>
             <span style={{ color: colors[r.status] }}>
               {r.sets} sets · {words[r.status]}
@@ -7810,7 +7843,7 @@ function GymSuggestedCard({ data, onSwitchGoal, onAddDetails }) {
   const missing = [!data.height && "height", !data.weight && "body weight", !data.targetWeight && "target weight"].filter(Boolean);
   return (
     <div className="card" style={{ border: "1px solid #2C4A7A" }}>
-      <h2>Suggested For You</h2>
+      <h2>Suggested for you</h2>
       {missing.length > 0 && (
         <p className="hint">
           Add your {missing.join(", ").replace(/, ([^,]*)$/, " and $1")} on the Body Weight tab for suggestions made for you.{" "}
@@ -8142,7 +8175,7 @@ function GymApp({ onBack }) {
         {tab === "workouts" && (
           <section>
             <div className="card">
-              <h2>Saved Workouts</h2>
+              <h2>Saved workouts</h2>
               <p className="hint">Go back to any workout you've logged before to see it again or repeat it.</p>
               {workouts.length === 0 && <EmptyState icon="dumbbell" text="No workouts saved yet. Log your first one to see it here." action="Log a workout" onAction={() => setTab("track")} />}
               {[...workouts].reverse().map((w) => (
@@ -8152,7 +8185,7 @@ function GymApp({ onBack }) {
                       {w.name} {w.split ? `— ${w.split}` : ""}
                     </strong>
                     <span className="hint" style={{ margin: 0 }}>
-                      {w.date}
+                      {nlDates(w.date)}
                     </span>
                   </div>
                   <div className="entry-list" style={{ marginTop: 6 }}>
@@ -8228,7 +8261,7 @@ function GymApp({ onBack }) {
 
             {workoutSplit && (
             <div className="card">
-              <h2>Build Your Workout</h2>
+              <h2>Build your workout</h2>
               <div className="grid">
                 <label className="field">
                   <span>Muscle Group</span>
@@ -8317,7 +8350,7 @@ function GymApp({ onBack }) {
         {tab === "bodyweight" && (
           <section>
             <div className="card">
-              <h2>Your Body</h2>
+              <h2>Your body</h2>
               <p className="hint">Used for the suggestions on the Analysis tab. Only you can see these.</p>
               <div className="grid">
                 <NumberField label="Height (cm)" value={heightCm} onChange={setHeightCm} />
@@ -8329,7 +8362,7 @@ function GymApp({ onBack }) {
               {detailsSaved && <p className="hint" style={{ color: "#8FD9A0", marginTop: 8 }}>Saved.</p>}
             </div>
             <div className="card">
-              <h2>Log Body Weight</h2>
+              <h2>Log body weight</h2>
               <div className="grid">
                 <NumberField label="Weight (kg)" value={draftWeight} onChange={setDraftWeight} />
               </div>
@@ -8353,7 +8386,7 @@ function GymApp({ onBack }) {
                     return (
                       <div className="entry-row" key={b.id}>
                         <span>
-                          {b.weight}kg ({b.date}) — {trendLabel}
+                          {b.weight}kg ({nlDates(b.date)}) — {trendLabel}
                         </span>
                         <button onClick={() => removeBodyWeight(b.id)}>Remove</button>
                       </div>
@@ -8384,7 +8417,7 @@ function GymApp({ onBack }) {
             {!analysis && <EmptyState icon="chart" text="Log a workout or your body weight and your analysis appears here." action="Log a workout" onAction={() => setTab("track")} />}
             {analysis && (
               <div className="card">
-                <h2>Gym Analysis</h2>
+                <h2>Gym analysis</h2>
                 <div className="stat-row">
                   {analysis.statCards.map((s, i) => (
                     <Stat key={i} label={s.label} value={s.value} />
@@ -8393,7 +8426,7 @@ function GymApp({ onBack }) {
 
                 {analysis.personalBests.length > 0 && (
                   <div style={{ marginTop: 16 }}>
-                    <h3>Personal Bests</h3>
+                    <h3>Personal bests</h3>
                     <div className="entry-list">
                       {analysis.personalBests.map((pb, i) => (
                         <div className="entry-row" key={i}>
@@ -8448,7 +8481,7 @@ function GymApp({ onBack }) {
             </div>
             {computeMuscleBalance(workouts).neglected.length > 0 && computeMuscleBalance(workouts).max > 0 && (
               <div className="card">
-                <h2>Bring Up Weaker Areas</h2>
+                <h2>Bring up weaker areas</h2>
                 <p className="hint">These body parts have had far fewer sets than the rest recently. Try adding:</p>
                 {computeMuscleBalance(workouts).neglected.map((g) => (
                   <div key={g} style={{ marginBottom: 10 }}>
@@ -8688,7 +8721,7 @@ function GoalWorkCard({ sport, goals, value, onChange }) {
 
   return (
     <div className="card">
-      <h2>Worked on a Goal?</h2>
+      <h2>Worked on a goal?</h2>
       <label className="field">
         <span>Which goal did this session work on? (optional)</span>
         <select
@@ -9178,7 +9211,7 @@ function CoachDashboard({ onExit, profile, gymView }) {
     return shell(
       <section>
         <div className="card">
-          <h2>Team Gym</h2>
+          <h2>Team gym</h2>
           <p className="hint">What your players have shared from the gym. Tap a player to see every workout and their best lifts. You can't log gym sessions as a coach.</p>
           {visible.length === 0 && <EmptyState icon="users" text="No players in your teams yet. Give players your team's join code. Once you accept them, their shared workouts show here." />}
           <div className="entry-list">
@@ -9189,7 +9222,7 @@ function CoachDashboard({ onExit, profile, gymView }) {
                 <div className="entry-row" key={a.username} onClick={() => openPlayer(a)} style={{ cursor: "pointer" }}>
                   <span>
                     <strong style={{ color: "#F2F4F7" }}>{a.username}</strong>
-                    {teamOfPlayer(a.username) ? <span style={{ color: "#9AA4B2" }}> · {teamOfPlayer(a.username).name}</span> : null}
+                    {teamOfPlayer(a.username) ? <span style={{ color: "#A9B4C2" }}> · {teamOfPlayer(a.username).name}</span> : null}
                   </span>
                   <span className="hint" style={{ margin: 0 }}>
                     {g.length ? `${g.length} workout${g.length === 1 ? "" : "s"} · last ${last}` : "Nothing shared yet"} ›
@@ -9206,7 +9239,7 @@ function CoachDashboard({ onExit, profile, gymView }) {
     return shell(
       <section>
         <div className="card">
-          <h2>Your Teams</h2>
+          <h2>Your teams</h2>
           {myTeams.length === 0 && (
             <p className="hint">Create your team and you'll get a join code. Give it to your players (at training or in your team chat) — they tap "With a team", enter it, and you accept them here.</p>
           )}
@@ -9214,7 +9247,7 @@ function CoachDashboard({ onExit, profile, gymView }) {
             <div key={t.id} style={{ borderTop: "1px solid #1E2A3D", padding: "12px 0" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
                 <strong style={{ color: "#F2F4F7", fontSize: 16 }}>
-                  {t.name} {t.verified && <span style={{ fontSize: 12, color: "#8FD9A0" }}>Verified</span>}
+                  {t.name} {t.verified && <span style={{ fontSize: 13, color: "#8FD9A0" }}>Verified</span>}
                 </strong>
                 <span className="hint" style={{ margin: 0 }}>
                   {(t.members || []).length} player{(t.members || []).length === 1 ? "" : "s"}
@@ -9222,7 +9255,7 @@ function CoachDashboard({ onExit, profile, gymView }) {
               </div>
               {t.code && (
                 <div style={{ marginTop: 8, display: "flex", alignItems: "center", gap: 10, background: "#0A0F18", border: "1px dashed #2C3B55", borderRadius: 10, padding: "8px 12px", flexWrap: "wrap" }}>
-                  <span style={{ fontSize: 12, color: "#9AA4B2" }}>Join code</span>
+                  <span style={{ fontSize: 13, color: "#A9B4C2" }}>Join code</span>
                   <strong style={{ fontSize: 20, letterSpacing: 2, color: "#F2F4F7", fontFamily: "ui-monospace, Menlo, monospace" }}>{fmtTeamCode(t.code)}</strong>
                   <button
                     type="button"
@@ -9231,7 +9264,7 @@ function CoachDashboard({ onExit, profile, gymView }) {
                       if (navigator.clipboard) navigator.clipboard.writeText(fmtTeamCode(t.code)).then(done, done);
                       else done();
                     }}
-                    style={{ marginLeft: "auto", fontSize: 12.5 }}
+                    style={{ marginLeft: "auto", fontSize: 13 }}
                   >
                     {copiedCode === t.code ? "Copied ✓" : "Copy"}
                   </button>
@@ -9239,7 +9272,7 @@ function CoachDashboard({ onExit, profile, gymView }) {
               )}
               {(t.pending || []).length > 0 && (
                 <div style={{ marginTop: 10, background: "#131B29", border: "1px solid #3B82F6", borderRadius: 10, padding: 10 }}>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: "#E0B34A", marginBottom: 6 }}>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: "#E0B34A", marginBottom: 6 }}>
                     {(t.pending || []).length} request{(t.pending || []).length === 1 ? "" : "s"} to join
                   </div>
                   {(t.pending || []).map((u) => (
@@ -9262,7 +9295,7 @@ function CoachDashboard({ onExit, profile, gymView }) {
                 </div>
               )}
               {(t.members || []).length > 0 && (
-                <div style={{ marginTop: 8, fontSize: 12.5, color: "#9AA4B2" }}>
+                <div style={{ marginTop: 8, fontSize: 13, color: "#A9B4C2" }}>
                   {(t.members || []).map((m) => (
                     <span key={m} style={{ display: "inline-flex", alignItems: "center", gap: 4, marginRight: 10 }}>
                       {m}
@@ -9270,7 +9303,7 @@ function CoachDashboard({ onExit, profile, gymView }) {
                         type="button"
                         aria-label={`Remove ${m}`}
                         onClick={() => removeMember(t.id, m)}
-                        style={{ background: "none", border: "none", color: "#7E8A9A", cursor: "pointer", fontSize: 12, padding: 0 }}
+                        style={{ background: "none", border: "none", color: "#A9B4C2", cursor: "pointer", fontSize: 13, padding: 0 }}
                       >
                         ✕
                       </button>
@@ -9317,7 +9350,7 @@ function CoachDashboard({ onExit, profile, gymView }) {
               >
                 <span>
                   <strong style={{ color: "#F2F4F7" }}>{a.username}</strong>
-                  <span style={{ color: "#9AA4B2" }}>
+                  <span style={{ color: "#A9B4C2" }}>
                     {" "}
                     · {a.mainPosition || (overview[a.username] || {}).topPos || "No position yet"}
                     {teamOfPlayer(a.username) ? ` · ${teamOfPlayer(a.username).name}` : ""}
@@ -9421,7 +9454,7 @@ function CoachDashboard({ onExit, profile, gymView }) {
       {roleKey && <AreaRatingsCard items={statEntries} areas={gameAreasFor(roleKey)} />}
 
       <div className="card">
-        <h2>Suggested Drills</h2>
+        <h2>Suggested drills</h2>
         {tips.map((t, i) => (
           <div key={i}>
             <h3 style={{ margin: "8px 0 4px" }}>{t.title}</h3>
@@ -9453,12 +9486,12 @@ function CoachDashboard({ onExit, profile, gymView }) {
             .map((e) => (
               <div className="entry-row" key={e.id} style={{ flexDirection: "column", alignItems: "flex-start", gap: 3 }}>
                 <span>
-                  <strong style={{ color: "#F2F4F7" }}>{e.date}</strong> · {e.mode === "training" ? "Training" : "Match"}
+                  <strong style={{ color: "#F2F4F7" }}>{nlDates(e.date)}</strong> · {e.mode === "training" ? "Training" : "Match"}
                   {matchResult(e) ? ` · ${matchResult(e)}` : ""}
                 </span>
-                <span style={{ color: "#9AA4B2" }}>{summary(e)}</span>
+                <span style={{ color: "#A9B4C2" }}>{summary(e)}</span>
                 {e.goalWork && (e.goalWork.picked.length > 0 || e.goalWork.notes) && (
-                  <span style={{ color: "#7E8A9A", fontSize: 12 }}>
+                  <span style={{ color: "#A9B4C2", fontSize: 13 }}>
                     Worked on: {[...e.goalWork.picked, e.goalWork.notes].filter(Boolean).join(" · ")}
                   </span>
                 )}
@@ -9654,7 +9687,7 @@ function CoachGoalsEditor({ team, username, coachName }) {
             <div className="entry-row" key={g.id}>
               <span>
                 {g.text}
-                <span className="hint" style={{ margin: 0 }}> · set {g.date}</span>
+                <span className="hint" style={{ margin: 0 }}> · set {nlDates(g.date)}</span>
               </span>
               <button onClick={() => remove(g.id)}>Remove</button>
             </div>
@@ -9706,7 +9739,7 @@ function CoachExtraView({ kind, items, name }) {
       .reverse()
       .map((pl, i) => (
         <div className="card" key={i}>
-          <h2>{i === 0 ? "Latest plan" : "Earlier plan"} · {pl.date}</h2>
+          <h2>{i === 0 ? "Latest plan" : "Earlier plan"} · {nlDates(pl.date)}</h2>
           {(pl.position || pl.focus) && <p className="hint">{[pl.position, pl.focus && `Working on: ${pl.focus}`].filter(Boolean).join(" · ")}</p>}
           <div className="entry-list">
             {(pl.plan || []).map((d, j) => (
@@ -9774,7 +9807,7 @@ function CoachExtraView({ kind, items, name }) {
                   return (
                     <div className="entry-row" key={i}>
                       <span>
-                        {c.date} · sleep {c.sleep}h · sore {c.soreness}/10 · energy {c.energy}/10
+                        {nlDates(c.date)} · sleep {c.sleep}h · sore {c.soreness}/10 · energy {c.energy}/10
                       </span>
                       <strong style={{ color: v.color }}>
                         {c.score} {v.label}
@@ -9796,7 +9829,7 @@ function CoachExtraView({ kind, items, name }) {
                   <div className="entry-row" key={i}>
                     <span>{s.title}</span>
                     <span className="hint" style={{ margin: 0 }}>
-                      {s.date}
+                      {nlDates(s.date)}
                     </span>
                   </div>
                 ))}
@@ -9811,7 +9844,7 @@ function CoachExtraView({ kind, items, name }) {
               .reverse()
               .map((pl, i) => (
                 <p className="hint" key={i}>
-                  {pl.date} · {pl.when} · {pl.minutes} min{pl.areas ? ` · ${pl.areas}` : ""}
+                  {nlDates(pl.date)} · {pl.when} · {pl.minutes} min{pl.areas ? ` · ${pl.areas}` : ""}
                 </p>
               ))}
           </div>
@@ -9864,7 +9897,7 @@ function CoachExtraView({ kind, items, name }) {
           .map((w, i) => (
             <div className="card" key={i}>
               <h2>
-                {w.name} <span className="hint" style={{ margin: 0 }}>· {w.date}{w.split ? ` · ${w.split}` : ""}</span>
+                {w.name} <span className="hint" style={{ margin: 0 }}>· {nlDates(w.date)}{w.split ? ` · ${w.split}` : ""}</span>
               </h2>
               <div className="entry-list">
                 {(w.exercises || []).map((e, j) => (
@@ -9891,7 +9924,7 @@ function CoachExtraView({ kind, items, name }) {
         <h2>{list.length} fitness {list.length === 1 ? "session" : "sessions"}</h2>
         {list.slice().reverse().map((s) => (
           <div key={s.id} className="entry-row">
-            <span><strong style={{ color: "#EEF1F5" }}>{s.work}</strong><span className="hint" style={{ margin: 0 }}> · {s.date}</span></span>
+            <span><strong style={{ color: "#EEF1F5" }}>{s.work}</strong><span className="hint" style={{ margin: 0 }}> · {nlDates(s.date)}</span></span>
             <span className="hint" style={{ margin: 0 }}>{s.mins} min{s.km ? ` · ${s.km} km` : ""}</span>
           </div>
         ))}
@@ -9914,7 +9947,7 @@ function CoachExtraView({ kind, items, name }) {
                   <span className="hint" style={{ margin: 0 }}> — {t.description}</span>
                 </span>
                 <span className="hint" style={{ margin: 0 }}>
-                  {t.date}
+                  {nlDates(t.date)}
                 </span>
               </div>
             ))}
@@ -10683,7 +10716,7 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
         >
           <div className="nl-pick-ic"><NLGlyph g={icon} size={28} /></div>
           <div style={{ fontWeight: 700, fontSize: 15, marginTop: 6 }}>{title}</div>
-          <div style={{ fontSize: 12, color: "#9AA4B2", marginTop: 4 }}>{sub}</div>
+          <div style={{ fontSize: 13, color: "#A9B4C2", marginTop: 4 }}>{sub}</div>
         </button>
       );
     };
@@ -10747,7 +10780,7 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
             <h1>Football</h1>
             <div style={{ background: "#131B29", border: "2px solid #3B82F6", borderRadius: 14, padding: "14px 16px", marginTop: 8 }}>
               <div style={{ fontSize: 20, fontWeight: 800, color: "#F2F4F7" }}>Pick your main position</div>
-              <div style={{ fontSize: 13, color: "#9AA4B2", marginTop: 4 }}>The position you play most. You can change it anytime in Settings.</div>
+              <div style={{ fontSize: 13, color: "#A9B4C2", marginTop: 4 }}>The position you play most. You can change it anytime in Settings.</div>
             </div>
           </div>
           <div className="sport-grid">
@@ -10773,7 +10806,7 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
           <h1>{mainPosGroup}</h1>
           <div style={{ background: "#131B29", border: "2px solid #3B82F6", borderRadius: 14, padding: "14px 16px", marginTop: 8 }}>
             <div style={{ fontSize: 20, fontWeight: 800, color: "#F2F4F7" }}>Which is your main position?</div>
-            <div style={{ fontSize: 13, color: "#9AA4B2", marginTop: 4 }}>Tap the one you play most.</div>
+            <div style={{ fontSize: 13, color: "#A9B4C2", marginTop: 4 }}>Tap the one you play most.</div>
           </div>
         </div>
         <div className="sport-grid">
@@ -10801,7 +10834,7 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
           className="card"
           style={{ border: "2px solid #3B82F6", background: "#131B29", textAlign: "center", padding: "26px 20px" }}
         >
-          <div style={{ fontSize: 12, color: "#9AA4B2", fontWeight: 600 }}>
+          <div style={{ fontSize: 13, color: "#A9B4C2", fontWeight: 600 }}>
             Your main position
           </div>
           <div style={{ fontSize: 30, fontWeight: 800, color: "#F2F4F7", margin: "8px 0 18px", fontFamily: "var(--nl-font-head)" }}>
@@ -11068,7 +11101,7 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
                   <>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 4 }}>
                       <strong style={{ color: "#F2F4F7" }}>{FOOTBALL_UI.vsPrefix} {(matches.find((m) => m.id === selectedMatchId) || {}).opponent || "Unnamed"}</strong>
-                      <button type="button" style={{ fontSize: 12 }} onClick={() => setSelectedMatchId(null)}>
+                      <button type="button" style={{ fontSize: 13 }} onClick={() => setSelectedMatchId(null)}>
                         Change
                       </button>
                     </div>
@@ -11158,7 +11191,7 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
                     {" · "}
                     {nlForLabel(logFor)}
                   </span>
-                  <button type="button" onClick={() => setMatchStage("setup")} style={{ fontSize: 12 }}>
+                  <button type="button" onClick={() => setMatchStage("setup")} style={{ fontSize: 13 }}>
                     Edit Match Details
                   </button>
                 </div>
@@ -11227,7 +11260,7 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
                 )}
                 {mode !== "match" && (
                   <>
-                <button type="button" className="save-btn" style={{ marginBottom: 16 }} onClick={() => setLiveTallying(true)}>
+                <button type="button" className="save-btn nl-second" style={{ marginBottom: 16 }} onClick={() => setLiveTallying(true)}>
                   Start Live Tally
                 </button>
                 <p className="hint" style={{ marginTop: -10 }}>
@@ -11272,7 +11305,7 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
                   <button
                     type="button"
                     onClick={() => setShowAllStats(!showAllStats)}
-                    style={{ width: "100%", margin: "4px 0 12px", background: "transparent", border: "1px dashed #1E2A3D", color: "#9AA4B2", borderRadius: 10, padding: "10px", cursor: "pointer", fontFamily: "inherit" }}
+                    style={{ width: "100%", margin: "4px 0 12px", background: "transparent", border: "1px dashed #1E2A3D", color: "#A9B4C2", borderRadius: 10, padding: "10px", cursor: "pointer", fontFamily: "inherit" }}
                   >
                     {showAllStats ? "Show just the key stats" : `＋ More stats (${moreFields.length})`}
                   </button>
@@ -11322,8 +11355,8 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
 
             {mode === "training" && activeCategory === "skills" && !liveTallying && (
               <div className="card">
-                <h2>New Skills Drill Entry</h2>
-                <button type="button" className="save-btn" style={{ marginBottom: 16 }} onClick={() => setLiveTallying(true)}>
+                <h2>New skills drill entry</h2>
+                <button type="button" className="save-btn nl-second" style={{ marginBottom: 16 }} onClick={() => setLiveTallying(true)}>
                   Start Live Tally
                 </button>
                 <p className="hint" style={{ marginTop: -10 }}>
@@ -11338,7 +11371,7 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
 
             {mode === "training" && activeCategory === "fitness" && (
               <div className="card">
-                <h2>New Fitness Entry</h2>
+                <h2>New fitness entry</h2>
                 <GenericFieldsGrid fields={FITNESS_FIELDS} draft={draftFitness} onChange={setDraftFitness} />
                 <button className="save-btn" onClick={saveEntry}>
                   Save Entry
@@ -11348,7 +11381,7 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
 
             {mode === "training" && activeCategory === "recovery" && (
               <div className="card">
-                <h2>New Recovery Entry</h2>
+                <h2>New recovery entry</h2>
                 <GenericFieldsGrid fields={RECOVERY_FIELDS} draft={draftRecovery} onChange={setDraftRecovery} />
                 <button className="save-btn" onClick={saveEntry}>
                   Save Entry
@@ -11505,7 +11538,7 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
             {!needsKindChoice && <TipCards cards={tipCards} />}
             {!needsKindChoice && videoTipCards(focusEntry).length > 0 && (
               <div className="card">
-                <h2>From Your Video</h2>
+                <h2>From your video</h2>
                 <p className="hint">Drills for what your {focusEntry.videoAnalysis.skill.toLowerCase()} clip showed.</p>
               </div>
             )}
@@ -11584,10 +11617,10 @@ function SettingsPage({ onNavigate, onLogout, isCoach }) {
   const items = [
     { key: "guide", icon: "", label: "How Next Level works", description: "Guides for every part of the app, including making a team or family." },
     { key: "join", icon: "", label: "Team & family", description: "Join a team, or make or join a family." },
-    { key: "allsports", icon: "", label: "All Sports", description: "Back to the Next Level home page to pick another sport.", href: "index.html" },
+    { key: "allsports", icon: "", label: "All sports", description: "Back to the Next Level home page to pick another sport.", href: "index.html" },
     { key: "profile", icon: "", label: "Profile", description: "Your details and following." },
-    { key: "account", icon: "", label: "Account Settings", description: "Update your nationality, age, or main position." },
-    { key: "about", icon: "", label: "About Us", description: "What Next Level is and why it exists." },
+    { key: "account", icon: "", label: "Account settings", description: "Update your nationality, age, or main position." },
+    { key: "about", icon: "", label: "About us", description: "What Next Level is and why it exists." },
     { key: "help", icon: "", label: "Help", description: "Message the Next Level team if something's not working." },
     { key: "privacy", icon: "", label: "Privacy Policy", description: "What we collect and how it's used.", href: "privacy.html" },
     { key: "terms", icon: "", label: "Terms of Use", description: "The rules for using Next Level.", href: "terms.html" },
@@ -11597,9 +11630,12 @@ function SettingsPage({ onNavigate, onLogout, isCoach }) {
     <div className="about-page">
       <h1>Settings</h1>
       <SoundToggle />
-      <div className="card">
-        <div className="entry-list nl-settings-list">
-          {items.filter((item) => !(isCoach && item.key === "join")).map((item) => (
+      {[["You", ["profile", "account", "join"]], ["The app", ["guide", "allsports"]], ["Help and info", ["help", "about", "privacy", "terms"]]].map(([title, keys]) => (
+        <section key={title}>
+          <h2 className="nl-set-t">{title}</h2>
+          <div className="card nl-set-card">
+            <div className="entry-list nl-settings-list">
+          {keys.map((k) => items.find((item) => item.key === k)).filter((item) => !(isCoach && item.key === "join")).map((item) => (
             <button
               key={item.key}
               type="button"
@@ -11620,11 +11656,17 @@ function SettingsPage({ onNavigate, onLogout, isCoach }) {
               <span className="nl-row-icon"><NLIcon name={NL_SETTINGS_ICON[item.key]} /></span>
               <span style={{ flex: 1 }}>
                 <span style={{ display: "block", color: "#F2F4F7", fontSize: 15, fontWeight: 600 }}>{item.label}</span>
-                <span style={{ display: "block", color: "#9AA4B2", fontSize: 12, marginTop: 2 }}>{item.description}</span>
+                <span style={{ display: "block", color: "#A9B4C2", fontSize: 13, marginTop: 2 }}>{item.description}</span>
               </span>
-              <span style={{ color: "#9AA4B2" }}>›</span>
+              <span className="nl-set-go"><NLIcon name="next" size={16} /></span>
             </button>
           ))}
+            </div>
+          </div>
+        </section>
+      ))}
+      <div className="card nl-set-card" style={{ marginTop: 22 }}>
+        <div className="entry-list nl-settings-list">
           <button
             type="button"
             onClick={onLogout}
@@ -11635,7 +11677,7 @@ function SettingsPage({ onNavigate, onLogout, isCoach }) {
               width: "100%",
               background: "transparent",
               border: "none",
-              padding: "14px 0 0",
+              padding: "14px 0",
               cursor: "pointer",
               textAlign: "left",
             }}
@@ -11881,7 +11923,7 @@ function PersonalBestsCard({ fields, metrics, logs, labelFor, title }) {
             <span>{r.label}</span>
             <span style={{ textAlign: "right" }}>
               <strong style={{ color: "#F5D97A" }}>{r.display}</strong>
-              <span className="hint" style={{ margin: 0, display: "block", fontSize: 11 }}>{labelFor ? labelFor(r.entry) : r.entry.date}</span>
+              <span className="hint" style={{ margin: 0, display: "block", fontSize: 13 }}>{labelFor ? labelFor(r.entry) : r.entry.date}</span>
             </span>
           </div>
         ))}
@@ -12200,7 +12242,7 @@ function AccountSettingsPage({ onProfileChange }) {
     <div className="about-page">
       <h1>Account Settings</h1>
       <div className="card">
-        <h2>Your Details</h2>
+        <h2>Your details</h2>
         <label className="field">
           <span>Email address</span>
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoCapitalize="none" />
@@ -12221,7 +12263,7 @@ function AccountSettingsPage({ onProfileChange }) {
           <NumberField label="Age" value={age} onChange={setAge} min={1} />
         </div>
         <div style={{ marginTop: 12 }}>
-              <span style={{ display: "block", fontSize: 13, color: "#9AA4B2", marginBottom: 6 }}>Sex</span>
+              <span style={{ display: "block", fontSize: 13, color: "#A9B4C2", marginBottom: 6 }}>Sex</span>
               <div style={{ display: "flex", gap: 6, background: "#0A0F18", borderRadius: 10, padding: 4 }}>
                 {SEX_OPTIONS.map(([v, label]) => (
                   <button
@@ -12243,7 +12285,7 @@ function AccountSettingsPage({ onProfileChange }) {
       </div>
 
       <div className="card">
-        <h2>Your Role in Football</h2>
+        <h2>Your role in Football</h2>
         <p className="hint">
           You're signed in as a <strong style={{ color: "#EEF1F5" }}>{isCoach ? "Coach" : "Player"}</strong> in Football.
           {isCoach
@@ -12254,7 +12296,7 @@ function AccountSettingsPage({ onProfileChange }) {
 
       {!isCoach && (
         <div className="card">
-          <h2>Main Position in Football</h2>
+          <h2>Main position in Football</h2>
           <p className="hint">Currently: {mainPosition || "Not set"}</p>
           <button className="save-btn" onClick={() => setPickingPosition(true)}>
             Change Main Position
@@ -12374,7 +12416,7 @@ function ProfilePage() {
       </div>
 
       <div className="card">
-        <h2>Your Logs</h2>
+        <h2>Your logs</h2>
         <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
           <span style={{ color: "#EEF1F5" }}>Football — Matches</span>
           <span className="hint" style={{ margin: 0 }}>
@@ -12675,7 +12717,7 @@ function WeeklyPlanner() {
 
       {plan.length > 0 && (
         <div className="card">
-          <h2>Your Week</h2>
+          <h2>Your week</h2>
           <div className="entry-list">
             {plan.map((p, i) => (
               <div className="entry-row" key={i} style={{ flexDirection: "column", alignItems: "flex-start" }}>
@@ -12683,7 +12725,7 @@ function WeeklyPlanner() {
                   <strong>{p.day}:</strong> {p.activity}
                   {p.focus ? ` — ${p.focus}` : ""}
                   {p.alreadyBusy && (
-                    <span style={{ marginLeft: 8, fontSize: 10, color: "#9AA4B2", border: "1px solid #1E2A3D", borderRadius: 4, padding: "2px 6px" }}>
+                    <span style={{ marginLeft: 8, fontSize: 13, color: "#A9B4C2", border: "1px solid #1E2A3D", borderRadius: 4, padding: "2px 6px" }}>
                       ALREADY BOOKED
                     </span>
                   )}
@@ -13201,7 +13243,7 @@ function MealPlateHelper({ draft, setDraft, photo, setPhoto, context }) {
         }}
       />
       {!photo ? (
-        <button type="button" className="save-btn" style={{ width: "100%" }} onClick={() => inputRef.current && inputRef.current.click()}>
+        <button type="button" className="save-btn nl-second" style={{ width: "100%" }} onClick={() => inputRef.current && inputRef.current.click()}>
           Add a photo of your meal
         </button>
       ) : (
@@ -13211,7 +13253,7 @@ function MealPlateHelper({ draft, setDraft, photo, setPhoto, context }) {
             <span className="hint" style={{ margin: 0 }}>
               {seen === "looking" ? "Looking at your photo…" : seen === "failed" ? "Couldn't read the photo just now — add foods below." : Array.isArray(seen) && !seen.length ? "Couldn't spot the food — add it below." : "Stays on this phone only."}
             </span>
-            <button type="button" onClick={() => setPhoto(null)} style={{ background: "transparent", border: "1px solid #1E2A3D", color: "#9AA4B2", borderRadius: 10, padding: "4px 10px", cursor: "pointer" }}>
+            <button type="button" onClick={() => setPhoto(null)} style={{ background: "transparent", border: "1px solid #1E2A3D", color: "#A9B4C2", borderRadius: 10, padding: "4px 10px", cursor: "pointer" }}>
               Remove
             </button>
           </div>
@@ -13236,7 +13278,7 @@ function MealPlateHelper({ draft, setDraft, photo, setPhoto, context }) {
         return (
           <div key={it.key} style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 6 }}>
             <span style={{ flex: 1, fontSize: 14, color: "#EEF1F5" }}>
-              {f.name} <span style={{ color: "#7E8A9A", fontSize: 12 }}>· {f.portion}</span>
+              {f.name} <span style={{ color: "#A9B4C2", fontSize: 13 }}>· {f.portion}</span>
             </span>
             {FOOD_SIZES.map(([v, label]) => (
               <button
@@ -13541,7 +13583,7 @@ function RoutinePlayer({ routine, onClose, onDone }) {
           </div>
         </>
       )}
-      <button type="button" onClick={onClose} style={{ marginTop: 10, width: "100%", background: "transparent", border: "1px solid #1E2A3D", color: "#9AA4B2", borderRadius: 10, padding: 10, cursor: "pointer" }}>
+      <button type="button" onClick={onClose} style={{ marginTop: 10, width: "100%", background: "transparent", border: "1px solid #1E2A3D", color: "#A9B4C2", borderRadius: 10, padding: 10, cursor: "pointer" }}>
         Close
       </button>
     </div>
@@ -13553,7 +13595,7 @@ function RecoveryRating({ label, value, onChange, low, high }) {
     <div style={{ marginBottom: 12 }}>
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "#EEF1F5", marginBottom: 6 }}>
         <span>{label}</span>
-        <span style={{ color: "#9AA4B2" }}>{value ? `${value}/10` : "Tap a number"}</span>
+        <span style={{ color: "#A9B4C2" }}>{value ? `${value}/10` : "Tap a number"}</span>
       </div>
       <div style={{ display: "flex", gap: 4 }}>
         {Array.from({ length: 10 }, (_, k) => k + 1).map((n) => (
@@ -13563,7 +13605,7 @@ function RecoveryRating({ label, value, onChange, low, high }) {
         ))}
       </div>
       {(low || high) && (
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "#7E8A9A", marginTop: 3 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "#A9B4C2", marginTop: 3 }}>
           <span>{low}</span>
           <span>{high}</span>
         </div>
@@ -13862,7 +13904,7 @@ function RecoveryApp() {
                     <div className="entry-row" key={d.id}>
                       <span>{d.title}</span>
                       <span className="hint" style={{ margin: 0 }}>
-                        {d.date}
+                        {nlDates(d.date)}
                       </span>
                     </div>
                   ))}
@@ -14134,7 +14176,7 @@ function NutritionApp() {
         <button
           type="button"
           onClick={() => chooseContext(null)}
-          style={{ background: "transparent", border: "none", color: "#60A5FA", cursor: "pointer", padding: 0, fontSize: 12 }}
+          style={{ background: "transparent", border: "none", color: "#60A5FA", cursor: "pointer", padding: 0, fontSize: 13 }}
         >
           (change)
         </button>
@@ -14156,7 +14198,7 @@ function NutritionApp() {
         <>
           {context && (
             <div className="card">
-              <h2>Your Position</h2>
+              <h2>Your position</h2>
               <label className="field" style={{ maxWidth: 260 }}>
                 <span>Position</span>
                 <select
@@ -14240,7 +14282,7 @@ function NutritionApp() {
           })()}
 
           <div className="card">
-            <h2>Daily Targets</h2>
+            <h2>Daily targets</h2>
             <p className="hint">
               {context === "gym"
                 ? `Goal: ${goal} (change it from here or on the Gym page).`
@@ -14264,7 +14306,7 @@ function NutritionApp() {
           </div>
 
           <div className="card">
-            <h2>Today So Far</h2>
+            <h2>Today so far</h2>
             <div className="stat-row">
               <Stat label="Calories" value={`${todaysTotals.calories} / ${target.calories}`} />
               <Stat label="Protein" value={`${todaysTotals.protein}g / ${target.protein}g`} />
@@ -14274,7 +14316,7 @@ function NutritionApp() {
           </div>
 
           <div className="card">
-            <h2>Log a Meal</h2>
+            <h2>Log a meal</h2>
             <div className="grid">
               <label className="field">
                 <span>Meal</span>
@@ -14310,7 +14352,7 @@ function NutritionApp() {
                   <div className="entry-row" key={m.id}>
                     {m.photo && <MealThumb id={m.id} />}
                     <span style={{ flex: 1 }}>
-                      {m.date} — {m.mealType}: {m.name} ({m.calories} cal, {m.protein}g P, {m.carbs}g C, {m.fat}g F)
+                      {nlDates(m.date)} — {m.mealType}: {m.name} ({m.calories} cal, {m.protein}g P, {m.carbs}g C, {m.fat}g F)
                       {m.context ? ` — ${NUTRITION_CONTEXTS.find((c) => c.key === m.context)?.label || ""}` : ""}
                     </span>
                     <button onClick={() => removeMeal(m.id)}>Remove</button>
@@ -14327,7 +14369,7 @@ function NutritionApp() {
           {!analysis && <EmptyState icon="utensils" text="Log your first meal and your analysis appears here." action="Log a meal" onAction={() => setTab("track")} />}
           {analysis && (
             <div className="card">
-              <h2>Nutrition Analysis</h2>
+              <h2>Nutrition analysis</h2>
               <div className="stat-row">
                 {analysis.statCards.map((s, i) => (
                   <Stat key={i} label={s.label} value={s.value} />
@@ -15683,7 +15725,7 @@ function App() {
   }
 
   const isCoach = profile.role === "coach";
-  const HomeFor = isCoach ? SportHome : NLHome;
+  const HomeFor = isCoach ? NLCoachHome : NLHome;
   NL.ns = footballUserPrefix(profile.username);
 
   // The bottom bar stays on every screen (hidden only while a live tally,
@@ -15846,11 +15888,6 @@ function App() {
         />
       )}
       {!isCoach && page === "streak" && <StreakPage profile={profile} onLog={() => openSport("football")} />}
-      {isCoach && page === "home" && (
-        <p className="hint" style={{ textAlign: "center", padding: "0 20px" }}>
-          As a coach you see what your players share — open {ACTIVITY_OPTIONS[0]} for your teams, or Gym for their workouts.
-        </p>
-      )}
       {page === "profile" && <ProfilePage />}
       {page === "account" && <AccountSettingsPage onProfileChange={setProfile} />}
       {page === "about" && <AboutUs />}
@@ -16986,6 +17023,62 @@ button.nl-next { cursor: pointer; }
 .nl-start-btns { display: flex; flex-direction: column; gap: 10px; }
 @media (max-height: 640px) { .nl-art { min-height: 150px; } .nl-art > .nl-icon { display: none; } .nl-slide h1 { font-size: 36px; } }
 @media (prefers-reduced-motion: reduce) { .nl-sheet, .nl-sheet-bg, .nl-gate-body { animation: none; } .nl-bot, .nl-dots i, .nl-opt { transition: none; } }
+/* ===== Design pass: one look on every page ===== */
+/* Flat cards, one level only. Things inside a card lose their own box. */
+.card { padding: 18px; border: none; border-radius: 16px; background: #0E1420; box-shadow: none; }
+.card.nl-week, .card.sk-bar { box-shadow: none; }
+.card .card, .card .nl-forbar { padding: 14px 0 0; border: none; border-top: 1px solid #1E2A3D; border-radius: 0; background: transparent; box-shadow: none; }
+.card .stat, .card .stat-cell { border: none; background: #131D2D; box-shadow: none; }
+.stat, .stat-cell, .sk-tally .stat-cell { border: none; border-radius: 12px; background: #0E1420; box-shadow: none; }
+.card .sk-tally .stat-cell { background: #131D2D; }
+/* Even gaps */
+.card > h2:first-child, .card > h3:first-child, .card > p:first-child { margin-top: 0; }
+.card > :last-child { margin-bottom: 0; }
+.main .card, .about-page .card, .help-page .card { margin: 0 0 14px; }
+.main .card:first-child { margin-top: 14px; }
+.main .card + .hint, .about-page .card + .hint { margin: 0 0 14px; }
+.main .card + .entry-filter-strip, .main > section > .entry-filter-strip:first-child { margin-top: 14px; }
+/* Same headings everywhere */
+.card h2, .help-page h2 { font-size: 22px; line-height: 1.15; }
+.card h3, .nl-collapse-title { font-family: var(--nl-font-head); font-size: 18px; font-weight: 700; letter-spacing: 0; text-transform: none; color: #F2F4F7; }
+.about-page h1 { font-size: 34px; }
+.nl-tour-step, .nl-day-name, .sk-best, .coming-soon { text-transform: none; letter-spacing: 0; }
+/* Text you can read */
+.hint, .nl-act-sub, .nl-idea-why, .nl-who-s, .nl-label, .nl-tile-desc, .goal-met, .goal-not-met, .nl-tro small { font-size: 14px; line-height: 1.45; }
+.hint, .nl-act-sub, .nl-who-s, .nl-label, .stat-label, .nl-tile-desc { color: #A9B4C2; }
+.stat-label, .sk-tally .stat-label, .sk-best, .sk-from, .nl-day-count, .nl-fam-score, .nl-tour-step, .nl-badge, .nl-act-time, .sk-dbl { font-size: 13px; line-height: 1.3; }
+.nl-day-name { font-size: 12px; }
+.entry-row, .drills li, .verdict li, .sk-item-hd strong, .about-page p { font-size: 15px; }
+.field > span { font-size: 14px; color: #C5CDD8; }
+.tiny-btn, .sk-del, .entry-row button { font-size: 13px; }
+/* Four stats: two and two, never three and one */
+.stat-row:has(> :nth-child(4)):not(:has(> :nth-child(5))) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sk-tally:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* One blue button per job. Extras are outlined. */
+.save-btn, .nl-btn { box-shadow: none; }
+.save-btn.nl-second, .nl-btn.nl-second { background: transparent; border: 1px solid #34476A; color: var(--nl-accent-text); }
+.save-btn.nl-second:active, .nl-btn.nl-second:active { background: #15233B; color: #F2F4F7; }
+.new-match-row button { border: 1px solid #34476A; background: transparent; color: var(--nl-accent-text); font-size: 14px; }
+/* Plain grey buttons the phone was drawing itself */
+.main .match-bar > div > button:not(.sport-tile) { flex-shrink: 0; min-height: 44px; padding: 0 14px; border: 1px solid #34476A; border-radius: 10px; background: transparent; color: var(--nl-accent-text); font-size: 14px !important; font-weight: 600; cursor: pointer; }
+/* Coach Bot sits in the top corner, so it never covers anything */
+.nl-bot-btn { position: absolute; z-index: 20; top: calc(10px + env(safe-area-inset-top, 0px)); right: max(16px, calc(50% - 224px)); width: 44px; height: 44px; margin: 0; background: #15233B; border: none; box-shadow: none; }
+.nl-bot.open .nl-bot-btn { display: none; }
+.nl-down .nl-bot:not(.open) { transform: none; opacity: 1; pointer-events: auto; }
+.nl-home .nl-top { padding-right: 54px; }
+.header .header-inner { padding-right: 70px; }
+/* "Saved" shows at the top, clear of what you're reading */
+.nl-toast, .sk-toast { top: calc(10px + env(safe-area-inset-top, 0px)); bottom: auto; z-index: 1200; padding: 10px 20px; font-size: 15px; }
+/* Settings groups */
+.nl-set-t { margin: 22px 0 8px; font-family: var(--nl-font-head); font-size: 18px; font-weight: 700; color: #F2F4F7; }
+.about-page .nl-set-card { padding: 4px 18px; }
+.nl-set-card .entry-list > button:last-child { border-bottom: none !important; }
+.nl-set-card .nl-set-go { color: #7E8A9A; display: flex; }
+.landing .tabs ~ .card, .tabs + .card { margin-top: 14px; }
+.sport-tile { border: none; border-radius: 14px; background: #17233A; box-shadow: none; }
+.nl-home .sport-tile, .home-screen .sport-tile { background: #0E1420; }
+.nl-badge { border-radius: 10px; padding: 4px 10px; }
+.save-btn + .hint { margin-top: 10px; }
 `;
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
