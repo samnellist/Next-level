@@ -352,12 +352,15 @@ async function cloudLoadTeams() {
         pending: [],
         declined: [],
         memberPos: {},
+        scores: t.scores || {},
+        scoresAt: t.scoresAt || 0,
       };
       (t.members || []).forEach((u) => {
         CLOUD.nameToUid[names[u] || u] = u;
         team.memberPos[names[u] || u] = pos[u] || "";
       });
       if (t.coachUid === CLOUD.uid) {
+        nlTeamCoachScores(id, t).catch(() => {});
         const reqs = await col.doc(id).collection("requests").get().catch(() => none);
         reqs.docs.forEach((r) => {
           const q = r.data();
@@ -811,7 +814,7 @@ function LoadingSkeleton({ label = "Loading", rows = 3, pad, height }) {
 // ---------- Celebrations, "Saved ✓" toasts, vibration, welcome tour ----------
 // Plain DOM (no React) so any screen can call them. Confetti is skipped when the
 // phone has "reduce motion" on; vibration only runs where the phone supports it.
-const NL = { ns: "", lastBurst: 0, toastQ: [], toastOn: false };
+const NL = { goal: 0, goalHist: null, ns: "", lastBurst: 0, toastQ: [], toastOn: false };
 function nlReduceMotion() {
   try {
     return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -931,24 +934,22 @@ function nlCelebrate(kind, msg) {
   }
   if (msg) nlToast(msg);
 }
-// Compares the streak with the last one this phone saw, and celebrates when it
-// goes up (or a ×2 double day is added). silent = just remember it.
+// Compares the streak with the last one this phone saw, and celebrates when a
+// week's goal is hit. silent = just remember it.
 async function nlStreakCheck(silent) {
   try {
-    const st = streakStats(await loadAllStreakSessions(NL.ns));
-    const n = st.current ? st.current.days.length : 0;
+    const { n } = streakStats(await loadAllStreakSessions(NL.ns));
     const key = "nlx:streakSeen:" + NL.ns;
     let prev = null;
     try {
       prev = JSON.parse(localStorage.getItem(key) || "null");
     } catch (e) {}
     try {
-      localStorage.setItem(key, JSON.stringify({ n, dbl: st.dbl }));
+      localStorage.setItem(key, JSON.stringify({ n, wk: 1 }));
     } catch (e) {}
-    if (silent || !prev) return;
-    if (n > prev.n) nlPopStreak();
-    if (n > prev.n) nlCelebrate("streak", `Streak up: ${n} day${n === 1 ? "" : "s"}`);
-    else if (n === prev.n && st.dbl > prev.dbl) nlCelebrate("double", "×2 double day: two sessions today");
+    if (silent || !prev || !prev.wk || n <= prev.n) return;
+    nlPopStreak();
+    nlCelebrate("streak", `Weekly goal hit. ${n} week streak`);
   } catch (e) {}
 }
 
@@ -1183,18 +1184,16 @@ function nlWeek(all) {
   const week = all.filter((s) => s.date >= mon && s.date <= sun);
   const mins = week.reduce((a, s) => a + (Number(s.mins) || 0), 0);
   const longest = week.reduce((b, s) => ((Number(s.mins) || 0) > (b ? Number(b.mins) || 0 : 0) ? s : b), null);
-  return { st, n: st.current ? st.current.days.length : 0, week, hrs: skHrs(mins), longest, dbl: st.dbl };
+  return { st, n: st.n, week, hrs: skHrs(mins), longest };
 }
 function nlWeekTip(w) {
   const sport = String(ACTIVITY_OPTIONS[0] || "your sport").toLowerCase();
   const types = new Set(w.week.map((s) => s.type));
-  if (!w.week.length) return `Log your first session this week. Even 20 minutes of ${sport} practice starts your streak.`;
-  if (w.n > 0 && w.st.todayCount === 0) return `Log something today to keep your ${w.n}-day streak alive.`;
-  if (!w.n) return "Log a session today to start a new streak.";
-  if (w.week.length < 3) return `Aim for 3 sessions this week: ${3 - w.week.length} more to go.`;
+  const wk = w.st.week;
+  if (!w.week.length) return `Log your first session this week. Even 20 minutes of ${sport} practice counts.`;
+  if (wk.left && wk.canHit) return `Train on ${nlDaysWord(wk.left)} more by Sunday to hit your goal${w.n ? " and keep your streak" : ""}.`;
   if (!types.has("gym")) return `Add a gym session. Strength work carries straight into your ${sport}.`;
   if (!types.has("fitness")) return "Add a fitness session. A run or conditioning work builds your engine.";
-  if (!w.dbl) return "Try two short sessions in one day to earn a ×2 double day.";
   return "Big week. Plan a recovery session so you come back stronger.";
 }
 function WeekCard({ onOpen }) {
@@ -1227,14 +1226,13 @@ function WeekCard({ onOpen }) {
       <div className="nl-week-grid">
         <div className="stat-cell"><div className="stat-num">{w.week.length}</div><div className="stat-label">Sessions</div></div>
         <div className="stat-cell"><div className="stat-num">{w.hrs}</div><div className="stat-label">Hours</div></div>
-        <div className="stat-cell"><div className="stat-num">{w.n}</div><div className="stat-label">Day streak</div></div>
+        <div className="stat-cell"><div className="stat-num">{w.n}</div><div className="stat-label">Week streak</div></div>
       </div>
       <p className="nl-week-line">
         <b>Best this week: </b>
         {b && Number(b.mins) > 0
           ? `${b.mins} min ${String(b.work || STREAK_TYPES[b.type] || "session").toLowerCase()} on ${skParse(b.date).toLocaleDateString("en-GB", { weekday: "long" })}`
           : "nothing logged yet"}
-        {w.dbl > 0 ? ` · ×2 ${w.dbl} double day${w.dbl === 1 ? "" : "s"}` : ""}
       </p>
       <p className="nl-week-tip">
         <NLIcon name="bulb" size={20} />
@@ -1286,9 +1284,9 @@ async function nlStreakImage(d) {
   x.shadowBlur = 0;
   x.fillStyle = "#60A5FA";
   x.font = `700 76px ${head}`;
-  x.fillText("DAY STREAK", S / 2, 740);
+  x.fillText("WEEK STREAK", S / 2, 740);
   const boxes = [
-    [String(d.dbl), d.dbl === 1 ? "×2 double day" : "×2 double days"],
+    [`${d.days}/${d.goal}`, "days this week"],
     [String(d.sessions), d.sessions === 1 ? "session this week" : "sessions this week"],
     [String(d.hrs), d.hrs === "1" ? "hour this week" : "hours this week"],
   ];
@@ -1326,7 +1324,7 @@ function ShareStreakSheet({ img, onClose }) {
         <button type="button" className="nl-tour-skip" onClick={onClose}>
           Close
         </button>
-        <img src={img.url} alt={`My ${img.n}-day streak`} className="nl-share-img" />
+        <img src={img.url} alt={`My ${img.n} week streak`} className="nl-share-img" />
         {canShare && (
           <button
             type="button"
@@ -1349,6 +1347,7 @@ function ShareStreakSheet({ img, onClose }) {
 
 // ---------- Line icons (one set, one stroke) for the app chrome ----------
 const NL_ICONS = {
+  minus: '<path d="M5 12h14"/>',
   target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
   video: '<rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 10.5l6-3.5v10l-6-3.5"/>',
   pin: '<path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
@@ -1416,8 +1415,7 @@ const NL_SETTINGS_ICON = { guide: "bulb", join: "users", allsports: "home", prof
 
 // ---------- My Week planner (Plan tab) ----------
 // Activities repeat every day or on chosen days. Each day: tick it, cross it
-// (with a reason) or pause it. A day counts towards the plan streak when every
-// activity that isn't paused is ticked. Saved under the new key "myweek:data".
+// (with a reason) or pause it. Saved under the new key "myweek:data".
 const NL_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const NL_DAYS_LONG = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const NL_WEEK_KEY = "myweek:data";
@@ -1440,24 +1438,6 @@ function nlDayScore(data, d) {
   const st = data.log[d] || {};
   const done = acts.filter((a) => (st[a.id] || {}).s === "done").length;
   return { done, total: acts.length };
-}
-function nlPlanStreak(data) {
-  const today = skYmd(new Date());
-  if (!data.acts.length) return 0;
-  const first = data.acts.reduce((m, a) => (a.from && a.from < m ? a.from : m), today);
-  let n = 0;
-  const t = nlDayScore(data, today);
-  if (t.total && t.done === t.total) n++;
-  let d = skAddDays(today, -1);
-  for (let i = 0; i < 400 && d >= first; i++) {
-    const s = nlDayScore(data, d);
-    if (s.total) {
-      if (s.done === s.total) n++;
-      else break;
-    }
-    d = skAddDays(d, -1);
-  }
-  return n;
 }
 function nlRepeatLabel(a) {
   if (a.every || (a.days || []).length === 7) return "Every day";
@@ -1503,7 +1483,7 @@ async function nlLogStreak(work, mins, km, who) {
   try {
     await window.storage.set(key, JSON.stringify(list));
     if (nlForTeam(who)) shareWithCoach("fitness", list.filter((x) => x.forTeam).slice(-40));
-    nlSaved("Saved ✓ Counts towards your streak");
+    nlSaved(`Saved ✓${nlPtsNote(who, NL_PTS.fitness)} Counts towards your weekly goal`);
     setTimeout(() => nlStreakCheck(), 300);
   } catch (e) {
     nlToast("Couldn't save. Check your connection and try again.");
@@ -1528,7 +1508,6 @@ function MyWeek({ onBuilder }) {
   const mon = skMonday();
   const days = Array.from({ length: 7 }, (_, i) => skAddDays(mon, i));
   const tScore = nlDayScore(data, today);
-  const streak = nlPlanStreak(data);
   const weekSoFar = days.filter((d) => d <= today).reduce((acc, d) => { const s = nlDayScore(data, d); return { done: acc.done + s.done, total: acc.total + s.total }; }, { done: 0, total: 0 });
   const selActs = nlActsOn(data, sel);
   const selScore = nlDayScore(data, sel);
@@ -1594,10 +1573,10 @@ function MyWeek({ onBuilder }) {
     <div className="about-page nl-myweek">
       <h1>My Week</h1>
       <p className="hint" style={{ marginTop: -8 }}>{rangeLabel}</p>
-      <div className="nl-week-grid" style={{ marginBottom: 14 }}>
-        <div className="stat-cell"><div className="stat-num">{tScore.total ? `${tScore.done}/${tScore.total}` : "0"}</div><div className="stat-label">Today</div></div>
-        <div className="stat-cell"><div className="stat-num">{streak}</div><div className="stat-label">Plan streak</div></div>
-        <div className="stat-cell"><div className="stat-num">{weekSoFar.total ? `${weekSoFar.done}/${weekSoFar.total}` : "0"}</div><div className="stat-label">This week</div></div>
+      <NLGoalCard />
+      <div className="nl-week-grid two" style={{ marginBottom: 14 }}>
+        <div className="stat-cell"><div className="stat-num">{tScore.total ? `${tScore.done}/${tScore.total}` : "0"}</div><div className="stat-label">Ticked today</div></div>
+        <div className="stat-cell"><div className="stat-num">{weekSoFar.total ? `${weekSoFar.done}/${weekSoFar.total}` : "0"}</div><div className="stat-label">Ticked this week</div></div>
       </div>
 
       <div className="nl-days" role="tablist" aria-label="Days this week" style={{ gridTemplateColumns: days.map((d) => (d === today ? "minmax(0, 1.7fr)" : "minmax(0, 1fr)")).join(" ") }}>
@@ -1735,7 +1714,7 @@ function MyWeek({ onBuilder }) {
 
       <div className="card nl-builder-link">
         <h2>Not sure what to plan?</h2>
-        <p className="hint" style={{ fontSize: 14, color: "#C5CDD8" }}>The plan builder sets out a full training week around your free days and your position. Pick what you like and add it here.</p>
+        <p className="hint" style={{ fontSize: 14, color: "#C5CDD8" }}>The plan builder sets out a full training week around your free days and your position. Then one tap adds it all to your week.</p>
         <button type="button" className="nl-second nl-btn" style={{ width: "100%" }} onClick={onBuilder}>
           <NLIcon name="sliders" size={18} />
           Open the plan builder
@@ -2096,11 +2075,11 @@ function MatchHistoryPanel({ items, matchWord, onRemove, onLog }) {
   const plural = matchWord === "Match" ? "Matches" : matchWord + "s";
   const shown = items.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.id > a.id ? 1 : -1));
   const weekAgo = Date.now() - 7 * 864e5;
-  const fmt = (d) => (d ? String(d).split("-").reverse().join("/") : "");
+  const fmt = (d) => (d ? nlDates(d) : "");
   return (
     <section>
       <div className="card">
-        <h2>{matchWord} History</h2>
+        <h2>{matchWord} history</h2>
         <div className="stat-row">
           <Stat label={`${plural} logged`} value={items.length} />
           <Stat label="This week" value={items.filter((i) => i.date && new Date(i.date).getTime() >= weekAgo).length} />
@@ -2112,7 +2091,7 @@ function MatchHistoryPanel({ items, matchWord, onRemove, onLog }) {
               <div className="entry-row" key={i.id} style={{ alignItems: "flex-start" }}>
                 <span style={{ flex: 1 }}>
                   <strong style={{ color: "#EEF1F5" }}>{i.opponent ? `vs ${i.opponent}` : matchWord}</strong>
-                  <span className="hint" style={{ margin: 0 }}> · {fmt(i.date)}{i.result ? ` · ${i.result}` : ""}</span>
+                  <span className="hint" style={{ margin: 0 }}> · {fmt(i.date)}{i.result && i.result !== "In Progress" ? ` · ${i.result}` : ""}</span>
                   {i.summary && <span style={{ display: "block", fontSize: 13, color: "#A9B4C2", marginTop: 2 }}>{i.summary}</span>}
                 </span>
                 {onRemove && (
@@ -2209,7 +2188,7 @@ async function nlFamRefresh() {
   } catch (e) {}
   NL_FAM.loaded = true;
   nlFamNotify();
-  if (nlFamIn(NL_FAM.data)) nlFamSyncSoon();
+  nlFamSyncSoon();
   return NL_FAM.data;
 }
 function nlMyName() {
@@ -2267,7 +2246,7 @@ async function nlFamLeave() {
   NL_FAM.data = null;
   nlFamNotify();
 }
-async function nlMyPoints() {
+async function nlMyPoints(team) {
   const mon = skMonday();
   const sport = { total: 0, week: 0, weekOf: mon, recent: [] };
   const common = { total: 0, week: 0, weekOf: mon, recent: [] };
@@ -2277,7 +2256,7 @@ async function nlMyPoints() {
   };
   const all = await loadAllStreakSessions(NL.ns);
   all
-    .filter((s) => s.fam)
+    .filter((s) => (team ? s.tm && (!s.tid || String(s.tid) === String(team.id)) : s.fam))
     .forEach((s) => {
       const b = s.source === "gym" ? common : sport;
       add(b, s.match ? NL_PTS.match : NL_PTS[s.type] || NL_PTS.fitness, s.date);
@@ -2286,7 +2265,7 @@ async function nlMyPoints() {
   try {
     const r = await safeGet("nutrition:meals");
     const meals = r ? JSON.parse(r.value) : [];
-    (Array.isArray(meals) ? meals : []).filter((m) => m && m.forFamily && m.date).forEach((m) => add(common, NL_PTS.meal, m.date));
+    (Array.isArray(meals) ? meals : []).filter((m) => m && (team ? m.forTeam : m.forFamily) && m.date).forEach((m) => add(common, NL_PTS.meal, m.date));
   } catch (e) {}
   const wk = await nlLoadWeek();
   Object.keys(wk.log || {}).forEach((d) => {
@@ -2300,7 +2279,7 @@ async function nlMyPoints() {
 let nlFamTimer = null;
 function nlFamSyncSoon() {
   clearTimeout(nlFamTimer);
-  nlFamTimer = setTimeout(() => nlFamSyncPoints().catch(() => {}), 1200);
+  nlFamTimer = setTimeout(() => (nlFamSyncPoints().catch(() => {}), nlTeamSyncPoints().catch(() => {})), 1200);
 }
 async function nlFamSyncPoints() {
   const f = NL_FAM.data;
@@ -2352,9 +2331,9 @@ function LogForPicker({ value, onChange, team, onJoinTeam, title, noFamily }) {
   const isMember = team && team.status === "member";
   const famOn = !noFamily && nlFamIn(fam);
   const opts = [["me", "Just me", "Private. Only you can see it."]];
-  if (isMember) opts.push(["team", "My team", `Shared with ${team.name}'s coach.`]);
+  if (isMember) opts.push(["team", "My team", `Your coach at ${team.name} can see it.${noFamily ? "" : " Earns team points."}`]);
   if (famOn) opts.push(["family", "My family", `Shared with ${fam.name}. Earns family points.`]);
-  if (isMember && famOn) opts.push(["both", "Team and family", "Shared with both."]);
+  if (isMember && famOn) opts.push(["both", "Team and family", "Shared with both. Earns points in both."]);
   const keys = opts.map((o) => o[0]).join(",");
   useEffect(() => {
     if (opts.length === 1 && value !== "me") onChange("me");
@@ -2387,7 +2366,7 @@ function LogForPicker({ value, onChange, team, onJoinTeam, title, noFamily }) {
   );
 }
 
-function JoinPage({ profile, onFamily }) {
+function JoinPage({ profile, onFamily, onTeam }) {
   const fam = useMyFamily();
   const team = useMyTeam();
   const [teamNow, setTeamNow] = useState(null);
@@ -2446,12 +2425,18 @@ function JoinPage({ profile, onFamily }) {
   }
   return (
     <div className="about-page">
-      <h1>Join</h1>
-      <p>Train with others. Your team's coach sees the logs you share with them. Your family plays together and earns points as one.</p>
+      <h1>Team and family</h1>
+      <p>Share your logs and earn points together. Your team's coach sees what you share with them.</p>
 
       <div className="card">
         <h2>Your {sportName} team</h2>
-        {t && t.status === "member" && <p className="nl-ok-line">You're in <b>{t.name}</b>. Choose "My team" when you log to share it with your coach.</p>}
+        {t && t.status === "member" && (
+          <>
+            <p className="nl-ok-line">You're in <b>{t.name}</b>.</p>
+            <p className="hint">Choose "My team" when you log. Your coach sees it and you earn points.</p>
+            <button type="button" className="save-btn" onClick={onTeam}>See team points</button>
+          </>
+        )}
         {t && t.status === "pending" && <p className="hint" style={{ fontSize: 14 }}>Waiting for <b>{t.name}</b>'s coach to accept you.</p>}
         {(!t || t.status === "declined") && (
           <>
@@ -2534,10 +2519,6 @@ function FamilyPage({ onJoin }) {
       return { ...m, me: m.uid === meUid, week: live ? mine.week : s.week || 0, total: live ? mine.total : s.total || 0, recent: live ? mine.recent : s.recent || [] };
     })
     .sort((a, b) => b.week - a.week || b.total - a.total);
-  const famWeek = rows.reduce((a, r) => a + r.week, 0);
-  const goal = Math.max(60, rows.length * 60);
-  const pct = Math.min(1, famWeek / goal);
-  const short = (d) => (d ? skParse(d).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "");
   function copy() {
     const text = fmtTeamCode(fam.code);
     try {
@@ -2549,32 +2530,7 @@ function FamilyPage({ onJoin }) {
       <h1>{fam.name}</h1>
       <p className="hint" style={{ marginTop: -8 }}>{rows.length} {rows.length === 1 ? "person" : "people"} · run by {fam.isOwner ? "you" : fam.ownerName}</p>
 
-      <div className="card nl-fam-goal">
-        <div className="nl-dayplan-hd">
-          <h2>This week together</h2>
-          <span className="nl-fam-pts">{famWeek} / {goal} pts</span>
-        </div>
-        <div className="nl-fam-bar" aria-hidden="true"><i style={{ transform: `scaleX(${pct})` }} /></div>
-        <p className="hint" style={{ margin: "10px 0 0", fontSize: 13.5, color: "#C5CDD8" }}>
-          {pct >= 1 ? "Family goal smashed this week ✓" : `${goal - famWeek} points to go as a family. Every log you share with the family and every ticked plan activity helps.`}
-        </p>
-      </div>
-
-      <div className="card">
-        <h2>Leaderboard</h2>
-        {rows.map((r, i) => (
-          <div key={r.uid} className={"nl-fam-row" + (r.me ? " me" : "")}>
-            <span className="nl-fam-rank">{i + 1}</span>
-            <div className="nl-act-main">
-              <span className="nl-act-name">{r.name}{r.me ? " (you)" : ""}</span>
-              <span className="nl-act-sub">{r.recent && r.recent[0] ? `Last: ${r.recent[0].w} · ${short(r.recent[0].d)}` : "No shared logs yet"}</span>
-            </div>
-            <div className="nl-fam-score"><b>{r.week}</b><span>this week</span><span>{r.total} all time</span></div>
-          </div>
-        ))}
-        {!fam.isOwner && <p className="hint" style={{ marginTop: 10 }}>Everyone else's points update when {fam.ownerName} opens the app.</p>}
-      </div>
-
+      <NLTogether rows={rows} word="Family" />
       {fam.isOwner && fam.pending.length > 0 && (
         <div className="card">
           <h2>Asking to join</h2>
@@ -2590,6 +2546,9 @@ function FamilyPage({ onJoin }) {
         </div>
       )}
 
+      <NLHowPoints kind="family" />
+      <NLBoard rows={rows} note={fam.isOwner ? "" : `Everyone else's points update when ${fam.ownerName} opens the app.`} />
+
       <div className="card">
         <h2>Family code</h2>
         <div className="nl-code-row">
@@ -2597,19 +2556,6 @@ function FamilyPage({ onJoin }) {
           <button type="button" className="nl-btn-ghost" onClick={copy}>{copied ? "Copied ✓" : "Copy"}</button>
         </div>
         <p className="hint" style={{ marginTop: 10 }}>{fam.isOwner ? "Give this to your family. They tap Home, Team & family, Join a family, then you accept them here." : `Want someone else in? Give them this code. ${fam.ownerName} accepts them.`}</p>
-      </div>
-
-      <div className="card">
-        <h2>How points work</h2>
-        <ul className="nl-pts-list">
-          <li><b>{NL_PTS.match}</b> a match or round you share with the family</li>
-          <li><b>{NL_PTS.training}</b> a training session or gym workout you share</li>
-          <li><b>{NL_PTS.fitness}</b> a speed or cardio session you share</li>
-          <li><b>{NL_PTS.meal}</b> a meal you share</li>
-          <li><b>{NL_PTS.tick}</b> each My Week activity you tick off</li>
-          <li><b>+{NL_PTS.day}</b> a day where you tick off everything</li>
-        </ul>
-        <p className="hint">To share a log, choose "My family" (or "Team and family") when you save it.</p>
       </div>
 
       <button type="button" className="nl-btn-ghost nl-danger" style={{ width: "100%" }} onClick={() => window.confirm(fam.isOwner ? `Delete ${fam.name} for everyone? Points and the code go too.` : `Leave ${fam.name}?`) && nlFamLeave()}>
@@ -2750,8 +2696,8 @@ function WelcomeTour({ onClose }) {
     { icon: "football", title: "Welcome to Next Level", text: `Everything for your ${sport.toLowerCase()} in one place. Here's a quick look round. It takes 30 seconds.` },
     { icon: "plus", title: `Log your ${sport.toLowerCase()}`, text: `Tap ${sport} on Home to log a ${sport === "Golf" ? "round" : "match"} or training. You get stats, analysis and drills for what to work on next.` },
     { icon: "dumbbell", title: "Gym and fitness", text: "Log workouts in Gym, under Fitness. You'll also find nutrition, recovery, speed sessions for your position and cardio ideas." },
-    { icon: "calendar", title: "Plan your week", text: "In Plan, add what you do each day, from a 6:00 wake-up to Monday gym. Tick things off and keep your plan streak going." },
-    { icon: "flame", title: "Streaks and points", text: "Everything you log builds your streak. In a family, shared logs earn points so you can push each other on." },
+    { icon: "calendar", title: "Plan your week", text: "In Plan, add what you do each day, from a 6:00 wake-up to Monday gym. Set your weekly goal there too." },
+    { icon: "flame", title: "Streaks and points", text: "Hit your weekly goal and your streak goes up. In a team or family, the logs you share earn points." },
     { icon: "users", title: "Better together", text: "Join your team so your coach can see your progress, or make a family and train together. You can do this later from Home." },
   ];
   const [i, setI] = useState(0);
@@ -2823,12 +2769,12 @@ function GuidePage({ isCoach, onNavigate }) {
         <ol>
           <li>On Home, tap <b>{sport}</b>.</li>
           <li>Pick <b>{game === "round" ? "Round" : "Match"}</b> or <b>Training</b>. Switch any time with the button at the top.</li>
-          <li>For training, tap what you did (like a skills drill), fill in the numbers, then <b>Save Entry</b>.</li>
-          <li>See your results in <b>Analysis</b>, things to work on in <b>Drills & Tips</b>, and every log in <b>History</b>.</li>
+          <li>For training, tap what you did (like a skills drill), fill in the numbers, then tap <b>Save session</b>.</li>
+          <li>See your results in <b>Analysis</b>, things to work on in <b>Drills & tips</b>, and every log in <b>History</b>.</li>
         </ol>
       </S>
       <S id="gym" title="Gym">
-        <p>Fitness, then <b>Gym</b>. Pick a split, add exercises with sets, reps and weight, then <b>Save Workout</b>. Lift heavier than before and you'll see a new personal best.</p>
+        <p>Fitness, then <b>Gym</b>. Pick a split, add exercises with sets, reps and weight, then <b>Save workout</b>. Lift heavier than before and you'll see a new personal best.</p>
       </S>
       <S id="fitness" title="Fitness: nutrition, recovery, speed and cardio">
         <ul>
@@ -2837,7 +2783,7 @@ function GuidePage({ isCoach, onNavigate }) {
           <li><b>Speed</b>: sessions made for your position, or build your own from the drill library.</li>
           <li><b>Cardio</b>: run, bike and swim ideas you can change to suit you.</li>
         </ul>
-        <p>Tap <b>Done today</b> to count a session towards your streak, or <b>Add to My Week</b> to plan it.</p>
+        <p>Tap <b>Done today</b> to count a session towards your weekly goal, or <b>Add to My Week</b> to plan it.</p>
       </S>
       <S id="plan" title="My Week and reminders">
         <ol>
@@ -2849,14 +2795,14 @@ function GuidePage({ isCoach, onNavigate }) {
         <p>Want ideas? <b>Plan builder</b> sets out a training week around your free days.</p>
       </S>
       <S id="streak" title="Streaks, trophies and points">
-        <p>Log something every day to grow your <b>streak</b>. Two sessions in a day is a <b>×2 double day</b>. Trophies unlock as you go.</p>
-        <p>In My Week, days where you tick everything off build your <b>plan streak</b>. In a family, shared logs and ticked activities earn <b>points</b>.</p>
+        <p>Your <b>streak</b> is weeks in a row that you hit your weekly goal. If your goal is 3, train on 3 days between Monday and Sunday. Matches, training, gym, speed and cardio count, once per day. Set the goal in Plan.</p>
+        <p>In a team or family, the logs you share and the things you tick off in My Week earn <b>points</b>. A match is {NL_PTS.match}, training or gym is {NL_PTS.training}. Open your team or family to see the full list and the leaderboard. Trophies unlock as you log more.</p>
       </S>
       <S id="share" title="Sharing: just me, team or family">
         <p>When you save a log you choose who it's for. You only see the choices you can use:</p>
         <ul>
           <li><b>Just me</b>: private.</li>
-          <li><b>My team</b>: your coach can see it. Shows once you've joined a team.</li>
+          <li><b>My team</b>: your coach can see it and you earn team points. Shows once you've joined a team.</li>
           <li><b>My family</b>: counts for family points. Shows once you're in a family.</li>
           <li><b>Team and family</b>: both at once.</li>
         </ul>
@@ -2982,7 +2928,7 @@ function entryPct(e, numKey, denKeys) {
 
 // ---------- Football ----------
 // Sport-specific wording used around the app (crest, examples, conditions).
-const FOOTBALL_UI = {"crest": "FB", "emoji": "", "tagline": "Every pass, every tackle, understood.", "teamExample": "e.g. Riverside FC U18s", "focusExample": "e.g. my first touch, heading, finishing", "goalExample": "e.g. Win more headers in my own box", "opponentPlaceholder": "Opponent name", "opponentButton": "Set Opponent", "vsPrefix": "vs", "pitchLabel": "Pitch", "matchWord": "Match", "setupHint": "Opponent and conditions are optional — fill in what you know, or skip straight to your stats."};
+const FOOTBALL_UI = {"crest": "FB", "emoji": "", "tagline": "Every pass, every tackle, understood.", "teamExample": "e.g. Riverside FC U18s", "focusExample": "e.g. my first touch, heading, finishing", "goalExample": "e.g. Win more headers in my own box", "opponentPlaceholder": "Opponent name", "opponentButton": "Set opponent", "vsPrefix": "vs", "pitchLabel": "Pitch", "matchWord": "Match", "setupHint": "Opponent and conditions are optional — fill in what you know, or skip straight to your stats."};
 const FOOTBALL_PITCH_OPTIONS = ["Good Grass", "Heavy / Muddy", "Hard / Bumpy", "Artificial (3G)", "Indoor"];
 const FOOTBALL_TEMP_OPTIONS = ["Cold", "Mild", "Hot"];
 
@@ -3404,7 +3350,7 @@ const FOOTBALL_ROLE_TIPS = Object.fromEntries(
   ])
 );
 
-// Core craft drills for each position — shown in Drills & Tips regardless of the numbers.
+// Core craft drills for each position — shown in Drills & tips regardless of the numbers.
 const FOOTBALL_POSITION_DRILLS = {"fgk": ["Footwork and set-position drills — be set before the shot is struck.", "Diving saves low and high to both sides, 10 each.", "Distribution under a press: receive, scan and play out in two touches."], "fcb": ["Heading clearances from served crosses — height and distance.", "1v1 defending against a striker running at you.", "Playing out from the back: receive on the half-turn and break the first line."], "ffb": ["Overlap and cross: sprint outside the winger and deliver first time.", "1v1 defending against a winger — show them down the line.", "Recovery runs to get goal-side after the ball goes over you."], "fdm": ["Screening drills — stay between the ball and your back four.", "Receive under pressure and play forward in one or two touches.", "Pressing triggers: step in on a heavy touch or a backwards pass."], "fcm": ["Box-to-box running with a pass and a late run into the box.", "Rondos to sharpen one- and two-touch passing.", "Scanning before receiving so your first touch goes forward."], "fam": ["Receiving between the lines and turning in one movement.", "Through-ball weight: slide passes in behind for runners.", "Edge-of-box shooting after a quick turn."], "fwg": ["1v1 take-ons in a channel with a finish or a cross at the end.", "Cut inside and shoot with your stronger foot.", "Crossing on the run into three target zones."], "fst": ["Finishing drills from every angle in the box — first time wherever possible.", "Hold-up play: back to goal, bring others into the game.", "Movement off the last defender to time runs in behind."]};
 
 
@@ -3413,8 +3359,12 @@ const FOOTBALL_POSITION_DRILLS = {"fgk": ["Footwork and set-position drills — 
 // ---------- Coach Bot (in-app help assistant) ----------
 const COACH_KB = [
   {
-    keywords: ["streak", "double day", "x2", "×2", "comeback", "sessions this week", "hours this week", "best streak"],
-    answer: "Tap Progress on the bottom bar, then Streak at the top (or the Streak tile on Home). Log a quick Training, Fitness or Gym session there — and anything you log in Football (training and matches) or save in Gym counts too. One session a day keeps your streak going; miss a whole day and it goes back to 0. Two or more sessions in a day is a ×2 double day. History shows every session by type, plus all your past streaks.",
+    keywords: ["points", "leaderboard", "team points", "family points", "how do i get points", "score points"],
+    answer: "Join a team or family (Home, then Team & family). Then when you save a log, choose My team, My family or both. A match is 10 points, training or gym 8, speed, cardio or fitness 6, a meal 2. Each thing you tick off in My Week is 2, and ticking everything off in a day is 5 more. Open your team or family to see the leaderboard.",
+  },
+  {
+    keywords: ["streak", "weekly goal", "comeback", "sessions this week", "hours this week", "best streak"],
+    answer: "Your streak is how many weeks in a row you've hit your weekly goal. If your goal is 3 days, train on 3 different days between Monday and Sunday. Matches, training, gym, speed and cardio all count, once per day. Meals and My Week ticks don't. Set your goal in Plan, and see your streak in Progress.",
   },
   {
     keywords: ["subscription", "cancel", "free trial", "trial", "price", "how much", "cost", "pay", "payment", "paypal", "refund"],
@@ -3422,11 +3372,11 @@ const COACH_KB = [
   },
   {
     keywords: ["set a goal for a player", "coach set goal", "goals for my players", "give a player a goal", "player goals", "coach goals"],
-    answer: "Coaches: open your team, tap a player, then the Goals tab — type a goal and tap Add Goal. Only that player sees it (in their Goals tab, marked 'from' you), and you'll see it move to Completed when they tick it off. Players can't delete goals you set — only you can.",
+    answer: "Coaches: open your team, tap a player, then the Goals tab — type a goal and tap Add goal. Only that player sees it (in their Goals tab, marked 'from' you), and you'll see it move to Completed when they tick it off. Players can't delete goals you set — only you can.",
   },
   {
     keywords: ["recovery", "recovery plan", "recover", "sore", "stiff", "foam roll", "stretch routine", "cool down", "cool-down"],
-    answer: "Tap Fitness at the bottom, then Recovery at the top. On Today's Plan, pick when it's for (after a match, rest day, etc.), how sore you are, where you're tight, how long you've got and any kit — then tap Build My Recovery Plan for a timed plan with a guided timer. There's also a morning Check-in that scores how ready you are, 10 guided routines, and tips on sleep, cold/heat and knocks.",
+    answer: "Tap Fitness at the bottom, then Recovery at the top. On Today's Plan, pick when it's for (after a match, rest day, etc.), how sore you are, where you're tight, how long you've got and any kit — then tap Build my recovery plan for a timed plan with a guided timer. There's also a morning Check-in that scores how ready you are, 10 guided routines, and tips on sleep, cold/heat and knocks.",
   },
   {
     keywords: ["readiness", "check in", "check-in", "ready to train", "should i train today"],
@@ -3438,7 +3388,7 @@ const COACH_KB = [
   },
   {
     keywords: ["photo of my food", "meal photo", "food photo", "picture of my meal", "camera", "photo"],
-    answer: "On Nutrition → Log a Meal, tap Add a photo of your meal and pick from Photos or take one. The phone looks at the picture and suggests foods (and also reads what you typed). Confirm what's on the plate and the portion (S/M/L) and you get calories, protein, carbs, fat and a plate check. The photo stays only on your phone.",
+    answer: "On Nutrition → Log a meal, tap Add a photo of your meal and pick from Photos or take one. The phone looks at the picture and suggests foods (and also reads what you typed). Confirm what's on the plate and the portion (S/M/L) and you get calories, protein, carbs, fat and a plate check. The photo stays only on your phone.",
   },
   {
     keywords: ["what do you want from your food", "nutrition goal", "food goal", "eat for my position", "position nutrition"],
@@ -3450,7 +3400,7 @@ const COACH_KB = [
   },
   {
     keywords: ["year group", "age group", "match length", "minutes in a game", "how long is a match"],
-    answer: "When you start a season you choose your year group. For timed sports that sets the usual match length for your age group (e.g. Year 10 = U15), so minutes played starts at the right number — you can still change it on any log. Change it any time on the Season tab.",
+    answer: "You can choose your year group on your first match of a season, or on the Season tab. For timed sports that sets the usual match length for your age group (e.g. Year 10 = U15), so minutes played starts at the right number — you can still change it on any log. Change it any time on the Season tab.",
   },
   {
     keywords: ["personal best", "personal bests", "pb", "best ever", "record"],
@@ -3458,7 +3408,7 @@ const COACH_KB = [
   },
   {
     keywords: ["height", "target weight", "gym suggestions", "suggested for you", "how much should i eat"],
-    answer: "In Gym → Body Weight, add your height and target weight. Gym → Analysis then shows Suggested For You: your daily calories and protein, a safe pace to your target weight, strength compared to your bodyweight, and a gym focus for your position.",
+    answer: "In Gym → Body weight, add your height and target weight. Gym → Analysis then shows Suggested For You: your daily calories and protein, a safe pace to your target weight, strength compared to your bodyweight, and a gym focus for your position.",
   },
   {
     keywords: ["tick off goal", "complete a goal", "finish a goal", "goal disappeared", "remove goal"],
@@ -3486,7 +3436,7 @@ const COACH_KB = [
   {
     keywords: ["no stats", "don't have any stats", "no data", "nothing showing", "empty", "blank analysis", "analysis is empty", "no analysis"],
     answer:
-      "Analysis and Drills & Tips only appear once you've logged at least one entry — there's nothing to calculate a percentage or a trend from yet. Go to the first tab (usually \"Log a...\"), fill in the numbers from a session or match, hit Save, then check Analysis again.",
+      "Analysis and Drills & tips only appear once you've logged at least one entry — there's nothing to calculate a percentage or a trend from yet. Go to the first tab (usually \"Log a...\"), fill in the numbers from a session or match, hit Save, then check Analysis again.",
   },
   {
     keywords: ["save", "does it save", "lose my data", "keep my data", "delete an entry", "remove an entry"],
@@ -3501,7 +3451,7 @@ const COACH_KB = [
   {
     keywords: ["tips", "drills", "what to work on", "why no tips", "no drills"],
     answer:
-      "The Drills & Tips tab only shows a tip once your numbers actually flag something worth working on — for example a low pass completion percentage. No flags yet just means things are looking fine so far, or you haven't logged enough entries for a pattern to show.",
+      "The Drills & tips tab only shows a tip once your numbers actually flag something worth working on — for example a low pass completion percentage. No flags yet just means things are looking fine so far, or you haven't logged enough entries for a pattern to show.",
   },
   {
     keywords: ["save %"],
@@ -3566,12 +3516,12 @@ const COACH_KB = [
   {
     keywords: ["start a season", "start season", "how do i start a season", "new season"],
     answer:
-      "You'll be prompted to start a season the first time you try to log something for a sport — give it a name (or leave it blank and it'll date itself) and hit Start Season. You can also start a new one anytime after ending your current one.",
+      "A season starts by itself when you save your first match. Want to give it a name? Open the Season tab before you log. After you end a season, the next one starts with your next match.",
   },
   {
     keywords: ["end a season", "end season", "finish a season", "close a season"],
     answer:
-      "Open the Season tab and tap End Season. That closes it off, moves it into your History, and you'll need to start a new season before logging anything else for that sport.",
+      "Open the Season tab and tap End season. That closes it off, moves it into your History, and you'll need to start a new season before logging anything else for that sport.",
   },
   {
     keywords: ["history tab", "past seasons", "old seasons", "previous seasons"],
@@ -3605,7 +3555,7 @@ const COACH_KB = [
   {
     keywords: ["coach tip", "coach and pro tips", "add a tip", "from a coach"],
     answer:
-      "In the Goals tab, under Coach & Pro Tips, type the tip or goal and optionally who it's from, then hit Add Tip. It'll show up alongside your own goals until it's completed.",
+      "In the Goals tab, under Coach & Pro Tips, type the tip or goal and optionally who it's from, then hit Add tip. It'll show up alongside your own goals until it's completed.",
   },
   {
     keywords: ["complete a goal", "finish a goal", "goal completed", "mark goal", "tick off a goal"],
@@ -3735,7 +3685,7 @@ const COACH_KB = [
   // ---- Newer features ----
   {
     keywords: ["join a team", "join team", "joining a team", "my team", "team name", "how do i join", "add me to a team"],
-    answer: "Open the sport, tap \"With a team\", enter the 6-character join code your coach gives you (like HQ7-4KD), and tap Ask to Join. Your coach accepts you from their dashboard. Until then you can still log for yourself. If you chose \"Just for me\" earlier, use the \"Join a team\" link under \"Who is this log for?\".",
+    answer: "Open the sport, tap \"With a team\", enter the 6-character join code your coach gives you (like HQ7-4KD), and tap Ask to join. Your coach accepts you from their dashboard. Until then you can still log for yourself. If you chose \"Just for me\" earlier, use the \"Join a team\" link under \"Who is this log for?\".",
   },
   {
     keywords: ["request declined", "declined", "not accepted", "coach said no", "pending", "waiting for coach"],
@@ -3755,23 +3705,23 @@ const COACH_KB = [
   },
   {
     keywords: ["main position", "change position", "different position", "change my position"],
-    answer: "You pick your main position when you sign up. To log somewhere else, tap your position at the top of the sport, then \"Choose a Different Position\" for a one-off, or change your main position in Settings → Account Settings. You can also use Change Position under the header while logging.",
+    answer: "You pick your main position when you sign up. To log somewhere else, tap your position at the top of the sport, then \"Choose a different position\" for a one-off, or change your main position in Settings → Account Settings. You can also use Change Position under the header while logging.",
   },
   {
     keywords: ["delete season", "delete history", "remove season", "clear history"],
-    answer: "Open the History tab, tap a past season to expand it, and tap \"Delete This Season From History\". It removes the season and every log in it, so it can't be undone.",
+    answer: "Open the History tab, tap a past season to expand it, and tap \"Delete this season from history\". It removes the season and every log in it, so it can't be undone.",
   },
   {
     keywords: ["cancel round", "cancel match", "cancel game", "cancel this", "called off", "abandoned", "stopped mid", "rained off"],
-    answer: "During a live tally or scorecard, \"Call It — Stopped Mid-Round\" keeps what you've logged and marks it Abandoned. \"Cancel\" (or \"Cancel This Round\" on the stats form) throws the whole thing away, match record included.",
+    answer: "During a live tally or scorecard, \"Call It — Stopped Mid-Round\" keeps what you've logged and marks it Abandoned. \"Cancel\" (or \"Discard this match\" on the stats form) throws the whole thing away, match record included.",
   },
   {
     keywords: ["match or training logs", "training analysis", "analyse training", "training logs", "which logs"],
-    answer: "Analysis and Drills & Tips look at match logs and training logs separately. If you've logged both, they ask which you want first — then use the toggle at the top to switch. Training logs also have a tab for each training type you've done.",
+    answer: "Analysis and Drills & tips look at match logs and training logs separately. If you've logged both, they ask which you want first — then use the toggle at the top to switch. Training logs also have a tab for each training type you've done.",
   },
   {
     keywords: ["compared with your average", "average", "arrows", "up arrow", "down arrow", "compare"],
-    answer: "\"Compared with Your Average\" shows each stat from your latest log (or the log you've picked) against the average of your other logs. Green ▲ means better than usual, red ▼ means worse. Anything that dropped gets its own drill in Drills & Tips.",
+    answer: "\"Compared with Your Average\" shows each stat from your latest log (or the log you've picked) against the average of your other logs. Green ▲ means better than usual, red ▼ means worse. Anything that dropped gets its own drill in Drills & tips.",
   },
   {
     keywords: ["at a glance", "rings", "circles", "colours", "colors", "red ring", "green ring"],
@@ -3783,11 +3733,11 @@ const COACH_KB = [
   },
   {
     keywords: ["solid room to push on", "room to push on", "solid"],
-    answer: "\"Solid — room to push on\" means that stat is OK: not a problem, but not yet a strength. Drills & Tips gives you a drill to push each one higher.",
+    answer: "\"Solid — room to push on\" means that stat is OK: not a problem, but not yet a strength. Drills & tips gives you a drill to push each one higher.",
   },
   {
     keywords: ["weekly plan", "plan my week", "build my week", "build around my week", "training plan"],
-    answer: "The Plan tab builds your week. \"Plan My Free Days\" fills the days you pick. \"Build Around My Week\" works around days you're already busy — choose \"Just build around them\" for a quick fill, or \"Plan them in detail\". Type anything you're working on and it adds drills for it.",
+    answer: "The Plan tab builds your week. \"Plan my free days\" fills the days you pick. \"Build around my week\" works around days you're already busy — choose \"Just build around them\" for a quick fill, or \"Plan them in detail\". Type anything you're working on and it adds drills for it.",
   },
   {
     keywords: ["conditions", "pitch", "weather", "temperature", "course type"],
@@ -3956,7 +3906,7 @@ async function botPersonal(q, profile) {
     const drills = issue.drills && issue.drills.length ? issue.drills : drillsForItem(BOT_SPORT, issue.text);
     parts.push(`Top focus — ${issue.title || "this"}:\n${botList(drills.slice(0, 2))}`);
   }
-  parts.push("Full breakdown: Analysis tab. All the drills: Drills & Tips.");
+  parts.push("Full breakdown: Analysis tab. All the drills: Drills & tips.");
   return parts.join("\n\n");
 }
 
@@ -4026,7 +3976,7 @@ function botGym(q) {
   }
   if (isGym && /\b(for (rugby|football|hockey|cricket|golf|my sport|sport)|programme|program|plan|routine|split)\b/.test(n)) {
     const tips = typeof GYM_FOOTBALL_STRENGTH !== "undefined" ? GYM_FOOTBALL_STRENGTH : [];
-    return `Gym work for ${BOT_SPORT.toLowerCase()}:\n${botList(tips)}\n\nThe Gym page has the full exercise list, and its Drills & Tips tab shows which body parts you've been neglecting.`;
+    return `Gym work for ${BOT_SPORT.toLowerCase()}:\n${botList(tips)}\n\nThe Gym page has the full exercise list, and its Drills & tips tab shows which body parts you've been neglecting.`;
   }
   return null;
 }
@@ -4327,8 +4277,7 @@ function CoachBot() {
 // ---------- Streak (modelled on The Comeback) ----------
 // One place that counts EVERY session: quick logs made here (Training,
 // Fitness, Gym), plus training and matches logged in the Football section and
-// workouts saved in Gym. A day with 1+ session keeps the streak going; miss a
-// whole day and it resets. 2+ sessions on a day = a ×2 double day.
+// workouts saved in Gym. The rule lives in streakStats.
 // Quick logs are saved per player per sport (ns + "football:streakLog"), in the
 // cloud like the rest of the app.
 const STREAK_TYPES = { training: "Training", fitness: "Fitness", gym: "Gym" };
@@ -4363,6 +4312,7 @@ function streakLogKey(ns) {
 // Gather every session: this page's own logs + Football training/matches + Gym.
 async function loadAllStreakSessions(ns) {
   const out = [];
+  await nlLoadGoal();
   const read = async (key) => {
     const r = await safeGet(key);
     if (!r) return [];
@@ -4373,7 +4323,7 @@ async function loadAllStreakSessions(ns) {
       return [];
     }
   };
-  (await read(streakLogKey(ns))).forEach((s) => skOk(s.date) && out.push({ ...s, source: "streak", fam: !!s.forFamily }));
+  (await read(streakLogKey(ns))).forEach((s) => skOk(s.date) && out.push({ ...s, source: "streak", fam: !!s.forFamily, tm: !!s.forTeam }));
   // Football section — logs live under each position the player has used.
   const labels = [...(typeof FOOTBALL_POSITIONS !== "undefined" ? FOOTBALL_POSITIONS : []), ...Object.values(typeof FOOTBALL_SUB_POSITIONS !== "undefined" ? FOOTBALL_SUB_POSITIONS : {}).flat()];
   const slugs = [...new Set(labels.map(slugify))];
@@ -4394,49 +4344,65 @@ async function loadAllStreakSessions(ns) {
           work: (cat && cat.label) || "Football training",
           notes: e.notes || "",
           fam: !!e.sharedWithFamily,
+          tm: !!e.sharedWithTeam,
+          tid: e.teamId,
         });
       } else {
         const mk = (e.matchId || e.id) + "|" + e.date;
         if (seenMatch.has(mk)) return;
         seenMatch.add(mk);
-        out.push({ id: "sp-" + e.id, source: "football", type: "training", match: true, date: e.date, mins: Number(e.minutesPlayed) || 0, work: "Football match", notes: e.notes || "", fam: !!e.sharedWithFamily });
+        out.push({ id: "sp-" + e.id, source: "football", type: "training", match: true, date: e.date, mins: Number(e.minutesPlayed) || 0, work: "Football match", notes: e.notes || "", fam: !!e.sharedWithFamily, tm: !!e.sharedWithTeam, tid: e.teamId });
       }
     });
   }
   (await read("gym:workouts")).forEach((w) => {
     if (!w || !skOk(w.date)) return;
-    out.push({ id: "gym-" + w.id, source: "gym", type: "gym", date: w.date, mins: Number(w.mins) || 0, work: w.name || "Workout", notes: "", fam: !!w.forFamily });
+    out.push({ id: "gym-" + w.id, source: "gym", type: "gym", date: w.date, mins: Number(w.mins) || 0, work: w.name || "Workout", notes: "", fam: !!w.forFamily, tm: !!w.forTeam });
   });
   return out;
 }
 
+// ONE RULE: train on as many days as your weekly goal and that week counts.
+// Weeks in a row make the streak. Each day counts once, whatever you did.
 function streakStats(sessions) {
-  const minsByDay = {};
-  const count = {};
-  sessions.forEach((s) => {
-    minsByDay[s.date] = (minsByDay[s.date] || 0) + (Number(s.mins) || 0);
-    count[s.date] = (count[s.date] || 0) + 1;
-  });
-  const runs = [];
-  Object.keys(minsByDay)
-    .sort()
-    .forEach((d) => {
-      const last = runs[runs.length - 1];
-      if (last && skAddDays(last.end, 1) === d) {
-        last.end = d;
-        last.days.push(d);
-      } else runs.push({ start: d, end: d, days: [d] });
-    });
-  runs.forEach((r) => {
-    r.mins = r.days.reduce((a, d) => a + minsByDay[d], 0);
-    r.doubles = r.days.filter((d) => count[d] >= 2).length;
-  });
   const today = skYmd(new Date());
-  const yest = skAddDays(today, -1);
+  const mon = skMonday();
+  const weeks = {};
+  const weekOf = {};
+  let todayCount = 0;
+  sessions.forEach((s) => {
+    if (s.date > today) return;
+    if (s.date === today) todayCount++;
+    const m = weekOf[s.date] || (weekOf[s.date] = nlWeekOf(s.date));
+    const w = weeks[m] || (weeks[m] = { days: new Set(), mins: 0 });
+    w.days.add(s.date);
+    w.mins += Number(s.mins) || 0;
+  });
+  const shape = (m) => {
+    const w = weeks[m];
+    const goal = nlGoalFor(m);
+    const days = w ? w.days.size : 0;
+    return { mon: m, goal, days, mins: w ? w.mins : 0, hit: days >= goal };
+  };
+  const runs = [];
+  Object.keys(weeks)
+    .sort()
+    .map(shape)
+    .filter((w) => w.hit)
+    .forEach((w) => {
+      const last = runs[runs.length - 1];
+      if (last && skAddDays(last.end, 7) === w.mon) {
+        last.end = w.mon;
+        last.weeks += 1;
+        last.mins += w.mins;
+      } else runs.push({ start: w.mon, end: w.mon, weeks: 1, mins: w.mins });
+    });
   const last = runs[runs.length - 1];
-  const current = last && (last.end === today || last.end === yest) ? last : null;
-  const best = runs.reduce((m, r) => Math.max(m, r.days.length), 0);
-  return { runs, current, best, today, dbl: current ? current.doubles : 0, todayCount: count[today] || 0, minsByDay };
+  const current = last && (last.end === mon || last.end === skAddDays(mon, -7)) ? last : null;
+  const week = shape(mon);
+  week.left = Math.max(0, week.goal - week.days);
+  week.canHit = week.left <= 7 - nlWeekday(today) - (todayCount ? 1 : 0);
+  return { runs, current, n: current ? current.weeks : 0, best: runs.reduce((m, r) => Math.max(m, r.weeks), 0), today, todayCount, week };
 }
 
 function StreakPage({ profile, onLog }) {
@@ -4513,29 +4479,30 @@ function StreakPage({ profile, onLog }) {
   }
 
   const st = streakStats(all);
-  const n = st.current ? st.current.days.length : 0;
+  const n = st.n;
+  const wk = st.week;
   const mon = skMonday();
   const sun = skAddDays(mon, 6);
   const week = all.filter((s) => s.date >= mon && s.date <= sun);
   const sumMins = (list) => list.reduce((a, s) => a + (Number(s.mins) || 0), 0);
   const todayLabel = skParse(st.today).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
-  const msg = !n
-    ? all.length
-      ? "Streak reset — log a session today to start again"
-      : "Log a session today to start one"
-    : st.current.end === st.today
-    ? n >= st.best
-      ? "New best, keep it going"
-      : `${st.best - n + 1} more day${st.best - n + 1 === 1 ? "" : "s"} to beat your best`
-    : "Log today or it resets to 0";
+  const msg = nlGoalLine({ st });
   const fromLabel = (src) => (src === "gym" ? "From Gym" : src === "football" ? "From Football" : "");
 
   const tally = (
     <div className="sk-tally">
-      <div className="stat-cell"><div className="stat-num">{all.length}</div><div className="stat-label">Sessions overall</div></div>
-      <div className="stat-cell"><div className="stat-num">{week.length}</div><div className="stat-label">Sessions this week</div></div>
+      <div className="stat-cell"><div className="stat-num">{all.length}</div><div className="stat-label">Sessions</div></div>
+      <div className="stat-cell"><div className="stat-num">{week.length}</div><div className="stat-label">This week</div></div>
       <div className="stat-cell"><div className="stat-num">{skHrs(sumMins(week))}</div><div className="stat-label">Hours this week</div></div>
       <div className="stat-cell"><div className="stat-num">{skHrs(sumMins(all))}</div><div className="stat-label">Hours overall</div></div>
+    </div>
+  );
+
+  const rule = (
+    <div className="card">
+      <h2>How your streak works</h2>
+      <p className="hint">Your goal is <b>{wk.goal} days a week</b>. Hit it between Monday and Sunday and your streak goes up by 1. Miss it and it starts again.</p>
+      <p className="hint nl-rule">Matches, training, gym, speed and cardio all count, once per day. Meals and My Week ticks don't. Change your goal in Plan.</p>
     </div>
   );
 
@@ -4544,8 +4511,7 @@ function StreakPage({ profile, onLog }) {
       <span className="sk-flame"><NLIcon name="flame" size={34} /></span>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div className="sk-now">
-          <b>{n}</b> day streak
-          {st.dbl > 0 && <span className="sk-dbl" title={`${st.dbl} double day${st.dbl === 1 ? "" : "s"} in this streak`}>×2 {st.dbl}</span>}
+          <b>{n}</b> week streak
         </div>
         <div className="hint" style={{ margin: 0 }}>{msg}</div>
       </div>
@@ -4604,7 +4570,7 @@ function StreakPage({ profile, onLog }) {
   );
 
   function sessionRow(s) {
-    const bits = [`${s.mins || 0} mins`];
+    const bits = Number(s.mins) ? [`${s.mins} mins`] : [];
     if (s.km) bits.push(`${s.km} km`);
     if (s.reps) bits.push(`${s.reps} reps`);
     const title = s.work || STREAK_TYPES[s.type];
@@ -4624,7 +4590,7 @@ function StreakPage({ profile, onLog }) {
             Delete
           </button>
         ) : (
-          <span className="hint" style={{ margin: 0, fontSize: 13 }}>Edit or delete this in {s.source === "gym" ? "Gym" : "Football"}.</span>
+          null
         )}
       </div>
     );
@@ -4633,49 +4599,41 @@ function StreakPage({ profile, onLog }) {
   let historyBody;
   if (histType === "streak") {
     const cur = st.current;
-    const wkDays = cur ? cur.days.filter((d) => d >= mon) : [];
-    const minsOf = (ds) => ds.reduce((a, d) => a + (st.minsByDay[d] || 0), 0);
     const past = st.runs.filter((r) => r !== cur).reverse();
+    const wks = (k) => `${k} week${k === 1 ? "" : "s"}`;
     historyBody = (
       <>
         <div className="card">
           <div className="sk-item-hd">
             <h2 style={{ margin: 0 }}>Current streak</h2>
-            <span className="hint" style={{ margin: 0 }}>Best: {st.best} day{st.best === 1 ? "" : "s"}</span>
+            <span className="hint" style={{ margin: 0 }}>Best: {wks(st.best)}</span>
           </div>
           <p className="hint">
-            {cur ? `Started ${skShort(cur.start)}` : "No streak going. Log a session to start one."}
-            {st.dbl > 0 && (
-              <>
-                {" · "}
-                <span className="sk-dbl">×2 {st.dbl}</span> double day{st.dbl === 1 ? "" : "s"}
-              </>
-            )}
+            {cur ? `Started the week of ${skShort(cur.start)}` : `No streak going. Train on ${wk.goal} days this week to start one.`}
           </p>
           <div className="sk-tally">
-            <div className="stat-cell"><div className="stat-num">{wkDays.length}</div><div className="stat-label">Days this week</div></div>
-            <div className="stat-cell"><div className="stat-num">{n}</div><div className="stat-label">Days overall</div></div>
-            <div className="stat-cell"><div className="stat-num">{skHrs(minsOf(wkDays))}</div><div className="stat-label">Hours this week</div></div>
-            <div className="stat-cell"><div className="stat-num">{skHrs(cur ? cur.mins : 0)}</div><div className="stat-label">Hours overall</div></div>
+            <div className="stat-cell"><div className="stat-num">{n}</div><div className="stat-label">Weeks in a row</div></div>
+            <div className="stat-cell"><div className="stat-num">{wk.days}/{wk.goal}</div><div className="stat-label">Days this week</div></div>
+            <div className="stat-cell"><div className="stat-num">{skHrs(wk.mins)}</div><div className="stat-label">Hours this week</div></div>
+            <div className="stat-cell"><div className="stat-num">{skHrs(cur ? cur.mins : 0)}</div><div className="stat-label">Hours in streak</div></div>
           </div>
         </div>
         <div className="card">
           <h2>Past streaks</h2>
-          {past.length === 0 && <EmptyState icon="flag" text="Finished streaks show here. Log a session today to start one." action="Log a session" onAction={onLog} />}
+          {past.length === 0 && <EmptyState icon="flag" text="Finished streaks show here." action="Log a session" onAction={onLog} />}
           {past.map((r) => (
             <div className="sk-item" key={r.start}>
               <div className="sk-item-hd">
                 <strong>
-                  {r.days.length} day{r.days.length === 1 ? "" : "s"}
-                  {r.days.length === st.best && <span style={{ color: "#60A5FA" }}> · Best</span>}
+                  {wks(r.weeks)}
+                  {r.weeks === st.best && <span style={{ color: "#60A5FA" }}> · Best</span>}
                 </strong>
                 <span className="hint" style={{ margin: 0 }}>
                   {skShort(r.start)}
-                  {r.start !== r.end ? " – " + skShort(r.end) : ""}
+                  {" – " + skShort(skAddDays(r.end, 6))}
                 </span>
               </div>
               <div className="hint" style={{ margin: 0 }}>
-                {r.doubles ? `×2 ${r.doubles} double day${r.doubles === 1 ? "" : "s"} · ` : ""}
                 {skHrs(r.mins)} hour{skHrs(r.mins) === "1" ? "" : "s"}
               </div>
             </div>
@@ -4693,6 +4651,7 @@ function StreakPage({ profile, onLog }) {
           {histType === "fitness" && km ? ` · ${Math.round(km * 10) / 10} km` : ""}
         </p>
         {list.length === 0 && <EmptyState icon="clock" text={`No ${STREAK_TYPES[histType].toLowerCase()} sessions yet. Log your first one.`} action={`Log ${STREAK_TYPES[histType].toLowerCase()}`} onAction={onLog} />}
+        {list.some((x) => x.source !== "streak") && <p className="hint">To edit one from Football or Gym, open it there.</p>}
         {list.map(sessionRow)}
       </div>
     );
@@ -4702,12 +4661,11 @@ function StreakPage({ profile, onLog }) {
     <div className="about-page sk-page">
       <h1>Streak</h1>
       <p className="sk-today">
-        {todayLabel} · <b>{st.todayCount}</b> session{st.todayCount === 1 ? "" : "s"} today{st.todayCount >= 2 ? " ×2" : ""}
+        {todayLabel} · <b>{st.todayCount}</b> session{st.todayCount === 1 ? "" : "s"} today
       </p>
-      {all.length > 0 && tally}
-      {all.length ? streakBar : (
+      {all.length ? (<>{streakBar}{rule}{tally}</>) : (
         <div className="card">
-          <EmptyState icon="flame" text="No streak yet. Log a training session, match or gym workout to light it up." action="Log a session" onAction={onLog} />
+          <EmptyState icon="flame" text={`No streak yet. Train on ${wk.goal} days this week to start one.`} action="Log a session" onAction={onLog} />
         </div>
       )}
       {all.length > 0 && (
@@ -4718,7 +4676,7 @@ function StreakPage({ profile, onLog }) {
           onClick={async () => {
             setShareBusy(true);
             try {
-              const blob = await nlStreakImage({ n, dbl: st.dbl, sessions: week.length, hrs: skHrs(sumMins(week)) });
+              const blob = await nlStreakImage({ n, days: wk.days, goal: wk.goal, sessions: week.length, hrs: skHrs(sumMins(week)) });
               if (blob) {
                 let file = null;
                 try {
@@ -4877,7 +4835,7 @@ function emptyRatings() {
 }
 
 function ratingAverages(items) {
-  const withRatings = items.filter((i) => i.ratings);
+  const withRatings = items.filter((i) => nlRated(i.ratings));
   if (withRatings.length === 0) return null;
   const totals = {};
   RATING_DIMENSIONS.forEach((d) => (totals[d.key] = 0));
@@ -4931,7 +4889,7 @@ function SelfAssessment({ ratings, onChange }) {
       <button type="button" className="nl-collapse" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span>
           <span className="nl-collapse-title">How did it feel?</span>
-          <span className="hint">{open ? "Rate yourself from 1 (low) to 10 (high)." : `Optional. Average ${avg == null ? "-" : avg.toFixed(1)}/10. Tap to rate.`}</span>
+          <span className="hint">{open ? "Rate yourself from 1 (low) to 10 (high)." : nlRated(ratings) ? `Average ${avg == null ? "-" : avg.toFixed(1)}/10` : "Optional. Takes 10 seconds."}</span>
         </span>
         <span className="nl-chev">{open ? "Hide" : "Rate"}</span>
       </button>
@@ -4953,7 +4911,7 @@ function SimpleBarChart({ data, height = 140, color = "#3B82F6", suffix = "" }) 
   const max = Math.max(1, ...data.map((d) => Math.abs(d.value)));
   const barWidth = (width - 20) / data.length;
   return (
-    <svg width="100%" viewBox={`0 0 ${width} ${height + 30}`} style={{ overflow: "visible" }} preserveAspectRatio="xMidYMid meet">
+    <svg width="100%" viewBox={`0 -20 ${width} ${height + 42}`} style={{ overflow: "visible" }} preserveAspectRatio="xMidYMid meet">
       {data.map((d, i) => {
         const barHeight = (Math.abs(d.value) / max) * height;
         const x = 10 + i * barWidth;
@@ -4961,10 +4919,10 @@ function SimpleBarChart({ data, height = 140, color = "#3B82F6", suffix = "" }) 
         return (
           <g key={i}>
             <rect x={x + barWidth * 0.15} y={y} width={Math.max(2, barWidth * 0.7)} height={Math.max(1, barHeight)} fill={color} rx={3} />
-            <text x={x + barWidth * 0.5} y={height + 14} textAnchor="middle" fontSize="9" fill="#9AA4B2">
+            <text x={x + barWidth * 0.5} y={height + 14} textAnchor="middle" fontSize="12" fill="#9AA4B2">
               {d.label}
             </text>
-            <text x={x + barWidth * 0.5} y={y - 4} textAnchor="middle" fontSize="9" fill="#EEF1F5">
+            <text x={x + barWidth * 0.5} y={y - 4} textAnchor="middle" fontSize="12" fill="#EEF1F5">
               {d.value}
               {suffix}
             </text>
@@ -4979,29 +4937,32 @@ function SimpleLineChart({ data, height = 140, color = "#3B82F6", suffix = "" })
   if (!data || data.length === 0) return null;
   const width = 320;
   const values = data.map((d) => d.value);
-  const max = Math.max(...values, 1);
-  const min = Math.min(...values, 0);
-  const range = max - min || 1;
-  const stepX = data.length > 1 ? (width - 20) / (data.length - 1) : 0;
+  // The line fills the chart, and a flat line sits in the middle.
+  const hi = Math.max(...values);
+  const lo = Math.min(...values);
+  const pad = (hi - lo) * 0.15 || Math.max(1, Math.abs(hi) * 0.5);
+  const min = lo - pad;
+  const range = hi - lo + pad * 2;
+  const stepX = data.length > 1 ? (width - 44) / (data.length - 1) : 0;
   const points = data.map((d, i) => ({
-    x: 10 + i * stepX,
+    x: 22 + i * stepX,
     y: height - ((d.value - min) / range) * height,
   }));
   const pathD = points.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
-  const labelEvery = Math.max(1, Math.ceil(data.length / 6));
+  const labelEvery = Math.max(1, Math.ceil(data.length / 5));
   return (
-    <svg width="100%" viewBox={`0 0 ${width} ${height + 24}`} style={{ overflow: "visible" }} preserveAspectRatio="xMidYMid meet">
+    <svg width="100%" viewBox={`0 -20 ${width} ${height + 42}`} style={{ overflow: "visible" }} preserveAspectRatio="xMidYMid meet">
       <path d={pathD} fill="none" stroke={color} strokeWidth="2" />
       {points.map((p, i) => (
         <circle key={i} cx={p.x} cy={p.y} r="3" fill={color} />
       ))}
       {points.map((p, i) => (
-        <text key={i} x={p.x} y={p.y - 8} textAnchor="middle" fontSize="8" fill="#EEF1F5">
+        <text key={i} x={p.x} y={p.y - 8} textAnchor="middle" fontSize="12" fill="#EEF1F5">
           {i % labelEvery === 0 ? `${data[i].value}${suffix}` : ""}
         </text>
       ))}
       {data.map((d, i) => (
-        <text key={i} x={points[i].x} y={height + 16} textAnchor="middle" fontSize="8" fill="#9AA4B2">
+        <text key={i} x={points[i].x} y={height + 16} textAnchor="middle" fontSize="12" fill="#9AA4B2">
           {i % labelEvery === 0 ? d.label : ""}
         </text>
       ))}
@@ -5128,7 +5089,7 @@ function StatRingsCard({ rings }) {
         <span><span style={{ color: "#E0B34A" }}>●</span> OK</span>
         <span><span style={{ color: "#D9694A" }}>●</span> Needs work</span>
       </div>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "center" }}>
+      <div className="nl-rings">
         {rings.map((r) => (
           <StatRing key={r.label} label={r.label} display={r.display} fill={r.fill} status={r.status} detail={r.detail} />
         ))}
@@ -5141,7 +5102,7 @@ function StatRingsCard({ rings }) {
 // relative to their own best stat so the biggest contributions stand out.
 function PerMatchAveragesCard({ fields, totals, count }) {
   if (!count) return null;
-  const all = fields.filter((f) => f.key !== "minutesPlayed").map((f) => ({ label: f.label, avg: Number(totals[f.key] || 0) / count }));
+  const all = fields.filter((f) => f.key !== "minutesPlayed").map((f) => ({ label: nlShort(f.label), avg: Number(totals[f.key] || 0) / count }));
   // Only the stats you actually entered — zeros just bury them.
   const rows = all.filter((r) => r.avg > 0);
   const hidden = all.length - rows.length;
@@ -5149,7 +5110,7 @@ function PerMatchAveragesCard({ fields, totals, count }) {
   const max = Math.max(1, ...rows.map((r) => r.avg));
   return (
     <div className="card">
-      <h2>{count === 1 ? "This Log's Numbers" : `Per-Log Averages (${count} logs)`}</h2>
+      <h2>{count === 1 ? "This log's numbers" : `Average per log (${count} logs)`}</h2>
       {rows.map((r) => (
         <div key={r.label} style={{ marginBottom: 9 }}>
           <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "#EEF1F5", marginBottom: 3 }}>
@@ -5169,7 +5130,7 @@ function PerMatchAveragesCard({ fields, totals, count }) {
 // ---------- Analysis engine (shared by every sport) ----------
 // Turns summed stats into verdicts for EVERY measured stat (good / solid /
 // work on it), flags small samples rather than hiding them, and records an
-// "issue" for anything to work on so Drills & Tips can answer each one.
+// "issue" for anything to work on so Drills & tips can answer each one.
 function analyseTotals(metrics, rules, totals, count, cards, fields) {
   const pcts = {};
   const attempts = {};
@@ -5191,11 +5152,11 @@ function analyseTotals(metrics, rules, totals, count, cards, fields) {
     } else if (v.status === "ok") {
       const text = fill(m.okMsg, `${m.label} at ${shown} — solid, with room to push on.`);
       steady.push(text);
-      pushOn.push({ text, title: m.lowerBetter ? `Bring your ${m.label} down` : `Push your ${m.label} higher`, drills: m.tipDrills || [] });
+      pushOn.push({ text, title: m.lowerBetter ? `Bring down: ${nlLow(m.label)}` : `Push on: ${nlLow(m.label)}`, drills: m.tipDrills || [] });
     } else {
       const text = fill(m.badMsg, `${m.label} at ${shown} — one to work on.`);
       bad.push(text);
-      issues.push({ text, title: m.tipTitle || `Improve your ${m.label}`, drills: m.tipDrills || [] });
+      issues.push({ text, title: m.tipTitle || `Work on: ${nlLow(m.label)}`, drills: m.tipDrills || [] });
     }
   });
   (rules || []).forEach((r) => {
@@ -5267,7 +5228,7 @@ function compareToAverage(fields, logs, focus) {
       const diff = value - avg;
       const big = Math.abs(diff) >= Math.max(1, Math.abs(avg) * 0.2);
       const better = dir === 0 || diff === 0 ? null : dir * diff > 0;
-      return { key: f.key, label: f.label, value, avg, diff, dir, better, big };
+      return { key: f.key, label: nlShort(f.label), value, avg, diff, dir, better, big };
     })
     .filter((r) => r.value || r.avg);
   return { rows, ups: rows.filter((r) => r.big && r.better === true), downs: rows.filter((r) => r.big && r.better === false), baseline: others.length };
@@ -5349,7 +5310,7 @@ function buildTipCards(sport, analysis, comparison) {
     comparison.downs.forEach((r) =>
       add({
         kind: "fix",
-        title: r.dir < 0 ? `Bring your ${r.label.toLowerCase()} back down` : `Get your ${r.label.toLowerCase()} back up`,
+        title: r.dir < 0 ? `Cut down: ${nlLow(r.label)}` : `Build back up: ${nlLow(r.label)}`,
         reason: `${r.label}: ${fmtNum(r.value)} in this log vs your average of ${fmtNum(r.avg)}.`,
         drills: drillsForItem(sport, r.label),
       })
@@ -5447,7 +5408,7 @@ function LogScopePicker({ needsChoice, kind, onKind, matchCount, trainingCount, 
       {logs.length > 0 && (
         <div className="entry-filter-strip">
           <button className={filter === "all" ? "active" : ""} onClick={() => onFilter("all")}>
-            All Combined
+            All
           </button>
           {logs
             .slice()
@@ -5894,7 +5855,6 @@ function VideoPickField({ file, onChange }) {
   const inputRef = useRef(null);
   return (
     <div className="card">
-      <h3 style={{ marginTop: 0 }}>Add a video (optional)</h3>
       <input
         ref={inputRef}
         type="file"
@@ -5916,13 +5876,12 @@ function VideoPickField({ file, onChange }) {
           </button>
         </div>
       ) : (
-        <button type="button" className="save-btn nl-second" style={{ width: "100%" }} onClick={() => inputRef.current && inputRef.current.click()}>
-          Choose from Photos or Camera
+        <button type="button" className="nl-addvid" onClick={() => inputRef.current && inputRef.current.click()}>
+          <NLIcon name="video" size={24} />
+          <span><b>Add a video</b><small>Optional. Stays on this phone. Open the log in Analysis afterwards to get your technique checked.</small></span>
+          <NLIcon name="plus" size={20} />
         </button>
       )}
-      <p className="hint" style={{ marginBottom: 0 }}>
-        Saved only on this phone — nobody else can see it. After saving, open this log in Analysis to watch it and get your technique analysed.
-      </p>
     </div>
   );
 }
@@ -6179,7 +6138,7 @@ function VideoCard({ entry, username, onAttach, onRemove, onAnalysed }) {
               )}
             </div>
           ))}
-          <p className="hint">Drills for anything flagged are in Drills & Tips.</p>
+          <p className="hint">Drills for anything flagged are in Drills & tips.</p>
         </div>
       )}
 
@@ -6215,7 +6174,7 @@ function VideoCard({ entry, username, onAttach, onRemove, onAnalysed }) {
             />
           </div>
           <button className="save-btn" style={{ marginTop: 8 }} onClick={addNote}>
-            Add Note
+            Add note
           </button>
         </>
       )}
@@ -6538,7 +6497,7 @@ function HelpPage() {
           <textarea id="nl-help-msg" rows={5} value={message} onChange={(e) => setMessage(e.target.value)} style={box} />
         </label>
         <button className="save-btn" style={{ marginTop: 12 }} onClick={send}>
-          Send Message
+          Send message
         </button>
         {status && <p className="hint">{status}</p>}
         {!online && <p className="hint">You're offline, so this message is saved on this phone only.</p>}
@@ -6733,7 +6692,7 @@ function AreaRatingsCard({ items, areas }) {
   );
 }
 
-// Drills & Tips for the parts of the game rated lowest (under 6.5 on average).
+// Drills & tips for the parts of the game rated lowest (under 6.5 on average).
 function areaTipCards(sport, items, areas) {
   const res = areaAverages(items, areas);
   if (!res) return [];
@@ -6857,7 +6816,7 @@ function LiveMatchTally({ roleFields, moreFields, initial, onChange, onFinish, o
         ↩ Undo Last Tap
       </button>
       <button className="save-btn" style={{ marginTop: 12, width: "100%" }} onClick={() => onFinish(entry)}>
-        Finish &amp; Review
+        Finish &amp; review
       </button>
       {onCallOff && (
         <button
@@ -6883,7 +6842,7 @@ function LiveMatchTally({ roleFields, moreFields, initial, onChange, onFinish, o
 // session into a "what's going well" vs "not as good" breakdown, a bar chart,
 // and the full set of averages for more detail.
 function RatingsAnalysisCard({ items }) {
-  const withRatings = items.filter((i) => i.ratings);
+  const withRatings = items.filter((i) => nlRated(i.ratings));
   if (withRatings.length === 0) return null;
   const avgs = ratingAverages(items);
   const sorted = RATING_DIMENSIONS.map((d) => ({ ...d, avg: avgs[d.key] })).sort((a, b) => b.avg - a.avg);
@@ -6899,12 +6858,12 @@ function RatingsAnalysisCard({ items }) {
 
   return (
     <div className="card">
-      <h2>Self-Ratings</h2>
+      <h2>How you felt</h2>
       <p className="hint">
         Based on {withRatings.length} logged {withRatings.length === 1 ? "session" : "sessions"} where you rated yourself.
       </p>
 
-      <SimpleBarChart data={sorted.map((d) => ({ label: d.label.slice(0, 4), value: Number(d.avg.toFixed(1)) }))} suffix="" />
+      <SimpleBarChart data={sorted.map((d) => ({ label: d.label, value: Number(d.avg.toFixed(1)) }))} suffix="" />
 
       {allSame && (
         <p className="hint" style={{ marginTop: 12 }}>
@@ -6983,10 +6942,10 @@ function FocusGoalsPanel({
             onChange={(e) => onNewSelfGoalChange(e.target.value)}
           />
           <button type="button" onClick={onAddSelf}>
-            Add Goal
+            Add goal
           </button>
         </div>
-        {goals.length === 0 && <EmptyState icon="target" text="No goals yet. Write one above and tap Add Goal." action="Write my first goal" onAction={() => nlFocus("nl-goal-input")} />}
+        {goals.length === 0 && <EmptyState icon="target" text="No goals yet. Write one above and tap Add goal." action="Write my first goal" onAction={() => nlFocus("nl-goal-input")} />}
         {selfGoals.length > 0 && (
           <div className="entry-list">
             {selfGoals.map((g) => (
@@ -7014,7 +6973,7 @@ function FocusGoalsPanel({
           <input type="text" placeholder="Coach or professional's name" value={newCoachName} onChange={(e) => onNewCoachNameChange(e.target.value)} />
         </label>
         <button className="save-btn" style={{ marginTop: 12 }} onClick={onAddCoach}>
-          Add Tip
+          Add tip
         </button>
         {coachGoals.length > 0 && (
           <div className="entry-list">
@@ -7090,31 +7049,11 @@ function GoalCompletionFlash({ texts, onDismiss }) {
   }, [(texts || []).join("|")]);
   if (!texts || texts.length === 0) return null;
   return (
-    <div className="card" style={{ background: "#1E3A24", border: "1px solid #3D8A4E" }}>
-      <h3 style={{ margin: 0, color: "#B7E4C1" }}>
-        Goal{texts.length > 1 ? "s" : ""} completed!
-      </h3>
-      <ul style={{ margin: "8px 0 0", paddingLeft: 18, color: "#DFF3E4" }}>
-        {texts.map((t, i) => (
-          <li key={i}>{t}</li>
-        ))}
-      </ul>
-      <button
-        type="button"
-        onClick={onDismiss}
-        style={{
-          marginTop: 10,
-          background: "transparent",
-          border: "1px solid #3D8A4E",
-          color: "#DFF3E4",
-          borderRadius: 10,
-          padding: "6px 14px",
-          cursor: "pointer",
-        }}
-      >
-        Dismiss
-      </button>
-    </div>
+    <NLFlash title={`Goal${texts.length > 1 ? "s" : ""} completed`} onDismiss={onDismiss}>
+      {texts.map((x, i) => (
+        <span key={i}>{x}</span>
+      ))}
+    </NLFlash>
   );
 }
 
@@ -7157,30 +7096,37 @@ function GenericFieldsGrid({ fields, draft, onChange }) {
 // start a new one by choosing what you're doing — this determines which stat
 // fields you'll see next, similar to picking a position.
 function TrainingTypeBar({ sessions, selectedId, onSelect, categories, onCreateCategory }) {
+  const [picking, setPicking] = useState(false);
   const activeCat = (sessions.find((t) => t.id === selectedId) || {}).category || null;
   return (
     <div className="card match-bar">
-      <h3>Training</h3>
-      {sessions.length > 0 && (
-        <select className="match-select" value={selectedId || ""} onChange={(e) => onSelect(e.target.value ? Number(e.target.value) : null)}>
-          <option value="">No session selected</option>
-          {sessions.map((t) => (
-            <option key={t.id} value={t.id}>
-              {trainingLabel(t)}
-            </option>
-          ))}
-        </select>
+      {activeCat && !picking ? (
+        <div className="nl-picked">
+          <b>{(categories.find((c) => c.key === activeCat) || {}).label || "Training"}</b>
+          <button type="button" onClick={() => setPicking(true)}>Change</button>
+        </div>
+      ) : (
+        <>
+          <h2>What did you work on?</h2>
+          <div className="sport-grid" style={{ marginTop: 8 }}>
+            {categories.map((c) => (
+              <button key={c.key} type="button" className={"sport-tile" + (activeCat === c.key ? " nl-tile-on" : "")} aria-pressed={activeCat === c.key} onClick={() => { const today = skYmd(new Date()); const same = sessions.slice().reverse().find((x) => x.category === c.key && x.date === today); same ? onSelect(same.id) : onCreateCategory(c); setPicking(false); }}>
+                <span className="sport-name">{c.label}</span>
+              </button>
+            ))}
+          </div>
+          {sessions.length > 0 && (
+            <select className="match-select" style={{ marginTop: 12 }} aria-label="Add to an earlier session" value={selectedId || ""} onChange={(e) => (onSelect(e.target.value ? Number(e.target.value) : null), setPicking(false))}>
+              <option value="">Or add to an earlier session</option>
+              {sessions.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {trainingLabel(x)}
+                </option>
+              ))}
+            </select>
+          )}
+        </>
       )}
-      <p className="hint" style={{ marginTop: sessions.length > 0 ? 10 : 0 }}>
-        What are you doing today?
-      </p>
-      <div className="sport-grid" style={{ marginTop: 8 }}>
-        {categories.map((c) => (
-          <button key={c.key} type="button" className={"sport-tile" + (activeCat === c.key ? " nl-tile-on" : "")} aria-pressed={activeCat === c.key} onClick={() => { const today = skYmd(new Date()); const same = sessions.slice().reverse().find((t) => t.category === c.key && t.date === today); same ? onSelect(same.id) : onCreateCategory(c); }}>
-            <span className="sport-name">{c.label}</span>
-          </button>
-        ))}
-      </div>
     </div>
   );
 }
@@ -7196,9 +7142,7 @@ function emptySeason(name) {
   };
 }
 
-// Screen shown before you can log anything for this sport: you must have an
-// active season running before reaching the entry form. Blocks the tracker
-// entirely until a season is started.
+// Shown on the Season tab when no season is running. Logging a match starts one.
 // ---- Year group ----
 // Asked when a season starts. For timed sports it sets the usual match length
 // for that age group (you can still type a different number on any log).
@@ -7239,48 +7183,38 @@ function YearGroupSelect({ value, onChange }) {
   );
 }
 
-function SeasonGate({ sportLabel, newSeasonName, onNewSeasonNameChange, yearGroup, onYearGroupChange, onStart, onBack }) {
+function SeasonGate({ newSeasonName, onNewSeasonNameChange, yearGroup, onYearGroupChange, onStart }) {
   return (
-    <div className="home-screen">
-      <button className="back-btn" style={{ marginBottom: 20 }} onClick={onBack}>
-        <NLIcon name="back" size={18} /><span className="nl-bk">Back</span>
+    <div className="card">
+      <h2>Start your season</h2>
+      <p className="hint">
+        A season starts by itself when you save your next match. Want to name it first? Do it here. Everything you log until you end it is kept together, with a summary at the end.
+      </p>
+      <label className="field">
+        <span>Season name</span>
+        <input type="text" placeholder="Season name (e.g. 2025/26)" value={newSeasonName} onChange={(e) => onNewSeasonNameChange(e.target.value)} />
+      </label>
+      {USES_YEAR_GROUP && <YearGroupSelect value={yearGroup} onChange={onYearGroupChange} />}
+      <button
+        type="button"
+        className="save-btn"
+        disabled={USES_YEAR_GROUP && !yearGroup}
+        style={{ width: "100%", marginTop: 16, ...(!USES_YEAR_GROUP || yearGroup ? {} : { opacity: 0.5, cursor: "not-allowed" }) }}
+        onClick={onStart}
+      >
+        {!USES_YEAR_GROUP || yearGroup ? "Start season" : "Choose your year group to start"}
       </button>
-      <div className="home-header">
-        <h1>{sportLabel}</h1>
-        <p className="home-tagline">You only do this once a season.</p>
-      </div>
-      <div className="card">
-        <p className="hint">
-          Everything you log from now until you end this season gets gathered into one folder, with a summary waiting for you at the end.
-        </p>
-        <label className="field">
-          <span>Season name</span>
-          <input type="text" placeholder="Season name (e.g. 2025/26)" value={newSeasonName} onChange={(e) => onNewSeasonNameChange(e.target.value)} />
-        </label>
-        {USES_YEAR_GROUP && <YearGroupSelect value={yearGroup} onChange={onYearGroupChange} />}
-        <button
-          type="button"
-          className="save-btn"
-          disabled={USES_YEAR_GROUP && !yearGroup}
-          style={{ width: "100%", marginTop: 16, ...(!USES_YEAR_GROUP || yearGroup ? {} : { opacity: 0.5, cursor: "not-allowed" }) }}
-          onClick={onStart}
-        >
-          {!USES_YEAR_GROUP || yearGroup ? "Start Season" : "Choose your year group to start"}
-        </button>
-      </div>
     </div>
   );
 }
 
 // "Season" tab — the currently active season and everything logged in it so far.
 // `items` is a flat, normalized array: { date, seasonId, mode, result, ratings, summary }
-function SeasonPanel({ season, items, onEnd, onYearGroupChange, onRemove }) {
+function SeasonPanel({ starter, season, items, onEnd, onYearGroupChange, onRemove }) {
   if (!season) {
     return (
       <section>
-        <div className="card">
-          <p className="hint">No active season right now.</p>
-        </div>
+        {starter}
       </section>
     );
   }
@@ -7295,7 +7229,7 @@ function SeasonPanel({ season, items, onEnd, onYearGroupChange, onRemove }) {
           {items.length} {items.length === 1 ? "entry" : "entries"} logged so far.
         </p>
         <button className="save-btn" style={{ background: "#4C1D24", color: "#FECACA" }} onClick={onEnd}>
-          End Season
+          End season
         </button>
       </div>
       {items.length > 0 && (
@@ -7479,7 +7413,7 @@ function SeasonSummary({ season, items, onDelete }) {
               onClick={onDelete}
               style={{ marginTop: 14, background: "#4C1D24", color: "#FECACA", border: "none", borderRadius: 10, padding: "8px 14px", fontSize: 13, cursor: "pointer" }}
             >
-              Delete This Season From History
+              Delete this season from history
             </button>
           )}
         </div>
@@ -7657,7 +7591,7 @@ function analyseGym(workouts, bodyweightLogs, goal) {
     statCards: [
       { label: "Workouts Logged", value: totalWorkouts },
       { label: "Total Volume (kg)", value: Math.round(totalVolume) },
-      { label: "Body Weight", value: latestWeight !== null ? latestWeight : "-" },
+      { label: "Body weight", value: latestWeight !== null ? latestWeight : "-" },
       { label: "Goal", value: goal },
     ],
     good,
@@ -7846,7 +7780,7 @@ function GymSuggestedCard({ data, onSwitchGoal, onAddDetails }) {
       <h2>Suggested for you</h2>
       {missing.length > 0 && (
         <p className="hint">
-          Add your {missing.join(", ").replace(/, ([^,]*)$/, " and $1")} on the Body Weight tab for suggestions made for you.{" "}
+          Add your {missing.join(", ").replace(/, ([^,]*)$/, " and $1")} on the Body weight tab for suggestions made for you.{" "}
           <button type="button" onClick={onAddDetails} style={{ background: "none", border: "none", color: "#8CB4FF", padding: 0, cursor: "pointer", fontFamily: "inherit", fontSize: "inherit" }}>
             Add them now
           </button>
@@ -8063,7 +7997,7 @@ function GymApp() {
         return prev && estOneRM(ex.weight, ex.reps) > prev.e1rm;
       })
       .map((ex) => ex.exercise);
-    nlSaved("Saved ✓");
+    nlSaved("Saved ✓" + nlPtsNote(workoutFor, NL_PTS.gym));
     if (nlPbs.length) nlCelebrate("pb", `New personal best: ${[...new Set(nlPbs)].join(", ")}`);
     setTab("workouts");
     window.scrollTo(0, 0);
@@ -8125,16 +8059,16 @@ function GymApp() {
 
       <nav className="tabs" aria-label="Sections">
         <button className={tab === "track" ? "active" : ""} onClick={() => setTab("track")}>
-          Log a Workout
+          Log a workout
         </button>
         <button className={tab === "bodyweight" ? "active" : ""} onClick={() => setTab("bodyweight")}>
-          Body Weight
+          Body weight
         </button>
         <button className={tab === "analysis" ? "active" : ""} onClick={() => setTab("analysis")}>
           Analysis
         </button>
         <button className={tab === "tips" ? "active" : ""} onClick={() => setTab("tips")}>
-          Drills &amp; Tips
+          Drills &amp; tips
         </button>
         <button className={tab === "workouts" ? "active" : ""} onClick={() => setTab("workouts")}>
           Workouts
@@ -8303,7 +8237,7 @@ function GymApp() {
               </div>
 
               <button className="save-btn" onClick={addExerciseToWorkout}>
-                Add Exercise to Workout
+                Add exercise to workout
               </button>
 
               {currentExercises.length > 0 && (
@@ -8325,12 +8259,12 @@ function GymApp() {
                 <input type="text" placeholder="e.g. Push Day" value={workoutName} onChange={(e) => setWorkoutName(e.target.value)} />
               </label>
               <label className="field" style={{ marginTop: 10 }}>
-                <span>How long (mins) — optional, counts towards your Streak hours</span>
+                <span>How long (mins) — optional, counts towards your weekly hours</span>
                 <input type="number" inputMode="numeric" min="0" placeholder="e.g. 60" value={workoutMins} onChange={(e) => setWorkoutMins(e.target.value)} />
               </label>
               <LogForPicker title="Who is this workout for?" value={workoutFor} onChange={setWorkoutFor} team={gymTeam} />
               <button className="save-btn" onClick={saveWorkout}>
-                Save Workout
+                Save workout
               </button>
             </div>
             )}
@@ -8347,7 +8281,7 @@ function GymApp() {
                 <NumberField label="Target weight (kg)" value={targetWeight} onChange={setTargetWeight} />
               </div>
               <button className="save-btn" onClick={saveBodyDetails}>
-                Save Details
+                Save details
               </button>
               {detailsSaved && <p className="hint" style={{ color: "#8FD9A0", marginTop: 8 }}>Saved.</p>}
             </div>
@@ -8357,7 +8291,7 @@ function GymApp() {
                 <NumberField label="Weight (kg)" value={draftWeight} onChange={setDraftWeight} />
               </div>
               <button className="save-btn" onClick={saveBodyWeight}>
-                Save Weight
+                Save weight
               </button>
 
               {bodyweightLogs.length > 0 && (
@@ -8608,7 +8542,7 @@ function DrillTutorialRow({ drill }) {
 
 // One drill category (e.g. "Contact & Tackling", "Kicking") that expands to
 // show its specific technique drills — used to browse the same drill library
-// that powers the Weekly Plan, directly from the Drills & Tips tab.
+// that powers the Weekly Plan, directly from the Drills & tips tab.
 function DrillGroup({ category, drills }) {
   const [open, setOpen] = useState(false);
   return (
@@ -9306,7 +9240,7 @@ function CoachDashboard({ onExit, profile, gymView }) {
           <div className="new-match-row" style={{ marginTop: 12 }}>
             <input type="text" placeholder={`Team name, ${FOOTBALL_UI.teamExample}`} value={newTeamName} onChange={(e) => setNewTeamName(e.target.value)} />
             <button type="button" onClick={createTeam}>
-              Create Team
+              Create team
             </button>
           </div>
           {teamError && <p className="hint" style={{ color: "#F87171" }}>{teamError}</p>}
@@ -9664,7 +9598,7 @@ function CoachGoalsEditor({ team, username, coachName }) {
         <div className="new-match-row">
           <input type="text" placeholder="e.g. Make 10 tackles a game" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add()} />
           <button type="button" onClick={add}>
-            Add Goal
+            Add goal
           </button>
         </div>
         {err && <p className="hint" style={{ color: "#F87171" }}>{err}</p>}
@@ -9972,7 +9906,7 @@ function footballTeamFor(teams, username) {
   const u = String(username).toLowerCase();
   const has = (arr) => (arr || []).some((x) => String(x).toLowerCase() === u);
   const member = teams.find((t) => has(t.members));
-  const info = (t, status) => ({ id: t.id, name: t.name, status, coach: t.coach, coachUid: t.coachUid, verified: !!t.verified, code: t.code });
+  const info = (t, status) => ({ id: t.id, name: t.name, status, coach: t.coach, coachUid: t.coachUid, verified: !!t.verified, code: t.code, members: t.members || [], scores: t.scores || {}, scoresAt: t.scoresAt || 0 });
   if (member) return info(member, "member");
   const pending = teams.find((t) => has(t.pending));
   if (pending) return info(pending, "pending");
@@ -10159,12 +10093,19 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
     window.storage.set(ns + "football:mode", m).catch(() => {});
   }
 
+  function clearFlashes() {
+    setFlashTrophies([]);
+    setCompletedFlash([]);
+    setPbFlash([]);
+  }
   function pickMode(m) {
     setSelectedMatchId(null);
     setSelectedTrainingId(null);
     setMatchStage("setup");
     setLogFor(null);
     setHistKind(null);
+    clearFlashes();
+    if ((m === "training" ? trainingLogs : matchLogs).length) (setAnalysisKind(m), setAnalysisEntryFilter("all"));
     if (tab === "season") setTab("track");
     chooseMode(m);
   }
@@ -10192,7 +10133,7 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
   }
 
   function matchLabel(m) {
-    return `${m.opponent || "Unnamed"} — ${m.result}`;
+    return `${m.opponent || "Unnamed"}${m.result && m.result !== "In Progress" ? `, ${m.result}` : ""}`;
   }
 
   // Fully abandons the round in progress: deletes the match record itself
@@ -10231,9 +10172,9 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
     setSelectedTrainingId(t.id);
   }
 
-  function startSeason() {
-    if (!storageKey) return;
-    if (USES_YEAR_GROUP && !newYearGroup) return;
+  function startSeason(auto) {
+    if (!storageKey) return null;
+    if (!auto && USES_YEAR_GROUP && !newYearGroup) return null;
     const s = { ...emptySeason(newSeasonName), yearGroup: newYearGroup };
     const next = [...seasons, s];
     setSeasons(next);
@@ -10241,6 +10182,7 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
     setActiveSeasonId(s.id);
     window.storage.set(`${storageKey}:activeSeasonId`, s.id).catch(() => {});
     setNewSeasonName("");
+    return s.id;
   }
 
   function setSeasonYearGroup(y) {
@@ -10346,7 +10288,7 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
   const quickFields = roleFieldsAll.filter((f) => quickKeyList.includes(f.key));
   const moreFields = roleFieldsAll.filter((f) => !quickKeyList.includes(f.key));
   const quickView = mode === "match" && !showAllStats;
-  const activeYearGroup = (seasons.find((x) => x.id === activeSeasonId) || {}).yearGroup || "";
+  const activeYearGroup = (seasons.find((x) => x.id === activeSeasonId) || {}).yearGroup || (activeSeasonId ? "" : newYearGroup) || "";
   MATCH_MINUTES = matchMinutesFor(activeYearGroup);
   useEffect(() => {
     const m = matchMinutesFor(activeYearGroup);
@@ -10363,6 +10305,18 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
   useEffect(() => {
     if (mode === "match" && matchStage === "logging") setLiveTallying(logStyle === "live");
   }, [mode, matchStage]);
+
+  const [numErr, setNumErr] = useState("");
+  useEffect(() => {
+    setNumErr("");
+  }, [draft, draftSkills, draftFitness, draftRecovery, draftExtra, mode, selectedTrainingId]);
+  const logExtras = (
+    <div className="nl-extras">
+      <SelfAssessment ratings={ratings} onChange={setRatings} />
+      <VideoPickField file={videoFile} onChange={setVideoFile} />
+      {numErr && <p className="nl-err" role="alert">{numErr}</p>}
+    </div>
+  );
 
   function saveEntry() {
     if (mode === "training" && !selectedTrainingId) return;
@@ -10391,6 +10345,12 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
       entryData = { ...emptyFieldsEntry(FOOTBALL_EXTRA_TRAINING_FIELDS[category]), ...(draftExtra[category] || {}) };
     }
     if (!entryData) return;
+    {
+      const isStat = mode === "match" || category === "matchPractice" || (mode === "training" && !category);
+      const bad = mode === "match" && logStyle === "rate" ? "" : nlBadNumbers(isStat ? FOOTBALL_ROLE_FIELDS[roleKey] : FOOTBALL_CATEGORY_FIELDS[category], isStat ? FOOTBALL_RING_METRICS : FOOTBALL_TRAINING_METRICS[category], entryData);
+      setNumErr(bad);
+      if (bad) return;
+    }
 
     const entryId = entryData.id || Date.now() + Math.random();
     const next = [
@@ -10405,7 +10365,7 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
         ratings,
         logStyle: mode === "match" ? logStyle : null,
         areaRatings: mode === "match" && logStyle === "rate" ? areaRatings : null,
-        seasonId: activeSeasonId || null,
+        seasonId: activeSeasonId || (mode === "match" ? startSeason(true) : null),
         goalWork: mode === "training" && goalWork.goalId ? goalWork : null,
         sharedWithTeam: nlForTeam(logFor),
         sharedWithFamily: nlForFam(logFor),
@@ -10482,13 +10442,16 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
       setCheckedFocusGoalIds([]);
     }
 
-    nlSaved("Saved ✓");
+    nlSaved("Saved ✓" + nlPtsNote(logFor, mode === "match" ? NL_PTS.match : category === "fitness" ? NL_PTS.fitness : NL_PTS.training));
     if (mode === "match") {
       setAnalysisKind("match");
       setAnalysisEntryFilter("all");
       setHistKind("match");
       setTab("analysis");
     } else {
+      setAnalysisKind("training");
+      setAnalysisEntryFilter("all");
+      if (category) setTrainingCat(category);
       setHistKind("training");
       setTab("history");
     }
@@ -10555,7 +10518,7 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
   // Tab label for one log: the opponent/course if it has one, plus a short date.
   function logTabLabel(e) {
     const m = e.matchId ? matches.find((x) => x.id === e.matchId) : null;
-    const d = e.date ? e.date.slice(5).split("-").reverse().join("/") : "";
+    const d = e.date ? nlDates(e.date) : "";
     const label = m && m.opponent ? `${FOOTBALL_UI.vsPrefix} ${m.opponent} · ${d}` : d;
     return e.video ? `${label}` : label;
   }
@@ -10750,7 +10713,7 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
             </label>
             {teamJoinError && <p className="hint" style={{ color: "#F87171" }}>{teamJoinError}</p>}
             <button className="save-btn" style={{ marginTop: 14, width: "100%" }} onClick={requestToJoin}>
-              Ask to Join
+              Ask to join
             </button>
           </div>
         )}
@@ -10760,52 +10723,22 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
   }
 
   if (profile && !profile.mainPosition && !singlePosition) {
-    if (!mainPosGroup) {
-      return (
-        <div className="home-screen">
-          <button className="back-btn" style={{ marginBottom: 20 }} onClick={onBack}>
-            <NLIcon name="back" size={18} /><span className="nl-bk">Home</span>
-          </button>
-          <div className="home-header">
-            <h1>Football</h1>
-            <div style={{ background: "#131B29", border: "2px solid #3B82F6", borderRadius: 14, padding: "14px 16px", marginTop: 8 }}>
-              <div style={{ fontSize: 20, fontWeight: 800, color: "#F2F4F7" }}>Pick your main position</div>
-              <div style={{ fontSize: 13, color: "#A9B4C2", marginTop: 4 }}>The position you play most. You can change it anytime in Settings.</div>
-            </div>
-          </div>
-          <div className="sport-grid">
-            {FOOTBALL_POSITIONS.map((p) => (
-              <button
-                key={p}
-                className="sport-tile"
-                onClick={() => (FOOTBALL_SUB_POSITIONS[p] ? setMainPosGroup(p) : saveMainPosition(p))}
-              >
-                <span className="sport-name">{p}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      );
-    }
+    const subs = mainPosGroup && FOOTBALL_SUB_POSITIONS[mainPosGroup];
     return (
-      <div className="home-screen">
-        <button className="back-btn" style={{ marginBottom: 20 }} onClick={() => setMainPosGroup(null)}>
-          <NLIcon name="back" size={18} /><span className="nl-bk">Back</span>
+      <div className="home-screen nl-gate-pos">
+        <button className="back-btn" style={{ marginBottom: 20 }} onClick={() => (subs ? setMainPosGroup(null) : onBack())}>
+          <NLIcon name="back" size={18} /><span className="nl-bk">{subs ? "Back" : "Home"}</span>
         </button>
         <div className="home-header">
-          <h1>{mainPosGroup}</h1>
-          <div style={{ background: "#131B29", border: "2px solid #3B82F6", borderRadius: 14, padding: "14px 16px", marginTop: 8 }}>
-            <div style={{ fontSize: 20, fontWeight: 800, color: "#F2F4F7" }}>Which is your main position?</div>
-            <div style={{ fontSize: 13, color: "#A9B4C2", marginTop: 4 }}>Tap the one you play most.</div>
-          </div>
+          <h1>{subs ? `What kind of ${mainPosGroup.toLowerCase().replace(/s$/, "")}?` : "Where do you play?"}</h1>
+          <p className="home-tagline">We ask once. Your stats, drills and speed work are built around it. Change it any time in Settings.</p>
         </div>
-        <div className="sport-grid">
-          {FOOTBALL_SUB_POSITIONS[mainPosGroup].map((sp) => (
-            <button key={sp} className="sport-tile" onClick={() => saveMainPosition(sp)}>
-              <span className="sport-name">{sp}</span>
-            </button>
-          ))}
-        </div>
+        {(subs || FOOTBALL_POSITIONS).map((p) => (
+          <button key={p} type="button" className="nl-opt" onClick={() => (!subs && FOOTBALL_SUB_POSITIONS[p] ? setMainPosGroup(p) : saveMainPosition(p))}>
+            <span><b>{p}</b></span>
+            <NLIcon name="next" size={18} />
+          </button>
+        ))}
       </div>
     );
   }
@@ -10839,7 +10772,7 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
           onClick={() => setPickingOtherPosition(true)}
           style={{ width: "100%", marginTop: 4, background: "transparent", border: "1px solid #2C3B55", color: "#EEF1F5", borderRadius: 10, padding: "13px 18px", cursor: "pointer", fontFamily: "inherit", fontSize: 14 }}
         >
-          Choose a Different Position
+          Choose a different position
         </button>
         <p className="hint" style={{ textAlign: "center", marginTop: 10 }}>
           Picking a different position only applies to this visit — your main position stays the same.
@@ -10906,20 +10839,6 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
     );
   }
 
-  if (mode === "match" && !activeSeasonId) {
-    return (
-      <SeasonGate
-        sportLabel="Start your season"
-        newSeasonName={newSeasonName}
-        onNewSeasonNameChange={setNewSeasonName}
-        yearGroup={newYearGroup}
-        onYearGroupChange={setNewYearGroup}
-        onStart={startSeason}
-        onBack={changePosition}
-      />
-    );
-  }
-
   return (
     <div className="app">
       <header className="header">
@@ -10945,15 +10864,15 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
         </div>
       </header>
 
-      <nav className="tabs" aria-label="Sections">
+      <nav className="tabs" aria-label="Sections" onClick={clearFlashes}>
         <button className={tab === "track" ? "active" : ""} onClick={() => setTab("track")}>
-          Log a Score
+          Log
         </button>
         <button className={tab === "analysis" ? "active" : ""} onClick={() => setTab("analysis")}>
           Analysis
         </button>
         <button className={tab === "tips" ? "active" : ""} onClick={() => setTab("tips")}>
-          Drills &amp; Tips
+          Drills &amp; tips
         </button>
         {mode === "match" && (
           <button className={tab === "season" ? "active" : ""} onClick={() => setTab("season")}>
@@ -10989,6 +10908,15 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
         )}
         {tab === "season" && (
           <SeasonPanel
+            starter={
+              <SeasonGate
+                newSeasonName={newSeasonName}
+                onNewSeasonNameChange={setNewSeasonName}
+                yearGroup={newYearGroup}
+                onYearGroupChange={setNewYearGroup}
+                onStart={() => startSeason()}
+              />
+            }
             season={seasons.find((s) => s.id === activeSeasonId)}
             onYearGroupChange={setSeasonYearGroup}
             onRemove={removeEntry}
@@ -11095,19 +11023,6 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
                         Change
                       </button>
                     </div>
-                    <label className="field" style={{ marginTop: 10, maxWidth: 220 }}>
-                      <span>Result</span>
-                      <select
-                        value={matches.find((m) => m.id === selectedMatchId)?.result || "In Progress"}
-                        onChange={(e) => updateMatchResult(selectedMatchId, e.target.value)}
-                      >
-                        {RESULTS.map((r) => (
-                          <option key={r} value={r}>
-                            {r}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
                     <div className="grid" style={{ marginTop: 10, maxWidth: 320 }}>
                       <label className="field">
                         <span>Wind</span>
@@ -11158,6 +11073,13 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
               </div>
             )}
 
+            {mode === "match" && matchStage === "setup" && !activeSeasonId && USES_YEAR_GROUP && (
+              <div className="card">
+                <YearGroupSelect value={newYearGroup} onChange={setNewYearGroup} />
+                <p className="hint" style={{ marginBottom: 0 }}>Optional. Sets your usual match length. Your season starts when you save.</p>
+              </div>
+            )}
+
             {mode === "match" && matchStage === "setup" && (
               <>
                 <LogForPicker value={logFor} onChange={setLogFor} team={myTeam} onJoinTeam={() => setJoiningTeam(true)} />
@@ -11166,7 +11088,10 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
                   className="save-btn"
                   disabled={!logFor}
                   style={{ width: "100%", ...(logFor ? {} : { opacity: 0.5, cursor: "not-allowed" }) }}
-                  onClick={() => setMatchStage("logging")}
+                  onClick={() => {
+                    if (!selectedMatchId) createMatch();
+                    setMatchStage("logging");
+                  }}
                 >
                   {logFor ? "Continue to Stats" : "Choose who this log is for to continue"}
                 </button>
@@ -11182,9 +11107,17 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
                     {nlForLabel(logFor)}
                   </span>
                   <button type="button" onClick={() => setMatchStage("setup")} style={{ fontSize: 13 }}>
-                    Edit Match Details
+                    Edit details
                   </button>
                 </div>
+                {selectedMatchId && (
+                  <div className="nl-chips nl-result" role="group" aria-label="Result">
+                    {RESULTS.filter((x) => x !== "In Progress").map((x) => {
+                      const on = (matches.find((m) => m.id === selectedMatchId) || {}).result === x;
+                      return <button key={x} type="button" aria-pressed={on} className={on ? "on" : ""} onClick={() => updateMatchResult(selectedMatchId, on ? "In Progress" : x)}>{x}</button>;
+                    })}
+                  </div>
+                )}
               </div>
             )}
 
@@ -11213,9 +11146,7 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
               <GoalWorkCard sport="Football" goals={focusGoals} value={goalWork} onChange={setGoalWork} />
             )}
 
-            {!(mode === "match" && liveTallying) && <VideoPickField file={videoFile} onChange={setVideoFile} />}
             {mode === "match" && logStyle === "rate" && <GameRatings areas={gameAreas} value={areaRatings} onChange={setAreaRatings} />}
-            <SelfAssessment ratings={ratings} onChange={setRatings} />
 
             {(mode === "match" || activeCategory === "matchPractice") && liveTallying && (
               <LiveMatchTally
@@ -11242,7 +11173,7 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
 
             {(mode === "match" || activeCategory === "matchPractice") && !liveTallying && !(mode === "match" && logStyle === "rate") && (
               <div className="card">
-                <h2>New {meta.cardLabel} Entry</h2>
+                <h2>Your numbers</h2>
                 {mode === "match" && logStyle === "live" && (
                   <p className="hint" style={{ marginTop: 0 }}>
                     Check your numbers, add anything you missed, then save. <button type="button" onClick={() => setLiveTallying(true)} style={{ background: "none", border: "none", color: "#8CB4FF", padding: 0, cursor: "pointer", fontFamily: "inherit", fontSize: "inherit" }}>Back to tapping</button>
@@ -11251,7 +11182,7 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
                 {mode !== "match" && (
                   <>
                 <button type="button" className="save-btn nl-second" style={{ marginBottom: 16 }} onClick={() => setLiveTallying(true)}>
-                  Start Live Tally
+                  Start live tally
                 </button>
                 <p className="hint" style={{ marginTop: -10 }}>
                   Tap events as they happen during the match instead of filling this in from memory afterwards — or just enter the numbers below yourself.
@@ -11300,8 +11231,9 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
                     {showAllStats ? "Show just the key stats" : `＋ More stats (${moreFields.length})`}
                   </button>
                 )}
+                {logExtras}
                 <button className="save-btn" onClick={saveEntry}>
-                  Save Entry
+                  {mode === "match" ? `Save ${FOOTBALL_UI.matchWord.toLowerCase()}` : "Save session"}
                 </button>
                 {mode === "match" && selectedMatchId && (
                   <button
@@ -11309,7 +11241,7 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
                     onClick={cancelRound}
                     style={{ marginTop: 10, background: "transparent", border: "1px solid #4C1D24", color: "#FCA5A5", borderRadius: 10, padding: "10px 18px", cursor: "pointer" }}
                   >
-                    Cancel This Round
+                    Discard this {FOOTBALL_UI.matchWord.toLowerCase()}
                   </button>
                 )}
               </div>
@@ -11317,8 +11249,9 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
 
             {mode === "match" && logStyle === "rate" && (
               <div className="card">
+                {logExtras}
                 <button className="save-btn" style={{ width: "100%" }} onClick={saveEntry}>
-                  Save Entry
+                  {mode === "match" ? `Save ${FOOTBALL_UI.matchWord.toLowerCase()}` : "Save session"}
                 </button>
                 {selectedMatchId && (
                   <button
@@ -11326,7 +11259,7 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
                     onClick={cancelRound}
                     style={{ marginTop: 10, background: "transparent", border: "1px solid #4C1D24", color: "#FCA5A5", borderRadius: 10, padding: "10px 18px", cursor: "pointer" }}
                   >
-                    Cancel This Round
+                    Discard this {FOOTBALL_UI.matchWord.toLowerCase()}
                   </button>
                 )}
               </div>
@@ -11345,50 +11278,54 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
 
             {mode === "training" && activeCategory === "skills" && !liveTallying && (
               <div className="card">
-                <h2>New skills drill entry</h2>
+                <h2>Your numbers</h2>
                 <button type="button" className="save-btn nl-second" style={{ marginBottom: 16 }} onClick={() => setLiveTallying(true)}>
-                  Start Live Tally
+                  Start live tally
                 </button>
                 <p className="hint" style={{ marginTop: -10 }}>
                   Tap events as they happen during the session instead of filling this in from memory afterwards — or just enter the numbers below yourself.
                 </p>
                 <GenericFieldsGrid fields={FOOTBALL_SKILLS_FIELDS} draft={draftSkills} onChange={setDraftSkills} />
+                {logExtras}
                 <button className="save-btn" onClick={saveEntry}>
-                  Save Entry
+                  {mode === "match" ? `Save ${FOOTBALL_UI.matchWord.toLowerCase()}` : "Save session"}
                 </button>
               </div>
             )}
 
             {mode === "training" && activeCategory === "fitness" && (
               <div className="card">
-                <h2>New fitness entry</h2>
+                <h2>Your numbers</h2>
                 <GenericFieldsGrid fields={FITNESS_FIELDS} draft={draftFitness} onChange={setDraftFitness} />
+                {logExtras}
                 <button className="save-btn" onClick={saveEntry}>
-                  Save Entry
+                  {mode === "match" ? `Save ${FOOTBALL_UI.matchWord.toLowerCase()}` : "Save session"}
                 </button>
               </div>
             )}
 
             {mode === "training" && activeCategory === "recovery" && (
               <div className="card">
-                <h2>New recovery entry</h2>
+                <h2>Your numbers</h2>
                 <GenericFieldsGrid fields={RECOVERY_FIELDS} draft={draftRecovery} onChange={setDraftRecovery} />
+                {logExtras}
                 <button className="save-btn" onClick={saveEntry}>
-                  Save Entry
+                  {mode === "match" ? `Save ${FOOTBALL_UI.matchWord.toLowerCase()}` : "Save session"}
                 </button>
               </div>
             )}
 
             {mode === "training" && FOOTBALL_EXTRA_TRAINING_FIELDS[activeCategory] && (
               <div className="card">
-                <h2>New {(FOOTBALL_TRAINING_CATEGORIES.find((c) => c.key === activeCategory) || {}).label} Entry</h2>
+                <h2>Your numbers</h2>
                 <GenericFieldsGrid
                   fields={FOOTBALL_EXTRA_TRAINING_FIELDS[activeCategory]}
                   draft={draftExtra[activeCategory] || emptyFieldsEntry(FOOTBALL_EXTRA_TRAINING_FIELDS[activeCategory])}
                   onChange={(d) => setDraftExtra((prev) => ({ ...prev, [activeCategory]: d }))}
                 />
+                {logExtras}
                 <button className="save-btn" onClick={saveEntry}>
-                  Save Entry
+                  {mode === "match" ? `Save ${FOOTBALL_UI.matchWord.toLowerCase()}` : "Save session"}
                 </button>
               </div>
             )}
@@ -11429,10 +11366,6 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
             )}
 
             {!needsKindChoice && analysis && <StatRingsCard rings={buildRings(scopeMetrics, analysis.totals)} />}
-            {!needsKindChoice && analysisEntryFilter === "all" && <PersonalBestsCard fields={scopeFields} metrics={scopeMetrics} logs={statEntries} labelFor={logTabLabel} />}
-            {!needsKindChoice && analysis && (
-              <PerMatchAveragesCard fields={scopeFields} totals={analysis.totals} count={analysisEntries.filter((e) => e.logStyle !== "rate").length} />
-            )}
             {!needsKindChoice && analysis && (
               <ComparisonCard comparison={comparison} focusLabel={analysisEntryFilter === "all" ? "Your latest log" : "This log"} />
             )}
@@ -11479,7 +11412,15 @@ function FootballApp({ onBack, profile, onProfileChange, startMode }) {
               )}
 
             {!needsKindChoice && kind === "match" && <AreaRatingsCard items={statEntries} areas={gameAreas} />}
+            {!needsKindChoice && statEntries.length > 0 && (
+              <NLMore title="Full breakdown" sub="Personal bests, averages and how you felt">
+            {!needsKindChoice && analysisEntryFilter === "all" && <PersonalBestsCard fields={scopeFields} metrics={scopeMetrics} logs={statEntries} labelFor={logTabLabel} />}
+            {!needsKindChoice && analysis && (
+              <PerMatchAveragesCard fields={scopeFields} totals={analysis.totals} count={analysisEntries.filter((e) => e.logStyle !== "rate").length} />
+            )}
             {!needsKindChoice && <RatingsAnalysisCard items={statEntries} />}
+              </NLMore>
+            )}
           </section>
         )}
 
@@ -11888,14 +11829,16 @@ function computePersonalBests(fields, metrics, logs) {
     if (!(fields || []).some((f) => f.key === m.num)) return;
     const minN = Math.max(m.minN || 0, 5);
     let best = null;
+    const sign = m.lowerBetter ? -1 : 1;
     usable.forEach((e) => {
       const den = m.den.reduce((t, k) => t + (Number(e[k]) || 0), 0);
       if (den < minN) return;
-      const pct = ((Number(e[m.num]) || 0) / den) * 100;
-      if (!best || pct > best.value) best = { value: pct, entry: e, den };
+      const v = metricValue(m, e);
+      if (!v || metricUnlogged(m, v)) return;
+      if (!best || v.value * sign > best.value) best = { value: v.value * sign, entry: e, den };
     });
     if (best && keys.every((k) => (fields || []).some((f) => f.key === k)))
-      rows.push({ key: "pct:" + m.label, label: `Best ${m.label}`, value: best.value, display: `${Math.round(best.value)}%`, entry: best.entry });
+      rows.push({ key: "pct:" + m.label, label: `Best ${m.label}`, value: best.value, display: formatMetric(m, best.value * sign), entry: best.entry });
   });
   return rows;
 }
@@ -11905,12 +11848,12 @@ function PersonalBestsCard({ fields, metrics, logs, labelFor, title }) {
   if (!rows.length) return null;
   return (
     <div className="card">
-      <h2>{title || "Personal Bests"}</h2>
+      <h2>{title || "Personal bests"}</h2>
       <p className="hint">Your best single log for everything you track.</p>
       <div className="entry-list">
         {rows.map((r) => (
           <div className="entry-row" key={r.key}>
-            <span>{r.label}</span>
+            <span>{nlShort(r.label)}</span>
             <span style={{ textAlign: "right" }}>
               <strong style={{ color: "#F5D97A" }}>{r.display}</strong>
               <span className="hint" style={{ margin: 0, display: "block", fontSize: 13 }}>{labelFor ? labelFor(r.entry) : r.entry.date}</span>
@@ -11942,23 +11885,12 @@ function PBFlash({ items, onDismiss }) {
   }, [(items || []).join("|")]);
   if (!items || !items.length) return null;
   return (
-    <div className="card" style={{ background: "#2A1F0F", border: "1px solid #E8B923" }}>
-      <h3 style={{ margin: 0, color: "#F5D97A" }}>New personal best{items.length > 1 ? "s" : ""}!</h3>
-      <ul style={{ margin: "8px 0 0", paddingLeft: 18, color: "#F2F4F7" }}>
-        {items.map((t) => (
-          <li key={t} style={{ marginBottom: 4 }}>
-            {t}
-          </li>
-        ))}
-      </ul>
-      <button
-        type="button"
-        onClick={onDismiss}
-        style={{ marginTop: 10, background: "transparent", border: "1px solid #E8B923", color: "#F5D97A", borderRadius: 10, padding: "6px 14px", cursor: "pointer" }}
-      >
-        Dismiss
-      </button>
-    </div>
+    <NLFlash title={`New personal best${items.length > 1 ? "s" : ""}`} onDismiss={onDismiss}>
+      {items.slice(0, 4).map((x) => (
+        <span key={x}>{nlShort(x)}</span>
+      ))}
+      {items.length > 4 && <span>and {items.length - 4} more</span>}
+    </NLFlash>
   );
 }
 
@@ -11968,26 +11900,14 @@ function TrophyFlash({ trophies, onDismiss }) {
   }, [(trophies || []).map((t) => t.id).join("|")]);
   if (!trophies || trophies.length === 0) return null;
   return (
-    <div className="card" style={{ background: "#2A1F0F", border: "1px solid #E8B923" }}>
-      <h3 style={{ margin: 0, color: "#F5D97A" }}>
-        {trophies.length > 1 ? "Trophies" : "Trophy"} unlocked!
-      </h3>
-      <ul style={{ margin: "8px 0 0", paddingLeft: 0, listStyle: "none" }}>
-        {trophies.map((t) => (
-          <li key={t.id} style={{ marginBottom: 6, color: "#F2F4F7" }}>
-            <NLBadge t={t} size={36} /> <strong>{t.name}</strong>
-            <span className="hint" style={{ margin: 0 }}> — {t.description}</span>
-          </li>
-        ))}
-      </ul>
-      <button
-        type="button"
-        onClick={onDismiss}
-        style={{ marginTop: 10, background: "transparent", border: "1px solid #E8B923", color: "#F5D97A", borderRadius: 10, padding: "6px 14px", cursor: "pointer" }}
-      >
-        Dismiss
-      </button>
-    </div>
+    <NLFlash title={trophies.length > 1 ? "Trophies unlocked" : "Trophy unlocked"} onDismiss={onDismiss}>
+      {trophies.map((x) => (
+        <span className="nl-flash-row" key={x.id}>
+          <NLBadge t={x} size={40} />
+          <span><b>{x.name}</b><small>{x.description}</small></span>
+        </span>
+      ))}
+    </NLFlash>
   );
 }
 
@@ -12127,13 +12047,21 @@ function AccountSettingsPage({ onProfileChange }) {
 
   const isCoach = profile && profile.role === "coach";
 
-  // Coach or player — just for this sport. No password: coaches only ever see
-  // players who join their team with its code and are accepted.
-  async function changeRole(nextRole) {
-    const next = { ...profile, role: nextRole };
-    setProfile(next);
+  // Coach or player, just for this sport. Adds the other one the first time.
+  async function changeRole(role) {
+    const regs = sportRegistrations(profile);
+    if (!regs.includes(role) && !window.confirm(`Add a ${role} account in Football? It uses the same login, and your ${role === "coach" ? "player" : "coach"} side stays as it is.`)) return;
+    const next = { ...profile, role, registrations: { ...(profile.registrations || {}), football: regs.includes(role) ? regs : [...regs, role] }, roles: { ...(profile.roles || {}), football: role } };
     await window.storage.set("profile:data", JSON.stringify(next)).catch(() => {});
-    if (onProfileChange) onProfileChange(next);
+    if (!CLOUD.enabled) {
+      const r = await safeGet("accounts:list");
+      const list = r ? JSON.parse(r.value) : [];
+      await window.storage.set("accounts:list", JSON.stringify(list.map((a) => (a.username === next.username ? { ...a, roles: next.roles, registrations: next.registrations } : a)))).catch(() => {});
+    }
+    if (role === "player") await window.storage.set(footballUserPrefix(next.username) + "football:teamSkipped", "1").catch(() => {});
+    if (onProfileChange) onProfileChange(withActiveRole(next));
+    if (NL.goHome) NL.goHome();
+    nlToast(role === "coach" ? "You're in coach view" : "You're in player view");
   }
 
   async function save(nextMainPosition) {
@@ -12269,7 +12197,7 @@ function AccountSettingsPage({ onProfileChange }) {
               </div>
             </div>
         <button className="save-btn" style={{ marginTop: 16 }} onClick={() => save()}>
-          Save Changes
+          Save changes
         </button>
         {saved && <p className="hint" style={{ color: "#8FD9A0", marginTop: 8 }}>Saved.</p>}
       </div>
@@ -12278,10 +12206,10 @@ function AccountSettingsPage({ onProfileChange }) {
         <h2>Your role in Football</h2>
         <p className="hint">
           You're signed in as a <strong style={{ color: "#EEF1F5" }}>{isCoach ? "Coach" : "Player"}</strong> in Football.
-          {isCoach
-            ? " To log your own stats, log out and sign up as a Player — you can use the same email and username, or a different one."
-            : " To be a coach, log out (Settings → Log Out) and sign up as a Coach — you can use the same email and username, or a different one."}
         </p>
+        <button type="button" className="nl-btn-ghost" style={{ width: "100%" }} onClick={() => changeRole(isCoach ? "player" : "coach")}>
+          {sportRegistrations(profile).length > 1 ? `Switch to ${isCoach ? "player" : "coach"} view` : `Add a ${isCoach ? "player" : "coach"} account`}
+        </button>
       </div>
 
       {!isCoach && (
@@ -12289,7 +12217,7 @@ function AccountSettingsPage({ onProfileChange }) {
           <h2>Main position in Football</h2>
           <p className="hint">Currently: {mainPosition || "Not set"}</p>
           <button className="save-btn" onClick={() => setPickingPosition(true)}>
-            Change Main Position
+            Change main position
           </button>
         </div>
       )}
@@ -12430,7 +12358,7 @@ function ProfilePage() {
   );
 }
 
-function WeeklyPlanner() {
+function WeeklyPlanner({ onWeek }) {
   const [planMode, setPlanMode] = useState("free");
   const [selectedDays, setSelectedDays] = useState([]);
   const [selectedActivities, setSelectedActivities] = useState([]);
@@ -12438,6 +12366,7 @@ function WeeklyPlanner() {
   const [busyFill, setBusyFill] = useState("simple"); // simple | detailed — how to plan the free days
   const [focusText, setFocusText] = useState("");
   const [plan, setPlan] = useState([]);
+  const [inWeek, setInWeek] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [planPosition, setPlanPosition] = useState("");
   const [planFor, setPlanFor] = useState("me");
@@ -12518,6 +12447,11 @@ function WeeklyPlanner() {
       newPlan = buildWeeklyPlan(selectedDays, selectedActivities, focusText, planPosition);
     }
     setPlan(newPlan);
+    setInWeek(false);
+    setTimeout(() => {
+      const el = document.getElementById("nl-built-plan");
+      if (el) el.scrollIntoView({ behavior: nlReduceMotion() ? "auto" : "smooth" });
+    }, 60);
     persistState(newPlan);
     if (planFor === "team" && planTeam && planTeam.status === "member") {
       const entry = { date: skYmd(new Date()), plan: newPlan, position: planPosition, focus: focusText };
@@ -12532,7 +12466,31 @@ function WeeklyPlanner() {
     }
   }
 
+  // Puts every training day of the plan into My Week. The last plan added this
+  // way is swapped out, things you typed in yourself are left alone.
+  async function addToMyWeek() {
+    const data = await nlLoadWeek();
+    const today = skYmd(new Date());
+    const byName = {};
+    plan
+      .filter((p) => p.activity !== "Rest & Recovery")
+      .forEach((p) => {
+        const name = (p.focus && !p.alreadyBusy ? `${p.activity}: ${p.focus}` : p.activity).slice(0, 80);
+        (byName[name] = byName[name] || []).push(DAYS_OF_WEEK.indexOf(p.day));
+      });
+    const kept = data.acts.filter((a) => !(a.src === "plan" && a.from >= today)).map((a) => (a.src === "plan" && !a.removed ? { ...a, removed: today } : a));
+    const live = kept.filter((a) => !a.removed || a.removed > today);
+    const added = Object.keys(byName)
+      .map((name) => ({ name, days: byName[name].filter((d) => !live.some((a) => a.name === name && (a.every || (a.days || []).includes(d)))).sort() }))
+      .filter((x) => x.days.length)
+      .map((x) => ({ id: nlNewId(), name: x.name, time: "", every: x.days.length === 7, days: x.days, from: today, pauses: [], src: "plan" }));
+    await nlSaveWeek({ ...data, acts: [...kept, ...added] });
+    setInWeek(true);
+    nlSaved("Added to My Week ✓");
+  }
+
   function clearPlan() {
+    setInWeek(false);
     setPlan([]);
     persistState([]);
   }
@@ -12552,7 +12510,7 @@ function WeeklyPlanner() {
 
   return (
     <div className="about-page">
-      <h1>Weekly Plan</h1>
+      <h1>Plan builder</h1>
       <p>Two ways to build your week: tell me the days you've got free to train, or tell me the days you're already busy with {ACTIVITY_OPTIONS[0]} and I'll plan the rest of your week around that.</p>
       <PositionPicker
         value={planPosition}
@@ -12581,7 +12539,7 @@ function WeeklyPlanner() {
               cursor: "pointer",
             }}
           >
-            Plan My Free Days
+            Plan my free days
           </button>
           <button
             type="button"
@@ -12598,7 +12556,7 @@ function WeeklyPlanner() {
               cursor: "pointer",
             }}
           >
-            Build Around My Week
+            Build around my week
           </button>
         </div>
 
@@ -12650,7 +12608,7 @@ function WeeklyPlanner() {
                 <p className="hint" style={{ marginTop: 6 }}>
                   {busyFill === "simple"
                     ? "Quick option — Gym sessions and rest days slotted into the gaps, nothing else to fill in."
-                    : "Pick what you want on your free days and anything you're working on, like Plan My Free Days."}
+                    : "Pick what you want on your free days and anything you're working on, like Plan my free days."}
                 </p>
 
                 {busyFill === "detailed" && (
@@ -12680,14 +12638,14 @@ function WeeklyPlanner() {
         <div style={{ marginTop: 16 }}>
           <LogForPicker noFamily title="Who is this plan for?" value={planFor} onChange={setPlanFor} team={planTeam} />
           <button className="save-btn" onClick={generate} disabled={!canGenerate} style={!canGenerate ? { opacity: 0.5, cursor: "not-allowed" } : {}}>
-            Generate My Week
+            Build my week
           </button>
           {plan.length > 0 && (
             <button
               onClick={clearPlan}
               style={{ marginLeft: 8, background: "transparent", border: "1px solid #1E2A3D", color: "#EEF1F5", borderRadius: 10, padding: "10px 18px", cursor: "pointer" }}
             >
-              Clear Plan
+              Clear plan
             </button>
           )}
         </div>
@@ -12706,8 +12664,14 @@ function WeeklyPlanner() {
       </div>
 
       {plan.length > 0 && (
-        <div className="card">
+        <div className="card" id="nl-built-plan">
           <h2>Your week</h2>
+          {inWeek ? (
+            <button type="button" className="nl-btn" style={{ width: "100%" }} onClick={onWeek}><NLIcon name="check" size={18} />Added. See my week</button>
+          ) : (
+            <button type="button" className="nl-btn" style={{ width: "100%" }} onClick={addToMyWeek}><NLIcon name="plus" size={18} />Add it all to My Week</button>
+          )}
+          <p className="hint">{inWeek ? "Tick each one off in My Week as you do it." : "Goes on your plan every week. It swaps out the last plan you added from here. Rest days stay free."}</p>
           <div className="entry-list">
             {plan.map((p, i) => (
               <div className="entry-row" key={i} style={{ flexDirection: "column", alignItems: "flex-start" }}>
@@ -13710,9 +13674,8 @@ function RecoveryApp() {
         <Stat label="Recovery sessions this week" value={thisWeek} />
         <Stat label="Today's readiness" value={todayCheck ? `${todayCheck.score}/100` : "—"} />
       </div>
-      <LogForPicker noFamily title="Who is your recovery for?" value={recFor} onChange={chooseRecFor} team={recTeam} />
       <nav className="tabs" aria-label="Sections">
-        {[["plan", "Today's Plan"], ["checkin", "Check-in"], ["routines", "Routines"], ["tips", "Tips"]].map(([k, l]) => (
+        {[["plan", "Today's plan"], ["checkin", "Check-in"], ["routines", "Routines"], ["tips", "Tips"]].map(([k, l]) => (
           <button key={k} className={tab === k ? "active" : ""} onClick={() => setTab(k)}>
             {l}
           </button>
@@ -13729,22 +13692,25 @@ function RecoveryApp() {
             <h2 style={{ marginTop: 14 }}>How do you feel?</h2>
             <RecoveryRating label="Soreness" value={inp.soreness} onChange={(v) => setInp({ ...inp, soreness: v })} low="Fresh" high="Very sore" />
             <RecoveryRating label="Energy" value={inp.energy} onChange={(v) => setInp({ ...inp, energy: v })} low="Empty" high="Full of beans" />
-            <div style={{ maxWidth: 180 }}>
-              <NumberField label="Sleep last night (hours)" value={inp.sleep} onChange={(v) => setInp({ ...inp, sleep: v })} />
-            </div>
             <h2 style={{ marginTop: 14 }}>Where are you sore or tight?</h2>
             <div>{RECOVERY_AREAS.map((a) => chip(inp.areas.includes(a.key), a.label, () => toggle("areas", a.key)))}</div>
             <h2 style={{ marginTop: 14 }}>How long have you got?</h2>
             <div>{RECOVERY_TIMES.map((m) => chip(inp.minutes === m, `${m} min`, () => setInp({ ...inp, minutes: m })))}</div>
-            <h2 style={{ marginTop: 14 }}>What have you got? (optional)</h2>
-            <div>{RECOVERY_KIT.map((k) => chip(inp.kit.includes(k.key), k.label, () => toggle("kit", k.key)))}</div>
             <h2 style={{ marginTop: 14 }}>Any knocks?</h2>
             <div>
               {chip(inp.knock, "A knock, swelling or sharp pain", () => setInp({ ...inp, knock: !inp.knock }))}
               {chip(inp.headKnock, "Head knock / possible concussion", () => setInp({ ...inp, headKnock: !inp.headKnock }))}
             </div>
+            <NLMore title="Sleep and kit" sub={`${inp.sleep} hours sleep · ${inp.kit.length ? `${inp.kit.length} bits of kit` : "no kit"}. Optional`}>
+            <div style={{ maxWidth: 180 }}>
+              <NumberField label="Sleep last night (hours)" value={inp.sleep} onChange={(v) => setInp({ ...inp, sleep: v })} />
+            </div>
+            <h2 style={{ marginTop: 14 }}>What have you got? (optional)</h2>
+            <div>{RECOVERY_KIT.map((k) => chip(inp.kit.includes(k.key), k.label, () => toggle("kit", k.key)))}</div>
+            </NLMore>
+            {recTeam && recTeam.status === "member" && <div className="nl-extras"><LogForPicker noFamily title="Who is your recovery for?" value={recFor} onChange={chooseRecFor} team={recTeam} /></div>}
             <button className="save-btn" style={{ width: "100%", marginTop: 16 }} onClick={makePlan}>
-              Build My Recovery Plan
+              Build my recovery plan
             </button>
           </div>
 
@@ -13764,7 +13730,7 @@ function RecoveryApp() {
                 ))}
               {!plan.concussion && (
                 <div className="card">
-                  <h2>Your Plan — {Math.round(plan.used / 60)} min</h2>
+                  <h2>Your plan, {Math.round(plan.used / 60)} min</h2>
                   <p className="hint">
                     {RECOVERY_WHEN.find((w) => w.key === inp.when).label}
                     {inp.areas.length ? ` · ${inp.areas.map((k) => RECOVERY_AREAS.find((a) => a.key === k).label.toLowerCase()).join(", ")}` : ""}
@@ -13826,8 +13792,9 @@ function RecoveryApp() {
             <RecoveryRating label="Soreness" value={ci.soreness} onChange={(v) => setCi({ ...ci, soreness: v })} low="Fresh" high="Very sore" />
             <RecoveryRating label="Energy" value={ci.energy} onChange={(v) => setCi({ ...ci, energy: v })} low="Empty" high="Full of beans" />
             <RecoveryRating label="Mood" value={ci.mood} onChange={(v) => setCi({ ...ci, mood: v })} low="Low" high="Great" />
+            {recTeam && recTeam.status === "member" && <div className="nl-extras"><LogForPicker noFamily title="Who is your recovery for?" value={recFor} onChange={chooseRecFor} team={recTeam} /></div>}
             <button className="save-btn" style={{ width: "100%" }} disabled={!ci.soreness || !ci.energy || !ci.mood} onClick={saveCheckin}>
-              {ci.soreness && ci.energy && ci.mood ? "Save Check-in" : "Tap a number for each"}
+              {ci.soreness && ci.energy && ci.mood ? "Save check-in" : "Tap a number for each"}
             </button>
           </div>
           {todayCheck && (() => {
@@ -14072,7 +14039,7 @@ function NutritionApp() {
     if (nlForTeam(mealFor)) shareWithCoach("nutrition", next.filter((m) => m.forTeam).slice(-80).map(({ photo, ...m }) => m));
     setDraft(emptyMealEntry());
     setMealPhoto(null);
-    nlSaved("Saved ✓");
+    nlSaved("Saved ✓" + nlPtsNote(mealFor, NL_PTS.meal));
     setTab("analysis");
     window.scrollTo(0, 0);
   }
@@ -14174,10 +14141,10 @@ function NutritionApp() {
 
       <nav className="tabs" aria-label="Sections">
         <button className={tab === "track" ? "active" : ""} onClick={() => setTab("track")}>
-          Log a Meal
+          Log a meal
         </button>
         <button className={tab === "analysis" ? "active" : ""} onClick={() => setTab("analysis")}>
-          Analysis &amp; Plan
+          Analysis &amp; plan
         </button>
         <button className={tab === "tips" ? "active" : ""} onClick={() => setTab("tips")}>
           Tips
@@ -14186,6 +14153,58 @@ function NutritionApp() {
 
       {tab === "track" && (
         <>
+          <div className="card">
+            <h2>Today so far</h2>
+            <NLMacros have={todaysTotals} target={target} />
+          </div>
+
+          <div className="card">
+            <h2>Log a meal</h2>
+            <div className="grid">
+              <label className="field">
+                <span>Meal</span>
+                <select value={draft.mealType} onChange={(e) => setDraft({ ...draft, mealType: e.target.value })}>
+                  {MEAL_TYPES.map((mt) => (
+                    <option key={mt} value={mt}>
+                      {mt}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="field">
+                <span>What did you eat?</span>
+                <input type="text" placeholder="e.g. Chicken, rice and broccoli" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
+              </label>
+            </div>
+            <MealPlateHelper draft={draft} setDraft={setDraft} photo={mealPhoto} setPhoto={setMealPhoto} context={context} />
+            <div className="grid">
+              <NumberField label="Calories" value={draft.calories} onChange={(v) => setDraft({ ...draft, calories: v })} />
+              <NumberField label="Protein (g)" value={draft.protein} onChange={(v) => setDraft({ ...draft, protein: v })} />
+              <NumberField label="Carbs (g)" value={draft.carbs} onChange={(v) => setDraft({ ...draft, carbs: v })} />
+              <NumberField label="Fat (g)" value={draft.fat} onChange={(v) => setDraft({ ...draft, fat: v })} />
+            </div>
+            <LogForPicker title="Who is this meal for?" value={mealFor} onChange={setMealFor} team={mealTeam} />
+            <button className="save-btn" onClick={saveMeal}>
+              Save meal
+            </button>
+
+            {meals.length > 0 && (
+              <div className="entry-list">
+                <h3>Logged meals ({meals.length})</h3>
+                {[...meals].reverse().map((m) => (
+                  <div className="entry-row" key={m.id}>
+                    {m.photo && <MealThumb id={m.id} />}
+                    <span style={{ flex: 1 }}>
+                      {nlDates(m.date)} — {m.mealType}: {m.name} ({m.calories} cal, {m.protein}g P, {m.carbs}g C, {m.fat}g F)
+                      {m.context ? ` — ${NUTRITION_CONTEXTS.find((c) => c.key === m.context)?.label || ""}` : ""}
+                    </span>
+                    <button onClick={() => removeMeal(m.id)}>Remove</button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+          <NLMore title="Targets and position" sub="Set your daily numbers and what you want from your food">
           {context && (
             <div className="card">
               <h2>Your position</h2>
@@ -14240,7 +14259,7 @@ function NutritionApp() {
             if (!t)
               return (
                 <p className="hint" style={{ margin: "0 4px 12px" }}>
-                  Tip: add your height and body weight in Gym → Body Weight and we'll work out targets for your position.
+                  Tip: add your height and body weight in Gym → Body weight and we'll work out targets for your position.
                 </p>
               );
             const same = Number(target.calories) === t.calories && Number(target.protein) === t.protein;
@@ -14276,7 +14295,7 @@ function NutritionApp() {
             <p className="hint">
               {context === "gym"
                 ? `Goal: ${goal} (change it from here or on the Gym page).`
-                : "Football fueling day — these targets started from a rough estimate."}{" "}
+                : "Football fuelling day — these targets started from a rough estimate."}{" "}
               Adjust to whatever your plan actually is.
             </p>
             {(context === "football-match" || context === "football-training") && (
@@ -14295,62 +14314,7 @@ function NutritionApp() {
             )}
           </div>
 
-          <div className="card">
-            <h2>Today so far</h2>
-            <div className="stat-row">
-              <Stat label="Calories" value={`${todaysTotals.calories} / ${target.calories}`} />
-              <Stat label="Protein" value={`${todaysTotals.protein}g / ${target.protein}g`} />
-              <Stat label="Carbs" value={`${todaysTotals.carbs}g / ${target.carbs}g`} />
-              <Stat label="Fat" value={`${todaysTotals.fat}g / ${target.fat}g`} />
-            </div>
-          </div>
-
-          <div className="card">
-            <h2>Log a meal</h2>
-            <div className="grid">
-              <label className="field">
-                <span>Meal</span>
-                <select value={draft.mealType} onChange={(e) => setDraft({ ...draft, mealType: e.target.value })}>
-                  {MEAL_TYPES.map((mt) => (
-                    <option key={mt} value={mt}>
-                      {mt}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="field">
-                <span>What did you eat?</span>
-                <input type="text" placeholder="e.g. Chicken, rice and broccoli" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
-              </label>
-            </div>
-            <MealPlateHelper draft={draft} setDraft={setDraft} photo={mealPhoto} setPhoto={setMealPhoto} context={context} />
-            <div className="grid">
-              <NumberField label="Calories" value={draft.calories} onChange={(v) => setDraft({ ...draft, calories: v })} />
-              <NumberField label="Protein (g)" value={draft.protein} onChange={(v) => setDraft({ ...draft, protein: v })} />
-              <NumberField label="Carbs (g)" value={draft.carbs} onChange={(v) => setDraft({ ...draft, carbs: v })} />
-              <NumberField label="Fat (g)" value={draft.fat} onChange={(v) => setDraft({ ...draft, fat: v })} />
-            </div>
-            <LogForPicker title="Who is this meal for?" value={mealFor} onChange={setMealFor} team={mealTeam} />
-            <button className="save-btn" onClick={saveMeal}>
-              Save Meal
-            </button>
-
-            {meals.length > 0 && (
-              <div className="entry-list">
-                <h3>Logged meals ({meals.length})</h3>
-                {[...meals].reverse().map((m) => (
-                  <div className="entry-row" key={m.id}>
-                    {m.photo && <MealThumb id={m.id} />}
-                    <span style={{ flex: 1 }}>
-                      {nlDates(m.date)} — {m.mealType}: {m.name} ({m.calories} cal, {m.protein}g P, {m.carbs}g C, {m.fat}g F)
-                      {m.context ? ` — ${NUTRITION_CONTEXTS.find((c) => c.key === m.context)?.label || ""}` : ""}
-                    </span>
-                    <button onClick={() => removeMeal(m.id)}>Remove</button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+          </NLMore>
         </>
       )}
 
@@ -14438,9 +14402,9 @@ function NutritionApp() {
             </div>
           ))}
           {nutritionPosition && positionGroupFor(nutritionPosition) && (
-            <p className="hint" style={{ margin: "0 4px 12px" }}>Position tips for a {nutritionPosition} are on the Log a Meal tab.</p>
+            <p className="hint" style={{ margin: "0 4px 12px" }}>Position tips for a {nutritionPosition} are on the Log a meal tab.</p>
           )}
-          {activeTips.length === 0 && wants.length === 0 && <EmptyState icon="bulb" text="No specific tips flagged yet — tap what you want from your food on the Log a Meal tab, or log a few meals so the analysis can spot patterns." action="Log a meal" onAction={() => setTab("track")} />}
+          {activeTips.length === 0 && wants.length === 0 && <EmptyState icon="bulb" text="No specific tips flagged yet — tap what you want from your food on the Log a meal tab, or log a few meals so the analysis can spot patterns." action="Log a meal" onAction={() => setTab("track")} />}
           {activeTips.map((tip, i) => (
             <div className="card" key={i}>
               <h2>{tip.title}</h2>
@@ -14800,6 +14764,301 @@ function SubscriptionCard({ profile, onChanged }) {
   );
 }
 
+
+// ---------- Round 5: everyday pages ----------
+// "Dismissed (1 = out, 0 = not out)" is right on the form, too long everywhere else.
+function nlShort(label) {
+  return String(label || "").replace(/\s*\([^)]*=[^)]*\)/g, "");
+}
+// "Dot Ball %" -> "dot ball", but GIR and PC stay as they are.
+function nlLow(label) {
+  return nlShort(label).replace(/ %$/, "").replace(/\b[A-Z][a-z]+/g, (w) => w.toLowerCase());
+}
+// The four "how did it feel" scores start at 5. All still on 5 means nobody touched them.
+function nlRated(r) {
+  return !!r && RATING_DIMENSIONS.some((d) => typeof r[d.key] === "number" && r[d.key] !== 5);
+}
+function NLMore({ title, sub, children }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" className="nl-more" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span><b>{title}</b>{sub && <small>{sub}</small>}</span>
+        <NLIcon name={open ? "minus" : "plus"} size={20} />
+      </button>
+      {open && children}
+    </>
+  );
+}
+function NLMacros({ have, target }) {
+  return (
+    <div className="nl-macros">
+      {[["calories", "Calories", ""], ["protein", "Protein", "g"], ["carbs", "Carbs", "g"], ["fat", "Fat", "g"]].map(([k, label, u]) => {
+        const h = Number(have[k]) || 0;
+        const t = Number(target[k]) || 0;
+        return (
+          <div key={k}>
+            <span><b>{label}</b><em>{h}{u} <small>of {t}{u}</small></em></span>
+            <span className="nl-bar"><i style={{ transform: `scaleX(${t ? Math.min(1, h / t) : 0})` }} /></span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+function NLFlash({ title, onDismiss, children }) {
+  return (
+    <div className="nl-flash" role="status">
+      <div className="nl-flash-main"><b className="nl-flash-t">{title}</b>{children}</div>
+      <button type="button" className="nl-flash-x" aria-label="Dismiss" onClick={onDismiss}><NLIcon name="close" size={18} /></button>
+    </div>
+  );
+}
+
+
+// ---------- Round 6: weekly goal, points for teams, sensible numbers ----------
+function nlWeekOf(ymd) {
+  return skAddDays(ymd, -nlWeekday(ymd));
+}
+// The goal that was set in a given week, so changing it never rewrites past weeks.
+function nlGoalFor(mon) {
+  const hist = NL.goalHist || {};
+  const from = Object.keys(hist).filter((k) => k <= mon).sort().pop();
+  return (from && hist[from]) || NL.goal || 3;
+}
+async function nlSetGoal(n) {
+  const old = await nlLoadGoal();
+  const hist = { "0000-00-00": old || 3, ...(NL.goalHist || {}), [skMonday()]: n };
+  NL.goal = n;
+  NL.goalHist = hist;
+  await window.storage.set(NL_GOAL_KEY, String(n)).catch(() => {});
+  await window.storage.set("goal:history", JSON.stringify(hist)).catch(() => {});
+  nlStreakCheck(true);
+}
+const nlDaysWord = (n) => `${n} day${n === 1 ? "" : "s"}`;
+// The one line that says where you are this week. Used on Home, My Week and Streak.
+function nlGoalLine(w) {
+  const { left, canHit } = w.st.week;
+  if (!left) return "Goal hit for this week. Anything more is a bonus.";
+  if (!canHit) return "Not enough days left to hit it this week. A new week starts on Monday.";
+  return `${nlDaysWord(left)} to go by Sunday.`;
+}
+function NLGoalPick({ goal, onPick }) {
+  return NL_GOALS.map(([n, label, why]) => (
+    <button key={n} type="button" className={"nl-opt" + (goal === n ? " on" : "")} aria-pressed={goal === n} onClick={() => onPick(n)}>
+      <span><b>{label}</b><small>{why}</small></span>
+      {goal === n && <NLIcon name="check" size={20} />}
+    </button>
+  ));
+}
+// My Week: the weekly goal lives here.
+function NLGoalCard() {
+  const [w, setW] = useState(null);
+  const [sheet, setSheet] = useState(false);
+  const load = () => loadAllStreakSessions(NL.ns).then((all) => setW(nlWeek(all))).catch(() => setW(nlWeek([])));
+  useEffect(() => {
+    load();
+  }, []);
+  if (!w) return <div className="card nl-goal"><LoadingSkeleton label="Loading your goal" rows={1} /></div>;
+  return (
+    <div className="card nl-goal">
+      <div className="nl-goal-row">
+        <NLRing done={w.st.week.days} goal={w.st.week.goal} size={76} />
+        <div>
+          <h2>{NL.goal ? "Weekly goal" : "Set your weekly goal"}</h2>
+          <p>{NL.goal ? nlGoalLine(w) : "How many days a week do you want to train? It's 3 until you choose."}</p>
+        </div>
+      </div>
+      <button type="button" className="nl-btn-ghost" onClick={() => setSheet(true)}>{NL.goal ? "Change goal" : "Choose my goal"}</button>
+      <p className="hint">Every day you train fills the ring. Hit the goal each week and your streak goes up by 1.</p>
+      {sheet && (
+        <NLSheet title="Training days a week" onClose={() => setSheet(false)}>
+          <NLGoalPick goal={w.st.week.goal} onPick={(n) => (setSheet(false), nlSetGoal(n).then(load), nlToast(`Goal set: ${n} days a week`))} />
+        </NLSheet>
+      )}
+    </div>
+  );
+}
+
+// ---- Team points: same scoring as families ----
+// Players save their own total with the logs they share. The coach's app adds
+// them up on the team when it opens, because only the coach may read them all.
+let nlTeamCache = { at: 0, t: null };
+async function nlMyTeamNow(fresh) {
+  if (!fresh && Date.now() - nlTeamCache.at < 3e5) return nlTeamCache.t;
+  const r = await safeGet("profile:data");
+  const p = r ? JSON.parse(r.value) : null;
+  const t = p && p.username && p.role !== "coach" ? footballTeamFor(await loadFootballTeams(), p.username) : null;
+  nlTeamCache = { at: Date.now(), t: t && t.status === "member" ? t : null };
+  return nlTeamCache.t;
+}
+async function nlTeamSyncPoints(fresh) {
+  const t = await nlMyTeamNow(fresh);
+  if (!t) return;
+  const { total, week } = await nlMyPoints(t);
+  const entry = { total, week, weekOf: skMonday() };
+  if (CLOUD.enabled && CLOUD.uid)
+    await cloudDb.collection("sharedLogs").doc(`${CLOUD.uid}__${t.id}__x-points`).set({ uid: CLOUD.uid, username: nlMyName(), teamId: String(t.id), sport: "football", kind: "points", entries: [entry], updatedAt: Date.now() }).catch(() => {});
+  else await window.storage.set(`${footballUserPrefix(nlMyName())}shared:points`, JSON.stringify([entry])).catch(() => {});
+}
+const nlTeamScored = {};
+async function nlTeamCoachScores(id, t) {
+  if (Date.now() - (nlTeamScored[id] || 0) < 3e5) return;
+  nlTeamScored[id] = Date.now();
+  const mon = skMonday();
+  const scores = {};
+  await Promise.all(
+    (t.members || []).map(async (uid) => {
+      const d = await cloudDb.collection("sharedLogs").doc(`${uid}__${id}__x-points`).get().catch(() => null);
+      const p = (d && d.exists && (d.data().entries || [])[0]) || {};
+      scores[uid] = { name: (t.memberNames || {})[uid] || "", total: Number(p.total) || 0, week: p.weekOf === mon ? Number(p.week) || 0 : 0 };
+    })
+  );
+  await cloudDb.collection("teams").doc(String(id)).update({ scores, scoresAt: Date.now() }).catch(() => {});
+}
+function nlPtsNote(who, pts) {
+  return !who || who === "me" ? "" : ` +${pts} points`;
+}
+function NLHowPoints({ kind }) {
+  const us = kind === "family" ? "My family" : "My team";
+  return (
+    <div className="card">
+      <h2>How to get points</h2>
+      <p className="hint">When you save a log, choose <b>{us}</b>. Logs set to "Just me" don't score.</p>
+      <ul className="nl-pts">
+        {[
+          [FOOTBALL_UI.matchWord || "Match", NL_PTS.match],
+          ["Training or gym", NL_PTS.training],
+          ["Speed, cardio or fitness", NL_PTS.fitness],
+          ["Meal", NL_PTS.meal],
+          ["Each thing you tick off in My Week", NL_PTS.tick],
+          ["Ticking off everything that day", NL_PTS.day],
+        ].map(([l, n]) => (
+          <li key={l}><span>{l}</span><b>+{n}</b></li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+function NLBoard({ rows, note }) {
+  const short = (d) => (d ? skParse(d).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "");
+  return (
+    <div className="card">
+      <h2>Leaderboard</h2>
+      {rows.map((r, i) => (
+        <div key={r.uid} className={"nl-fam-row" + (r.me ? " me" : "")}>
+          <span className="nl-fam-rank">{i + 1}</span>
+          <div className="nl-act-main">
+            <span className="nl-act-name">{r.name}{r.me ? " (you)" : ""}</span>
+            {r.recent && <span className="nl-act-sub">{r.recent[0] ? `Last: ${r.recent[0].w} · ${short(r.recent[0].d)}` : "No shared logs yet"}</span>}
+          </div>
+          <div className="nl-fam-score"><b>{r.week}</b><span>this week</span><span>{r.total} all time</span></div>
+        </div>
+      ))}
+      {note && <p className="hint" style={{ marginTop: 10 }}>{note}</p>}
+    </div>
+  );
+}
+function NLTogether({ rows, word }) {
+  const sum = rows.reduce((a, r) => a + r.week, 0);
+  const goal = Math.max(60, rows.length * 60);
+  return (
+    <div className="card nl-fam-goal">
+      <div className="nl-dayplan-hd">
+        <h2>This week together</h2>
+        <span className="nl-fam-pts">{sum} / {goal} pts</span>
+      </div>
+      <div className="nl-fam-bar" aria-hidden="true"><i style={{ transform: `scaleX(${Math.min(1, sum / goal)})` }} /></div>
+      <p className="hint" style={{ margin: "10px 0 0", fontSize: 14, color: "#C5CDD8" }}>{sum >= goal ? `${word} goal hit this week ✓` : `${goal - sum} points to go as a ${word.toLowerCase()}. It starts again every Monday.`}</p>
+    </div>
+  );
+}
+function TeamPage({ onJoin }) {
+  const [d, setD] = useState(null);
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      const t = await nlMyTeamNow(true).catch(() => null);
+      if (!t) return live && setD({});
+      const mine = await nlMyPoints(t);
+      nlTeamSyncPoints().catch(() => {});
+      const me = nlMyName().toLowerCase();
+      const byName = {};
+      Object.values(t.scores || {}).forEach((s) => (byName[String(s.name).toLowerCase()] = s));
+      const rows = await Promise.all(
+        t.members.map(async (name) => {
+          const isMe = name.toLowerCase() === me;
+          let s = isMe ? mine : byName[name.toLowerCase()] || {};
+          if (!isMe && !CLOUD.enabled) {
+            const r = await safeGet(`${footballUserPrefix(name)}shared:points`);
+            try {
+              s = r ? JSON.parse(r.value)[0] || {} : {};
+            } catch (e) {}
+          }
+          return { uid: name, name, me: isMe, week: isMe || !s.weekOf || s.weekOf === skMonday() ? s.week || 0 : 0, total: s.total || 0 };
+        })
+      );
+      if (t.scoresAt && skYmd(new Date(t.scoresAt)) < skMonday()) rows.forEach((r) => !r.me && (r.week = 0));
+      rows.sort((a, b) => b.week - a.week || b.total - a.total);
+      if (live) setD({ t, rows });
+    })();
+    return () => {
+      live = false;
+    };
+  }, []);
+  if (!d) return <div className="about-page"><LoadingSkeleton label="Loading your team" /></div>;
+  if (!d.t)
+    return (
+      <div className="about-page">
+        <h1>Team</h1>
+        <div className="card"><EmptyState icon="users" text="You're not in a team yet. Ask your coach for the code." action="Join a team" onAction={onJoin} /></div>
+      </div>
+    );
+  return (
+    <div className="about-page">
+      <h1>{d.t.name}</h1>
+      <p className="hint" style={{ marginTop: -8 }}>{d.rows.length} {d.rows.length === 1 ? "player" : "players"} · coached by {d.t.coach}</p>
+      <NLTogether rows={d.rows} word="Team" />
+      <NLHowPoints kind="team" />
+      <NLBoard rows={d.rows} note={`Your points are live. Everyone else's update when ${d.t.coach} opens the app.`} />
+    </div>
+  );
+}
+
+// ---- Numbers that can't be right ----
+// Each rule: the first list added up can't be more than the second (times k).
+const NL_LIMITS = {
+  cricket: [[["fours", "sixes", "dotBallsFaced"], ["ballsFaced"]], [["wickets"], 20], [["timesOut"], 2], [["maidens"], ["oversBowled"]], [["dotBallsBowled"], ["oversBowled"], 6]],
+  golf: [[["birdies", "eagles", "doubleBogeyPlus"], ["holesPlayed"]], [["greensInRegulation"], ["holesPlayed"]], [["holesPlayed"], 72]],
+}["football"] || [[["minutesPlayed"], 130]];
+function nlBadNumbers(fields, metrics, e) {
+  const list = fields || [];
+  const has = (k) => list.some((f) => f.key === k);
+  const name = (ks) => ks.map((k) => nlShort((list.find((f) => f.key === k) || {}).label || k).toLowerCase()).join(" + ");
+  const sum = (ks) => ks.reduce((a, k) => a + (Number(e[k]) || 0), 0);
+  for (const f of list) {
+    const v = Number(e[f.key]) || 0;
+    if (v < 0) return `${nlShort(f.label)} can't be less than 0.`;
+    if (/\(1 = yes/.test(f.label) && v > 1) return `${nlShort(f.label)} is 1 for yes or 0 for no.`;
+  }
+  // Percentages: "made" can't be more than "tried".
+  const pct = (metrics || []).filter((m) => m.num !== "pcGoals" && m.unit === undefined && m.mult === undefined && ![].concat(m.num).some((k) => m.den.includes(k))).map((m) => [[].concat(m.num), m.den]);
+  for (const [top, cap, k = 1] of [...pct, ...NL_LIMITS]) {
+    const parts = top.filter(has);
+    if (!parts.length) continue;
+    const a = sum(parts);
+    if (typeof cap === "number") {
+      if (a > cap) return `Check ${name(parts)}: ${a} looks too high.`;
+      continue;
+    }
+    if (!cap.every(has)) continue;
+    const b = sum(cap);
+    // Left blank isn't wrong, it just wasn't counted.
+    if (b > 0 && a > Math.ceil(b) * k) return `Check your numbers: ${name(parts)} (${a}) can't be more than ${k > 1 ? `${name(cap)} allow (${Math.ceil(b) * k})` : `${name(cap)} (${b})`}.`;
+  }
+  return "";
+}
+
 // ---------- Round 4: icons instead of emoji, trophies, home, sign-up ----------
 // Shows a line icon by name (older saved text icons still show as text).
 function NLGlyph({ g, size = 26 }) {
@@ -14903,11 +15162,18 @@ function NLSheet({ title, onClose, children }) {
 
 // ---------- Weekly goal (new key "goal:weekly") ----------
 const NL_GOAL_KEY = "goal:weekly";
-const NL_GOALS = [[2, "Twice a week", "A steady start"], [3, "3 times a week", "Good for most players"], [4, "4 times a week", "Pushing on"], [5, "5 times a week", "Serious"], [6, "6 times a week", "All in"]];
+const NL_GOALS = [[2, "2 days a week", "A steady start"], [3, "3 days a week", "Good for most players"], [4, "4 days a week", "Pushing on"], [5, "5 days a week", "Serious"], [6, "6 days a week", "All in"]];
 async function nlLoadGoal() {
   const r = await safeGet(NL_GOAL_KEY);
   const n = r ? Number(r.value) : 0;
-  return n >= 1 && n <= 14 ? n : 0;
+  const h = await safeGet("goal:history");
+  try {
+    NL.goalHist = h ? JSON.parse(h.value) : null;
+  } catch (e) {
+    NL.goalHist = null;
+  }
+  NL.goal = n >= 1 && n <= 14 ? n : 0;
+  return NL.goal;
 }
 function NLRing({ done, goal, size = 92 }) {
   const w = 9;
@@ -14926,17 +15192,22 @@ function NLRing({ done, goal, size = 92 }) {
 }
 
 // ---------- Home for players ----------
-function nlHeadline(w, all, goal) {
-  const left = goal - w.week.length;
-  if (!all.length) return ["Log your first session", "Two minutes now starts your streak and your stats."];
-  if (w.n > 0 && !w.st.todayCount) return [`Keep your ${w.n}\u00a0day streak`, "Log anything today or it goes back to 0."];
-  if (w.st.todayCount) return [w.n > 1 ? `${w.n} days in a row` : "Today's done", left > 0 ? `${left} more this week to hit your goal.` : "You've hit your goal this week."];
-  return ["Start a new streak", w.st.best > 1 ? `Your best is ${w.st.best} days. Day 1 is today.` : "Log anything today to get going."];
+function nlHeadline(w, all) {
+  const { left, canHit, goal } = w.st.week;
+  const line = nlGoalLine(w);
+  if (!all.length) return ["Log your first session", `Train on ${goal} days this week to start your streak.`];
+  if (!left) return [`${w.n}\u00a0week streak`, line];
+  if (!canHit) return ["Finish the week well", line];
+  if (w.n) return [`Keep your ${w.n}\u00a0week streak`, line];
+  return ["Start your streak", line];
 }
 function NLHome({ profile, onSelect, goPage, onLog, onTour, extra }) {
   const [d, setD] = useState(null);
   const [plan, setPlan] = useState(null);
   const [sheet, setSheet] = useState(null);
+  const team = useMyTeam();
+  const fam = useMyFamily();
+  const grouped = !!(team && team.status !== "declined") || !!(fam && fam.status !== "declined");
   const today = skYmd(new Date());
   const [hideStart, setHideStart] = useState(() => {
     try {
@@ -14983,23 +15254,23 @@ function NLHome({ profile, onSelect, goPage, onLog, onTour, extra }) {
     if (s.done === s.total) nlCelebrate("streak", `Day complete: ${s.done}/${s.total}`);
     else (nlSound("save"), nlVibrate(15));
   }
-  function setGoal(n) {
-    window.storage.set(NL_GOAL_KEY, String(n)).catch(() => {});
-    setD({ ...d, goal: n });
+  async function setGoal(n) {
     setSheet(null);
-    nlToast(`Goal set: ${n} a week`);
+    nlToast(`Goal set: ${n} days a week`);
+    await nlSetGoal(n);
+    setD({ ...d, goal: n, w: nlWeek(d.all) });
   }
   const top = (
     <header className="nl-top">
       <img src="icon-192.png" alt="" width="40" height="40" />
       <span className="nl-top-t"><b>Next Level</b>Football</span>
-      <button type="button" className="nl-ic" aria-label="All sports" onClick={() => (window.location.href = "index.html")}><NLIcon name="grid" size={20} /></button>
+      <button type="button" className="nl-sports" aria-label="Change sport" onClick={() => (window.location.href = "index.html")}><NLIcon name="grid" size={18} />Sports</button>
       <button type="button" className="nl-ava" aria-label="Your profile" onClick={() => goPage("profile")}>{String(profile.username || "?").slice(0, 1).toUpperCase()}</button>
     </header>
   );
   if (!d) return <div className="nl-home">{top}<LoadingSkeleton label="Loading your home" /></div>;
-  const goal = d.goal || 3;
-  const [head, sub] = nlHeadline(d.w, d.all, goal);
+  const goal = d.w.st.week.goal;
+  const [head, sub] = nlHeadline(d.w, d.all);
   const mon = skMonday();
   const logged = new Set(d.all.map((s) => s.date));
   const acts = nlActsOn(plan, today).filter((a) => !nlPausedOn(a, today));
@@ -15012,14 +15283,15 @@ function NLHome({ profile, onSelect, goPage, onLog, onTour, extra }) {
   } catch (e) {}
   const start = [
     [d.all.length > 0, "Log your first session", () => setSheet("log")],
-    [!!d.goal, "Set a weekly goal", () => setSheet("goal")],
+    [!!d.goal, "Set a weekly goal", () => goPage("plan")],
     [plan.acts.length > 0, "Plan your week", () => goPage("plan")],
+    [grouped, "Join a team or family", () => goPage("join")],
     [toured, "Take the 30-second tour", onTour],
   ];
   const startDone = start.filter((s) => s[0]).length;
   const tiles = [
     ["football", "football", "Football", nlTileDesc("football")],
-    ["streak", "flame", "Streak", d.w.st.best ? `Best: ${d.w.st.best} day${d.w.st.best === 1 ? "" : "s"}` : nlTileDesc("streak")],
+    ["streak", "flame", "Streak", d.w.st.best ? `Best: ${d.w.st.best} week${d.w.st.best === 1 ? "" : "s"}` : nlTileDesc("streak")],
     ["join", "users", "Team & family", nlTileDesc("join")],
   ];
   return (
@@ -15031,8 +15303,8 @@ function NLHome({ profile, onSelect, goPage, onLog, onTour, extra }) {
             <h1>{head}</h1>
             <p>{sub}</p>
           </div>
-          <button type="button" className="nl-ringbtn" aria-label={`${d.w.week.length} of ${goal} sessions this week. Change your goal`} onClick={() => setSheet("goal")}>
-            <NLRing done={d.w.week.length} goal={goal} />
+          <button type="button" className="nl-ringbtn" aria-label={`${d.w.st.week.days} of ${goal} training days this week. Change your goal`} onClick={() => setSheet("goal")}>
+            <NLRing done={d.w.st.week.days} goal={goal} />
           </button>
         </div>
         <ol className="nl-strip" aria-label="Days logged this week">
@@ -15047,6 +15319,7 @@ function NLHome({ profile, onSelect, goPage, onLog, onTour, extra }) {
             );
           })}
         </ol>
+        <p className="nl-strip-cap">A tick is a day you trained. {goal} ticks fill the ring.</p>
         <button type="button" className="nl-btn nl-cta" onClick={() => setSheet("log")}><NLIcon name="plus" size={20} />Log a session</button>
       </section>
 
@@ -15110,13 +15383,8 @@ function NLHome({ profile, onSelect, goPage, onLog, onTour, extra }) {
         </NLSheet>
       )}
       {sheet === "goal" && (
-        <NLSheet title="Sessions a week" onClose={() => setSheet(null)}>
-          {NL_GOALS.map(([n, label, why]) => (
-            <button key={n} type="button" className={"nl-opt" + (goal === n ? " on" : "")} aria-pressed={goal === n} onClick={() => setGoal(n)}>
-              <span><b>{label}</b><small>{why}</small></span>
-              {goal === n && <NLIcon name="check" size={20} />}
-            </button>
-          ))}
+        <NLSheet title="Training days a week" onClose={() => setSheet(null)}>
+          <NLGoalPick goal={goal} onPick={setGoal} />
         </NLSheet>
       )}
     </div>
@@ -15213,16 +15481,14 @@ function NLCarousel() {
 
 function LoginGate({ onComplete, existing }) {
   const s = "football";
-  const single = FOOTBALL_POSITIONS.length === 1 && !FOOTBALL_SUB_POSITIONS[FOOTBALL_POSITIONS[0]];
-  // Steps: start, email, password, login, loginpw, role, age, young, sex, name, who, position, goal
+  // Steps: start, email, password, login, loginpw, role, about, young, name, who
   const [step, setStep] = useState(existing ? "who" : "start");
   const [acct, setAcct] = useState(existing ? { raw: existing, uid: CLOUD.uid, email: existing.email || "", password: "" } : null);
-  const [f, setF] = useState({ email: "", password: "", age: "", sex: "", username: "", who: "", group: null, position: "" });
+  const [f, setF] = useState({ email: "", password: "", age: "", sex: "", username: "", who: "player" });
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
   const [busy, setBusy] = useState(false);
-  const saved = useRef(null);
   const raw = (acct && acct.raw) || {};
   const set = (o) => (setF((x) => ({ ...x, ...o })), setError(""));
   const go = (n) => (setError(""), setInfo(""), setBusy(false), setStep(n), window.scrollTo(0, 0));
@@ -15238,7 +15504,7 @@ function LoginGate({ onComplete, existing }) {
         await cloudUseAccount(uid);
         if (doc.exists) return routeAccount({ uid, raw: cloudMyProfile() || {}, email: (cloudAuth.currentUser || {}).email || "" });
         setAcct({ uid, raw: {}, email: (cloudAuth.currentUser || {}).email || "" });
-        go("age");
+        go("about");
       } catch (e) {}
     })();
   }, []);
@@ -15257,8 +15523,8 @@ function LoginGate({ onComplete, existing }) {
   function routeAccount(a, fromSignup) {
     setAcct(a);
     const regs = sportRegistrations(a.raw);
-    if (!a.raw.username) return go("age");
-    if (!regs.length) return go(Number(a.raw.age) ? "who" : "age");
+    if (!a.raw.username) return go("about");
+    if (!regs.length) return go(Number(a.raw.age) ? "who" : "about");
     if (regs.length > 1 || fromSignup) return go("role");
     return finishLogin(a, regs[0]);
   }
@@ -15313,7 +15579,7 @@ function LoginGate({ onComplete, existing }) {
     };
     if (!CLOUD.enabled) {
       const list = await getAccounts();
-      if (!list.some((x) => String(x.email || "").toLowerCase() === email.toLowerCase())) return (setAcct({ raw: {}, email, password: f.password }), go("age"));
+      if (!list.some((x) => String(x.email || "").toLowerCase() === email.toLowerCase())) return (setAcct({ raw: {}, email, password: f.password }), go("about"));
       if (!(await signIn(email, f.password, true))) already();
       return;
     }
@@ -15322,7 +15588,7 @@ function LoginGate({ onComplete, existing }) {
       CLOUD.uid = cred.user.uid;
       CLOUD.cache = new Map();
       setAcct({ uid: cred.user.uid, raw: {}, email, fresh: true });
-      go("age");
+      go("about");
     } catch (err) {
       if (!String((err && err.code) || "").includes("email-already-in-use")) return (setBusy(false), setError(cloudAuthError(err)));
       try {
@@ -15366,12 +15632,11 @@ function LoginGate({ onComplete, existing }) {
     setAcct(null);
     go("start");
   }
-  const afterSex = raw.username ? "who" : "name";
-  async function submitAge(e) {
+  async function submitAbout(e) {
     e.preventDefault();
     const n = Number(f.age);
     if (!n || n < 1 || n > 110) return setError("Enter your age.");
-    if (n >= 13) return go(raw.sex ? afterSex : "sex");
+    if (n >= 13) return !raw.sex && !f.sex ? setError("Pick one for sex. We only use it for your calorie targets.") : go(raw.username ? "who" : "name");
     // Too young: don't keep the login they just made.
     if (acct && acct.fresh && cloudAuth && cloudAuth.currentUser) await cloudAuth.currentUser.delete().catch(() => {});
     leave();
@@ -15388,7 +15653,7 @@ function LoginGate({ onComplete, existing }) {
     if (!CLOUD.enabled) {
       const list = await getAccounts();
       if (list.some((x) => x.username.toLowerCase() === u.toLowerCase())) return taken();
-      return go("who");
+      return save(f.who);
     }
     const names = cloudDb.collection("usernames");
     const id = u.toLowerCase();
@@ -15404,7 +15669,7 @@ function LoginGate({ onComplete, existing }) {
         if (acct.claimed) names.doc(acct.claimed).delete().catch(() => {});
         setAcct({ ...acct, claimed: id });
       }
-      go("who");
+      await save(f.who);
     } catch (err) {
       setBusy(false);
       setError(cloudAuthError(err));
@@ -15449,58 +15714,35 @@ function LoginGate({ onComplete, existing }) {
     await window.storage.set("profile:data", JSON.stringify(next));
     // They've told us how they'll use it, so the sport doesn't ask again.
     if (role === "player") await window.storage.set(footballUserPrefix(username) + "football:teamSkipped", "1").catch(() => {});
-    try {
-      who === "team" || who === "family" ? localStorage.setItem("nlx:wantFamily", "1") : localStorage.removeItem("nlx:wantFamily");
-    } catch (e) {}
-    saved.current = withActiveRole(profileView(next));
-    return saved.current;
+    return withActiveRole(profileView(next));
   }
-  async function pickWho(who) {
-    if (busy) return;
-    set({ who });
+  async function save(who) {
     setBusy(true);
     try {
-      const p = await createProfile(who);
-      if (who === "coach") return onComplete(p);
-      go(single || p.mainPosition ? "goal" : "position");
+      onComplete(await createProfile(who));
     } catch (e) {
       setBusy(false);
       setError("Couldn't save. Check your connection and try again.");
     }
   }
-  async function pickPosition(p) {
-    set({ position: p });
-    const next = { ...saved.current, mainPosition: p };
-    saved.current = next;
-    await window.storage.set("profile:data", JSON.stringify(next)).catch(() => {});
-    if (!CLOUD.enabled) await saveAccounts((await getAccounts()).map((x) => (x.username === next.username ? { ...x, mainPosition: p } : x)));
-    go("goal");
-  }
-  function finish(n) {
-    if (n) window.storage.set(NL_GOAL_KEY, String(n)).catch(() => {});
-    onComplete(saved.current);
-  }
 
   const flow =
     step === "login" || step === "loginpw"
       ? ["login", "loginpw"]
-      : ["email", "password", ...(Number(raw.age) ? [] : ["age", ...(raw.sex ? [] : ["sex"])]), ...(raw.username ? [] : ["name"]), "who", ...(f.who === "coach" || single ? [] : ["position"]), "goal"].filter((x) => !(raw.username && (x === "email" || x === "password")));
-  const at = flow.indexOf(step);
-  const beforeWho = !raw.username ? "name" : !Number(raw.age) ? (raw.sex ? "age" : "sex") : null;
+      : raw.username
+      ? [...(Number(raw.age) ? [] : ["about"]), "who"]
+      : ["email", "password", "about", "name"];
+  const at = flow.length > 1 ? flow.indexOf(step) : -1;
   const back = {
     email: () => go("start"),
     password: () => go("email"),
     login: () => go("start"),
     loginpw: () => go("login"),
     role: leave,
-    age: leave,
-    sex: () => go("age"),
-    name: () => go(raw.sex ? "age" : "sex"),
-    // Once the account is saved the username is taken, so Back stops here.
-    who: saved.current ? null : () => (beforeWho ? go(beforeWho) : leave()),
+    about: leave,
+    name: () => go("about"),
+    who: () => (Number(raw.age) ? leave() : go("about")),
     young: () => go("start"),
-    position: () => (f.group ? set({ group: null }) : go("who")),
-    goal: () => (single || (saved.current && saved.current.mainPosition && !f.position) ? go("who") : (set({ group: null }), go("position"))),
   }[step];
   const shell = (title, sub, body) => (
     <div className="nl-gate">
@@ -15510,7 +15752,7 @@ function LoginGate({ onComplete, existing }) {
         {at >= 0 && <div className="nl-prog" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax={flow.length} aria-valuenow={at + 1}><i style={{ transform: `scaleX(${(at + 1) / flow.length})` }} /></div>}
         <span className={at >= 0 ? "nl-prog-n" : "nl-gate-gap"}>{at >= 0 ? `${at + 1} of ${flow.length}` : ""}</span>
       </div>
-      <div className="nl-gate-body" key={step + (f.group || "")}>
+      <div className="nl-gate-body" key={step}>
         <h1>{title}</h1>
         {sub && <p className="nl-gate-sub">{sub}</p>}
         {body}
@@ -15527,6 +15769,14 @@ function LoginGate({ onComplete, existing }) {
         <button type="button" onClick={() => setShowPw(!showPw)}>{showPw ? "Hide" : "Show"}</button>
       </span>
     </label>
+  );
+  const pick = (label, options, value, onPick) => (
+    <fieldset className={"nl-sexpick" + (options.length === 2 ? " two" : "")}>
+      <legend>{label}</legend>
+      {options.map(([v, l]) => (
+        <button key={v} type="button" className={value === v ? "on" : ""} aria-pressed={value === v} onClick={() => onPick(v)}>{l}</button>
+      ))}
+    </fieldset>
   );
   const opt = (key, icon, title, sub, onClick) => (
     <button key={key} type="button" className="nl-opt" disabled={busy} onClick={onClick}>
@@ -15600,59 +15850,32 @@ function LoginGate({ onComplete, existing }) {
     return shell(`Hi ${raw.username}`, regs.length > 1 ? "You're both a player and a coach here. Which one today?" : "You already have an account here, so you're logged in.", (
       <div>
         {regs.map((r) => opt(r, r === "coach" ? "users" : s, `Continue as a ${ROLE_WORD[r].toLowerCase()}`, null, () => finishLogin(acct, r)))}
-        {other && opt(other, other === "coach" ? "users" : s, `Add a ${other} account too`, "Same email and username", () => (other === "coach" ? pickWho("coach") : go("who")))}
+        {other && opt(other, other === "coach" ? "users" : s, `Add a ${other} account too`, "Same email and username", () => save(other))}
       </div>
     ));
   }
   if (step === "young") return shell("Sorry, not yet", "You need to be 13 or over to use Next Level. We haven't kept your details.", <button type="button" className="nl-btn" onClick={() => go("start")}>OK</button>);
-  if (step === "age")
-    return shell("How old are you?", "We use this for safe training, sleep and food advice.", (
-      <form onSubmit={submitAge} noValidate>
+  if (step === "about")
+    return shell("A bit about you", "For safe training, sleep and food advice.", (
+      <form onSubmit={submitAbout} noValidate>
         <label className="nl-in nl-in-big"><span>Age</span><input type="text" inputMode="numeric" pattern="[0-9]*" maxLength="3" autoFocus value={f.age} onChange={(e) => set({ age: e.target.value.replace(/\D/g, "") })} /></label>
+        {!raw.sex && pick("Sex", SEX_OPTIONS, f.sex, (v) => set({ sex: v }))}
         <button className="nl-btn" disabled={busy}>Continue</button>
       </form>
-    ));
-  if (step === "sex")
-    return shell("What's your sex?", "We only use it for your calorie targets.", (
-      <div>
-        {SEX_OPTIONS.map(([v, l]) => (
-          <button key={v} type="button" className={"nl-opt" + (f.sex === v ? " on" : "")} aria-pressed={f.sex === v} onClick={() => (set({ sex: v }), go(afterSex))}>
-            <span><b>{l}</b></span>
-            <NLIcon name={f.sex === v ? "check" : "next"} size={18} />
-          </button>
-        ))}
-      </div>
     ));
   if (step === "name")
     return shell("Pick a username", "Your team, coach and family will see this.", (
       <form onSubmit={submitName} noValidate>
         <label className="nl-in"><span>Username</span><input type="text" autoComplete="nickname" autoCapitalize="none" autoCorrect="off" spellCheck="false" maxLength="24" autoFocus value={f.username} onChange={(e) => set({ username: e.target.value })} /></label>
-        <button className="nl-btn" disabled={busy}>{busy ? "Checking…" : "Continue"}</button>
+        {pick("I'm a", [["player", "Player"], ["coach", "Coach"]], f.who, (v) => set({ who: v }))}
+        <button className="nl-btn" disabled={busy}>{busy ? "Setting up…" : "Finish"}</button>
       </form>
     ));
-  if (step === "who")
-    return shell(raw.username ? `Set up Football, ${raw.username}` : "How will you use it?", raw.username ? "Your account's ready. Just pick how you'll use it here." : "You can change this later.", (
-      <div>
-        {opt("me", "user", "On my own", "Track your own training", () => pickWho("me"))}
-        {opt("team", "users", "With my team", "Share with your coach using a team code", () => pickWho("team"))}
-        {opt("family", "home", "With my family", "Earn points together", () => pickWho("family"))}
-        {opt("coach", "target", "I'm a coach", "See what your players share", () => pickWho("coach"))}
-        {existing && <button type="button" className="nl-tour-plain" onClick={leave}>Use a different account</button>}
-      </div>
-    ));
-  if (step === "position") {
-    const subs = f.group && FOOTBALL_SUB_POSITIONS[f.group];
-    return shell(subs ? `What kind of ${f.group.toLowerCase().replace(/s$/, "")}?` : "Where do you play?", "Your stats, drills and speed work are built around this.", (
-      <div className="nl-gate-pos">
-        {(subs || FOOTBALL_POSITIONS).map((p) => opt(p, null, p, null, () => (!subs && FOOTBALL_SUB_POSITIONS[p] ? set({ group: p }) : pickPosition(p))))}
-        <button type="button" className="nl-tour-plain" onClick={() => go("goal")}>Skip for now</button>
-      </div>
-    ));
-  }
-  return shell("Set your weekly goal", "How often do you want to train? Matches, gym and fitness all count.", (
+  return shell(`Set up Football, ${raw.username}`, "Your account's ready. Just pick how you'll use it here.", (
     <div>
-      {NL_GOALS.map(([n, label, why]) => opt(n, null, label, why, () => finish(n)))}
-      <button type="button" className="nl-tour-plain" onClick={() => finish(0)}>Skip for now</button>
+      {opt("player", s, "I'm a player", "Log, train and track your own game", () => save("player"))}
+      {opt("coach", "users", "I'm a coach", "See what your players share", () => save("coach"))}
+      {existing && <button type="button" className="nl-tour-plain" onClick={leave}>Use a different account</button>}
     </div>
   ));
 }
@@ -15814,11 +16037,12 @@ function App() {
     window.scrollTo(0, 0);
   }
   NL.goBack = goBack;
+  NL.goHome = () => goPage("home");
   NL.goJoin = () => goPage("join");
   NL.replayTour = () => (setSport(null), setPage("home"), setTour(true));
   const bottomNav = (
     <nav className="bottom-nav" aria-label="Main">
-      <button className={["home", "join", "family"].includes(page) || sport ? "active" : ""} onClick={() => goPage("home")}>
+      <button className={["home", "join", "family", "team"].includes(page) || sport ? "active" : ""} onClick={() => goPage("home")}>
         <span className="nav-icon"><NLIcon name="home" /></span>
         Home
       </button>
@@ -15932,7 +16156,7 @@ function App() {
       {page === "account" && <AccountSettingsPage onProfileChange={setProfile} />}
       {page === "about" && <AboutUs />}
       {!isCoach && page === "plan" && <MyWeek onBuilder={() => goPage("planbuilder")} />}
-      {!isCoach && page === "planbuilder" && <WeeklyPlanner />}
+      {!isCoach && page === "planbuilder" && <WeeklyPlanner onWeek={() => goPage("plan")} />}
       {!isCoach && page === "gym" && <GymApp />}
       {!isCoach && page === "nutrition" && <NutritionApp />}
       {!isCoach && page === "recovery" && <RecoveryApp />}
@@ -15942,7 +16166,8 @@ function App() {
       {page === "help" && <HelpPage />}
       {page === "settings" && <SettingsPage onNavigate={goPage} onLogout={handleLogout} isCoach={isCoach} />}
       {page === "guide" && <GuidePage isCoach={isCoach} onNavigate={goPage} />}
-      {!isCoach && page === "join" && <JoinPage profile={profile} onFamily={() => goPage("family")} />}
+      {!isCoach && page === "join" && <JoinPage profile={profile} onFamily={() => goPage("family")} onTeam={() => goPage("team")} />}
+      {!isCoach && page === "team" && <TeamPage onJoin={() => goPage("join")} />}
       {!isCoach && page === "family" && <FamilyPage onJoin={() => goPage("join")} />}
       </main>
       {tour && !isCoach && (
@@ -17134,6 +17359,68 @@ button.nl-next { cursor: pointer; }
 .nl-gym .main { padding: 0; max-width: none; }
 .nl-home .sport-tile.nl-wide { grid-column: 1 / -1; }
 .nl-home .sport-grid > .sport-tile:last-child:not(.nl-wide) { grid-column: auto; }
+/* ===== Round 6: logging, analysis, food, points and goal ===== */
+.card > h2:first-child, .card > h3:first-child, .card > p:first-child { margin-top: 0; }
+.main .card { padding: 18px; border-radius: 16px; box-shadow: none; background: #0E1420; }
+.hint + .card, .card + .hint { margin-top: 12px; }
+.stat-row:has(> :nth-child(4)):not(:has(> :nth-child(5))) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.nl-flash { display: flex; align-items: flex-start; gap: 8px; margin: 14px 0; padding: 12px 4px 12px 14px; border-radius: 14px; background: #2A1F0F; color: #F2F4F7; }
+.nl-flash-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+.nl-flash-t { color: #F5D97A; font-size: 14px; }
+.nl-flash-row { display: flex; align-items: center; gap: 10px; }
+.nl-flash-row small { display: block; font-size: 13px; color: #C5CDD8; }
+.nl-flash-x { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 44px; height: 44px; margin-top: -8px; border: none; background: transparent; color: #F5D97A; cursor: pointer; }
+.main .nl-flash + .entry-filter-strip { margin-top: 14px; }
+.nl-more { margin-top: 16px !important; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 60px; margin: 0 0 16px; padding: 10px 18px; border: none; border-radius: 16px; background: #15233B; color: #F2F4F7; text-align: left; cursor: pointer; }
+.nl-more b { display: block; font-size: 16px; }
+.nl-more small { display: block; margin-top: 2px; font-size: 13px; color: #A9B4C2; }
+.nl-more .nl-icon { color: var(--nl-accent-text); }
+.nl-rings { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 16px 6px; justify-items: center; }
+.nl-rings > div { max-width: 100%; }
+.nl-macros { display: grid; gap: 14px; }
+.nl-macros > div > span:first-child { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; font-size: 15px; }
+.nl-macros b { font-weight: 600; }
+.nl-macros em { font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; }
+.nl-macros small { font-size: 13px; font-weight: 500; color: #A9B4C2; }
+.main .match-bar .sport-grid { gap: 8px; }
+.main .match-bar .sport-tile { min-height: 56px; padding: 8px 10px; border-radius: 12px; border: 1px solid #2C3B55; background: transparent; box-shadow: none; }
+.main .match-bar .sport-tile .sport-name { font-size: 15px; }
+.nl-picked { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.nl-picked b { font-family: var(--nl-font-head); font-size: 22px; color: #F2F4F7; }
+.nl-addvid { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0; border: none; background: transparent; color: #F2F4F7; text-align: left; cursor: pointer; }
+.nl-addvid > .nl-icon { flex-shrink: 0; color: var(--nl-accent-text); }
+.nl-addvid b { display: block; font-size: 16px; font-weight: 600; }
+.nl-addvid small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.4; color: #A9B4C2; }
+.main .save-btn { min-height: 52px; font-size: 16px; }
+.main .field > span { font-size: 14px; color: #C5CDD8; }
+.main .field input { min-height: 50px; font-size: 18px; }
+.main .match-bar > div > button:not(.sport-tile), .main .nl-picked button { flex-shrink: 0; min-height: 44px; padding: 0 14px; border: 1px solid #2C3B55; border-radius: 10px; background: transparent; color: var(--nl-accent-text); font-size: 14px !important; font-weight: 600; cursor: pointer; }
+.main .match-bar .nl-result { margin: 12px 0 0; }
+.main .match-bar .nl-result button { border-radius: 999px; padding: 0 16px; color: #EEF1F5; }
+.main .match-bar .nl-result button.on { background: var(--nl-accent); border-color: var(--nl-accent); color: var(--nl-on-accent); }
+.sk-item .sk-from:first-child { margin-left: 0; }
+.nl-extras { margin: 18px 0 4px; }
+.nl-extras > .card { margin: 0; padding: 14px 0 !important; border: none; border-top: 1px solid #1E2A3D; border-radius: 0 !important; background: none !important; box-shadow: none; }
+.nl-goal-row { display: flex; align-items: center; gap: 16px; }
+.nl-goal-row h2 { margin: 0; }
+.nl-goal-row p { margin: 4px 0 0; font-size: 15px; line-height: 1.4; color: #C5CDD8; }
+.nl-goal > .nl-btn-ghost { width: 100%; margin-top: 14px; }
+.nl-goal > .hint { margin: 10px 0 0; }
+.nl-pts { list-style: none; margin: 12px 0 0; padding: 0; }
+.nl-pts li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; border-top: 1px solid #182233; font-size: 15px; color: #DDE3EA; }
+.nl-pts b { font-family: var(--nl-font-head); font-size: 22px; color: var(--nl-accent-text); font-variant-numeric: tabular-nums; }
+.nl-strip-cap { margin: -8px 0 16px !important; font-size: 13px !important; line-height: 1.4; color: #A9B4C2 !important; text-align: center; }
+.nl-top .nl-sports { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid #2C3B55; border-radius: 12px; background: transparent; color: #EEF1F5; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.nl-week-grid.two { grid-template-columns: repeat(2, 1fr); }
+.nl-sexpick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 18px; padding: 0; border: none; }
+.nl-sexpick legend { padding: 0; margin-bottom: 8px; font-size: 14px; font-weight: 600; color: #C5CDD8; }
+.nl-sexpick button { min-height: 52px; padding: 0 6px; border: 1px solid #2C3B55; border-radius: 12px; background: #0E1420; color: #EEF1F5; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.nl-sexpick button.on { border-color: var(--nl-accent); background: var(--nl-accent); color: var(--nl-on-accent); }
+.nl-sexpick.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.nl-rule { margin: 12px 0 0 !important; padding-top: 12px; border-top: 1px solid #1E2A3D; }
+.main .match-bar .sport-tile { align-items: center; justify-content: center; text-align: center; }
+.main .match-bar .sport-tile .sport-name { margin: 0; }
+#nl-built-plan .nl-btn + .hint { margin: 10px 0 0; }
 `;
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
