@@ -1411,7 +1411,7 @@ function NLIcon({ name, size = 22 }) {
     <svg className="nl-icon" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" dangerouslySetInnerHTML={{ __html: d }} />
   );
 }
-const NL_TAB_ICON = { streak: "flame", trophies: "trophy", nutrition: "utensils", recovery: "recovery", speed: "bolt", cardio: "pulse", plan: "calendar", planbuilder: "sliders" };
+const NL_TAB_ICON = { gym: "dumbbell", streak: "flame", trophies: "trophy", nutrition: "utensils", recovery: "recovery", speed: "bolt", cardio: "pulse", plan: "calendar", planbuilder: "sliders" };
 const NL_SETTINGS_ICON = { guide: "bulb", join: "users", allsports: "home", profile: "user", account: "sliders", about: "info", help: "message", privacy: "lock", terms: "file" };
 
 // ---------- My Week planner (Plan tab) ----------
@@ -2749,7 +2749,7 @@ function WelcomeTour({ onClose }) {
   const steps = [
     { icon: "golf", title: "Welcome to Next Level", text: `Everything for your ${sport.toLowerCase()} in one place. Here's a quick look round. It takes 30 seconds.` },
     { icon: "plus", title: `Log your ${sport.toLowerCase()}`, text: `Tap ${sport} on Home to log a ${sport === "Golf" ? "round" : "match"} or training. You get stats, analysis and drills for what to work on next.` },
-    { icon: "dumbbell", title: "Gym and fitness", text: "Log workouts in Gym. Under Fitness you'll find nutrition, recovery, speed sessions for your position and cardio ideas." },
+    { icon: "dumbbell", title: "Gym and fitness", text: "Log workouts in Gym, under Fitness. You'll also find nutrition, recovery, speed sessions for your position and cardio ideas." },
     { icon: "calendar", title: "Plan your week", text: "In Plan, add what you do each day, from a 6:00 wake-up to Monday gym. Tick things off and keep your plan streak going." },
     { icon: "flame", title: "Streaks and points", text: "Everything you log builds your streak. In a family, shared logs earn points so you can push each other on." },
     { icon: "users", title: "Better together", text: "Join your team so your coach can see your progress, or make a family and train together. You can do this later from Home." },
@@ -2817,7 +2817,7 @@ function GuidePage({ isCoach, onNavigate }) {
       )}
       <S id="start" title="Getting started">
         <p>The bar at the bottom takes you everywhere: <b>Home</b>, <b>Progress</b> (streak and trophies), <b>Plan</b>, <b>Fitness</b> and <b>Settings</b>.</p>
-        <p>Every page has a <b>Back</b> button at the top. Inside {sport} or Gym, tap the <b>back arrow</b> at the top left to get back to Home.</p>
+        <p>Every page has a <b>Back</b> button at the top. Inside {sport}, tap the <b>back arrow</b> at the top left to get back to Home.</p>
       </S>
       <S id="log" title={`Logging a ${game} or training`}>
         <ol>
@@ -2828,7 +2828,7 @@ function GuidePage({ isCoach, onNavigate }) {
         </ol>
       </S>
       <S id="gym" title="Gym">
-        <p>Home, then <b>Gym</b>. Pick a split, add exercises with sets, reps and weight, then <b>Save Workout</b>. Lift heavier than before and you'll see a new personal best.</p>
+        <p>Fitness, then <b>Gym</b>. Pick a split, add exercises with sets, reps and weight, then <b>Save Workout</b>. Lift heavier than before and you'll see a new personal best.</p>
       </S>
       <S id="fitness" title="Fitness: nutrition, recovery, speed and cardio">
         <ul>
@@ -7986,7 +7986,7 @@ function GymSuggestedCard({ data, onSwitchGoal, onAddDetails }) {
   );
 }
 
-function GymApp({ onBack }) {
+function GymApp() {
   const [tab, setTab] = useState("track");
   const [goal, setGoal] = useState("Maintain");
   const [workouts, setWorkouts] = useState([]);
@@ -8221,19 +8221,9 @@ function GymApp({ onBack }) {
   }
 
   return (
-    <div className="app">
-      <header className="header">
-        <div className="header-inner">
-          <button className="back-btn" onClick={onBack}>
-            <NLIcon name="back" size={18} /><span className="nl-bk">Home</span>
-          </button>
-          <div className="crest" aria-hidden="true"><NLIcon name="dumbbell" size={26} /></div>
-          <div>
-            <h1>Gym</h1>
-            <p className="tagline">Every session builds on the last.</p>
-          </div>
-        </div>
-      </header>
+    <div className="about-page nl-gym">
+      <h1>Gym</h1>
+      <p>Every session builds on the last.</p>
 
       <nav className="tabs" aria-label="Sections">
         <button className={tab === "track" ? "active" : ""} onClick={() => setTab("track")}>
@@ -8256,7 +8246,7 @@ function GymApp({ onBack }) {
         </button>
       </nav>
 
-      <main className="main">
+      <div className="main">
         <TrophyFlash trophies={flashTrophies} onDismiss={() => setFlashTrophies([])} />
         <GoalCompletionFlash texts={completedFlash} onDismiss={() => setCompletedFlash([])} />
         {tab === "goals" && (
@@ -8615,7 +8605,7 @@ function GymApp({ onBack }) {
             })}
           </section>
         )}
-      </main>
+      </div>
     </div>
   );
 }
@@ -15177,7 +15167,6 @@ function NLHome({ profile, onSelect, goPage, onLog, onTour, extra }) {
   const startDone = start.filter((s) => s[0]).length;
   const tiles = [
     ["golf", "golf", "Golf", nlTileDesc("golf")],
-    ["gym", "dumbbell", "Gym", nlTileDesc("gym")],
     ["streak", "flame", "Streak", d.w.st.best ? `Best: ${d.w.st.best} day${d.w.st.best === 1 ? "" : "s"}` : nlTileDesc("streak")],
     ["join", "users", "Team & family", nlTileDesc("join")],
   ];
@@ -15249,7 +15238,7 @@ function NLHome({ profile, onSelect, goPage, onLog, onTour, extra }) {
 
       <div className="sport-grid">
         {tiles.map(([key, icon, label, desc]) => (
-          <button key={key} type="button" className="sport-tile" onClick={() => onSelect(key)}>
+          <button key={key} type="button" className={"sport-tile" + (key === "golf" ? " nl-wide" : "")} onClick={() => onSelect(key)}>
             <NLIcon name={icon} size={28} />
             <span className="sport-name">{label}</span>
             <span className="nl-tile-desc">{desc}</span>
@@ -15373,7 +15362,7 @@ function NLCarousel() {
 function LoginGate({ onComplete, existing }) {
   const s = "golf";
   const single = GOLF_POSITIONS.length === 1 && !GOLF_SUB_POSITIONS[GOLF_POSITIONS[0]];
-  // Steps: start, email, login, role, age, young, name, who, position, goal
+  // Steps: start, email, password, login, loginpw, role, age, young, sex, name, who, position, goal
   const [step, setStep] = useState(existing ? "who" : "start");
   const [acct, setAcct] = useState(existing ? { raw: existing, uid: CLOUD.uid, email: existing.email || "", password: "" } : null);
   const [f, setF] = useState({ email: "", password: "", age: "", sex: "", username: "", who: "", group: null, position: "" });
@@ -15447,15 +15436,26 @@ function LoginGate({ onComplete, existing }) {
     routeAccount({ uid: cred.user.uid, raw: mine || {}, email }, fromSignup);
     return true;
   }
+  const goodEmail = (x) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x);
+  function nextFromEmail(e) {
+    e.preventDefault();
+    if (!goodEmail(f.email.trim())) return setError("Enter a valid email address.");
+    go("password");
+  }
+  function nextFromLogin(e) {
+    e.preventDefault();
+    const x = f.email.trim();
+    if (!x || (CLOUD.enabled && !goodEmail(x))) return setError(CLOUD.enabled ? "Enter a valid email address." : "Enter your email or username.");
+    go("loginpw");
+  }
   async function submitEmail(e) {
     e.preventDefault();
     const email = f.email.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setError("Enter a valid email address.");
     if (f.password.length < 6) return setError("Pick a password with at least 6 characters.");
     setBusy(true);
     setError("");
     const already = () => {
-      go("login");
+      go("loginpw");
       setError("You already have an account with this email. Enter the password you used before.");
       setF((x) => ({ ...x, password: "" }));
     };
@@ -15496,7 +15496,7 @@ function LoginGate({ onComplete, existing }) {
   }
   async function resetPassword() {
     const email = f.email.trim();
-    if (!email) return setError("Type your email above first, then tap Forgot password.");
+    if (!email) return go("login");
     try {
       await cloudAuth.sendPasswordResetEmail(email);
       setError("");
@@ -15514,11 +15514,12 @@ function LoginGate({ onComplete, existing }) {
     setAcct(null);
     go("start");
   }
+  const afterSex = raw.username ? "who" : "name";
   async function submitAge(e) {
     e.preventDefault();
     const n = Number(f.age);
     if (!n || n < 1 || n > 110) return setError("Enter your age.");
-    if (n >= 13) return go(raw.username ? "who" : "name");
+    if (n >= 13) return go(raw.sex ? afterSex : "sex");
     // Too young: don't keep the login they just made.
     if (acct && acct.fresh && cloudAuth && cloudAuth.currentUser) await cloudAuth.currentUser.delete().catch(() => {});
     leave();
@@ -15616,6 +15617,7 @@ function LoginGate({ onComplete, existing }) {
     }
   }
   async function pickPosition(p) {
+    set({ position: p });
     const next = { ...saved.current, mainPosition: p };
     saved.current = next;
     await window.storage.set("profile:data", JSON.stringify(next)).catch(() => {});
@@ -15627,16 +15629,34 @@ function LoginGate({ onComplete, existing }) {
     onComplete(saved.current);
   }
 
-  const flow = ["email", ...(Number(raw.age) ? [] : ["age"]), ...(raw.username ? [] : ["name"]), "who", ...(f.who === "coach" || single ? [] : ["position"]), "goal"].filter((x) => !(raw.username && x === "email"));
+  const flow =
+    step === "login" || step === "loginpw"
+      ? ["login", "loginpw"]
+      : ["email", "password", ...(Number(raw.age) ? [] : ["age", ...(raw.sex ? [] : ["sex"])]), ...(raw.username ? [] : ["name"]), "who", ...(f.who === "coach" || single ? [] : ["position"]), "goal"].filter((x) => !(raw.username && (x === "email" || x === "password")));
   const at = flow.indexOf(step);
-  const back = { email: () => go("start"), login: () => go("start"), role: leave, age: leave, name: () => go("age"), who: () => (existing || raw.username ? leave() : go("name")), young: () => go("start") }[step];
+  const beforeWho = !raw.username ? "name" : !Number(raw.age) ? (raw.sex ? "age" : "sex") : null;
+  const back = {
+    email: () => go("start"),
+    password: () => go("email"),
+    login: () => go("start"),
+    loginpw: () => go("login"),
+    role: leave,
+    age: leave,
+    sex: () => go("age"),
+    name: () => go(raw.sex ? "age" : "sex"),
+    // Once the account is saved the username is taken, so Back stops here.
+    who: saved.current ? null : () => (beforeWho ? go(beforeWho) : leave()),
+    young: () => go("start"),
+    position: () => (f.group ? set({ group: null }) : go("who")),
+    goal: () => (single || (saved.current && saved.current.mainPosition && !f.position) ? go("who") : (set({ group: null }), go("position"))),
+  }[step];
   const shell = (title, sub, body) => (
     <div className="nl-gate">
       <style>{css}</style>
       <div className="nl-gate-top">
-        {back ? <button type="button" className="nl-ic" aria-label="Back" onClick={() => (step === "position" ? 0 : back())}><NLIcon name="back" size={20} /></button> : <span className="nl-gate-gap" />}
-        {at >= 0 && <div className="nl-steps" role="img" aria-label={`Step ${at + 1} of ${flow.length}`}>{flow.map((x, i) => <i key={x} className={i <= at ? "on" : ""} />)}</div>}
-        <span className="nl-gate-gap" />
+        {back ? <button type="button" className="nl-ic" aria-label="Back" disabled={busy} onClick={back}><NLIcon name="back" size={20} /></button> : <span className="nl-gate-gap" />}
+        {at >= 0 && <div className="nl-prog" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax={flow.length} aria-valuenow={at + 1}><i style={{ transform: `scaleX(${(at + 1) / flow.length})` }} /></div>}
+        <span className={at >= 0 ? "nl-prog-n" : "nl-gate-gap"}>{at >= 0 ? `${at + 1} of ${flow.length}` : ""}</span>
       </div>
       <div className="nl-gate-body" key={step + (f.group || "")}>
         <h1>{title}</h1>
@@ -15651,7 +15671,7 @@ function LoginGate({ onComplete, existing }) {
     <label className="nl-in">
       <span>Password</span>
       <span className="nl-pw">
-        <input type={showPw ? "text" : "password"} autoComplete={auto} value={f.password} onChange={(e) => set({ password: e.target.value })} />
+        <input type={showPw ? "text" : "password"} autoComplete={auto} autoFocus value={f.password} onChange={(e) => set({ password: e.target.value })} />
         <button type="button" onClick={() => setShowPw(!showPw)}>{showPw ? "Hide" : "Show"}</button>
       </span>
     </label>
@@ -15680,20 +15700,43 @@ function LoginGate({ onComplete, existing }) {
         </div>
       </div>
     );
+  // Shows which email they typed. The hidden-from-view field lets phones save the login.
+  const who = (to) => (
+    <div className="nl-gate-who">
+      <span>{f.email.trim()}</span>
+      <input type="text" name="username" autoComplete="username" value={f.email.trim()} readOnly hidden />
+      <button type="button" className="nl-link" onClick={() => go(to)}>Change</button>
+    </div>
+  );
   if (step === "email")
     return shell("What's your email?", "One account works for every sport.", (
-      <form onSubmit={submitEmail} noValidate>
+      <form onSubmit={nextFromEmail} noValidate>
         <label className="nl-in"><span>Email</span><input type="email" inputMode="email" autoComplete="email" autoCapitalize="none" autoFocus value={f.email} onChange={(e) => set({ email: e.target.value })} /></label>
-        {pwField("new-password")}
-        <p className="nl-fine">At least 6 characters. By continuing you agree to our <a href="terms.html" target="_blank" rel="noopener">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>. You need to be 13 or over.</p>
-        <button className="nl-btn" disabled={busy}>{busy ? "One moment…" : "Continue"}</button>
+        <button className="nl-btn">Continue</button>
         <button type="button" className="nl-tour-plain" onClick={() => go("login")}>I already have an account</button>
       </form>
     ));
+  if (step === "password")
+    return shell("Make a password", "At least 6 characters.", (
+      <form onSubmit={submitEmail} noValidate>
+        {who("email")}
+        {pwField("new-password")}
+        <p className="nl-fine">By continuing you agree to our <a href="terms.html" target="_blank" rel="noopener">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>. You need to be 13 or over.</p>
+        <button className="nl-btn" disabled={busy}>{busy ? "One moment…" : "Continue"}</button>
+      </form>
+    ));
   if (step === "login")
-    return shell("Welcome back", null, (
+    return shell("Welcome back", CLOUD.enabled ? "Enter the email you signed up with." : "Enter your email or username.", (
+      <form onSubmit={nextFromLogin} noValidate>
+        <label className="nl-in"><span>{CLOUD.enabled ? "Email" : "Email or username"}</span><input type={CLOUD.enabled ? "email" : "text"} autoComplete="username" autoCapitalize="none" autoFocus value={f.email} onChange={(e) => set({ email: e.target.value })} /></label>
+        <button className="nl-btn">Continue</button>
+        <button type="button" className="nl-tour-plain" onClick={() => go("email")}>Make a new account</button>
+      </form>
+    ));
+  if (step === "loginpw")
+    return shell("Enter your password", null, (
       <form onSubmit={submitLogin} noValidate>
-        <label className="nl-in"><span>{CLOUD.enabled ? "Email" : "Email or username"}</span><input type={CLOUD.enabled ? "email" : "text"} autoComplete="username" autoCapitalize="none" autoFocus={!f.email} value={f.email} onChange={(e) => set({ email: e.target.value })} /></label>
+        {who("login")}
         {pwField("current-password")}
         <button className="nl-btn" disabled={busy}>{busy ? "Logging in…" : "Log in"}</button>
         {CLOUD.enabled && <button type="button" className="nl-tour-plain" onClick={resetPassword}>Forgot password?</button>}
@@ -15714,10 +15757,19 @@ function LoginGate({ onComplete, existing }) {
     return shell("How old are you?", "We use this for safe training, sleep and food advice.", (
       <form onSubmit={submitAge} noValidate>
         <label className="nl-in nl-in-big"><span>Age</span><input type="text" inputMode="numeric" pattern="[0-9]*" maxLength="3" autoFocus value={f.age} onChange={(e) => set({ age: e.target.value.replace(/\D/g, "") })} /></label>
-        <p className="nl-q" id="nl-sex">Sex (optional, for calorie targets)</p>
-        <div className="nl-chips" role="group" aria-labelledby="nl-sex">{SEX_OPTIONS.map(([v, l]) => <button key={v} type="button" aria-pressed={f.sex === v} className={f.sex === v ? "on" : ""} onClick={() => set({ sex: f.sex === v ? "" : v })}>{l}</button>)}</div>
         <button className="nl-btn" disabled={busy}>Continue</button>
       </form>
+    ));
+  if (step === "sex")
+    return shell("What's your sex?", "We only use it for your calorie targets.", (
+      <div>
+        {SEX_OPTIONS.map(([v, l]) => (
+          <button key={v} type="button" className={"nl-opt" + (f.sex === v ? " on" : "")} aria-pressed={f.sex === v} onClick={() => (set({ sex: v }), go(afterSex))}>
+            <span><b>{l}</b></span>
+            <NLIcon name={f.sex === v ? "check" : "next"} size={18} />
+          </button>
+        ))}
+      </div>
     ));
   if (step === "name")
     return shell("Pick a username", "Your team, coach and family will see this.", (
@@ -15741,7 +15793,7 @@ function LoginGate({ onComplete, existing }) {
     return shell(subs ? `What kind of ${f.group.toLowerCase().replace(/s$/, "")}?` : "Where do you play?", "Your stats, drills and speed work are built around this.", (
       <div className="nl-gate-pos">
         {(subs || GOLF_POSITIONS).map((p) => opt(p, null, p, null, () => (!subs && GOLF_SUB_POSITIONS[p] ? set({ group: p }) : pickPosition(p))))}
-        <button type="button" className="nl-tour-plain" onClick={() => (subs ? set({ group: null }) : go("goal"))}>{subs ? "Back to all positions" : "Skip for now"}</button>
+        <button type="button" className="nl-tour-plain" onClick={() => go("goal")}>Skip for now</button>
       </div>
     ));
   }
@@ -15757,7 +15809,7 @@ function App() {
   const [page, setPage] = useState(() => (typeof location !== "undefined" && /[?&]open=plan/.test(location.search) ? "plan" : "home"));
   const [backStack, setBackStack] = useState([]);
   const [tour, setTour] = useState(false); // opened from the Home checklist or Settings
-  const [lastTab, setLastTab] = useState({ progress: "streak", fitness: "nutrition", plan: "plan" });
+  const [lastTab, setLastTab] = useState({ progress: "streak", fitness: "gym", plan: "plan" });
   const [sport, setSport] = useState(null);
   const [startMode, setStartMode] = useState(null);
   const [profile, setProfile] = useState(null);
@@ -15886,13 +15938,14 @@ function App() {
       } catch (e) {}
     }
     if (p === "streak" || p === "trophies") setLastTab((t) => ({ ...t, progress: p }));
-    if (["nutrition", "recovery", "speed", "cardio"].includes(p)) setLastTab((t) => ({ ...t, fitness: p }));
+    if (["gym", "nutrition", "recovery", "speed", "cardio"].includes(p)) setLastTab((t) => ({ ...t, fitness: p }));
     if (p === "plan" || p === "planbuilder") setLastTab((t) => ({ ...t, plan: p }));
     setSport(null);
     setPage(p);
     window.scrollTo(0, 0);
   }
   function openSport(key, m) {
+    if (key === "gym" && !isCoach) return goPage("gym"); // players: Gym is part of Fitness
     try {
       window.history.pushState({ nl: key }, "");
     } catch (e) {}
@@ -15930,7 +15983,7 @@ function App() {
         </button>
       )}
       {!isCoach && (
-        <button className={!sport && ["nutrition", "recovery", "speed", "cardio"].includes(page) ? "active" : ""} onClick={() => goPage(lastTab.fitness)}>
+        <button className={!sport && ["gym", "nutrition", "recovery", "speed", "cardio"].includes(page) ? "active" : ""} onClick={() => goPage(lastTab.fitness)}>
           <span className="nav-icon"><NLIcon name="dumbbell" /></span>
           Fitness
         </button>
@@ -15985,19 +16038,6 @@ function App() {
     );
   }
 
-  if (sport === "gym" && !isCoach) {
-    return (
-      <>
-        <style>{css}</style>
-        <div className="with-nav nl-page">
-          <GymApp onBack={() => setSport(null)} />
-          <CoachBot />
-        </div>
-        {bottomNav}
-      </>
-    );
-  }
-
   return (
     <div className="landing">
       <style>{css}</style>
@@ -16012,8 +16052,8 @@ function App() {
       {!isCoach && ["streak", "trophies"].includes(page) && (
         <SubTabs tabs={[["streak", "Streak"], ["trophies", "Trophies"]]} page={page} onPick={goPage} />
       )}
-      {!isCoach && ["nutrition", "recovery", "speed", "cardio"].includes(page) && (
-        <SubTabs tabs={[["nutrition", "Nutrition"], ["recovery", "Recovery"], ["speed", "Speed"], ["cardio", "Cardio"]]} page={page} onPick={goPage} />
+      {!isCoach && ["gym", "nutrition", "recovery", "speed", "cardio"].includes(page) && (
+        <SubTabs tabs={[["gym", "Gym"], ["nutrition", "Nutrition"], ["recovery", "Recovery"], ["speed", "Speed"], ["cardio", "Cardio"]]} page={page} onPick={goPage} />
       )}
       {!isCoach && ["plan", "planbuilder"].includes(page) && (
         <SubTabs tabs={[["plan", "My Week"], ["planbuilder", "Plan builder"]]} page={page} onPick={goPage} />
@@ -16041,6 +16081,7 @@ function App() {
       {page === "about" && <AboutUs />}
       {!isCoach && page === "plan" && <MyWeek onBuilder={() => goPage("planbuilder")} />}
       {!isCoach && page === "planbuilder" && <WeeklyPlanner />}
+      {!isCoach && page === "gym" && <GymApp />}
       {!isCoach && page === "nutrition" && <NutritionApp />}
       {!isCoach && page === "recovery" && <RecoveryApp />}
       {!isCoach && page === "speed" && <SpeedTraining profile={profile} />}
@@ -17227,6 +17268,20 @@ button.nl-next { cursor: pointer; }
 .nl-home .sport-tile, .home-screen .sport-tile { background: #0E1420; }
 .nl-badge { border-radius: 10px; padding: 4px 10px; }
 .save-btn + .hint { margin-top: 10px; }
+
+/* ===== Sign in and sign up: one question a page, one bar along the top ===== */
+.nl-gate-top { gap: 12px; }
+.nl-prog { flex: 1; height: 6px; border-radius: 6px; background: #1E2A3D; overflow: hidden; }
+.nl-prog i { display: block; height: 100%; border-radius: 6px; background: var(--nl-accent); transform-origin: 0 50%; transition: transform 0.28s var(--ease-out); }
+.nl-prog-n { min-width: 44px; text-align: right; font-size: 14px; font-weight: 600; color: #A9B4C2; font-variant-numeric: tabular-nums; }
+.nl-gate-who { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 18px; padding: 4px 6px 4px 16px; border-radius: 12px; background: #0E1420; font-size: 15px; color: #C5CDD8; }
+.nl-gate-who span { min-width: 0; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .nl-prog i { transition: none; } }
+/* ===== Gym lives in Fitness ===== */
+.sub-tabs.nl-many:has(> :nth-child(5)) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.nl-gym .main { padding: 0; max-width: none; }
+.nl-home .sport-tile.nl-wide { grid-column: 1 / -1; }
+.nl-home .sport-grid > .sport-tile:last-child:not(.nl-wide) { grid-column: auto; }
 `;
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
