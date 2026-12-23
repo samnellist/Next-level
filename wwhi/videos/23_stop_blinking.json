@@ -1,0 +1,28 @@
+{
+ "name": "WWHI_23_Stop_Blinking",
+ "out_dir": "build/23_stop_blinking",
+ "script": "Try not to blink until this video ends. What would happen if you stopped blinking? You blink about 15 times a minute, so your eyes are shut for up to 10 percent of the time you're awake. Stop, and within about 10 seconds the film of tears on your eyes starts to break up. They sting, go red and blurry. After hours, the surface of your eye dries out and can scratch. Germs get in, and you risk infections and ulcers. Blinking wipes, wets and protects your eyes, without you even noticing. Follow for a new what-if every day. So be honest\u2026 did you blink?",
+ "spoken": "Try not to blink until this video ends. What would happen if you stopped blinking? You blink about 15 times a minute, so your eyes are shut for up to 10 percent of the time you're awake. Stop, and within about 10 seconds the film of tears on your eyes starts to break up. They sting, go red and blurry. After hours, the surface of your eye dries out and can scratch. Germs get in, and you risk infections and ulcers. Blinking wipes, wets and protects your eyes, without you even noticing. Follow for a new what-if every day. So be honest\u2026 did you blink?",
+ "hook": "DON'T BLINK!",
+ "end_q": "Be honest: did YOU blink?",
+ "keywords": [
+  "blink",
+  "blinking",
+  "15",
+  "10",
+  "tears",
+  "sting",
+  "red",
+  "blurry",
+  "dries",
+  "scratch",
+  "infections",
+  "ulcers",
+  "protects"
+ ],
+ "speed": 1.08,
+ "style": "cartoon",
+ "title": "What if you stopped blinking? \ud83d\udc41\ufe0f",
+ "description": "Try not to blink until the end\u2026 Did you make it? \ud83d\udc47 #whatwouldhappenif #body #eyes #facts #shorts",
+ "pinned": "Be honest\u2026 did you blink? \ud83d\udc40"
+}

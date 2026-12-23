@@ -21,7 +21,7 @@ class Ctx:
     def __init__(self, cfg, words):
         self.cfg = cfg; self.words = words; self.vend = words['dur']
         self.tw = C.align_words(cfg['script'], words['words'])
-        self.total = round(self.vend + 2.9, 2)
+        self.total = round(self.vend + cfg.get('endcard', 1.8), 2)   # short end card: viewers swipe at the end
 
     def T(self, phrase, nth=0, end=False):
         want = [C.norm(w) for w in phrase.split()]

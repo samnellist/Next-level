@@ -28,5 +28,6 @@
   "fall"
  ],
  "speed": 1.15,
- "style": "cartoon"
+ "style": "cartoon",
+ "endcard": 2.9
 }

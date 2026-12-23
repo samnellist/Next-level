@@ -1774,3 +1774,210 @@ def telescope(c, x, y, s=1.0, rot=-35):
         with at(c, 0, -10, rot=rot):
             rrect(c, -40, -30, 260, 60, 20, '#ffffff', lw=6)
             rrect(c, 200, -40, 50, 80, 14, '#4361ee', lw=5, cel=False)
+
+
+# ------------------------------------------------------------------ Christmas
+def santa(c, x, y, s=1.0, t=0, wave=False):
+    with at(c, x, y, s=s):
+        rrect(c, -70, -220, 140, 170, 60, '#d62828', lw=6)
+        rrect(c, -74, -120, 148, 26, 8, '#1b1d3a', lw=4, cel=False); rrect(c, -16, -124, 32, 34, 6, '#ffd166', lw=4, cel=False)
+        circle(c, 0, -270, 60, '#f3c9a6', lw=6)
+        poly(c, [(-60, -260), (60, -260), (50, -200), (0, -170), (-50, -200)], '#ffffff', lw=5, smooth=0.6)
+        c.drawCircle(-20, -285, 6, paint(INK)); c.drawCircle(20, -285, 6, paint(INK))
+        circle(c, 0, -268, 12, '#ff8a80', lw=3, cel=False)
+        poly(c, [(-64, -305), (64, -305), (30, -380), (-10, -400)], '#d62828', lw=5, smooth=0.4)
+        rrect(c, -70, -320, 140, 28, 14, '#ffffff', lw=4, cel=False); circle(c, -14, -400, 18, '#ffffff', lw=4, cel=False)
+        a = math.sin(t * 8) * 20 if wave else 0
+        limb(c, [(60, -190), (110, -260 + a)], 30, '#d62828', lw=5); circle(c, 112, -268 + a, 18, '#ffffff', lw=4, cel=False)
+
+
+def sleigh(c, x, y, s=1.0, t=0, heat=0.0, reindeer=4):
+    with at(c, x, y, s=s):
+        if heat > 0:
+            glow(c, 0, -60, 420, '#ff6a00', 0.7 * heat)
+            for i in range(10):
+                q = (t * 3 + i / 10) % 1
+                circle(c, -200 - q * 400, -40 + math.sin(i * 2) * 60, 30 * (1 - q) + 6, '#ffb347', ink=False, cel=False, a=heat * (1 - q))
+        for i in range(reindeer):
+            animal(c, 330 + i * 230, -20, 0.55, 'deer', t * 2, 3)
+            if i == reindeer - 1: c.drawCircle(330 + i * 230 + 0.55 * 150, -20 - 0.55 * 200, 14, paint('#ff2b2b'))
+        line(c, [(150, -80), (330 + (reindeer - 1) * 230, -80)], 4, '#8b5a2b')
+        santa(c, 0, -60, 0.8, t, wave=True)
+        poly(c, [(-170, -120), (170, -120), (150, 20), (-130, 20), (-190, -60)], '#b5121b', lw=7, smooth=0.3)
+        line(c, [(-200, 50), (200, 50), (240, 10)], 10, '#ffd166')
+        rrect(c, -150, -190, 90, 80, 8, '#06d6a0', lw=5, cel=False); rrect(c, -60, -170, 70, 60, 8, '#ffd166', lw=5, cel=False)
+
+
+def rooftops(c, base, t=0, snow=True, seed=2):
+    r = random.Random(seed)
+    x = -40
+    while x < W + 40:
+        w = r.randint(180, 260); h = r.randint(160, 280)
+        rrect(c, x, base - h, w, h, 4, r.choice(['#3b4370', '#46507f', '#343b60']), lw=5, cel=False)
+        poly(c, [(x - 16, base - h), (x + w / 2, base - h - 110), (x + w + 16, base - h)], '#2b2d42', lw=5)
+        if snow: poly(c, [(x - 16, base - h), (x + w / 2, base - h - 110), (x + w + 16, base - h), (x + w / 2, base - h - 80)], '#ffffff', lw=0)
+        rrect(c, x + w * 0.65, base - h - 90, 34, 70, 4, '#8a3b28', lw=4, cel=False)
+        for k in range(2): rrect(c, x + 30 + k * 80, base - h + 40, 44, 50, 4, '#ffd166', lw=3, cel=False)
+        x += w + 10
+
+
+def dinner_plate(c, x, y, s=1.0, full=1.0):
+    with at(c, x, y, s=s):
+        oval(c, 0, 0, 330, 140, '#ffffff', lw=7)
+        c.drawOval(skia.Rect(-260, -100, 260, 100), paint('#e9eef7', stroke=6))
+        if full > 0.05:
+            oval(c, -40, -40, 150 * full, 90 * full, '#c98b4a', lw=6)          # turkey
+            for i in range(5): circle(c, 120 + (i % 3) * 40, -10 + (i // 3) * 40, 22, '#5cb85c', lw=4, cel=False)   # sprouts
+            for i in range(3): oval(c, -150 + i * 50, 50, 40, 26, '#f6c35a', lw=4, cel=False)                         # roasties
+            rrect(c, 60, 40, 120, 30, 10, '#f78c40', lw=4, cel=False)                                                  # carrots
+
+
+def pudding(c, x, y, s=1.0):
+    with at(c, x, y, s=s):
+        circle(c, 0, 0, 120, '#5a2e1a', lw=7)
+        poly(c, [(-110, -40), (-60, -90), (0, -60), (60, -95), (110, -40), (60, -60), (0, -30), (-60, -55)], '#ffffff', lw=5, smooth=0.6)
+        for dx in (-20, 20): circle(c, dx, -120, 18, '#d62828', lw=4, cel=False)
+        poly(c, [(0, -120), (-50, -150), (-20, -110)], '#2f8a4f', lw=4); poly(c, [(0, -120), (50, -150), (20, -110)], '#2f8a4f', lw=4)
+
+
+def stomach_balloon(c, x, y, s=1.0, k=0.3, t=0):
+    with at(c, x, y, s=s * (0.7 + 0.8 * k)):
+        p = path_poly([(0, -170), (120, -140), (180, -40), (120, 70), (-40, 80), (-80, 0), (-40, -120)], True, smooth=0.8)
+        blob(c, p, '#ff7a9a', True, 6 / (0.7 + 0.8 * k), 1.0, (circle_path(60, -60, 70), '#ff9fb5'))
+        line(c, [(0, -170), (0, -260)], 30 / (0.7 + 0.8 * k), '#ff9fb5')
+
+
+def sofa(c, x, y, s=1.0):
+    with at(c, x, y, s=s):
+        rrect(c, -330, -260, 660, 160, 50, '#8e7dff', lw=7)
+        rrect(c, -360, -150, 720, 150, 40, '#7a69e8', lw=7)
+        for sx in (-360, 300): rrect(c, sx, -220, 60, 220, 30, '#6b5ad0', lw=6)
+
+
+def fat_blob(c, x, y, s=1.0, label='1 KG'):
+    with at(c, x, y, s=s):
+        poly(c, [(-120, 40), (-130, -40), (-60, -100), (40, -110), (120, -50), (130, 40)], '#ffe08a', lw=7, smooth=0.9)
+        text(c, label, 0, -20, 64, INK, ink=False)
+
+
+# ------------------------------------------------------------------ goalkeeper
+def keeper(c, x, y, s=1.0, t=0, dive=0.0, side=1):
+    """goalkeeper person; dive 0..1 tilts him sideways through the air"""
+    with at(c, x + side * dive * 260 * s, y - math.sin(dive * math.pi) * 140 * s, rot=side * 70 * dive):
+        person(c, 0, 0, s, seed=8, arms_up=1.0 if dive > 0.1 else 0.3)
+        with at(c, 0, 0, s=s):
+            rrect(c, -24, -118, 48, 64, 18, '#06d6a0', lw=4, cel=False)
+            for sx in (-1, 1): circle(c, sx * (38 if dive > 0.1 else 28), -140 if dive > 0.1 else -91, 14, '#ffd166', lw=3, cel=False)
+
+
+def ball_streak(c, x0, y0, x1, y1, k, r=26, t=0):
+    k = clamp(k)
+    x, y = lerp(x0, x1, k), lerp(y0, y1, k)
+    for i in range(10):
+        q = i / 10; tx, ty = lerp(x0, x, q), lerp(y0, y, q)
+        c.drawCircle(tx, ty, r * (0.3 + 0.7 * q), paint('#ffffff', 0.08 + 0.3 * q))
+    football(c, x, y, r, rot=t * 900)
+
+
+# ------------------------------------------------------------------ Moon / tides / sea life
+def moon(c, x, y, r, a=1.0):
+    glow(c, x, y, r * 1.8, '#fff8d8', 0.35 * a)
+    circle(c, x, y, r, '#e9e6d8', lw=6, a=a)
+    for dx, dy, rr in ((-0.3, -0.2, 0.18), (0.25, 0.1, 0.14), (-0.05, 0.35, 0.12), (0.3, -0.35, 0.09)):
+        c.drawCircle(x + dx * r, y + dy * r, rr * r, paint('#cfcabb', a))
+
+
+def tide_beach(c, level, t, night=True):
+    if night: rgrad(c, W / 2, 300, 1400, '#1d2a6b', '#050818'); stars(c, 120, seed=2, rect=(0, 0, W, 900), t=t)
+    else: sky(c)
+    dunes(c, 1250, '#d9c08a')
+    water_fill(c, lerp(1500, 1080, level), t, '#1d5f9a', 0.9)
+
+
+def coral(c, x, y, s=1.0, t=0, spawn=0.0):
+    with at(c, x, y, s=s):
+        for i, (dx, h, cc) in enumerate(((-120, 220, '#ff8fab'), (-30, 300, '#ffb347'), (70, 250, '#ff6b9a'), (150, 180, '#c77dff'))):
+            line(c, [(dx, 0), (dx + 20, -h * 0.5), (dx - 10, -h)], 26, cc)
+            line(c, [(dx + 20, -h * 0.5), (dx + 70, -h * 0.7)], 20, cc)
+            circle(c, dx - 10, -h, 22, cc, lw=4, cel=False)
+        if spawn > 0:
+            r = random.Random(4)
+            for i in range(40):
+                q = (t * 0.3 + r.random()) % 1
+                c.drawCircle(r.uniform(-200, 220), -100 - q * 700, 8, paint('#ffd1dc', spawn * (1 - q)))
+
+
+def turtle(c, x, y, s=1.0, t=0, rot=0):
+    with at(c, x, y, rot=rot, s=s):
+        for sx, sy in ((-40, -36), (40, -36), (-40, 36), (40, 36)):
+            oval(c, sx + math.sin(t * 8 + sx) * 6, sy, 26, 14, '#5cb85c', lw=4, cel=False)
+        circle(c, 70, 0, 26, '#6cc46c', lw=4, cel=False); c.drawCircle(80, -8, 5, paint(INK))
+        oval(c, 0, 0, 60, 48, '#2f8a4f', lw=5)
+        for i in range(3): c.drawCircle(-20 + i * 20, 0, 10, paint('#3fa060'))
+
+
+# ------------------------------------------------------------------ Mars athletics
+def mars_ground(c, y, t=0):
+    vgrad(c, '#d9875a', '#f2c29a', rect=(0, 0, W, y))
+    circle(c, 860, 280, 46, '#fff3d6', ink=False, cel=False)
+    pts = [(-100 + i * 140, y - 40 - 60 * abs(math.sin(i * 1.1))) for i in range(11)]
+    p = path_poly(pts, closed=False, smooth=1.0); p.lineTo(W + 100, y + 10); p.lineTo(-100, y + 10); p.close()
+    c.drawPath(p, paint('#b5532a'))
+    pp = skia.Paint(AntiAlias=True); pp.setShader(skia.GradientShader.MakeLinear([(0, y), (0, H)], [col('#c8673a'), col('#8a3a1a')]))
+    c.drawRect(skia.Rect(0, y, W, H), pp); line(c, [(0, y), (W, y)], 5)
+    r = random.Random(3)
+    for i in range(12):
+        x = r.uniform(0, W); yy = r.uniform(y + 60, H); oval(c, x, yy, r.uniform(20, 60), r.uniform(10, 24), '#9a4422', lw=3, cel=False)
+
+
+def sandpit(c, x0, y, length, px_per_m, marks=(5, 10, 15, 20, 25)):
+    rrect(c, x0, y - 30, length, 60, 20, '#f2d29a', lw=5, cel=False)
+    for m in marks:
+        x = x0 + m * px_per_m
+        if x < x0 + length: line(c, [(x, y - 40), (x, y + 40)], 4, '#ffffff', 0.8); text(c, f'{m}m', x, y + 70, 34, '#ffffff', lw=5)
+
+
+def high_jump(c, x, y, bar_h_px, s=1.0):
+    for sx in (-220, 220): limb(c, [(x + sx, y), (x + sx, y - bar_h_px - 40)], 16, '#d8dde8', lw=4)
+    line(c, [(x - 220, y - bar_h_px), (x + 220, y - bar_h_px)], 12, '#ffd400')
+    rrect(c, x - 200, y - 40, 400, 60, 20, '#4361ee', lw=5, cel=False)
+
+
+# ------------------------------------------------------------------ eye
+def big_eye(c, x, y, r, t=0, lid=0.0, red=0.0, dry=0.0, look=(0, 0)):
+    """lid 0 open .. 1 shut; red/dry 0..1"""
+    with at(c, x, y):
+        eye = oval_path(0, 0, r, r * 0.62)
+        c.drawPath(eye, paint('#ffffff'))
+        c.save(); c.clipPath(eye, doAntiAlias=True)
+        if red > 0:
+            rr = random.Random(5)
+            for i in range(14):
+                a = rr.uniform(0, 6.28); x0 = math.cos(a) * r; y0 = math.sin(a) * r * 0.62
+                line(c, [(x0, y0), (x0 * 0.55 + rr.uniform(-20, 20), y0 * 0.55 + rr.uniform(-20, 20)), (x0 * 0.35, y0 * 0.35)], 4 + 3 * red, '#e63946', red)
+            c.drawPath(eye, paint('#ff9aa2', 0.25 * red))
+        ix, iy = look[0] * r * 0.2, look[1] * r * 0.1
+        c.drawCircle(ix, iy, r * 0.42, paint('#5a3418')); c.drawCircle(ix, iy, r * 0.42, paint(INK, stroke=5))
+        c.drawCircle(ix, iy, r * 0.2, paint('#120a05'))
+        c.drawCircle(ix - r * 0.12, iy - r * 0.14, r * 0.08, paint('#ffffff', 0.9 * (1 - dry * 0.7)))
+        if dry > 0:
+            rr = random.Random(9)
+            for i in range(10):
+                x0 = rr.uniform(-r * 0.6, r * 0.6); y0 = rr.uniform(-r * 0.3, r * 0.3)
+                line(c, [(x0, y0), (x0 + rr.uniform(-40, 40), y0 + rr.uniform(-20, 20))], 3, '#c9b8a0', dry * 0.8)
+        if lid > 0:
+            c.drawRect(skia.Rect(-r, -r, r, -r * 0.62 + lid * r * 1.3), paint('#f0c09a'))
+            line(c, [(-r, -r * 0.62 + lid * r * 1.3), (r, -r * 0.62 + lid * r * 1.3)], 7)
+        c.restore()
+        c.drawPath(eye, paint(INK, stroke=8))
+        for i in range(7):
+            a = math.pi * (1.1 + i * 0.13); lx = math.cos(a) * r; ly = math.sin(a) * r * 0.62 + lid * r * 1.3 * 0
+            line(c, [(lx, ly), (lx * 1.18, ly * 1.35 - 10)], 6)
+
+
+def germ(c, x, y, s=1.0, t=0):
+    with at(c, x, y, rot=t * 60, s=s):
+        for k in range(8):
+            a = k * math.pi / 4; line(c, [(math.cos(a) * 40, math.sin(a) * 40), (math.cos(a) * 62, math.sin(a) * 62)], 8, '#2f9e44')
+        circle(c, 0, 0, 44, '#69db7c', lw=5)
+        c.drawCircle(-12, -8, 7, paint(INK)); c.drawCircle(12, -8, 7, paint(INK)); arc(c, 0, 10, 12, 8, 200, 140, 4)
