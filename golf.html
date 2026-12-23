@@ -3289,6 +3289,10 @@ function computeGolfPersonalBests(entries) {
 // ---------- Coach Bot (in-app help assistant) ----------
 const COACH_KB = [
   {
+    keywords: ["profile", "my stats", "diagram", "chart", "graph", "spider", "compare matches", "compare training", "trend"],
+    answer: "Tap the round button with your letter at the top of Home to open your profile. Matches and Training each have a trend chart, a line for every stat, and a Compare part where you pick two logs and see them side by side.",
+  },
+  {
     keywords: ["points", "leaderboard", "team points", "family points", "how do i get points", "score points"],
     answer: "Join a team or family (Home, then Team & family). Then when you save a log, choose My team, My family or both. A match is 10 points, training or gym 8, speed, cardio or fitness 6, a meal 2. Each thing you tick off in My Week is 2, and ticking everything off in a day is 5 more. Open your team or family to see the leaderboard.",
   },
@@ -11727,7 +11731,7 @@ function SettingsPage({ onNavigate, onLogout, isCoach }) {
     { key: "guide", icon: "", label: "How Next Level works", description: "Guides for every part of the app, including making a team or family." },
     { key: "join", icon: "", label: "Team & family", description: "Join a team, or make or join a family." },
     { key: "allsports", icon: "", label: "All sports", description: "Back to the Next Level home page to pick another sport.", href: "index.html" },
-    { key: "profile", icon: "", label: "Profile", description: "Your details and following." },
+    { key: "profile", icon: "", label: "Profile", description: isCoach ? "Your details and following." : "Your stats and diagrams from every log." },
     { key: "account", icon: "", label: "Account settings", description: "Update your nationality, age, or main position." },
     { key: "about", icon: "", label: "About us", description: "What Next Level is and why it exists." },
     { key: "help", icon: "", label: "Help", description: "Message the Next Level team if something's not working." },
@@ -12406,7 +12410,8 @@ function AccountSettingsPage({ onProfileChange }) {
   );
 }
 
-function ProfilePage() {
+function ProfilePage({ isCoach, onLog }) {
+  const [tab, setTab] = useState("overview");
   const [profile, setProfile] = useState(null);
   const [following, setFollowing] = useState([]);
   const [followersCount, setFollowersCount] = useState(0);
@@ -12470,25 +12475,23 @@ function ProfilePage() {
   return (
     <div className="about-page">
       <div className="card">
-        <h1 style={{ marginTop: 0, marginBottom: 4, color: "#F2F4F7" }}>{profile ? profile.username : "Your Profile"}</h1>
-        <p className="hint" style={{ margin: 0, color: "#DDE3EA" }}>{profile && profile.nationality ? profile.nationality : "Nationality not set"}{profile && profile.mainPosition ? ` · ${profile.mainPosition}` : ""}</p>
-
-        <div style={{ display: "flex", gap: 28, marginTop: 16 }}>
+        <div className="nlp-head">
+          <span aria-hidden="true">{String((profile && profile.username) || "?").slice(0, 1).toUpperCase()}</span>
           <div>
-            <div style={{ fontSize: 22, fontWeight: 700, color: "#EEF1F5" }}>{followersCount}</div>
-            <div className="hint" style={{ margin: 0, color: "#DDE3EA" }}>
-              Followers
-            </div>
+            <h1>{profile ? profile.username : "Your profile"}</h1>
+            <p className="hint" style={{ margin: "2px 0 0" }}>{[isCoach ? "Coach" : profile && profile.mainPosition, "Golf", profile && profile.nationality].filter(Boolean).join(" · ")}</p>
           </div>
-          <div>
-            <div style={{ fontSize: 22, fontWeight: 700, color: "#EEF1F5" }}>{following.length}</div>
-            <div className="hint" style={{ margin: 0, color: "#DDE3EA" }}>
-              Following
-            </div>
-          </div>
+        </div>
+        <div className="nlp-counts">
+          {(isCoach ? [] : [[golfMatches, nlpWord(golfMatches).replace(/^./, (x) => x.toUpperCase())], [golfTraining, "Training"], [gymWorkouts, "Gym"]]).concat([[followersCount, "Followers"], [following.length, "Following"]]).map(([n, l]) => (
+            <div key={l}><b>{n}</b><span>{l}</span></div>
+          ))}
         </div>
       </div>
 
+      {!isCoach && profile && profile.username && <NLPStats username={profile.username} tab={tab} onTab={setTab} onLog={onLog} />}
+
+      {(isCoach || tab === "overview") && (
       <div className="card">
         <h2>Following</h2>
         <p className="hint">Add people you follow — there's no real account search yet, so this is just a list you keep yourself.</p>
@@ -12510,28 +12513,7 @@ function ProfilePage() {
           </div>
         )}
       </div>
-
-      <div className="card">
-        <h2>Your logs</h2>
-        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
-          <span style={{ color: "#EEF1F5" }}>Golf — Matches</span>
-          <span className="hint" style={{ margin: 0 }}>
-            {golfMatches}
-          </span>
-        </div>
-        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
-          <span style={{ color: "#EEF1F5" }}>Golf — Training</span>
-          <span className="hint" style={{ margin: 0 }}>
-            {golfTraining}
-          </span>
-        </div>
-        <div style={{ display: "flex", justifyContent: "space-between" }}>
-          <span style={{ color: "#EEF1F5" }}>Gym — Workouts</span>
-          <span className="hint" style={{ margin: 0 }}>
-            {gymWorkouts}
-          </span>
-        </div>
-      </div>
+      )}
     </div>
   );
 }
@@ -15237,6 +15219,484 @@ function nlBadNumbers(fields, metrics, e) {
   return "";
 }
 
+
+// ---------- Round 6: your stats on your profile ----------
+// Everything here only READS the logs you already saved. Nothing new is stored.
+const NLP_GOOD = "#8FD9A0";
+const NLP_BEST = "#F5D97A";
+const nlpWord = (n) => {
+  const w = GOLF_UI.matchWord.toLowerCase();
+  return n === 1 ? w : w === "match" ? "matches" : w + "s";
+};
+async function nlpRead(key) {
+  const r = await safeGet(key);
+  try {
+    const v = r ? JSON.parse(r.value) : [];
+    return Array.isArray(v) ? v : [];
+  } catch (e) {
+    return [];
+  }
+}
+// Every match and training log, from every position you've played.
+async function nlpLoad(username) {
+  const ns = golfUserPrefix(username);
+  const games = {};
+  (await nlpRead(ns + "golf:matches")).forEach((m) => (games[m.id] = m));
+  const byPos = [];
+  const training = [];
+  const lists = await Promise.all(Object.keys(GOLF_POSITION_TO_ROLE).map(async (pos) => [pos, await nlpRead(`${ns}golf:${slugify(pos)}`)]));
+  lists.forEach(([pos, list]) => {
+    const role = GOLF_POSITION_TO_ROLE[pos];
+    const ok = list.filter((e) => e && skOk(e.date)).map((e, i) => ({ ...e, pos, role, i }));
+    const played = ok.filter((e) => e.mode !== "training").map((e) => {
+      const g = (e.matchId && games[e.matchId]) || {};
+      return { ...e, opp: g.opponent || "", res: g.result && g.result !== "In Progress" ? g.result : "" };
+    });
+    if (played.length) byPos.push({ pos, role, logs: played.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.i - b.i)) });
+    training.push(...ok.filter((e) => e.mode === "training"));
+  });
+  byPos.sort((a, b) => b.logs.length - a.logs.length);
+  training.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.i - b.i));
+  const all = (await loadAllStreakSessions(ns)).filter((s) => !s.match);
+  return { byPos, training, all };
+}
+
+// One "stat" you can draw: how to read it from a log, and which way is better.
+function nlpFieldStat(f) {
+  return { id: f.key, label: nlShort(f.label).replace(/ \(mins\)$/, " (mins)"), dir: statDirection(f.key), get: (e) => Number(e[f.key]) || 0, avg: (l) => l.reduce((a, e) => a + (Number(e[f.key]) || 0), 0) / l.length, fmt: fmtNum };
+}
+function nlpMetricStat(m) {
+  const over = (logs) => {
+    const t = {};
+    [].concat(m.num, m.den).forEach((k) => {
+      if (logs.some((e) => e[k] !== undefined)) t[k] = logs.reduce((a, e) => a + (Number(e[k]) || 0), 0);
+    });
+    const v = metricValue(m, t);
+    return !v || metricUnlogged(m, v) ? null : v.value;
+  };
+  return { id: "m:" + m.label, label: m.label, metric: true, dir: m.lowerBetter ? -1 : 1, get: (e) => over([e]), avg: over, fmt: (v) => formatMetric(m, v) };
+}
+function nlpStats(fields, metrics, logs, headKey) {
+  const keys = fields.map((f) => f.key);
+  const mets = (metrics || [])
+    .filter((m) => [].concat(m.num).every((k) => keys.includes(k)) && m.den.every((k) => keys.includes(k)) && !m.den.includes("timesOut"))
+    .map(nlpMetricStat)
+    .filter((s) => logs.some((e) => s.get(e) !== null));
+  const nums = fields
+    .filter((f) => !["score", "timesOut", "par", "holesPlayed"].includes(f.key))
+    .map(nlpFieldStat)
+    .filter((s) => (s.dir || s.id === "duration" || s.id === "distance") && logs.some((e) => s.get(e)));
+  let head = nums.find((s) => s.id === headKey);
+  if (headKey === "score" && logs.some((e) => Number(e.score) && Number(e.par))) {
+    const get = (e) => (Number(e.score) && Number(e.par) ? Number(e.score) - Number(e.par) : null);
+    head = {
+      id: "toPar", label: "Score to par", dir: -1, noBar: true, get,
+      avg: (l) => { const v = l.map(get).filter((x) => x !== null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; },
+      fmt: (v) => { const x = Number(v.toFixed(1)); return x > 0 ? `+${x}` : x === 0 ? "Par" : String(x); },
+    };
+  }
+  const rest = nums.filter((s) => s !== head);
+  return [head, ...mets, ...rest].filter(Boolean);
+}
+function nlpAreaStats(role) {
+  return gameAreasFor(role).map((a) => {
+    const get = (e) => (e.areaRatings && Number(e.areaRatings[a.key])) || null;
+    return { id: "a:" + a.key, label: a.label, dir: 1, get, avg: (l) => { const v = l.map(get).filter((x) => x !== null); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; }, fmt: (v) => `${fmtNum(v)}/10`, area: true };
+  });
+}
+function nlpBetter(s, a, b) {
+  return s.dir === 0 || a === b ? 0 : (a - b) * s.dir > 0 ? 1 : -1;
+}
+function nlpBestIndex(s, vals) {
+  let k = -1;
+  vals.forEach((v, i) => {
+    if (v !== null && (k < 0 || (s.dir < 0 ? v < vals[k] : v > vals[k]))) k = i;
+  });
+  return k;
+}
+// One plain sentence about where a stat is heading. Needs 4 logs to be fair.
+function nlpStory(s, logs, noun) {
+  const have = logs.filter((e) => s.get(e) !== null);
+  if (have.length < 4) return `Log ${4 - have.length} more to see which way you're heading.`;
+  const half = Math.floor(have.length / 2);
+  const a = s.avg(have.slice(0, half));
+  const b = s.avg(have.slice(-half));
+  if (a === null || b === null) return "";
+  const name = s.label;
+  if (s.fmt(a) === s.fmt(b) || Math.abs(b - a) < Math.max(Math.abs(a) * 0.1, s.metric || s.area ? 0.1 : 0.3)) return `${name}: steady at about ${s.fmt(b)} across these ${have.length} ${noun}.`;
+  const way = nlpBetter(s, b, a);
+  return `${name}: ${s.fmt(a)} on average in your first ${half}, ${s.fmt(b)} in your last ${half}.${way > 0 ? " You're improving." : way < 0 ? " It's dipped, so give it some work." : ""}`;
+}
+
+function NLPSpark({ s, vals }) {
+  const pts = vals.filter((v) => v !== null).slice(-12);
+  if (pts.length < 2) return <span className="nlp-spark" />;
+  const lo = Math.min(...pts), hi = Math.max(...pts), r = hi - lo || 1;
+  const xy = pts.map((v, i) => [4 + (i * 72) / (pts.length - 1), hi === lo ? 15 : s.dir < 0 ? 4 + ((v - lo) / r) * 22 : 26 - ((v - lo) / r) * 22]);
+  const end = xy[xy.length - 1];
+  return (
+    <svg className="nlp-spark" viewBox="0 0 80 30" aria-hidden="true">
+      <polyline points={xy.map((p) => p.map((n) => n.toFixed(1)).join(",")).join(" ")} fill="none" stroke="#60A5FA" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+      <circle cx={end[0]} cy={end[1]} r="3.5" fill="#60A5FA" />
+    </svg>
+  );
+}
+
+// The big trend: tap anywhere to pick a log. Up is always better.
+function NLPTrend({ s, logs, sel, onPick }) {
+  const W = 340, H = 190, L = 44, R = 12, T = 26, B = 160;
+  const vals = logs.map((e) => s.get(e));
+  const have = vals.filter((v) => v !== null);
+  if (!have.length) return <p className="hint">No numbers for this one yet.</p>;
+  const lo = Math.min(...have), hi = Math.max(...have);
+  const pad = (hi - lo) * 0.12 || Math.max(1, Math.abs(hi) * 0.2);
+  const min = s.area ? 0 : lo >= 0 ? Math.max(0, lo - pad) : lo - pad, max = s.area ? 10 : hi + pad;
+  const x = (i) => (logs.length === 1 ? (L + W - R) / 2 : L + 8 + (i * (W - R - L - 16)) / (logs.length - 1));
+  const y = (v) => { const f = (v - min) / (max - min); return s.dir < 0 ? T + f * (B - T) : B - f * (B - T); };
+  const pts = vals.map((v, i) => (v === null ? null : [x(i), y(v), i])).filter(Boolean);
+  const line = pts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+  const best = s.dir ? nlpBestIndex(s, vals) : -1;
+  const ticks = [0, 0.5, 1].map((f) => min + (max - min) * f);
+  const small = max - min < 6;
+  const tick = (v) => (s.id === "toPar" ? s.fmt(Math.round(v)) : s.metric && !small ? s.fmt(v).replace(/\.\d+/, "") : small ? v.toFixed(1) : String(Math.round(v)));
+  const pick = (ev) => {
+    const b = ev.currentTarget.getBoundingClientRect();
+    const px = ((ev.clientX - b.left) / b.width) * W;
+    let k = pts[0];
+    pts.forEach((p) => Math.abs(p[0] - px) < Math.abs(k[0] - px) && (k = p));
+    onPick(k[2]);
+  };
+  const on = pts.find((p) => p[2] === sel);
+  const bp = pts.find((p) => p[2] === best);
+  return (
+    <svg className="nlp-trend" viewBox={`0 0 ${W} ${H}`} onClick={pick} role="img" aria-label={`${s.label} over ${logs.length} logs. Lowest ${s.fmt(lo)}, highest ${s.fmt(hi)}.`}>
+      <defs>
+        <linearGradient id="nlp-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#3B82F6" stopOpacity="0.38" />
+          <stop offset="1" stopColor="#3B82F6" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      {ticks.map((v, i) => (
+        <g key={i}>
+          <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="#1E2A3D" />
+          <text x={L - 8} y={y(v) + 4} textAnchor="end" fontSize="12" fill="#9AA4B2">{tick(v)}</text>
+        </g>
+      ))}
+      {pts.length > 1 && <polygon points={`${pts[0][0]},${B} ${line} ${pts[pts.length - 1][0]},${B}`} fill="url(#nlp-fill)" />}
+      {on && <line x1={on[0]} x2={on[0]} y1={T - 8} y2={B} stroke="#9AA4B2" strokeDasharray="4 4" />}
+      {pts.length > 1 && <polyline points={line} fill="none" stroke="#60A5FA" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />}
+      {pts.length <= 24 && pts.map((p) => <circle key={p[2]} cx={p[0]} cy={p[1]} r="4" fill="#60A5FA" />)}
+      {on && <circle cx={on[0]} cy={on[1]} r="8" fill="#3B82F6" stroke="#EEF1F5" strokeWidth="2" />}
+      {bp && pts.length > 1 && (
+        <g>
+          <circle cx={bp[0]} cy={bp[1]} r="5" fill={bp[2] === sel ? "#3B82F6" : "#0E1420"} stroke={NLP_BEST} strokeWidth="2.5" />
+          <text x={Math.min(W - R - 26, Math.max(L + 26, bp[0]))} y={bp[1] - 13} textAnchor="middle" fontSize="12" fontWeight="700" fill={NLP_BEST}>Best {s.fmt(vals[best])}</text>
+        </g>
+      )}
+      <text x={L} y={H - 8} fontSize="12" fill="#9AA4B2">{nlDates(logs[0].date)}</text>
+      {logs.length > 1 && <text x={W - R} y={H - 8} textAnchor="end" fontSize="12" fill="#9AA4B2">{nlDates(logs[logs.length - 1].date)}</text>}
+    </svg>
+  );
+}
+
+// The spider: the outside edge of each spoke is your best ever in this range.
+function NLPSpider({ rows }) {
+  const W = 380, H = 284, cx = 190, cy = 142, R = 92, n = rows.length;
+  const at = (i, r) => { const a = -Math.PI / 2 + (i * 2 * Math.PI) / n; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; };
+  const poly = (f) => rows.map((r, i) => at(i, f(r) * R).map((v) => v.toFixed(1)).join(",")).join(" ");
+  const wrap = (t) => {
+    const words = t.replace(/ %$/, "").split(" ");
+    if (t.length <= 11 || words.length === 1) return [words.join(" ")];
+    const cut = Math.ceil(words.length / 2);
+    return [words.slice(0, cut).join(" "), words.slice(cut).join(" ")];
+  };
+  return (
+    <svg className="nlp-spider" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Strengths: ${rows.map((r) => `${r.s.label} ${r.s.fmt(r.a)} against ${r.s.fmt(r.b)}`).join(", ")}`}>
+      {[0.25, 0.5, 0.75, 1].map((f) => <polygon key={f} points={poly(() => f)} fill="none" stroke="#22304A" />)}
+      {rows.map((r, i) => { const p = at(i, R); return <line key={i} x1={cx} y1={cy} x2={p[0]} y2={p[1]} stroke="#1B2638" />; })}
+      <polygon points={poly((r) => r.fa)} fill="#3B82F6" fillOpacity="0.28" stroke="#60A5FA" strokeWidth="2.5" strokeLinejoin="round" />
+      <polygon points={poly((r) => r.fb)} fill="none" stroke="#DDE3EA" strokeWidth="2" strokeDasharray="5 4" strokeLinejoin="round" />
+      {rows.map((r, i) => { const p = at(i, r.fa * R); return <circle key={i} cx={p[0]} cy={p[1]} r="4" fill="#60A5FA" />; })}
+      {rows.map((r, i) => {
+        const p = at(i, R + 14), c = Math.cos(-Math.PI / 2 + (i * 2 * Math.PI) / n), sn = Math.sin(-Math.PI / 2 + (i * 2 * Math.PI) / n);
+        const t = wrap(r.s.label);
+        const y0 = p[1] + (sn < -0.5 ? -(t.length - 1) * 14 : sn > 0.5 ? 8 : 4 - (t.length - 1) * 7);
+        return <text key={i} textAnchor={Math.abs(c) < 0.2 ? "middle" : c > 0 ? "start" : "end"} fontSize="12.5" fill="#DDE3EA">{t.map((w, j) => <tspan key={j} x={p[0]} y={y0 + j * 14}>{w}</tspan>)}</text>;
+      })}
+    </svg>
+  );
+}
+
+function NLPBars({ rows }) {
+  return rows.map(({ s, a, b }) => {
+    const top = Math.max(Math.abs(a), Math.abs(b)) || 1;
+    const win = nlpBetter(s, a, b);
+    return (
+      <div className="nlp-vs" key={s.id}>
+        <div><span>{s.label}</span><span><b style={win > 0 ? { color: NLP_GOOD } : null}>{s.fmt(a)}</b><i>{s.fmt(b)}</i></span></div>
+        {!s.noBar && <><em style={{ width: `${Math.max(2, (Math.abs(a) / top) * 100)}%` }} /><em className="b" style={{ width: `${Math.max(2, (Math.abs(b) / top) * 100)}%` }} /></>}
+      </div>
+    );
+  });
+}
+
+function NLPChips({ items, on, onPick, label }) {
+  return (
+    <div className="nlp-chips" role="group" aria-label={label}>
+      {items.map(([k, t]) => <button key={k} type="button" aria-pressed={on === k} className={on === k ? "on" : ""} onClick={() => onPick(k)}>{t}</button>)}
+    </div>
+  );
+}
+
+// Trend, every stat, spider and side by side for one list of logs of the same kind.
+function NLPDeep({ logs, stats, noun, title, one }) {
+  const [range, setRange] = useState(logs.length > 10 ? 10 : 0);
+  const [statId, setStatId] = useState(null);
+  const [selId, setSelId] = useState(null);
+  const [vsId, setVsId] = useState("avg");
+  const top = useRef(null);
+  const list = range ? logs.slice(-range) : logs;
+  const s = stats.find((x) => x.id === statId) || stats[0];
+  const found = list.findIndex((e) => e.id === selId);
+  const sel = found < 0 ? list.length - 1 : found;
+  const cur = list[sel];
+  if (!s || !cur) return null;
+  const other = vsId !== "avg" && list.find((e) => String(e.id) === vsId && e !== cur);
+  const rest = list.filter((e) => e !== cur);
+  const v = s.get(cur);
+  const av = rest.length ? s.avg(rest) : null;
+  const diff = v !== null && av !== null ? nlpBetter(s, v, av) : 0;
+  const same = v !== null && av !== null && s.fmt(v) === s.fmt(av);
+  const pairs = stats.map((x) => ({ s: x, a: x.get(cur), b: other ? x.get(other) : rest.length ? x.avg(rest) : null })).filter((r) => r.a !== null && r.b !== null && (r.a || r.b));
+  const share = (x, val) => {
+    const all = list.map(x.get).filter((n) => n !== null);
+    const best = x.dir < 0 ? Math.min(...all) : Math.max(...all);
+    const f = x.area ? val / 10 : x.dir < 0 ? (best > 0 ? best / val : 1 / (1 + val)) : best ? val / best : 0;
+    return Math.max(0.04, Math.min(1, f));
+  };
+  const spokes = pairs.filter((r) => !r.s.noBar && (r.s.metric || r.s.area || r.s.dir > 0)).slice(0, 7).map((r) => ({ ...r, fa: share(r.s, r.a), fb: share(r.s, r.b) }));
+  const move = (d) => setSelId(list[Math.max(0, Math.min(list.length - 1, sel + d))].id);
+  return (
+    <>
+      {logs.length > 5 && <NLPChips label="How many to show" items={[[5, "Last 5"], ...(logs.length > 10 ? [[10, "Last 10"]] : []), [0, "All time"]]} on={range} onPick={setRange} />}
+      <div className="card" ref={top}>
+        <h2>{title}</h2>
+        <div className="nlp-big">
+          <b>{v === null ? "No number" : s.fmt(v)}</b>
+          <span>{s.label}{av !== null && v !== null && <small style={diff > 0 && !same ? { color: NLP_GOOD } : null}>{same ? "Same as your average" : `${s.dir === 0 ? "" : diff > 0 ? "Better than" : "Below"} your average of ${s.fmt(av)}`.trim()}</small>}</span>
+        </div>
+        <NLPTrend s={s} logs={list} sel={sel} onPick={(i) => setSelId(list[i].id)} />
+        {s.dir < 0 && list.length > 1 && <p className="hint" style={{ margin: "4px 0 0" }}>Lower is better here, so the line goes up when you improve.</p>}
+        <div className="nlp-pick">
+          <button type="button" aria-label="Earlier" disabled={sel === 0} onClick={() => move(-1)}><NLIcon name="back" size={18} /></button>
+          <span aria-live="polite"><b>{one(cur)}</b><small>{[cur.res, cur.pos && cur.pos !== "Golfer" ? cur.pos : ""].filter(Boolean).join(" · ") || `${sel + 1} of ${list.length}`}</small></span>
+          <button type="button" aria-label="Later" disabled={sel === list.length - 1} onClick={() => move(1)}><NLIcon name="next" size={18} /></button>
+        </div>
+        <p className="nlp-story">{nlpStory(s, list, noun(2))}</p>
+      </div>
+
+      {stats.length > 1 && (
+        <div className="card">
+          <h2>All your stats</h2>
+          <p className="hint">Your average, and how it's moving. Tap one to put it on the big chart.</p>
+          <NLPStatRows stats={stats} list={list} on={s.id} onPick={(id) => { setStatId(id); top.current && top.current.scrollIntoView({ block: "center", behavior: nlReduceMotion() ? "auto" : "smooth" }); }} />
+        </div>
+      )}
+
+      {list.length > 1 && pairs.length > 0 && (
+        <div className="card">
+          <h2>Compare</h2>
+          <div className="nlp-cmp">
+            <label><span><i className="a" />Blue</span><select value={String(cur.id)} onChange={(e) => setSelId((list.find((x) => String(x.id) === e.target.value) || cur).id)}>{list.slice().reverse().map((e) => <option key={e.id} value={String(e.id)}>{one(e)}</option>)}</select></label>
+            <label><span><i className="b" />White</span><select value={other ? vsId : "avg"} onChange={(e) => setVsId(e.target.value)}><option value="avg">Your average</option>{rest.slice().reverse().map((e) => <option key={e.id} value={String(e.id)}>{one(e)}</option>)}</select></label>
+          </div>
+          {spokes.length > 2 && (
+            <>
+              <h3>Strengths</h3>
+              <NLPSpider rows={spokes} />
+              <p className="hint" style={{ marginTop: 0 }}>{spokes[0].s.area ? "The outside edge is 10 out of 10." : "The outside edge is your best. A bigger shape is better."}</p>
+            </>
+          )}
+          <h3>Side by side</h3>
+          <NLPBars rows={pairs.slice(0, 6)} />
+          {pairs.length > 6 && <NLMore title="More stats" sub={`${pairs.length - 6} more to compare`}><NLPBars rows={pairs.slice(6)} /></NLMore>}
+        </div>
+      )}
+    </>
+  );
+}
+function NLPStatRows({ stats, list, on, onPick }) {
+  const [all, setAll] = useState(false);
+  return (
+    <>
+      {(all ? stats : stats.slice(0, 7)).map((x) => {
+        const av = x.avg(list);
+        return (
+          <button type="button" key={x.id} className={"nlp-stat" + (on === x.id ? " on" : "")} aria-pressed={on === x.id} onClick={() => onPick(x.id)}>
+            <span>{x.label}</span>
+            <NLPSpark s={x} vals={list.map(x.get)} />
+            <b>{av === null ? "-" : x.fmt(av)}</b>
+          </button>
+        );
+      })}
+      {stats.length > 7 && <button type="button" className="nlp-all" onClick={() => setAll(!all)}>{all ? "Show fewer" : `Show all ${stats.length}`}</button>}
+    </>
+  );
+}
+
+function nlpMatchSet(p) {
+  const typed = p.logs.filter((e) => e.logStyle !== "rate");
+  const rated = p.logs.filter((e) => e.areaRatings && Object.keys(e.areaRatings).length);
+  const cfg = GOLF_ROLE_CHART_CONFIG[p.role] || {};
+  return { typed, rated, stats: typed.length ? nlpStats(GOLF_ROLE_FIELDS[p.role] || [], GOLF_RING_METRICS, typed, cfg.countKey) : [], areas: rated.length ? nlpAreaStats(p.role).filter((s) => rated.some((e) => s.get(e) !== null)) : [] };
+}
+function nlpMatchName(e) {
+  return `${e.opp ? `${GOLF_UI.vsPrefix} ${e.opp}` : GOLF_UI.matchWord} · ${nlDates(e.date)}`;
+}
+function NLPMatches({ d, onLog }) {
+  const [pos, setPos] = useState(null);
+  const [how, setHow] = useState(null);
+  const p = d.byPos.find((x) => x.pos === pos) || d.byPos[0];
+  const set = useMemo(() => (p ? nlpMatchSet(p) : null), [p]);
+  if (!p) return <div className="card"><EmptyState icon="chart" text={`Log your first ${nlpWord(1)} and your diagrams start here.`} action={`Log a ${nlpWord(1)}`} onAction={() => onLog("match")} /></div>;
+  const mode = how === "rated" && set.areas.length ? "rated" : set.stats.length ? "typed" : set.areas.length ? "rated" : "none";
+  const tally = [["Win", "Won"], ["Draw/Tie", "Drawn"], ["Loss", "Lost"]].map(([k, t]) => [t, p.logs.filter((e) => e.res === k).length]);
+  const total = tally.reduce((a, x) => a + x[1], 0);
+  return (
+    <>
+      {d.byPos.length > 1 && <NLPChips label="Position" items={d.byPos.map((x) => [x.pos, `${x.pos} (${x.logs.length})`])} on={p.pos} onPick={setPos} />}
+      {set.stats.length > 0 && set.areas.length > 0 && <NLPChips label="Kind of log" items={[["typed", "My stats"], ["rated", "My ratings"]]} on={mode} onPick={setHow} />}
+      {mode === "none" && <div className="card"><EmptyState icon="chart" text={`Add some numbers when you log a ${nlpWord(1)} and your diagrams start here.`} action={`Log a ${nlpWord(1)}`} onAction={() => onLog("match")} /></div>}
+      {mode !== "none" && <NLPDeep key={p.pos + mode} logs={mode === "rated" ? set.rated : set.typed} stats={mode === "rated" ? set.areas : set.stats} noun={nlpWord} title={`${GOLF_UI.matchWord} performance`} one={nlpMatchName} />}
+      {total > 0 && (
+        <div className="card">
+          <h2>Results</h2>
+          <div className="nlp-res" role="img" aria-label={tally.map((x) => `${x[0]} ${x[1]}`).join(", ")}>{tally.map(([t, n], i) => n > 0 && <span key={t} className={"r" + i} style={{ flexGrow: n }} />)}</div>
+          <div className="nlp-resk">{tally.map(([t, n], i) => <span key={t}><i className={"r" + i} /><b>{n}</b> {t}</span>)}</div>
+        </div>
+      )}
+    </>
+  );
+}
+
+function nlpWeeks(list, n) {
+  const mon = skMonday();
+  return Array.from({ length: n }, (_, i) => skAddDays(mon, -7 * (n - 1 - i))).map((m) => ({ label: nlDates(m), mon: m, value: list.filter((s) => nlWeekOf(s.date) === m).length }));
+}
+function nlpKind(s) {
+  return s.source === "gym" ? "Gym" : s.source === "streak" ? (s.type === "fitness" ? "Speed and cardio" : STREAK_TYPES[s.type] || "Training") : s.work;
+}
+function NLPTraining({ d, onLog }) {
+  const cats = useMemo(
+    () =>
+      GOLF_TRAINING_CATEGORIES
+        .flatMap((c) => {
+          const logs = d.training.filter((e) => (e.category || "matchPractice") === c.key);
+          if (!logs.length) return [];
+          if (c.key !== "matchPractice") return [{ key: c.key, label: c.label, logs, stats: nlpStats(GOLF_CATEGORY_FIELDS[c.key] || [], GOLF_TRAINING_METRICS[c.key], logs, null) }];
+          // Match practice uses your match stats, so each position is kept apart.
+          const roles = [...new Set(logs.map((e) => e.pos))];
+          return roles.map((r) => {
+            const l = logs.filter((e) => e.pos === r);
+            const role = l[0].role;
+            return { key: c.key + r, label: roles.length > 1 ? `${c.label}, ${r}` : c.label, logs: l, stats: nlpStats(GOLF_ROLE_FIELDS[role] || [], GOLF_RING_METRICS, l, (GOLF_ROLE_CHART_CONFIG[role] || {}).countKey) };
+          });
+        })
+        .sort((a, b) => b.logs.length - a.logs.length),
+    [d]
+  );
+  const [key, setKey] = useState(null);
+  if (!d.all.length) return <div className="card"><EmptyState icon="chart" text="Log your first training session and your diagrams start here." action="Log training" onAction={() => onLog("training")} /></div>;
+  const kinds = {};
+  d.all.forEach((s) => (kinds[nlpKind(s)] = (kinds[nlpKind(s)] || 0) + 1));
+  const mix = Object.entries(kinds).sort((a, b) => b[1] - a[1]);
+  const c = cats.find((x) => x.key === key) || cats.find((x) => x.stats.length) || cats[0];
+  return (
+    <>
+      <div className="card">
+        <h2>Sessions each week</h2>
+        <SimpleBarChart data={nlpWeeks(d.all, 6)} height={110} />
+        <p className="hint" style={{ margin: "8px 0 0" }}>Weeks start on the Monday shown. {nlpWord(2).replace(/^./, (x) => x.toUpperCase())} aren't counted here.</p>
+      </div>
+      <div className="card">
+        <h2>What you train</h2>
+        {mix.slice(0, 6).map(([k, n]) => (
+          <div className="nlp-vs" key={k}>
+            <div><span>{k}</span><span><b>{n}</b></span></div>
+            <em style={{ width: `${(n / mix[0][1]) * 100}%` }} />
+          </div>
+        ))}
+        {mix.length > 6 && <p className="hint" style={{ marginBottom: 0 }}>And {mix.length - 6} more {mix.length === 7 ? "kind" : "kinds"}.</p>}
+      </div>
+      {cats.length > 1 && <NLPChips label="Kind of training" items={cats.map((x) => [x.key, `${x.label} (${x.logs.length})`])} on={c.key} onPick={setKey} />}
+      {c && c.stats.length > 0 && <NLPDeep key={c.key} logs={c.logs} stats={c.stats} noun={(n) => (n === 1 ? "session" : "sessions")} title={c.label} one={(e) => `${c.label} · ${nlDates(e.date)}${c.logs.filter((x) => x.date === e.date).length > 1 ? ` (${c.logs.filter((x) => x.date === e.date).indexOf(e) + 1})` : ""}`} />}
+      {c && !c.stats.length && <div className="card"><p className="hint" style={{ margin: 0 }}>No numbers logged for {c.label} yet. Fill some in next time to see your trend.</p></div>}
+    </>
+  );
+}
+
+// Two tap-in cards and your best and weakest area: the short version of everything.
+function NLPOverview({ d, onTab }) {
+  const p = d.byPos[0];
+  const set = useMemo(() => (p ? nlpMatchSet(p) : null), [p]);
+  const rated = set && !set.stats.length;
+  const logs = set ? (rated ? set.rated : set.typed) : [];
+  const s = set && (rated ? set.areas[0] : set.stats[0]);
+  const last = s && logs.length ? s.get(logs[logs.length - 1]) : null;
+  const av = s && logs.length > 1 ? s.avg(logs.slice(0, -1)) : null;
+  const weeks = nlpWeeks(d.all, 6);
+  const now = weeks[weeks.length - 1].value;
+  const a = p && set.typed.length ? analyseGolfRole(p.role, set.typed) : null;
+  const rings = a ? buildRings(GOLF_RING_METRICS, a.totals) : [];
+  const strong = rings.filter((r) => r.status === "good").sort((x, y) => y.fill - x.fill)[0];
+  const weak = rings.filter((r) => r.status === "bad").sort((x, y) => x.fill - y.fill)[0];
+  const wk = { dir: 1 };
+  return (
+    <>
+      <button type="button" className="nlp-card" onClick={() => onTab("matches")}>
+        <span><small>{GOLF_UI.matchWord} performance</small><b>{last === null ? (p ? `${p.logs.length}` : "None yet") : s.fmt(last)}</b><i>{last === null ? (p ? `${nlpWord(p.logs.length)} logged` : `Log a ${nlpWord(1)} to start`) : `${s.label}, last ${nlpWord(1)}`}{av !== null && last !== null ? ` · average ${s.fmt(av)}` : ""}</i></span>
+        {s && <NLPSpark s={s} vals={logs.map(s.get)} />}
+        <NLIcon name="next" size={18} />
+      </button>
+      <button type="button" className="nlp-card" onClick={() => onTab("training")}>
+        <span><small>Training</small><b>{now}</b><i>{now === 1 ? "session" : "sessions"} this week · {d.all.length} in total</i></span>
+        {d.all.length > 0 && <NLPSpark s={wk} vals={weeks.map((w) => w.value)} />}
+        <NLIcon name="next" size={18} />
+      </button>
+      {(strong || weak) && (
+        <div className="nlp-two">
+          {strong && <div className="card"><small>Strongest</small><b>{strong.display}</b><span>{strong.label}</span></div>}
+          {weak && <div className="card"><small>Work on</small><b>{weak.display}</b><span>{weak.label}</span></div>}
+        </div>
+      )}
+    </>
+  );
+}
+
+function NLPStats({ username, tab, onTab, onLog }) {
+  const [d, setD] = useState(null);
+  useEffect(() => {
+    let live = true;
+    nlpLoad(username).then((x) => live && setD(x)).catch(() => live && setD({ byPos: [], training: [], all: [] }));
+    return () => {
+      live = false;
+    };
+  }, [username]);
+  return (
+    <>
+      <div className="nlp-tabs" role="group" aria-label="Your stats">
+        {[["overview", "Overview"], ["matches", GOLF_UI.matchWord === "Match" ? "Matches" : GOLF_UI.matchWord + "s"], ["training", "Training"]].map(([k, t]) => (
+          <button key={k} type="button" aria-pressed={tab === k} className={tab === k ? "on" : ""} onClick={() => onTab(k)}>{t}</button>
+        ))}
+      </div>
+      {!d && <LoadingSkeleton label="Loading your stats" />}
+      {d && tab === "overview" && <NLPOverview d={d} onTab={onTab} />}
+      {d && tab === "matches" && <NLPMatches d={d} onLog={onLog} />}
+      {d && tab === "training" && <NLPTraining d={d} onLog={onLog} />}
+    </>
+  );
+}
+
 // ---------- Round 4: icons instead of emoji, trophies, home, sign-up ----------
 // Shows a line icon by name (older saved text icons still show as text).
 function NLGlyph({ g, size = 26 }) {
@@ -16330,7 +16790,7 @@ function App() {
         />
       )}
       {!isCoach && page === "streak" && <StreakPage profile={profile} onLog={() => openSport("golf")} />}
-      {page === "profile" && <ProfilePage />}
+      {page === "profile" && <ProfilePage isCoach={isCoach} onLog={(k) => openSport("golf", k)} />}
       {page === "account" && <AccountSettingsPage onProfileChange={setProfile} />}
       {page === "about" && <AboutUs />}
       {!isCoach && page === "plan" && <MyWeek onBuilder={() => goPage("planbuilder")} />}
@@ -17599,6 +18059,66 @@ button.nl-next { cursor: pointer; }
 .main .match-bar .sport-tile { align-items: center; justify-content: center; text-align: center; }
 .main .match-bar .sport-tile .sport-name { margin: 0; }
 #nl-built-plan .nl-btn + .hint { margin: 10px 0 0; }
+/* ---- Profile stats ---- */
+.nlp-head { display: flex; align-items: center; gap: 14px; }
+.nlp-head > span { width: 60px; height: 60px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--nl-accent); color: var(--nl-on-accent); font-family: var(--nl-font-head); font-size: 30px; font-weight: 700; }
+.nlp-head h1 { margin: 0; overflow-wrap: anywhere; }
+.nlp-counts { display: grid; grid-auto-flow: column; justify-content: space-between; gap: 6px; margin-top: 18px; }
+.nlp-counts b { display: block; font-family: var(--nl-font-head); font-size: 26px; line-height: 1.1; color: #F2F4F7; }
+.nlp-counts span { font-size: 13px; color: #A9B4C2; }
+.nlp-tabs { display: flex; gap: 8px; margin: 0 0 16px; }
+.nlp-tabs button { flex: 1; min-height: 44px; padding: 0 8px; border: 1px solid #2C3B55; border-radius: 999px; background: transparent; color: #EEF1F5; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.nlp-tabs button.on, .nlp-chips button.on { background: var(--nl-accent); border-color: var(--nl-accent); color: var(--nl-on-accent); }
+.nlp-chips { display: flex; gap: 8px; margin: 0 0 14px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.nlp-chips::-webkit-scrollbar { display: none; }
+.nlp-chips button { flex: none; min-height: 44px; padding: 0 16px; border: 1px solid #2C3B55; border-radius: 999px; background: transparent; color: #DDE3EA; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.nlp-card { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 12px; padding: 16px 18px; border: 1px solid var(--nl-hair); border-radius: 16px; background: #0E1420; color: #F2F4F7; font-family: inherit; text-align: left; cursor: pointer; }
+.nlp-card > span:first-child { flex: 1; min-width: 0; }
+.nlp-card small, .nlp-two small { display: block; font-size: 14px; font-weight: 600; color: #DDE3EA; }
+.nlp-card b, .nlp-two b { display: block; margin: 4px 0 2px; font-family: var(--nl-font-head); font-size: 34px; line-height: 1; }
+.nlp-card i { font-style: normal; font-size: 13px; color: #A9B4C2; }
+.nlp-spark { width: 80px; height: 30px; flex: none; }
+.nlp-two { display: flex; gap: 12px; }
+.nlp-two .card { flex: 1; min-width: 0; margin: 0 0 12px; }
+.nlp-two span { font-size: 13px; color: #A9B4C2; }
+.nlp-big { display: flex; align-items: center; gap: 14px; margin: 4px 0 8px; }
+.nlp-big b { font-family: var(--nl-font-head); font-size: 44px; line-height: 1; color: #F2F4F7; }
+.nlp-big span { font-size: 15px; font-weight: 600; color: #EEF1F5; }
+.nlp-big small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: #A9B4C2; }
+.nlp-trend { display: block; width: 100%; height: auto; cursor: pointer; touch-action: manipulation; }
+.nlp-spider { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto; overflow: visible; }
+.nlp-pick { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 6px; border-radius: 12px; background: #15233B; }
+.nlp-pick > span { flex: 1; min-width: 0; text-align: center; }
+.nlp-pick b { display: block; font-size: 15px; color: #F2F4F7; }
+.nlp-pick small { font-size: 13px; color: #A9B4C2; }
+.nlp-pick button { width: 44px; height: 44px; flex: none; display: grid; place-items: center; padding: 0; border: none; border-radius: 10px; background: transparent; color: var(--nl-accent-text); cursor: pointer; }
+.nlp-pick button:disabled { opacity: 0.3; }
+.nlp-story { margin: 14px 0 0; padding-left: 12px; border-left: 2px solid var(--nl-accent); font-size: 14px; line-height: 1.5; color: #DDE3EA; }
+.nlp-stat { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 6px 10px; border: none; border-top: 1px solid #1E2A3D; background: transparent; color: #EEF1F5; font-family: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.nlp-stat > span:first-child { flex: 1; min-width: 0; }
+.nlp-stat b { min-width: 54px; text-align: right; font-family: var(--nl-font-head); font-size: 21px; }
+.nlp-stat.on { border-radius: 10px; border-top-color: transparent; background: #15233B; }
+.nlp-all { width: 100%; min-height: 44px; border: none; border-top: 1px solid #1E2A3D; background: transparent; color: var(--nl-accent-text); font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.nlp-cmp { display: grid; gap: 10px; }
+.nlp-cmp label { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.nlp-cmp label > span { display: flex; align-items: center; gap: 6px; width: 64px; flex: none; font-size: 13px; color: #A9B4C2; }
+.nlp-cmp i { width: 18px; border-top: 3px solid #60A5FA; }
+.nlp-cmp i.b { border-top: 3px dashed #DDE3EA; }
+.nlp-cmp select { flex: 1; margin: 0; min-width: 0; min-height: 48px; text-overflow: ellipsis; }
+.nlp-vs { margin-bottom: 14px; }
+.nlp-vs > div { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 5px; font-size: 14px; color: #DDE3EA; }
+.nlp-vs > div b { color: #F2F4F7; }
+.nlp-vs > div i { display: inline-block; min-width: 46px; text-align: right; font-style: normal; color: #A9B4C2; }
+.nlp-vs em { display: block; height: 7px; margin-top: 3px; border-radius: 4px; background: #3B82F6; }
+.nlp-vs em.b { background: #8592A6; }
+.nlp-res { display: flex; gap: 3px; height: 14px; border-radius: 7px; overflow: hidden; }
+.nlp-res span { flex-basis: 0; min-width: 6px; }
+.nlp-res .r0, .nlp-resk .r0 { background: #3B82F6; }
+.nlp-res .r1, .nlp-resk .r1 { background: #8592A6; }
+.nlp-res .r2, .nlp-resk .r2 { background: #2F3E58; }
+.nlp-resk { display: flex; gap: 18px; margin-top: 12px; font-size: 14px; color: #A9B4C2; }
+.nlp-resk i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; }
+.nlp-resk b { color: #F2F4F7; }
 `;
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
