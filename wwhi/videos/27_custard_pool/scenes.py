@@ -62,7 +62,11 @@ def build(ctx):
     def s_way(c, lt, t):
         sink(c, lt, t, 330, 330, 'shocked')
 
-    S = [(0.0, t1, s_run), (t1, t2, s_weird), (t2, t3, s_hit), (t3, t4, s_people), (t4, t5, s_stop), (t5, t6, s_sink), (t6, t7, s_climb), (t7, t8, s_way), (t8, END, s_run)]
+    def s_open(c, lt, t):
+        sink(c, lt, t, 200, 360, 'cheer', 'shocked')
+        for i in range(3): splat(c, W / 2 + (i - 1) * 160, LV + 10, 0.4, k=(t * 2 + i / 3) % 1)
+
+    S = [(0.0, t1, s_open), (t1, t2, s_weird), (t2, t3, s_hit), (t3, t4, s_people), (t4, t5, s_stop), (t5, t6, s_sink), (t6, t7, s_climb), (t7, t8, s_way), (t8, END, s_run)]
     return seg(S, END)
 
 

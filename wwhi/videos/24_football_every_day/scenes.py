@@ -22,7 +22,17 @@ def build(ctx):
         football(c, W / 2 + 120, by if not tired else 1430, 44, rot=t * 400)
         if n is not None: big_number(c, str(n), W / 2, 560, 160, '#ffd400')
 
-    def s_hook(c, lt, t): keepy(c, lt, t, n=int(lt * 4.5) + 1)
+    def s_hook(c, lt, t):
+        # split screen: DAY 1 (top) vs DAY 365 (bottom)
+        c.save(); c.clipRect(skia.Rect(0, 0, W, H / 2))
+        with at(c, 0, -500): park(c, t); draw_max(c, W / 2, 1450, 0.85, 'tired', t, expr='tired'); football(c, W / 2 + 160, 1440, 40); sweat(c, W / 2 - 50, 1020, 1.0, t)
+        c.restore()
+        c.save(); c.clipRect(skia.Rect(0, H / 2, W, H)); c.translate(0, 300)
+        park(c, t); ph = (t * 2.6) % 1
+        draw_max(c, W / 2, 1450, 0.85, 'kick', t * 1.9, expr='determined'); football(c, W / 2 + 110, 1220 - 380 * 4 * ph * (1 - ph), 40, rot=t * 500)
+        c.restore()
+        line(c, [(0, H / 2), (W, H / 2)], 12, '#ffffff')
+        label_pill(c, 'DAY 1', 170, 400, 70, '#ff5964', '#ffffff'); label_pill(c, 'DAY 365', 210, H / 2 + 90, 70, '#06d6a0', '#ffffff')
     def s_w1(c, lt, t):
         keepy(c, lt, t, tired=True); sweat(c, W / 2 - 60, 900, 1.2, t)
         calendar(c, 230, 420, 0.5, 'WEEK', '1', head='#ef476f'); big_number(c, '10', 820, 560, 150, '#ffd400')

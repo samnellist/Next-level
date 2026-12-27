@@ -1,9 +1,9 @@
 {
  "name": "WWHI_29_Hottest_Chilli",
  "out_dir": "build/29_hottest_chilli",
- "script": "What if you ate the world's hottest chilli? Pepper X is rated at about 2.7 million Scoville units. A jalapeño is around 5,000. That's over 500 times hotter. Your brain thinks your mouth is on fire. You sweat, your eyes stream, you might hiccup or even throw up. Water just spreads it around. Milk actually helps. The pain is real, but nothing is really burning.",
- "spoken": "What if you ate the world's hottest chilli? Pepper X is rated at about 2.7 million Scoville units. A jalapeño is around 5,000. That's over 500 times hotter. Your brain thinks your mouth is on fire. You sweat, your eyes stream, you might hiccup or even throw up. Water just spreads it around. Milk actually helps. The pain is real, but nothing is really burning.",
- "hook": "Could YOU handle it?",
+ "script": "This chilli is 500 times hotter than a jalapeño. And you just ate it. Pepper X is rated at about 2.7 million Scoville units. A jalapeño is around 5,000. Your brain thinks your mouth is on fire. You sweat, your eyes stream, you might hiccup or even throw up. Water just spreads it around. Milk actually helps. The pain is real, but nothing is really burning.",
+ "spoken": "This chilli is 500 times hotter than a jalapeño. And you just ate it. Pepper X is rated at about 2.7 million Scoville units. A jalapeño is around 5,000. Your brain thinks your mouth is on fire. You sweat, your eyes stream, you might hiccup or even throw up. Water just spreads it around. Milk actually helps. The pain is real, but nothing is really burning.",
+ "hook": "500× HOTTER",
  "end_q": "",
  "keywords": [
   "Pepper",

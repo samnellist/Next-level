@@ -11,7 +11,7 @@ def seg(S, END):
 
 def build(ctx):
     T = ctx.T; END = ctx.total
-    t1 = T('A flea can'); t2 = T('For you'); t3 = T('Higher than'); t4 = T('Youd clear'); t5 = T('But coming'); t6 = T('youd hit'); t7 = T('Fleas survive'); t8 = T('You wouldnt'); t9 = T('So maybe')
+    t1 = T('A flea can'); t2 = T('For you'); t4 = T('Youd clear'); t5 = T('But coming'); t6 = T('youd hit'); t7 = T('Fleas survive'); t8 = T('You wouldnt'); t9 = T('So maybe')
 
     def s_hook(c, lt, t):
         sky(c, '#3a9bff', '#bfe6ff'); k = (lt * 0.6) % 1
@@ -38,7 +38,7 @@ def build(ctx):
     def s_eye(c, lt, t):
         sky(c); ground(c, 1650, '#7ccf5c'); skyline(c, 1650, t, seed=5)
         ferris_wheel(c, W / 2, 1150, 380, t, rust=False)
-        draw_max(c, W / 2 + math.sin(t) * 60, 430, 0.5, 'cheer', t)
+        k = clamp(lt / 1.6); draw_max(c, lerp(150, W - 150, k), 900 - 180 * math.sin(k * math.pi), 0.6, 'jump', 0.3, expr='wow')
         label_pill(c, 'LONDON EYE 135 m', W / 2, 1750, 50, '#ffffff')
 
     def s_stadium(c, lt, t):
@@ -66,7 +66,7 @@ def build(ctx):
     def s_normal(c, lt, t):
         sky(c); hills(c, 1350, seed=2); draw_max(c, W / 2, 1450, 1.0, 'jump', t)
 
-    S = [(0.0, t1, s_hook), (t1, t2, s_flea), (t2, t3, s_170), (t3, t4, s_eye), (t4, t5, s_stadium), (t5, t6, s_fall), (t6, t7, s_200), (t7, t8, s_fleas), (t8, t9, s_no), (t9, END, s_normal)]
+    S = [(0.0, t1, s_eye), (t1, t2, s_flea), (t2, t4, s_170), (t4, t5, s_stadium), (t5, t6, s_fall), (t6, t7, s_200), (t7, t8, s_fleas), (t8, t9, s_no), (t9, END, s_normal)]
     return seg(S, END)
 
 

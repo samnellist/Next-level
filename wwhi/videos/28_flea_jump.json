@@ -1,9 +1,9 @@
 {
  "name": "WWHI_28_Flea_Jump",
  "out_dir": "build/28_flea_jump",
- "script": "What if you could jump like a flea? A flea can jump over 100 times its own length. For you, that's more than 170 metres. Higher than the London Eye. You'd clear a football stadium in one hop. But coming down, you'd hit the ground at nearly 200 kilometres an hour. Fleas survive because they're tiny and light. You wouldn't. So maybe stick to normal jumping.",
- "spoken": "What if you could jump like a flea? A flea can jump over 100 times its own length. For you, that's more than 170 metres. Higher than the London Eye. You'd clear a football stadium in one hop. But coming down, you'd hit the ground at nearly 200 kilometres an hour. Fleas survive because they're tiny and light. You wouldn't. So maybe stick to normal jumping.",
- "hook": "Jump OVER the London Eye?",
+ "script": "Jump like a flea, and you would fly right over the London Eye. A flea can jump over 100 times its own length. For you, that's more than 170 metres. You'd clear a football stadium in one hop. But coming down, you'd hit the ground at nearly 200 kilometres an hour. Fleas survive because they're tiny and light. You wouldn't. So maybe stick to normal jumping.",
+ "spoken": "Jump like a flea, and you would fly right over the London Eye. A flea can jump over 100 times its own length. For you, that's more than 170 metres. You'd clear a football stadium in one hop. But coming down, you'd hit the ground at nearly 200 kilometres an hour. Fleas survive because they're tiny and light. You wouldn't. So maybe stick to normal jumping.",
+ "hook": "OVER THE LONDON EYE?!",
  "end_q": "",
  "keywords": [
   "flea",

@@ -11,7 +11,7 @@ def seg(S, END):
 
 def build(ctx):
     T = ctx.T; END = ctx.total
-    t1 = T('Most people'); t2 = T('That burning'); t3 = T('Its carbon'); t4 = T('With training'); t5 = T('and freedivers'); t6 = T('The world record'); t7 = T('But never'); t8 = T('So how long')
+    t1 = T('Most people'); t2 = T('That burning'); t3 = T('Its carbon'); t4 = T('If you trained'); t5 = T('and freedivers'); t6 = T('The world record'); t7 = T('But never'); t8 = T('So how long')
 
     def deep(c, lt, t, val, hand):
         underwater(c, t, top='#1fa3d6', bot='#06324f')
@@ -19,7 +19,9 @@ def build(ctx):
         bubbles(c, W / 2 + 30, 650, t, n=6)
         stopwatch(c, 840, 380, 120, val, hand=hand)
 
-    def s_hook(c, lt, t): deep(c, lt, t, f'0:{int(lt * 5) % 60:02d}', lt / 12)
+    def s_hook(c, lt, t):
+        vgrad(c, '#ffd6e8', '#fff2f8'); draw_max(c, W / 2, 1300, 1.0, 'shocked', t, talk=False)
+        circle(c, W / 2 - 80, 1300 - 470, 40, '#ff9aa2', ink=False, cel=False, a=0.7); circle(c, W / 2 + 80, 1300 - 470, 40, '#ff9aa2', ink=False, cel=False, a=0.7)
     def s_untrained(c, lt, t):
         vgrad(c, '#ffe3d0', '#fff2e8'); draw_max(c, 330, 1450, 0.95, 'shocked', t, talk=False)
         v = int(30 + 60 * ease(clamp(lt / 2.6))); stopwatch(c, 780, 800, 190, f'{v}s', hand=v / 120)
@@ -41,6 +43,10 @@ def build(ctx):
 
     S = [(0.0, t1, s_hook), (t1, t2, s_untrained), (t2, t3, s_burn), (t3, t4, s_co2), (t4, t5, s_train), (t5, t6, s_five), (t6, t7, s_record), (t7, t8, s_never), (t8, END, s_hook)]
     return seg(S, END)
+
+
+def EXTRAS(ctx):
+    return [{'kind': 'timer', 'a': 1.0, 'b': ctx.total, 't': [1.0, ctx.total], 'v': [0.0, ctx.total - 1.0], 'x': W / 2, 'y': 1590}]
 
 
 def SFX(ctx):

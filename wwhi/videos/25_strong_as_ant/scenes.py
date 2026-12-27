@@ -23,14 +23,14 @@ def build(ctx):
         if hippo_: hippo(c, W / 2 - 60, hy - 90, 0.75)
         if num: big_number(c, num, W / 2, 420, 130, '#ffd400')
 
-    def s_hook(c, lt, t): lift(c, t)
+    def s_hook(c, lt, t): lift(c, t, hippo_=True)
     def s_50(c, lt, t):
         vgrad(c, '#bfe6a0', '#e9f7d8'); ground(c, 1250, '#7ccf5c')
         ant(c, W / 2 + math.sin(t * 2) * 40, 1180, 2.2, t)
         rrect(c, W / 2 - 140, 760, 300, 180, 30, '#ffd166', lw=6)
         big_number(c, '50×', W / 2, 460, 170, '#ff5964')
     def s_4t(c, lt, t): lift(c, t, num='~4 TONNES')
-    def s_hippo(c, lt, t): lift(c, t, hippo_=True)
+    def s_hippo(c, lt, t): lift(c, t, hippo_=True, num='CAR + HIPPO')
     def s_catch(c, lt, t):
         vgrad(c, '#4a3f70', '#2a2348'); draw_max(c, W / 2, 1450, 1.0, 'shocked', t); warn(c, W / 2, 560, 1.1)
     def s_grow(c, lt, t):

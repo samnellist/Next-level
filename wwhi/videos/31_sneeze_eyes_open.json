@@ -1,9 +1,9 @@
 {
  "name": "WWHI_31_Sneeze_Eyes_Open",
  "out_dir": "build/31_sneeze_eyes_open",
- "script": "What if you sneezed with your eyes open? People say your eyeballs would pop out. They wouldn't. A sneeze doesn't push on your eyes. Shutting them is just a reflex, and some people can keep them open. Scientists think it might help keep germs out of your eyes. Handy, because a sneeze cloud can travel up to eight metres. Now try sneezing with your eyes open.",
- "spoken": "What if you sneezed with your eyes open? People say your eyeballs would pop out. They wouldn't. A sneeze doesn't push on your eyes. Shutting them is just a reflex, and some people can keep them open. Scientists think it might help keep germs out of your eyes. Handy, because a sneeze cloud can travel up to eight metres. Now try sneezing with your eyes open.",
- "hook": "Would your EYES pop out?",
+ "script": "True or false? Sneeze with your eyes open, and your eyeballs pop out. False. A sneeze doesn't push on your eyes. Shutting them is just a reflex, and some people can keep them open. Scientists think it might help keep germs out of your eyes. Handy, because a sneeze cloud can travel up to eight metres. Now try sneezing with your eyes open.",
+ "spoken": "True or false? Sneeze with your eyes open, and your eyeballs pop out. False. A sneeze doesn't push on your eyes. Shutting them is just a reflex, and some people can keep them open. Scientists think it might help keep germs out of your eyes. Handy, because a sneeze cloud can travel up to eight metres. Now try sneezing with your eyes open.",
+ "hook": "TRUE or FALSE?",
  "end_q": "",
  "keywords": [
   "eyeballs",

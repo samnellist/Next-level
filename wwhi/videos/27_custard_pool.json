@@ -1,9 +1,9 @@
 {
  "name": "WWHI_27_Custard_Pool",
  "out_dir": "build/27_custard_pool",
- "script": "What if you jumped into a pool of custard? Cornflour custard is weird. Hit it hard, and it goes solid. People have actually run across pools of it. But stop moving, and it turns runny again, and you start to sink. Try to climb out slowly, and it grips your legs. The only way out? Run. And never stop.",
- "spoken": "What if you jumped into a pool of custard? Cornflour custard is weird. Hit it hard, and it goes solid. People have actually run across pools of it. But stop moving, and it turns runny again, and you start to sink. Try to climb out slowly, and it grips your legs. The only way out? Run. And never stop.",
- "hook": "WALK on custard?",
+ "script": "Stand still in this pool of custard, and it swallows you. Cornflour custard is weird. Hit it hard, and it goes solid. People have actually run across pools of it. But stop moving, and it turns runny again, and you start to sink. Try to climb out slowly, and it grips your legs. The only way out? Run. And never stop.",
+ "spoken": "Stand still in this pool of custard, and it swallows you. Cornflour custard is weird. Hit it hard, and it goes solid. People have actually run across pools of it. But stop moving, and it turns runny again, and you start to sink. Try to climb out slowly, and it grips your legs. The only way out? Run. And never stop.",
+ "hook": "DON'T STOP!",
  "end_q": "",
  "keywords": [
   "custard",

@@ -11,13 +11,14 @@ def seg(S, END):
 
 def build(ctx):
     T = ctx.T; END = ctx.total
-    t1 = T('Pepper X'); t2 = T('A jalapeño'); t3 = T('Thats over 500'); t4 = T('Your brain'); t5 = T('You sweat'); t6 = T('Water just'); t7 = T('Milk actually'); t8 = T('The pain is')
+    t1 = T('Pepper X'); t2 = T('A jalapeño', 1); t4 = T('Your brain'); t5 = T('You sweat'); t6 = T('Water just'); t7 = T('Milk actually'); t8 = T('The pain is')
 
     def hot(c): vgrad(c, '#ff4b1f', '#ff9f43')
 
     def s_hook(c, lt, t):
         hot(c); flames(c, W / 2, 900, 1.6, t)
-        draw_max(c, W / 2, 1450, 1.0, 'shocked', t, expr='shocked'); chilli(c, 780, 1050, 0.6, rot=30, t=t)
+        draw_max(c, W / 2, 1450, 1.0, 'shocked', t, expr='shocked'); chilli(c, 800, 1000, 0.75, rot=30, glow_=1.0, t=t)
+        big_number(c, '500×', W / 2, 470, 150, '#ffffff')
         sweat(c, W / 2, 900, 1.2, t)
 
     def s_px(c, lt, t):
@@ -53,11 +54,11 @@ def build(ctx):
         vgrad(c, '#ffe3d0', '#fff2e8'); draw_max(c, W / 2, 1450, 1.0, 'shrug', t, expr='grin')
         label_pill(c, 'NO REAL BURN', W / 2, 420, 64, '#ffd400')
 
-    S = [(0.0, t1, s_hook), (t1, t2, s_px), (t2, t3, s_jal), (t3, t4, s_500), (t4, t5, s_brain), (t5, t6, s_sweat), (t6, t7, s_water), (t7, t8, s_milk), (t8, END, s_real)]
+    S = [(0.0, t1, s_hook), (t1, t2, s_px), (t2, t4, s_jal), (t4, t5, s_brain), (t5, t6, s_sweat), (t6, t7, s_water), (t7, t8, s_milk), (t8, END, s_real)]
     return seg(S, END)
 
 
 def SFX(ctx):
     T = ctx.T
-    return [{"kind": "boom", "t": 0.15}, {"kind": "riser", "t": T('Pepper X')}, {"kind": "impact", "t": T('Thats over 500')}, {"kind": "fail", "t": T('You sweat')},
+    return [{"kind": "boom", "t": 0.15}, {"kind": "riser", "t": T('Pepper X')}, {"kind": "impact", "t": 1.2}, {"kind": "fail", "t": T('You sweat')},
             {"kind": "groan", "t": T('Water just')}, {"kind": "sparkle", "t": T('Milk actually')}]

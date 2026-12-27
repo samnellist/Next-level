@@ -11,7 +11,7 @@ def seg(S, END):
 
 def build(ctx):
     T = ctx.T; END = ctx.total
-    t1 = T('People say'); t2 = T('They wouldnt'); t3 = T('A sneeze doesnt'); t4 = T('Shutting them'); t5 = T('and some people'); t6 = T('Scientists'); t7 = T('Handy'); t8 = T('Now try')
+    t2 = T('False', 1); t3 = T('A sneeze doesnt'); t4 = T('Shutting them'); t5 = T('and some people'); t6 = T('Scientists'); t7 = T('Handy'); t8 = T('Now try')
 
     def s_hook(c, lt, t):
         vgrad(c, '#bff1ff', '#eafcff')
@@ -50,10 +50,15 @@ def build(ctx):
         k = ease_out(clamp(lt / 1.6)); sneeze_cloud(c, 200, 1180, k, t, reach=1.0)
         tape_measure(c, 200, 1620, 1000, '8 METRES', k)
 
-    S = [(0.0, t1, s_hook), (t1, t2, s_pop), (t2, t3, s_myth), (t3, t4, s_push), (t4, t5, s_reflex), (t5, t6, s_some), (t6, t7, s_germs), (t7, t8, s_8m), (t8, END, s_hook)]
+    def s_quiz(c, lt, t):
+        s_pop(c, lt, t)
+        label_pill(c, 'TRUE', 270, 1180, 80, '#06d6a0', '#ffffff'); label_pill(c, 'FALSE', 810, 1180, 80, '#ff5964', '#ffffff')
+        text(c, '?', W / 2, 640, 200, '#ffd400', lw=14)
+
+    S = [(0.0, t2, s_quiz), (t2, t3, s_myth), (t3, t4, s_push), (t4, t5, s_reflex), (t5, t6, s_some), (t6, t7, s_germs), (t7, t8, s_8m), (t8, END, s_hook)]
     return seg(S, END)
 
 
 def SFX(ctx):
     T = ctx.T
-    return [{"kind": "boom", "t": 0.5}, {"kind": "boing", "t": T('People say') + 0.3}, {"kind": "fail", "t": T('They wouldnt')}, {"kind": "flyby", "t": T('Handy') + 0.4}, {"kind": "boom", "t": T('Now try') + 2.0}]
+    return [{"kind": "boing", "t": 0.2}, {"kind": "fail", "t": T('False', 1)}, {"kind": "flyby", "t": T('Handy') + 0.4}, {"kind": "boom", "t": T('Now try') + 2.0}]

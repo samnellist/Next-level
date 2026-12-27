@@ -1,9 +1,9 @@
 {
  "name": "WWHI_30_Hold_Breath",
  "out_dir": "build/30_hold_breath",
- "script": "What if you trained to hold your breath every day? Most people tap out somewhere between 30 and 90 seconds. That burning feeling isn't really low oxygen. It's carbon dioxide building up. With training, your body learns to handle it, and freedivers can hold for over five minutes. The world record is over 11 minutes. But never practise in water on your own. So how long can you hold yours?",
- "spoken": "What if you trained to hold your breath every day? Most people tap out somewhere between 30 and 90 seconds. That burning feeling isn't really low oxygen. It's carbon dioxide building up. With training, your body learns to handle it, and freedivers can hold for over five minutes. The world record is over 11 minutes. But never practise in water on your own. So how long can you hold yours?",
- "hook": "Hold it… 30 seconds?",
+ "script": "Hold your breath. Right now. Most people tap out somewhere between 30 and 90 seconds. That burning feeling isn't really low oxygen. It's carbon dioxide building up. If you trained every day, your body learns to handle it, and freedivers can hold for over five minutes. The world record is over 11 minutes. But never practise in water on your own. So how long can you hold yours?",
+ "spoken": "Hold your breath. Right now. Most people tap out somewhere between 30 and 90 seconds. That burning feeling isn't really low oxygen. It's carbon dioxide building up. If you trained every day, your body learns to handle it, and freedivers can hold for over five minutes. The world record is over 11 minutes. But never practise in water on your own. So how long can you hold yours?",
+ "hook": "HOLD YOUR BREATH!",
  "end_q": "",
  "keywords": [
   "30",
