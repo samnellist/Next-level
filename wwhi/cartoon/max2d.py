@@ -99,6 +99,11 @@ def pose_targets(pose, t):
         hx, hy = 0 + math.cos(a) * 200, -392 + math.sin(a) * 200
         P['hl'] = (hx - 10, hy); P['hr'] = (hx + 10, hy); P['bend_l'] = -1; P['bend_r'] = 1
         P['fl'] = (-60, 0); P['fr'] = (60, 0); P['lean'] = math.cos(a) * 6; P['tilt'] = 8
+    elif pose == 'bowl':   # fast-bowling windmill: right arm circles over the top
+        a = -math.pi / 2 + (t * 7) % (2 * math.pi)
+        P['hr'] = (math.cos(a) * 230, -440 + math.sin(a) * 230); P['bend_r'] = 1
+        P['hl'] = (-200, -420); P['bend_l'] = -1; P['lean'] = 10 + 6 * math.sin(a); P['fl'] = (-60, 0); P['fr'] = (70, -30)
+        DEFAULT_EXPR.setdefault('bowl', 'determined')
     elif pose == 'tired':
         P['hl'] = (-80, -160); P['hr'] = (80, -160); P['lean'] = 10; P['tilt'] = 14 + math.sin(t * 1.2) * 3; P['dy'] = 22
     return P

@@ -177,7 +177,7 @@ class Overlay:
         dc = min([t - c for c in self.cuts if c <= t] or [9])
         if dc < 0.08 and self.cfg.get('flash', True):
             img = Image.blend(img, Image.new('RGBA', (W, H), (255, 255, 255, 255)), 0.35 * (1 - dc / 0.08))
-        end = t > self.vend + 0.2
+        end = t > self.vend + 0.2 and bool(self.cfg.get('end_q'))
         for e in self.extras:
             if e['a'] <= t < e['b'] and not end: self.extra(img, e, t)
         if end:

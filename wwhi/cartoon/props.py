@@ -1981,3 +1981,121 @@ def germ(c, x, y, s=1.0, t=0):
             a = k * math.pi / 4; line(c, [(math.cos(a) * 40, math.sin(a) * 40), (math.cos(a) * 62, math.sin(a) * 62)], 8, '#2f9e44')
         circle(c, 0, 0, 44, '#69db7c', lw=5)
         c.drawCircle(-12, -8, 7, paint(INK)); c.drawCircle(12, -8, 7, paint(INK)); arc(c, 0, 10, 12, 8, 200, 140, 4)
+
+
+# ------------------------------------------------------------------ batch 24-31
+def stumps(c, x, y, s=1.0, hit=0.0):
+    with at(c, x, y, s=s):
+        for i, dx in enumerate((-36, 0, 36)):
+            with at(c, dx, 0, rot=(i - 1) * 40 * hit): rrect(c, -9, -240, 18, 240, 6, '#f2d9a6', lw=4, cel=False)
+        for dx in (-18, 18): rrect(c, dx - 20 + hit * dx * 6, -252 - hit * 160, 40, 12, 5, '#c98b4a', lw=3, cel=False)
+
+
+def cricket_ball(c, x, y, r=22, rot=0):
+    circle(c, x, y, r, '#c1121f', lw=4)
+    arc(c, x, y, r * 0.95, r * 0.4, rot, 180, 3, '#ffffff')
+
+
+def cricket_pitch(c, horizon=700, t=0):
+    sky(c)
+    hills(c, horizon, '#5fb84a', '#86d36a', seed=4)
+    c.drawRect(skia.Rect(0, horizon, W, H), paint('#6cc04a'))
+    poly(c, [(W / 2 - 120, horizon), (W / 2 + 120, horizon), (W / 2 + 300, H), (W / 2 - 300, H)], '#e3cf94', lw=0)
+    line(c, [(W / 2 - 250, H - 260), (W / 2 + 250, H - 260)], 6, '#ffffff')
+
+
+def ant(c, x, y, s=1.0, t=0, rot=0):
+    with at(c, x, y, rot=rot, s=s):
+        for i, dx in enumerate((-60, 0, 60)):
+            w = math.sin(t * 14 + i * 2) * 14
+            line(c, [(dx, 0), (dx - 40 + w, 60), (dx - 60 + w, 90)], 9); line(c, [(dx, 0), (dx + 30 - w, -50), (dx + 50 - w, -60)], 0.1)
+        circle(c, -110, -10, 60, '#3a2418', lw=6); circle(c, 0, -10, 42, '#4a2e1f', lw=6); circle(c, 95, -20, 50, '#4a2e1f', lw=6)
+        c.drawCircle(115, -32, 9, paint('#ffffff')); c.drawCircle(118, -32, 5, paint(INK))
+        line(c, [(110, -60), (150, -130), (185, -135)], 6); line(c, [(90, -62), (100, -140), (130, -160)], 6)
+
+
+def hippo(c, x, y, s=1.0):
+    with at(c, x, y, s=s):
+        oval(c, 0, -90, 190, 100, '#9a8fb5', lw=7)
+        for dx in (-120, -40, 60, 130): rrect(c, dx - 26, -40, 52, 70, 14, '#8a7fa5', lw=5, cel=False)
+        oval(c, 200, -120, 90, 70, '#a99fc2', lw=6)
+        for dx in (175, 225): c.drawCircle(dx, -170, 10, paint(INK))
+        for dx in (230, 265): c.drawCircle(dx, -110, 7, paint('#5a4f75'))
+        circle(c, 150, -185, 16, '#9a8fb5', lw=4, cel=False)
+
+
+def custard_pool(c, level, t, firm=0.0):
+    rrect(c, 40, level - 40, W - 80, H - level + 80, 40, '#c9a76a', lw=7)
+    p = skia.Path(); p.moveTo(60, level)
+    for i in range(41):
+        x = 60 + i * (W - 120) / 40; p.lineTo(x, level + math.sin(i * 0.8 + t * (1 - firm) * 4) * 10 * (1 - firm))
+    p.lineTo(W - 60, H); p.lineTo(60, H); p.close()
+    c.drawPath(p, paint('#ffd768'))
+    for i in range(8): oval(c, 140 + i * 120, level + 120 + (i % 3) * 140, 50, 14, '#ffe9a8', ink=False, cel=False, a=0.6)
+
+
+def splat(c, x, y, s=1.0, color='#ffd768', k=1.0):
+    r = random.Random(3)
+    for i in range(12):
+        a = r.uniform(0, 6.28); d = r.uniform(40, 140) * k
+        circle(c, x + math.cos(a) * d * s, y + math.sin(a) * d * s * 0.6 - k * 40 * s, r.uniform(10, 26) * s, color, lw=3, cel=False)
+
+
+def flea(c, x, y, s=1.0, t=0, rot=0):
+    with at(c, x, y, rot=rot, s=s):
+        line(c, [(-20, 20), (-70, 70), (-40, 110)], 10); line(c, [(10, 30), (-10, 90)], 7); line(c, [(40, 25), (50, 85)], 7)
+        oval(c, 0, -10, 80, 55, '#7a3b1e', lw=6)
+        circle(c, 80, -20, 28, '#8a4a2a', lw=5, cel=False); c.drawCircle(92, -28, 6, paint(INK))
+        line(c, [(100, -10), (130, 20)], 5)
+
+
+def chilli(c, x, y, s=1.0, rot=0, color='#e01e37', glow_=0.0, t=0):
+    with at(c, x, y, rot=rot, s=s):
+        if glow_ > 0: glow(c, 0, 0, 260, '#ff5a00', 0.6 * glow_)
+        poly(c, [(-30, -160), (30, -170), (60, -60), (40, 80), (0, 170), (-30, 90), (-50, -60)], color, lw=7, smooth=0.9)
+        poly(c, [(-34, -160), (34, -170), (20, -200), (-20, -200)], '#2f8a4f', lw=5)
+        line(c, [(0, -200), (14, -250)], 12, '#2f8a4f')
+
+
+def flames(c, x, y, s=1.0, t=0, a=1.0):
+    with at(c, x, y, s=s):
+        for i, (cc, k) in enumerate((('#ff3d00', 1.0), ('#ff9100', 0.72), ('#ffd600', 0.45))):
+            w = 120 * k; h = 260 * k * (1 + 0.12 * math.sin(t * 12 + i))
+            poly(c, [(-w, 0), (-w * 0.6, -h * 0.5), (-w * 0.2, -h * 0.7), (0, -h), (w * 0.3, -h * 0.6), (w * 0.7, -h * 0.45), (w, 0)], cc, ink=(i == 0), lw=6, smooth=0.8, a=a)
+
+
+def milk(c, x, y, s=1.0):
+    with at(c, x, y, s=s):
+        poly(c, [(-70, 0), (70, 0), (70, -200), (40, -260), (-40, -260), (-70, -200)], '#ffffff', lw=6)
+        rrect(c, -70, -150, 140, 70, 6, '#4fa3ff', lw=0, cel=False); text(c, 'MILK', 0, -115, 40, '#ffffff', lw=5)
+
+
+def lungs(c, x, y, s=1.0, k=1.0, co2=0.0):
+    with at(c, x, y, s=s):
+        line(c, [(0, -260), (0, -120)], 26, '#f3c9a6'); line(c, [(0, -120), (-60, -60)], 18, '#f3c9a6'); line(c, [(0, -120), (60, -60)], 18, '#f3c9a6')
+        f = lerp_col('#ff8fa3', '#8a6bb0', co2)
+        for sx in (-1, 1):
+            oval(c, sx * 120, 0, 100 * (0.8 + 0.2 * k), 180 * (0.8 + 0.2 * k), f, lw=7)
+        if co2 > 0:
+            r = random.Random(2)
+            for i in range(int(20 * co2)): text(c, 'CO2', r.uniform(-200, 200), r.uniform(-120, 160), 26, '#ffffff', lw=4)
+
+
+def bubbles(c, x, y, t, n=8, a=0.8):
+    for i in range(n):
+        q = (t * 0.5 + i / n) % 1
+        c.drawCircle(x + math.sin(i * 2 + t * 2) * 30, y - q * 600, 10 + 10 * (i % 3), paint('#ffffff', a * (1 - q), stroke=4))
+
+
+def sneeze_cloud(c, x, y, k, t=0, reach=1.0):
+    r = random.Random(7)
+    for i in range(60):
+        d = r.random() ** 0.7 * 900 * k * reach; a = r.uniform(-0.35, 0.35)
+        cx_, cy_, rr_ = x + math.cos(a) * d, y + math.sin(a) * d * 0.7 + d * 0.08, r.uniform(8, 22) * (1 - 0.3 * k)
+        c.drawCircle(cx_, cy_, rr_, paint('#7cc6ff', 0.9 * (1 - 0.4 * k))); c.drawCircle(cx_, cy_, rr_, paint('#2b6ea8', 0.6, stroke=3))
+
+
+def tape_measure(c, x0, y, x1, label, k=1.0):
+    x = lerp(x0, x1, k)
+    line(c, [(x0, y), (x, y)], 10, '#ffd400'); line(c, [(x0, y - 30), (x0, y + 30)], 6); line(c, [(x, y - 30), (x, y + 30)], 6)
+    if k > 0.6: label_pill(c, label, (x0 + x) / 2, y - 70, 54, '#ffd400')
