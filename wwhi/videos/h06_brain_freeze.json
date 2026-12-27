@@ -1,0 +1,26 @@
+{
+ "name": "HTG_06_Brain_Freeze",
+ "out_dir": "build/h06_brain_freeze",
+ "channel": "The How To Guide",
+ "script": "How to stop brain freeze in seconds. Eat ice cream too fast, and the cold hits the roof of your mouth. The blood vessels there squeeze, then quickly open up, and your brain reads it as pain. The fix? Press your tongue flat against the roof of your mouth to warm it up. Or sip something warm. Gone in seconds. Now finish that ice cream.",
+ "spoken": "How to stop brain freeze in seconds. Eat ice cream too fast, and the cold hits the roof of your mouth. The blood vessels there squeeze, then quickly open up, and your brain reads it as pain. The fix? Press your tongue flat against the roof of your mouth to warm it up. Or sip something warm. Gone in seconds. Now finish that ice cream.",
+ "hook": "KILL BRAIN FREEZE",
+ "end_q": "",
+ "keywords": [
+  "ice",
+  "cream",
+  "roof",
+  "blood",
+  "vessels",
+  "pain",
+  "tongue",
+  "warm",
+  "seconds"
+ ],
+ "speed": 1.12,
+ "style": "cartoon",
+ "endcard": 0.15,
+ "title": "How to stop brain freeze in seconds 🍦",
+ "description": "Ice cream headache? Do this 👇 #howto #brainfreeze #lifehacks #icecream #shorts",
+ "pinned": "Best ice cream flavour? 🍦"
+}

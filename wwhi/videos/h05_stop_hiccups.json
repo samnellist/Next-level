@@ -1,0 +1,27 @@
+{
+ "name": "HTG_05_Stop_Hiccups",
+ "out_dir": "build/h05_stop_hiccups",
+ "channel": "The How To Guide",
+ "script": "How to stop hiccups. Hiccups are your diaphragm, the big muscle under your lungs, twitching, and your vocal cords snapping shut. Hic! Try this. Breathe in fully, hold it for about ten seconds, then breathe out slowly. Or sip ice-cold water, slowly. Doctors aren't totally sure why these work, but they seem to calm the twitch. And most hiccups stop on their own anyway.",
+ "spoken": "How to stop hiccups. Hiccups are your diaphragm, the big muscle under your lungs, twitching, and your vocal cords snapping shut. Hic! Try this. Breathe in fully, hold it for about ten seconds, then breathe out slowly. Or sip ice-cold water, slowly. Doctors aren't totally sure why these work, but they seem to calm the twitch. And most hiccups stop on their own anyway.",
+ "hook": "STOP HICCUPS FAST",
+ "end_q": "",
+ "keywords": [
+  "diaphragm",
+  "twitching",
+  "vocal",
+  "cords",
+  "Hic!",
+  "ten",
+  "seconds",
+  "ice-cold",
+  "water",
+  "twitch"
+ ],
+ "speed": 1.12,
+ "style": "cartoon",
+ "endcard": 0.15,
+ "title": "How to stop hiccups fast 😮‍💨",
+ "description": "Your diaphragm is twitching… calm it like this 👇 #howto #hiccups #lifehacks #body #shorts",
+ "pinned": "What's your hiccup trick? 😮‍💨"
+}

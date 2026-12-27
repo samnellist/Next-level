@@ -2099,3 +2099,79 @@ def tape_measure(c, x0, y, x1, label, k=1.0):
     x = lerp(x0, x1, k)
     line(c, [(x0, y), (x, y)], 10, '#ffd400'); line(c, [(x0, y - 30), (x0, y + 30)], 6); line(c, [(x, y - 30), (x, y + 30)], 6)
     if k > 0.6: label_pill(c, label, (x0 + x) / 2, y - 70, 54, '#ffd400')
+
+
+# ------------------------------------------------------------------ The How To Guide
+def mark(c, x, y, ok=True, s=1.0, a=1.0):
+    with at(c, x, y, s=s):
+        circle(c, 0, 0, 70, '#06d6a0' if ok else '#ff5964', lw=7, cel=False, a=a)
+        if ok: line(c, [(-32, 2), (-8, 28), (36, -26)], 16, '#ffffff', a)
+        else: line(c, [(-28, -28), (28, 28)], 16, '#ffffff', a); line(c, [(28, -28), (-28, 28)], 16, '#ffffff', a)
+
+
+def dashed(c, pts, w=6, color='#ffffff', a=0.9, dash=26):
+    p = path_poly(pts, closed=False, smooth=0.6)
+    pt = skia.Paint(AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=w, Color=col(color, a), StrokeCap=skia.Paint.kRound_Cap)
+    pt.setPathEffect(skia.DashPathEffect.Make([dash, dash * 0.8], 0)); c.drawPath(p, pt)
+
+
+def bez(p0, p1, p2, k):
+    return ((1 - k) ** 2 * p0[0] + 2 * (1 - k) * k * p1[0] + k * k * p2[0], (1 - k) ** 2 * p0[1] + 2 * (1 - k) * k * p1[1] + k * k * p2[1])
+
+
+def ice_cream(c, x, y, s=1.0, bite=0.0, rot=0):
+    with at(c, x, y, rot=rot, s=s):
+        poly(c, [(-70, -20), (70, -20), (0, 200)], '#e0a85a', lw=6)
+        for i in range(4): line(c, [(-60 + i * 30, -10), (-10 + i * 25, 120)], 3, '#b07a35')
+        circle(c, 0, -80, 85, '#ffb3c7', lw=6)
+        circle(c, -40, -150, 60, '#fff1d6', lw=6); circle(c, 40, -150, 60, '#8a5a3c', lw=6)
+        if bite > 0: c.drawCircle(70, -170, 40 * bite, paint('#00000000')) 
+        circle(c, 0, -215, 18, '#e63946', lw=4, cel=False)
+
+
+def mug(c, x, y, s=1.0, t=0):
+    with at(c, x, y, s=s):
+        rrect(c, -80, -150, 160, 150, 20, '#ef476f', lw=7); arc(c, 95, -80, 40, 40, -90, 180, 14)
+        for i in range(3):
+            q = (t * 0.8 + i / 3) % 1
+            line(c, [(-40 + i * 40, -170 - q * 120), (-30 + i * 40 + 12 * math.sin(t * 4 + i), -230 - q * 120)], 8, '#ffffff', 0.7 * (1 - q))
+
+
+def mouth_diagram(c, x, y, s=1.0, cold=0.0, tongue_up=0.0):
+    """side view of a head: palate goes blue with cold, red-warm when the tongue presses up"""
+    with at(c, x, y, s=s):
+        p = path_poly([(-260, -320), (120, -360), (260, -200), (260, 40), (160, 120), (180, 260), (-100, 300), (-260, 120)], smooth=0.7)
+        blob(c, p, '#f3c9a6', True, 7)
+        pal = lerp_col('#ff8fa3', '#4fb3ff', cold) if tongue_up < 0.5 else lerp_col('#4fb3ff', '#ff6a3d', min(1, (tongue_up - 0.5) * 2))
+        arc(c, 80, 20, 170, 80, 180, 180, 22, pal)
+        ty = lerp(120, 40, tongue_up)
+        oval(c, 70, ty, 150, 45, '#ff7a9a', lw=5, cel=False)
+        c.drawCircle(150, -190, 14, paint(INK))
+
+
+def vessel(c, x, y, w, squeeze):
+    h = lerp(110, 40, squeeze)
+    rrect(c, x - w / 2, y - h / 2, w, h, h / 2, '#e63946', lw=6, cel=False)
+
+
+def shoe(c, x, y, s=1.0, rot=0, lock=False):
+    with at(c, x, y, rot=rot, s=s):
+        poly(c, [(-170, 40), (-160, -40), (-60, -60), (40, -110), (160, -60), (190, 30), (170, 50)], '#2b2d42', lw=7, smooth=0.6)
+        for i in range(4): line(c, [(-20 + i * 32, -70 - i * 4), (10 + i * 32, -50 - i * 4)], 6, '#ffffff')
+        rrect(c, -180, 40, 380, 22, 10, '#ffffff', lw=5, cel=False)
+        if lock: line(c, [(-150, -60), (-150, -220)], 34, '#f3c9a6'); text(c, 'LOCK', -150, -250, 44, '#ffd400', lw=6)
+
+
+def footprints(c, x, y, s=1.0, step=0.0):
+    with at(c, x, y, s=s):
+        oval(c, -60, 0, 36, 80, '#ffffff', lw=5, cel=False)
+        oval(c, lerp(60, 160, step), lerp(0, -180, step), 36, 80, '#ffd400', lw=5, cel=False)
+
+
+def chain(c, x, y, labels, k, s=1.0):
+    """power chain: labels light up in order along a whip curve"""
+    pts = [(x - 360 + i * 240, y + 120 * math.sin(i * 1.2)) for i in range(len(labels))]
+    line(c, pts[:max(1, int(k * len(pts)) + 1)], 14, '#ffd400', 0.9)
+    for i, (px, py) in enumerate(pts):
+        on = k * len(labels) > i
+        label_pill(c, labels[i], px, py, 50, '#ffd400' if on else '#3a3f63', INK if on else '#9aa3c7')

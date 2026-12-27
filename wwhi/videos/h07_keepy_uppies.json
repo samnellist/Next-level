@@ -1,0 +1,28 @@
+{
+ "name": "HTG_07_Keepy_Uppies",
+ "out_dir": "build/h07_keepy_uppies",
+ "channel": "The How To Guide",
+ "script": "How to do loads of keepy-uppies. Most people kick it too hard, and the ball flies off. Instead, lock your ankle and point your toes slightly up. Hit the ball with your laces, gently, just up to waist height. Keep your eyes on the ball, and stay on your toes. Start with one bounce between kicks, then take the bounce away. Ten. Twenty. Fifty.",
+ "spoken": "How to do loads of keepy-uppies. Most people kick it too hard, and the ball flies off. Instead, lock your ankle and point your toes slightly up. Hit the ball with your laces, gently, just up to waist height. Keep your eyes on the ball, and stay on your toes. Start with one bounce between kicks, then take the bounce away. Ten. Twenty. Fifty.",
+ "hook": "100 KEEPY-UPPIES?",
+ "end_q": "",
+ "keywords": [
+  "hard",
+  "lock",
+  "ankle",
+  "toes",
+  "laces",
+  "gently",
+  "waist",
+  "bounce",
+  "Ten.",
+  "Twenty.",
+  "Fifty."
+ ],
+ "speed": 1.12,
+ "style": "cartoon",
+ "endcard": 0.15,
+ "title": "How to do more keepy-uppies ⚽",
+ "description": "Stop booting it… do this 👇 #howto #keepyuppies #football #skills #shorts",
+ "pinned": "What's your keepy-uppie record? ⚽"
+}

@@ -104,6 +104,15 @@ def pose_targets(pose, t):
         P['hr'] = (math.cos(a) * 230, -440 + math.sin(a) * 230); P['bend_r'] = 1
         P['hl'] = (-200, -420); P['bend_l'] = -1; P['lean'] = 10 + 6 * math.sin(a); P['fl'] = (-60, 0); P['fr'] = (70, -30)
         DEFAULT_EXPR.setdefault('bowl', 'determined')
+    elif pose == 'throw':   # overarm throw: arm cocks back, then whips forward and up
+        k = (t % 1.4) / 1.4
+        if k < 0.5: u = ease(k / 0.5); hx, hy = lerp(92, -230, u), lerp(-205, -420, u)
+        elif k < 0.65: u = ease_out((k - 0.5) / 0.15); hx, hy = lerp(-230, 230, u), lerp(-420, -520, u)
+        else: u = ease((k - 0.65) / 0.35); hx, hy = lerp(230, 92, u), lerp(-520, -205, u)
+        P['hr'] = (hx, hy); P['bend_r'] = 1; P['hl'] = (160, -380); P['bend_l'] = -1
+        P['lean'] = -8 if k < 0.5 else 10; P['fl'] = (-70, 0); P['fr'] = (60, 0)
+    elif pose == 'squat':   # deep squat, arms hanging
+        P['dy'] = 130; P['fl'] = (-80, 0); P['fr'] = (80, 0); P['hl'] = (-100, -70); P['hr'] = (100, -70); P['lean'] = 6
     elif pose == 'tired':
         P['hl'] = (-80, -160); P['hr'] = (80, -160); P['lean'] = 10; P['tilt'] = 14 + math.sin(t * 1.2) * 3; P['dy'] = 22
     return P
