@@ -13,6 +13,7 @@ titles, descriptions and pins in separate copy boxes.
 - Max (cyan hoodie, "?") is the mascot on both channels.
 
 ## How every video is made (lessons from What Would Happen If)
+- **First time in a chat:** `bash wwhi/setup_cloud.sh` then `. /tmp/wwhi-venv/bin/activate` (about 15 s; installs the engine, voice and captions).
 - 17–25 s. Voice Kokoro `am_adam`, speed 1.12. Engine: `cartoon/render.py <key>` (see wwhi-shorts skill).
 - **First second = the result**: the goal going in, the throw flying. Big yellow hook pill ("CURL IT LIKE A PRO").
 - **Max fails first, then nails it.** Tick/cross marks + on-screen labels for each tip (works with sound off).
