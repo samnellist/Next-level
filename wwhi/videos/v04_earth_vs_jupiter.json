@@ -1,0 +1,27 @@
+{
+ "name": "HH_04_Earth_vs_Jupiter",
+ "out_dir": "build/v04_earth_vs_jupiter",
+ "channel": "Head To Head",
+ "script": "Earth versus Jupiter. How much bigger is Jupiter? Guess now. Jupiter is so wide, eleven Earths could fit across it. Inside, you could fit around 1,300 Earths. It spins so fast, a day there lasts under 10 hours. And its Great Red Spot is a storm bigger than our whole planet. But Jupiter has no solid ground to stand on. Earth wins that one. Did you guess right?",
+ "spoken": "Earth versus Jupiter. How much bigger is Jupiter? Guess now. Jupiter is so wide, eleven Earths could fit across it. Inside, you could fit around 1,300 Earths. It spins so fast, a day there lasts under 10 hours. And its Great Red Spot is a storm bigger than our whole planet. But Jupiter has no solid ground to stand on. Earth wins that one. Did you guess right?",
+ "hook": "HOW MUCH BIGGER?",
+ "end_q": "",
+ "keywords": [
+  "Jupiter",
+  "eleven",
+  "1,300",
+  "10",
+  "hours",
+  "Great",
+  "Red",
+  "Spot",
+  "storm",
+  "solid"
+ ],
+ "speed": 1.12,
+ "style": "cartoon",
+ "endcard": 0.15,
+ "title": "Earth vs Jupiter: how much bigger? 🌍🪐",
+ "description": "1,300 Earths inside… 👇 #headtohead #versus #space #jupiter #shorts",
+ "pinned": "What did you guess? 🪐"
+}

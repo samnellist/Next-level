@@ -1,0 +1,27 @@
+{
+ "name": "HH_06_F1_vs_Hypercar",
+ "out_dir": "build/v06_f1_vs_hypercar",
+ "channel": "Head To Head",
+ "script": "F1 car versus a hypercar. Which is faster? Pick one. On a straight, the hypercar wins. Some have gone over 480 kilometres an hour. An F1 car tops out around 370. But put them on a race track, and it's not even close. An F1 car has so much downforce, it corners at up to five times the force of gravity. Over one lap, the F1 car wins by miles. Did you pick right?",
+ "spoken": "F1 car versus a hypercar. Which is faster? Pick one. On a straight, the hypercar wins. Some have gone over 480 kilometres an hour. An F1 car tops out around 370. But put them on a race track, and it's not even close. An F1 car has so much downforce, it corners at up to five times the force of gravity. Over one lap, the F1 car wins by miles. Did you pick right?",
+ "hook": "WHICH IS FASTER?",
+ "end_q": "",
+ "keywords": [
+  "F1",
+  "hypercar",
+  "480",
+  "370",
+  "track",
+  "downforce",
+  "five",
+  "gravity",
+  "lap",
+  "miles"
+ ],
+ "speed": 1.12,
+ "style": "cartoon",
+ "endcard": 0.15,
+ "title": "F1 car vs hypercar: which is faster? 🏎️",
+ "description": "Top speed vs a full lap… 👇 #headtohead #versus #f1 #cars #shorts",
+ "pinned": "F1 or hypercar? Who did you pick? 🏎️"
+}

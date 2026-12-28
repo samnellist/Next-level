@@ -398,6 +398,7 @@ def animal(c, x, y, s=1.0, kind='deer', t=0.0, speed=1.0, flip=False):
         wolf=dict(body='#8d8f99', belly='#d7d8de', L=190, Hb=74, leg=110, neck=(90, -60), head=44, tail=70),
         horse=dict(body='#7a4a22', belly='#9b6436', L=250, Hb=100, leg=170, neck=(100, -130), head=52, tail=80),
         cheetah=dict(body='#e8a948', belly='#fbe7c2', L=230, Hb=62, leg=140, neck=(95, -50), head=40, tail=150),
+        dog=dict(body='#c98b4a', belly='#f3dcc0', L=190, Hb=76, leg=112, neck=(88, -62), head=46, tail=60),
     )[kind]
     L, Hb, leg = spec['L'], spec['Hb'], spec['leg']
     ph = t * (2.2 + speed * 3.2)
@@ -976,6 +977,84 @@ def cheetah(c, x, y, s=1.0, t=0.0, speed=1.0, flip=False):
             line(c, [(hx + 24, hy + 2), (hx + 30, hy + 34), (hx + 44, hy + 40)], 6, SPOT)   # tear mark
             for i in range(9):
                 rr2 = random.Random(i); c.drawCircle(hx - 30 + rr2.uniform(-10, 30), hy - 20 + rr2.uniform(-10, 30), 4, paint(SPOT))
+
+
+def big_cat(c, x, y, s=1.0, kind='lion', t=0.0, speed=0.0, flip=False):
+    """lion / tiger / housecat, built on the cheetah rig"""
+    BODY, BELLY, SPOT = dict(lion=('#d9a45a', '#f3dcb0', '#8a5a2a'), tiger=('#f08a24', '#fff3e0', '#1e140c'), housecat=('#9a9aa6', '#e6e6ee', '#5a5a66'))[kind]
+    run = speed > 0.1
+    ph = t * 2 * math.pi * 2.6 * (speed if run else 0)
+    ext = math.cos(ph) if run else 0.0        # +1 stretched, -1 gathered
+    bob = (math.sin(ph) * 16 if run else 0)
+    with at(c, x, y, s=s):
+        if flip: c.scale(-1, 1)
+        ground_shadow(c, 0, 4, 190, 18, a=0.22)
+        with at(c, 0, -bob - (20 if run else 0)):
+            hipx = -95 - ext * 22; chx = 85 + ext * 22; by = -190
+            def legs(far):
+                d = 0.35 if far else 0.0
+                e = math.cos(ph + d) if run else 0.0
+                colr = shade(BODY, 0.8) if far else BODY
+                def paw(ft):
+                    c.drawOval(skia.Rect(ft[0] - 12, ft[1] - 8, ft[0] + 16, ft[1] + 6), paint(colr))
+                    c.drawOval(skia.Rect(ft[0] - 12, ft[1] - 8, ft[0] + 16, ft[1] + 6), paint(INK, stroke=4))
+                # hind leg: thigh forward-down, shin back-down (hock)
+                a = (-e * 0.9 + 0.1) if run else 0.0
+                k = (hipx + 10, by + 15)
+                kn = (k[0] + math.sin(a + 0.45) * 80, k[1] + math.cos(a + 0.45) * 80)
+                ft = (kn[0] + math.sin(a - 0.55) * 100, kn[1] + math.cos(a - 0.55) * 100)
+                limb(c, [k, kn, ft], 24 if not far else 20, colr, lw=5); paw(ft)
+                # front leg: elbow back, forearm forward when reaching
+                a = (e * 0.95 - 0.05) if run else 0.0
+                k = (chx + 15, by + 30)
+                kn = (k[0] + math.sin(a - 0.25) * 78, k[1] + math.cos(a - 0.25) * 78)
+                ft = (kn[0] + math.sin(a + 0.3) * 92, kn[1] + math.cos(a + 0.3) * 92)
+                limb(c, [k, kn, ft], 22 if not far else 18, colr, lw=5); paw(ft)
+            legs(True)
+            # tail
+            sw = math.sin(ph * 0.5) * 0.25
+            p = skia.Path(); p.moveTo(hipx - 40, by - 15)
+            p.cubicTo(hipx - 140, by - 10 + sw * 80, hipx - 200, by + 50 + sw * 60, hipx - 270, by - 10 + sw * 120)
+            c.drawPath(p, paint(INK, stroke=30)); c.drawPath(p, paint(BODY, stroke=20))
+            m = skia.PathMeasure(p, False); pos, _ = m.getPosTan(m.getLength())
+            tip = '#6b3d1a' if kind == 'lion' else (SPOT if kind == 'tiger' else BODY)
+            c.drawCircle(pos.x(), pos.y(), 18 if kind == 'lion' else 12, paint(tip)); c.drawCircle(pos.x(), pos.y(), 18 if kind == 'lion' else 12, paint(INK, stroke=4))
+            # body: deep chest, thin waist
+            body = skia.Op(oval_path(chx, by, 95, 64), oval_path(hipx, by - 8, 75, 54), skia.PathOp.kUnion_PathOp)
+            waist = skia.Path(); waist.moveTo(hipx, by - 58); waist.quadTo((hipx + chx) / 2, by - 66, chx, by - 62)
+            waist.lineTo(chx, by + 40); waist.quadTo((hipx + chx) / 2, by + 6, hipx, by + 36); waist.close()
+            body = skia.Op(body, waist, skia.PathOp.kUnion_PathOp)
+            belly = skia.Path(); belly.addRect(skia.Rect(-400, by + 18, 400, by + 200))
+            c.drawPath(body, paint(BODY))
+            c.save(); c.clipPath(body, doAntiAlias=True)
+            c.drawPath(belly, paint(BELLY))
+            if kind != 'lion':
+                for i in range(9):
+                    sx = hipx - 70 + i * 30
+                    line(c, [(sx, by - 70), (sx + 8, by - 30), (sx - 4, by + 6)], 10 if kind == 'tiger' else 7, SPOT)
+            c.restore()
+            c.drawPath(body, paint(INK, stroke=6))
+            legs(False)
+            # neck + head
+            hx, hy = chx + 105, by - 60 + (ext * 6 if run else -20)
+            neck = path_poly([(chx + 20, by - 55), (hx - 10, hy - 26), (hx + 5, hy + 30), (chx + 40, by + 30)], True, smooth=0.6)
+            blob(c, neck, BODY, True, 6)
+            if kind == 'lion':
+                for k_ in range(14):
+                    a_ = k_ * math.pi / 7; circle(c, hx - 4 + math.cos(a_) * 62, hy + math.sin(a_) * 62, 34, '#8a4a1a', lw=5, cel=False)
+            for ex, ey in ((-30, -34), (-6, -44)):
+                circle(c, hx + ex, hy + ey, 13, BODY, lw=5, cel=False)
+            hd = circle_path(hx, hy, 46)
+            c.drawPath(hd, paint(BODY))
+            c.drawOval(skia.Rect(hx + 14, hy + 6, hx + 58, hy + 34), paint(BELLY))
+            c.drawPath(hd, paint(INK, stroke=6))
+            c.drawPath(path_poly([(hx + 40, hy + 4), (hx + 54, hy + 4), (hx + 47, hy + 14)]), paint(INK))
+            c.drawOval(skia.Rect(hx + 12, hy - 20, hx + 36, hy + 2), paint('#ffe08a')); c.drawCircle(hx + 28, hy - 9, 6, paint(INK))
+            c.drawOval(skia.Rect(hx + 12, hy - 20, hx + 36, hy + 2), paint(INK, stroke=3.5))
+            if kind != 'lion':
+                for k_ in range(3): line(c, [(hx - 34 + k_ * 14, hy - 44), (hx - 30 + k_ * 14, hy - 26)], 5, SPOT)
+
+
 
 
 # ------------------------------------------------------------------ the Moon
@@ -2231,3 +2310,135 @@ def tick_grid(c, x, y, done, cols=7, rows=4, miss=(), s=1.0):
         if i < done:
             if i in miss: line(c, [(bx - 20, by - 20), (bx + 20, by + 20)], 8, '#ff5964'); line(c, [(bx + 20, by - 20), (bx - 20, by + 20)], 8, '#ff5964')
             else: line(c, [(bx - 26, by + 2), (bx - 6, by + 22), (bx + 28, by - 22)], 10, '#06d6a0')
+
+
+# ------------------------------------------------------------------ Head To Head
+BLUE, RED = '#2f6fe0', '#e63946'
+
+
+def vs_split(c, t, left='#2f6fe0', right='#e63946', k=1.0):
+    """diagonal split screen with a VS badge; k animates the badge in"""
+    p = skia.Path(); p.moveTo(0, 0); p.lineTo(W / 2 + 90, 0); p.lineTo(W / 2 - 90, H); p.lineTo(0, H); p.close()
+    vgrad(c, shade(right, 1.15), shade(right, 0.7)); c.save(); c.clipPath(p, doAntiAlias=True); vgrad(c, shade(left, 1.15), shade(left, 0.7)); c.restore()
+    line(c, [(W / 2 + 90, 0), (W / 2 - 90, H)], 14, '#ffd400')
+
+
+def vs_badge(c, x, y, s=1.0, t=0):
+    with at(c, x, y, s=s * (1 + 0.05 * math.sin(t * 8))):
+        glow(c, 0, 0, 170, '#ffd400', 0.5)
+        poly(c, [(30, -150), (-55, 10), (5, 10), (-30, 150), (60, -25), (0, -25)], '#ffd400', lw=6)
+        text(c, 'VS', 0, 45, 150, '#ffffff', lw=14)
+
+
+def name_tag(c, s, x, y, colr, size=60):
+    label_pill(c, s, x, y, size, colr, '#ffffff')
+
+
+def stat_bar(c, y, label, lv, rv, k=1.0, lfmt=None, rfmt=None, lcol=BLUE, rcol=RED):
+    """two bars growing out from the middle"""
+    m = max(lv, rv) or 1; k = ease_out(clamp(k))
+    text(c, label, W / 2, y - 60, 50, '#ffffff')
+    lw_, rw_ = 300 * lv / m * k, 300 * rv / m * k
+    rrect(c, W / 2 - 20 - lw_, y - 30, max(lw_, 6), 60, 24, lcol, lw=5, cel=False)
+    rrect(c, W / 2 + 20, y - 30, max(rw_, 6), 60, 24, rcol, lw=5, cel=False)
+    if k > 0.5:
+        text(c, lfmt or f'{lv:g}', W / 2 - 40 - lw_ - 10, y + 18, 46, '#ffd400', align='right')
+        text(c, rfmt or f'{rv:g}', W / 2 + 40 + rw_ + 10, y + 18, 46, '#ffd400', align='left')
+
+
+def winner(c, x, y, s=1.0, t=0, label='WINNER'):
+    with at(c, x, y, s=s * back(clamp(t / 0.35)) if t < 0.35 else s, rot=-8):
+        poly(c, [(-90, 40), (-110, -60), (-50, -10), (0, -80), (50, -10), (110, -60), (90, 40)], '#ffd400', lw=7)
+        label_pill(c, label, 0, 110, 56, '#ffd400')
+
+
+def crocodile(c, x, y, s=1.0, t=0, mouth=0.3, flip=False):
+    with at(c, x, y, s=s):
+        if flip: c.scale(-1, 1)
+        ground_shadow(c, 0, 10, 300, 24, a=0.2)
+        p = path_poly([(-420, -30), (-250, -70), (-60, -90), (120, -80), (200, -60), (200, -20), (-60, 0), (-300, 0)], smooth=0.6)
+        blob(c, p, '#4f7d3a', True, 6)
+        for i in range(10): poly(c, [(-300 + i * 45, -70 + i * -1), (-280 + i * 45, -100), (-260 + i * 45, -72)], '#3c6a2c', lw=4)
+        for lx in (-180, 60): limb(c, [(lx, -20), (lx - 20, 20)], 30, '#4f7d3a', lw=5)
+        a = 8 + 30 * mouth
+        with at(c, 200, -50, rot=-a):
+            poly(c, [(0, -10), (260, -6), (280, 20), (0, 25)], '#5f8f48', lw=6)
+            for i in range(7): poly(c, [(30 + i * 34, 24), (42 + i * 34, 44), (54 + i * 34, 24)], '#ffffff', lw=3)
+        with at(c, 200, -40, rot=a * 0.4):
+            poly(c, [(0, 0), (250, 6), (240, 34), (0, 40)], '#5f8f48', lw=6)
+            for i in range(7): poly(c, [(30 + i * 32, 6), (42 + i * 32, -14), (54 + i * 32, 6)], '#ffffff', lw=3)
+        circle(c, 230, -78, 16, '#f2e26a', lw=4, cel=False); c.drawCircle(234, -78, 6, paint(INK))
+
+
+def jupiter(c, x, y, r, t=0):
+    glow(c, x, y, r * 1.5, '#f3c48a', 0.3)
+    c.save(); c.clipPath(circle_path(x, y, r), doAntiAlias=True)
+    cols = ['#e8c9a0', '#c9925a', '#f2dcc0', '#b5784a', '#e9cfa8', '#c48a55', '#f0d9b8', '#a86d42']
+    for i in range(8): c.drawRect(skia.Rect(x - r, y - r + i * r / 4, x + r, y - r + (i + 1) * r / 4 + 2), paint(cols[i]))
+    oval(c, x + r * 0.3 + math.sin(t * 0.5) * r * 0.05, y + r * 0.35, r * 0.24, r * 0.13, '#c0452c', lw=4, cel=False)
+    c.drawCircle(x - r * 0.35, y - r * 0.35, r * 0.95, paint('#ffffff', 0.08)); c.restore()
+    c.drawCircle(x, y, r, paint(INK, stroke=6))
+
+
+def ship(c, x, y, s=1.0, kind='titanic', t=0):
+    with at(c, x, y, s=s):
+        if kind == 'titanic':
+            poly(c, [(-300, -60), (300, -60), (270, 30), (-280, 30)], '#1b1d24', lw=6)
+            c.drawRect(skia.Rect(-290, 0, 280, 30), paint('#b3261e')); line(c, [(-288, -60), (298, -60)], 6, '#ffffff')
+            rrect(c, -240, -110, 450, 50, 6, '#f2efe6', lw=5, cel=False)
+            for i in range(4):
+                fx = -170 + i * 110; poly(c, [(fx - 18, -110), (fx + 22, -110), (fx + 30, -200), (fx - 10, -200)], '#e9a23b', lw=5); c.drawRect(skia.Rect(fx - 10, -200, fx + 30, -180), paint(INK))
+            for i in range(18): c.drawCircle(-260 + i * 30, -30, 5, paint('#ffe08a'))
+        else:
+            poly(c, [(-300, -60), (320, -60), (290, 30), (-280, 30)], '#ffffff', lw=6)
+            c.drawRect(skia.Rect(-290, 0, 300, 30), paint('#16407a'))
+            for k_ in range(6):
+                rrect(c, -270 + k_ * 12, -60 - (k_ + 1) * 34, 520 - k_ * 30, 34, 4, '#f6f8fb' if k_ % 2 else '#e6ecf5', lw=4, cel=False)
+                for i in range(14): c.drawRect(skia.Rect(-255 + k_ * 12 + i * 34, -52 - (k_ + 1) * 34, -240 + k_ * 12 + i * 34, -40 - (k_ + 1) * 34), paint('#4fb3ff'))
+            poly(c, [(150, -270), (200, -270), (215, -320), (160, -320)], '#16407a', lw=5)
+            for i in range(4): c.drawCircle(-200 + i * 120, -282, 14, paint(['#ff5964', '#ffd400', '#06d6a0', '#4fb3ff'][i]))
+
+
+def f1_car(c, x, y, s=1.0, t=0, color='#e63946', flip=False):
+    with at(c, x, y, s=s):
+        if flip: c.scale(-1, 1)
+        poly(c, [(-260, -30), (180, -40), (300, -20), (300, 0), (-260, 0)], color, lw=6)
+        rrect(c, -290, -110, 60, 20, 4, color, lw=5, cel=False); line(c, [(-270, -90), (-250, -30)], 10)
+        rrect(c, 250, -20, 90, 16, 4, color, lw=5, cel=False)
+        oval(c, -40, -60, 60, 30, '#1b1d24', lw=5, cel=False); circle(c, -40, -78, 22, '#ffd400', lw=4, cel=False)
+        for wx in (-190, 190):
+            circle(c, wx, 0, 56, '#1b1d24', lw=6, cel=False); circle(c, wx, 0, 24, '#8d99ae', lw=4, cel=False)
+            line(c, [(wx, 0), (wx + math.cos(t * 30) * 22, math.sin(t * 30) * 22)], 6, '#1b1d24')
+
+
+def hypercar(c, x, y, s=1.0, t=0, color='#2f6fe0', flip=False):
+    with at(c, x, y, s=s):
+        if flip: c.scale(-1, 1)
+        poly(c, [(-290, -10), (-260, -90), (-80, -150), (90, -140), (250, -70), (300, -30), (300, 0), (-290, 0)], color, lw=6, smooth=0.5)
+        poly(c, [(-130, -125), (-60, -145), (80, -135), (140, -90), (-160, -95)], '#1b1d24', lw=4, smooth=0.3)
+        for wx in (-180, 180):
+            circle(c, wx, 0, 58, '#1b1d24', lw=6, cel=False); circle(c, wx, 0, 30, '#c9cfdc', lw=4, cel=False)
+            line(c, [(wx, 0), (wx + math.cos(t * 30) * 28, math.sin(t * 30) * 28)], 6, '#1b1d24')
+
+
+def nfl_player(c, x, y, s=1.0, t=0, seed=3, run=True):
+    player(c, x, y, s, seed=seed, kit='#16407a', t=t, run=run)
+    with at(c, x, y, s=s):
+        circle(c, 0, -146, 34, '#d9a400', lw=5, cel=False)
+        line(c, [(12, -138), (40, -138)], 5, '#8d99ae'); line(c, [(12, -126), (40, -126)], 5, '#8d99ae')
+        for sx in (-1, 1): oval(c, sx * 34, -100, 26, 16, '#16407a', lw=4, cel=False)
+
+
+def depth_section(c, k, t=0):
+    """cross-section: Everest dropped into the Mariana Trench. k 0..1 = Everest sinking in"""
+    vgrad(c, '#bfe6ff', '#9fd4ff', rect=(0, 0, W, 430))
+    water = skia.Path(); water.moveTo(0, 430); water.lineTo(W, 430); water.lineTo(W, H); water.lineTo(0, H); water.close()
+    pp = skia.Paint(AntiAlias=True); pp.setShader(skia.GradientShader.MakeLinear([(0, 430), (0, H)], [col('#1d7fc4'), col('#020a2a')])); c.drawPath(water, pp)
+    trench = path_poly([(0, 520), (300, 560), (430, 1860), (650, 1860), (780, 560), (W, 520), (W, H), (0, H)], smooth=0.15)
+    blob(c, trench, '#3a2f2a', True, 6)
+    ey = lerp(430, 1860, k) if k > 0 else 430
+    peak = ey - 1460 * (8849 / 10935)
+    poly(c, [(540 - 260, ey), (540 - 40, peak + 120), (540, peak), (560, peak + 90), (540 + 250, ey)], '#8d99ae', lw=6)
+    poly(c, [(540 - 40, peak + 120), (540, peak), (560, peak + 90), (545, peak + 130)], '#ffffff', lw=0)
+    if k > 0.9:
+        line(c, [(560, 440), (560, peak - 10)], 8, '#ffd400'); label_pill(c, '2 KM+ OF WATER', 560, (430 + peak) / 2, 50, '#ffd400')

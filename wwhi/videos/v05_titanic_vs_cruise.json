@@ -1,0 +1,25 @@
+{
+ "name": "HH_05_Titanic_vs_Cruise_Ship",
+ "out_dir": "build/v05_titanic_vs_cruise",
+ "channel": "Head To Head",
+ "script": "The Titanic versus the biggest cruise ship today. How much bigger is the new one? Guess now. The Titanic was 269 metres long. Icon of the Seas is 365 metres. But the real difference is inside. The new ship is more than five times bigger. The Titanic carried about 2,200 people. Icon can carry nearly 10,000. Did you guess right?",
+ "spoken": "The Titanic versus the biggest cruise ship today. How much bigger is the new one? Guess now. The Titanic was 269 metres long. Icon of the Seas is 365 metres. But the real difference is inside. The new ship is more than five times bigger. The Titanic carried about 2,200 people. Icon can carry nearly 10,000. Did you guess right?",
+ "hook": "HOW MUCH BIGGER?",
+ "end_q": "",
+ "keywords": [
+  "Titanic",
+  "269",
+  "365",
+  "five",
+  "times",
+  "2,200",
+  "10,000",
+  "Icon"
+ ],
+ "speed": 1.12,
+ "style": "cartoon",
+ "endcard": 0.15,
+ "title": "Titanic vs today's biggest cruise ship 🚢",
+ "description": "It's not even close… 👇 #headtohead #versus #titanic #ships #shorts",
+ "pinned": "How much bigger did you guess? 🚢"
+}

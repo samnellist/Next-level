@@ -1,0 +1,26 @@
+{
+ "name": "HH_02_Dog_vs_Cat",
+ "out_dir": "build/v02_dog_vs_cat",
+ "channel": "Head To Head",
+ "script": "Dog versus cat. Which is smarter? Pick one now. Scientists counted the brain cells that do the thinking. A dog has around 530 million. A cat? About 250 million. That's double for the dog. Some dogs have learned hundreds of words. But cats are smart in their own way. They know their name. They just choose to ignore you. Did you pick right?",
+ "spoken": "Dog versus cat. Which is smarter? Pick one now. Scientists counted the brain cells that do the thinking. A dog has around 530 million. A cat? About 250 million. That's double for the dog. Some dogs have learned hundreds of words. But cats are smart in their own way. They know their name. They just choose to ignore you. Did you pick right?",
+ "hook": "WHO'S SMARTER?",
+ "end_q": "",
+ "keywords": [
+  "530",
+  "million",
+  "250",
+  "double",
+  "hundreds",
+  "words",
+  "name",
+  "ignore",
+  "smarter"
+ ],
+ "speed": 1.12,
+ "style": "cartoon",
+ "endcard": 0.15,
+ "title": "Dog vs Cat: which is smarter? 🐶🐱",
+ "description": "Scientists actually counted… 👇 #headtohead #versus #dogs #cats #shorts",
+ "pinned": "Team dog or team cat? 🐶🐱"
+}

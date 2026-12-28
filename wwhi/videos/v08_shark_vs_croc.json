@@ -1,0 +1,26 @@
+{
+ "name": "HH_08_Shark_vs_Croc",
+ "out_dir": "build/v08_shark_vs_croc",
+ "channel": "Head To Head",
+ "script": "Great white shark versus saltwater crocodile. Whose bite is stronger? Pick one. The saltwater crocodile has the strongest bite ever measured in a living animal. Over 16,000 newtons. That's like a small car landing on your arm. The great white has never been measured directly. But computer models suggest around 18,000. So the shark might win, but nobody's tested it. Did you pick right?",
+ "spoken": "Great white shark versus saltwater crocodile. Whose bite is stronger? Pick one. The saltwater crocodile has the strongest bite ever measured in a living animal. Over 16,000 newtons. That's like a small car landing on your arm. The great white has never been measured directly. But computer models suggest around 18,000. So the shark might win, but nobody's tested it. Did you pick right?",
+ "hook": "WHOSE BITE WINS?",
+ "end_q": "",
+ "keywords": [
+  "crocodile",
+  "strongest",
+  "16,000",
+  "newtons",
+  "car",
+  "measured",
+  "18,000",
+  "shark",
+  "nobody's"
+ ],
+ "speed": 1.12,
+ "style": "cartoon",
+ "endcard": 0.15,
+ "title": "Great white shark vs crocodile: whose bite wins? 🦈🐊",
+ "description": "The strongest bite ever measured… 👇 #headtohead #versus #shark #crocodile #shorts",
+ "pinned": "Shark or croc? Who did you pick? 🦈🐊"
+}

@@ -1,0 +1,26 @@
+{
+ "name": "HH_03_Everest_vs_Ocean",
+ "out_dir": "build/v03_everest_vs_ocean",
+ "channel": "Head To Head",
+ "script": "Mount Everest versus the deepest part of the ocean. Which goes further? Pick one. Everest is 8,849 metres tall. The Mariana Trench goes down nearly 11,000 metres. Drop Everest in, and there'd still be over two kilometres of water above the top. And down there, the pressure is over 1,000 times what you feel right now. Did you pick right?",
+ "spoken": "Mount Everest versus the deepest part of the ocean. Which goes further? Pick one. Everest is 8,849 metres tall. The Mariana Trench goes down nearly 11,000 metres. Drop Everest in, and there'd still be over two kilometres of water above the top. And down there, the pressure is over 1,000 times what you feel right now. Did you pick right?",
+ "hook": "WHICH IS BIGGER?",
+ "end_q": "",
+ "keywords": [
+  "Everest",
+  "8,849",
+  "Mariana",
+  "Trench",
+  "11,000",
+  "two",
+  "kilometres",
+  "1,000",
+  "pressure"
+ ],
+ "speed": 1.12,
+ "style": "cartoon",
+ "endcard": 0.15,
+ "title": "Mount Everest vs the deepest ocean 🏔️🌊",
+ "description": "Drop Everest in and… 👇 #headtohead #versus #everest #ocean #shorts",
+ "pinned": "Would you go to the top or the bottom? 🏔️🌊"
+}

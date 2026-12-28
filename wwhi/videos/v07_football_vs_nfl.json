@@ -1,0 +1,27 @@
+{
+ "name": "HH_07_Footballer_vs_NFL",
+ "out_dir": "build/v07_football_vs_nfl",
+ "channel": "Head To Head",
+ "script": "Footballer versus NFL player. Who runs more in a game? Pick one. A Premier League midfielder can run 11 to 13 kilometres in a match. An NFL player? Usually under two. That's because an NFL game has only about 11 minutes of actual action. The rest is huddles, adverts and replays. But NFL players hit harder. Way harder. Did you pick right?",
+ "spoken": "Footballer versus NFL player. Who runs more in a game? Pick one. A Premier League midfielder can run 11 to 13 kilometres in a match. An NFL player? Usually under two. That's because an NFL game has only about 11 minutes of actual action. The rest is huddles, adverts and replays. But NFL players hit harder. Way harder. Did you pick right?",
+ "hook": "WHO RUNS MORE?",
+ "end_q": "",
+ "keywords": [
+  "11",
+  "13",
+  "kilometres",
+  "NFL",
+  "two",
+  "minutes",
+  "action",
+  "huddles",
+  "adverts",
+  "harder"
+ ],
+ "speed": 1.12,
+ "style": "cartoon",
+ "endcard": 0.15,
+ "title": "Footballer vs NFL player: who runs more? ⚽🏈",
+ "description": "Only 11 minutes of action?! 👇 #headtohead #versus #football #nfl #shorts",
+ "pinned": "Football or NFL: which is harder? ⚽🏈"
+}

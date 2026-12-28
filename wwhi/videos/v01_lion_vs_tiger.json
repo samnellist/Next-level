@@ -1,0 +1,26 @@
+{
+ "name": "HH_01_Lion_vs_Tiger",
+ "out_dir": "build/v01_lion_vs_tiger",
+ "channel": "Head To Head",
+ "script": "Lion versus tiger. Pick one, right now. The tiger is bigger, up to around 300 kilos. A big lion is closer to 250. The tiger is longer too, and it hunts alone, so it's used to fighting solo. The lion has a thick mane that may help protect its neck. One on one, most experts back the tiger. But lions never fight alone. Did you pick right?",
+ "spoken": "Lion versus tiger. Pick one, right now. The tiger is bigger, up to around 300 kilos. A big lion is closer to 250. The tiger is longer too, and it hunts alone, so it's used to fighting solo. The lion has a thick mane that may help protect its neck. One on one, most experts back the tiger. But lions never fight alone. Did you pick right?",
+ "hook": "WHO WINS?",
+ "end_q": "",
+ "keywords": [
+  "tiger",
+  "lion",
+  "300",
+  "250",
+  "alone",
+  "mane",
+  "neck",
+  "experts",
+  "never"
+ ],
+ "speed": 1.12,
+ "style": "cartoon",
+ "endcard": 0.15,
+ "title": "Lion vs Tiger: who would win? 🦁🐯",
+ "description": "Most people pick wrong… who's your pick? 👇 #headtohead #versus #lionvstiger #animals #shorts",
+ "pinned": "Lion or tiger? Who did you pick? 🦁🐯"
+}
