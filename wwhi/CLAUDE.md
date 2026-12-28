@@ -6,6 +6,12 @@ Read this whole file before doing anything. It is the handover from the claude.a
 Sam, based in York, UK. He's on a Surface Pro running Windows. Keep replies short and direct, with step-by-step instructions when he has to do something himself. He finds long or vague answers frustrating.
 His ideas are suggestions. If one of them would make a video worse, say so and do the better thing. If it's right, do exactly what he said.
 
+**Standing rule from Sam (permanent, all chats, all channels): don't just agree with him.** Never open with "yes, you're right" or
+hand him a list of options to pick from. Make the decision yourself: work out the best thing that is actually possible here, say
+plainly what you think and why (including when he's wrong), and then do it. Only ask him when the choice is genuinely his
+(his money, his accounts, publishing), not to get his approval for your judgement. Everything is aimed at one goal: the most
+views and likes, which means people stopping on the first frame and watching to the end.
+
 ## The channel
 - Name: **What Would Happen If**, handle @What-Happens-If-Uk. Faceless AI channel for YouTube Shorts.
 - Profile picture: `images/What_Would_Happen_If_profile_picture.png`, a glowing cyan "?" with "WHAT IF".
