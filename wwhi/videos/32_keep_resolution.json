@@ -1,0 +1,27 @@
+{
+ "name": "WWHI_32_Keep_Resolution",
+ "out_dir": "build/32_keep_resolution",
+ "script": "Loads of people give up their New Year's resolution by mid-January. There's even a name for it: Quitter's Day. But what if you actually kept going? Around day 66, it stops feeling hard. That's how long a new habit takes, on average, to become automatic. Ten minutes of reading a day? That's about a dozen books by December. Ten thousand steps a day? That's like walking from London to Moscow. So, what's yours?",
+ "spoken": "Loads of people give up their New Year's resolution by mid-January. There's even a name for it: Quitter's Day. But what if you actually kept going? Around day 66, it stops feeling hard. That's how long a new habit takes, on average, to become automatic. Ten minutes of reading a day? That's about a dozen books by December. Ten thousand steps a day? That's like walking from London to Moscow. So, what's yours?",
+ "hook": "WILL YOU QUIT?",
+ "end_q": "",
+ "keywords": [
+  "Quitter's",
+  "Day",
+  "66",
+  "automatic",
+  "dozen",
+  "books",
+  "Ten",
+  "thousand",
+  "London",
+  "Moscow",
+  "mid-January"
+ ],
+ "speed": 1.12,
+ "style": "cartoon",
+ "endcard": 0.15,
+ "title": "What if you actually kept your New Year's resolution? 🎆",
+ "description": "Most people quit by mid-January… what if you didn't? 👇 #whatwouldhappenif #newyear #resolutions #habits #shorts",
+ "pinned": "What's your New Year's resolution? 🎆"
+}

@@ -2175,3 +2175,59 @@ def chain(c, x, y, labels, k, s=1.0):
     for i, (px, py) in enumerate(pts):
         on = k * len(labels) > i
         label_pill(c, labels[i], px, py, 50, '#ffd400' if on else '#3a3f63', INK if on else '#9aa3c7')
+
+
+# ------------------------------------------------------------------ New Year
+def fireworks(c, t, seed=1, n=5, y0=250, y1=900):
+    r = random.Random(seed)
+    for i in range(n):
+        per = r.uniform(1.4, 2.2); off = r.uniform(0, per); q = ((t + off) % per) / per
+        x = r.uniform(140, W - 140); y = r.uniform(y0, y1); colr = r.choice(['#ffd400', '#ff5964', '#06d6a0', '#4fb3ff', '#c77dff', '#ffffff'])
+        if q < 0.25:
+            k = q / 0.25; c.drawCircle(x, lerp(H * 0.6, y, ease_out(k)), 6, paint(colr))
+        else:
+            k = (q - 0.25) / 0.75; R = 40 + 220 * ease_out(k)
+            for j in range(16):
+                a = j * math.pi / 8; c.drawCircle(x + math.cos(a) * R, y + math.sin(a) * R + 60 * k * k, 7 * (1 - k) + 2, paint(colr, 1 - k))
+            glow(c, x, y, 160 * (1 - k), colr, 0.25 * (1 - k))
+
+
+def book_stack(c, x, y, n, s=1.0):
+    cols = ['#ef476f', '#06d6a0', '#4fb3ff', '#ffd166', '#c77dff', '#ff8a3c']
+    for i in range(n):
+        w = 300 + (i % 3) * 30
+        rrect(c, x - w / 2 * s + (i % 2) * 14, y - (i + 1) * 46 * s, w * s, 44 * s, 6, cols[i % len(cols)], lw=5, cel=False)
+        line(c, [(x - w / 2 * s + 30, y - (i + 1) * 46 * s + 22 * s), (x + w / 2 * s - 30, y - (i + 1) * 46 * s + 22 * s)], 4, '#ffffff', 0.6)
+
+
+def route_map(c, k, t=0):
+    vgrad(c, '#bfe6ff', '#e6f6ff')
+    poly(c, [(60, 700), (420, 560), (700, 620), (1020, 520), (1040, 1400), (700, 1500), (300, 1420), (80, 1300)], '#a7dc8f', lw=6, smooth=0.6)
+    poly(c, [(110, 980), (210, 900), (250, 1060), (160, 1120)], '#a7dc8f', lw=5, smooth=0.6)
+    lx, ly, mx, my = 190, 1010, 900, 820
+    dashed(c, [(lx, ly), (lerp(lx, mx, k), lerp(ly, my, k) - 120 * math.sin(k * math.pi))], 9, '#ef476f', 1.0)
+    for (x, y, lab) in ((lx, ly, 'LONDON'), (mx, my, 'MOSCOW')):
+        circle(c, x, y, 18, '#ef476f', lw=5, cel=False); label_pill(c, lab, x + (60 if lab == 'LONDON' else -40), y + 70, 44, '#ffffff', INK)
+
+
+def toothbrush(c, x, y, s=1.0, rot=-30):
+    with at(c, x, y, rot=rot, s=s):
+        rrect(c, -200, -18, 330, 36, 18, '#4fb3ff', lw=5, cel=False)
+        rrect(c, 110, -40, 100, 26, 8, '#ffffff', lw=4, cel=False)
+        for i in range(6): line(c, [(118 + i * 16, -40), (118 + i * 16, -64)], 6, '#e9eef7')
+
+
+def cake(c, x, y, s=1.0):
+    with at(c, x, y, s=s):
+        rrect(c, -150, -140, 300, 140, 20, '#f4a261', lw=6); rrect(c, -150, -170, 300, 50, 20, '#ffffff', lw=6)
+        for i in range(5): circle(c, -110 + i * 55, -175, 14, '#e63946', lw=3, cel=False)
+
+
+def tick_grid(c, x, y, done, cols=7, rows=4, miss=(), s=1.0):
+    cw = 120 * s
+    for i in range(cols * rows):
+        bx = x + (i % cols - (cols - 1) / 2) * cw; by = y + (i // cols) * cw
+        rrect(c, bx - cw * 0.42, by - cw * 0.42, cw * 0.84, cw * 0.84, 14, '#ffffff', lw=4, cel=False)
+        if i < done:
+            if i in miss: line(c, [(bx - 20, by - 20), (bx + 20, by + 20)], 8, '#ff5964'); line(c, [(bx + 20, by - 20), (bx - 20, by + 20)], 8, '#ff5964')
+            else: line(c, [(bx - 26, by + 2), (bx - 6, by + 22), (bx + 28, by - 22)], 10, '#06d6a0')
