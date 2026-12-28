@@ -25,7 +25,7 @@ def img(name):
 SAMP = skia.SamplingOptions(skia.FilterMode.kLinear, skia.MipmapMode.kLinear)
 
 
-def draw_img(c, im, cx, base, box_w, box_h, scale=1.0, flip=False, alpha=1.0, grey=0.0, glow_col=None):
+def draw_img(c, im, cx, base, box_w, box_h, scale=1.0, flip=False, alpha=1.0, grey=0.0, glow_col=None, rot=0.0):
     """draw a cut-out with its feet at `base`, fitted into box_w x box_h, centred on cx"""
     k = min(box_w / im.width(), box_h / im.height()) * scale
     w, h = im.width() * k, im.height() * k
@@ -33,7 +33,7 @@ def draw_img(c, im, cx, base, box_w, box_h, scale=1.0, flip=False, alpha=1.0, gr
     if grey > 0:
         g = grey; m = [1 - g + g * .3, g * .59, g * .11, 0, 0, g * .3, 1 - g + g * .59, g * .11, 0, 0, g * .3, g * .59, 1 - g + g * .11, 0, 0, 0, 0, 0, 1, 0]
         p.setColorFilter(skia.ColorFilters.Matrix(m))
-    c.save(); c.translate(cx, base)
+    c.save(); c.translate(cx, base); c.rotate(rot)
     if flip: c.scale(-1, 1)
     if glow_col:
         gp = skia.Paint(AntiAlias=True); gp.setImageFilter(skia.ImageFilters.DropShadowOnly(0, 0, 26, 26, col(glow_col, 0.9)))
@@ -66,6 +66,36 @@ def sparks(c, t, seed=2):
         q = (t * r.uniform(0.08, 0.2) + r.random()) % 1
         x = r.uniform(0, W) + math.sin(t + i) * 30; y = H * (1 - q)
         c.drawCircle(x, y, r.uniform(2, 5), paint(r.choice(['#ffd27a', '#ffffff', '#ff9a3c']), 0.7 * math.sin(q * math.pi)))
+
+
+CROWD = {'men': ['man1', 'man2', 'man3']}
+
+
+def has(name): return os.path.exists(os.path.join(ASSET, name + '.png'))
+
+
+def fighter(c, name, cx, by, bw, bh, sc, flip, alpha, grey, glw, rot, t, atk=False, run=0.0):
+    """draw one fighter (or a charging crowd). atk swaps to the attack pose if one exists; run adds a gallop bob"""
+    if name in CROWD and all(has(m) for m in CROWD[name]):
+        r = random.Random(3); rows = [(0.62, -150, 0.35, 5), (0.78, -75, 0.18, 5), (0.95, 0, 0.0, 4)]
+        for ri, (k, dy, gr, n) in enumerate(rows):
+            for i in range(n):
+                m = CROWD[name][(i + ri) % 3]; ph = r.uniform(0, 6.3)
+                x = cx + (i - (n - 1) / 2) * bw / n * 1.05 + r.uniform(-14, 14)
+                bob = abs(math.sin(t * (9 if run else 3) + ph)) * (26 if run else 8)
+                draw_img(c, img(m), x, by + dy - bob, bw / n * 1.9, bh * 0.62 * k, sc, flip, alpha, min(1, grey + gr), glw if ri == 2 else None,
+                         rot + math.sin(t * 9 + ph) * (5 if run else 1.5))
+        return
+    nm = name + '_atk' if atk and has(name + '_atk') else name
+    bob = abs(math.sin(t * 16)) * 28 * run
+    draw_img(c, img(nm), cx, by - bob, bw, bh, sc, flip, alpha, grey, glw, rot)
+
+
+def dust(c, x, y, k, a=1.0):
+    r = random.Random(int(x) % 97)
+    for i in range(9):
+        ang = r.uniform(3.4, 6.0); d = 30 + 140 * k * r.uniform(0.6, 1.2)
+        c.drawCircle(x + math.cos(ang) * d, y + math.sin(ang) * d * 0.35, (18 + 26 * k) * r.uniform(0.6, 1.1), paint('#d9c7a6', a * (1 - k) * 0.7))
 
 
 def make(left, right, bg, values, flip=(False, False), box=((520, 700), (520, 700)), base=1250):
@@ -101,7 +131,7 @@ def make(left, right, bg, values, flip=(False, False), box=((520, 700), (520, 70
         def draw(c, lt, t):
             # ---- camera shake on impacts
             shake = 0.0
-            for ti in [0.55] + [tp + 0.25 for tp in t_point] + [t_final]:
+            for ti in [0.55] + [tp + 0.15 for tp in t_point] + [t_final]:
                 d = t - ti
                 if 0 <= d < 0.35: shake = max(shake, (1 - d / 0.35) * 18)
             c.save(); c.translate(math.sin(t * 90) * shake, math.cos(t * 77) * shake)
@@ -122,42 +152,76 @@ def make(left, right, bg, values, flip=(False, False), box=((520, 700), (520, 70
                 d = t - tp
                 if 0 <= d < 1.2:
                     w_ = rounds[k][1]; react = dict(win=w_, d=d)
-            # ---- fighters
+            # ---- fighters (action)
+            HOME, CONTACT = 270, 95
             for side in ('L', 'R'):
-                sgn = -1 if side == 'L' else 1
-                cx = W / 2 + sgn * 270 + sgn * (1 - kin) * 700
-                sc = 1.0 + 0.015 * math.sin(t * 2.6 + (0 if side == 'L' else 1.3))
-                by = base - 8 * abs(math.sin(t * 1.6 + (0 if side == 'L' else 0.8)))
-                alpha, grey, glw = 1.0, 0.0, None
-                # opening clash: lunge to centre at 0.45-0.75
-                if 0.45 < t < 0.9: cx -= sgn * 90 * math.sin((t - 0.45) / 0.45 * math.pi)
-                # round start: both lean in
+                sgn = -1 if side == 'L' else 1; ph = 0 if side == 'L' else 1.3
+                name = left if side == 'L' else right
+                bw, bh = box[0] if side == 'L' else box[1]
+                fl = flip[0] if side == 'L' else flip[1]
+                # idle: pacing, bob, sway, breathing, an occasional hop
+                cx = W / 2 + sgn * (HOME + 22 * math.sin(t * 1.1 + ph))
+                by = base - 10 * abs(math.sin(t * 2.2 + ph))
+                hp = (t + ph) % 2.8
+                if hp < 0.35: by -= 45 * math.sin(hp / 0.35 * math.pi)
+                sc = 1.0 + 0.018 * math.sin(t * 2.6 + ph); rot = 2.0 * math.sin(t * 1.7 + ph)
+                alpha, grey, glw, atk, run = 1.0, 0.0, None, False, 0.0
+                fx = []   # dust puffs
+                # opening: charge in from off-screen, clash in the middle, bounce back
+                if t < 0.55:
+                    k = (t / 0.55) ** 1.3; cx = lerp(W / 2 + sgn * (HOME + 230), W / 2 + sgn * CONTACT, k); atk, run = True, 1.0; rot = -sgn * 6
+                elif t < 1.0:
+                    k = ease_out((t - 0.55) / 0.45); cx = lerp(W / 2 + sgn * (CONTACT + 60), W / 2 + sgn * HOME, k); by -= 70 * math.sin(k * math.pi); rot = sgn * 10 * (1 - k)
+                    fx.append(((t - 0.55) / 0.45))
+                # round start: square up (lean in)
                 for tr in t_round:
                     d = t - tr
-                    if 0 <= d < 0.6: cx -= sgn * 40 * math.sin(d / 0.6 * math.pi)
-                if react:
-                    d = react['d']; won = react['win'] in (side, 'B')
-                    if won: sc *= 1 + 0.12 * math.sin(clamp(d / 0.6) * math.pi); by -= 60 * math.sin(clamp(d / 0.6) * math.pi); glw = GOLD
-                    else: cx += sgn * 14 * math.sin(d * 50) * max(0, 1 - d / 0.5); grey = 0.5 * max(0, 1 - d / 1.2)
+                    if 0 <= d < 0.6: cx -= sgn * 35 * math.sin(d / 0.6 * math.pi)
+                # points: winner charges and hits, loser is knocked back
+                for k_, tp in enumerate(t_point):
+                    d = t - tp; w_ = rounds[k_][1]
+                    if not (-0.2 <= d < 1.0): continue
+                    won = w_ in (side, 'B')
+                    if won:
+                        if d < 0: cx += sgn * 50 * ease(-d / 0.2) * 0 + sgn * 50 * ease((d + 0.2) / 0.2); atk = True
+                        elif d < 0.15: cx = lerp(W / 2 + sgn * (HOME + 50), W / 2 + sgn * (CONTACT if w_ != 'B' else 60), ease_in(d / 0.15)); atk, run = True, 1.0; rot = -sgn * 8
+                        elif d < 0.75: cx = lerp(W / 2 + sgn * CONTACT, cx, ease_out((d - 0.15) / 0.6)); atk = d < 0.45; glw = GOLD; by -= 50 * math.sin(clamp((d - 0.15) / 0.6) * math.pi)
+                        else: glw = GOLD
+                    elif d >= 0.15:
+                        q = d - 0.15; kb = math.exp(-q * 4.5)
+                        cx += sgn * 170 * kb; rot = sgn * 22 * kb; grey = 0.6 * kb; by -= 30 * math.sin(clamp(q / 0.4) * math.pi)
+                        if q < 0.5: fx.append(q / 0.5)
+                # final: winner celebrates in the middle, loser is knocked down; a draw keeps clashing
                 if in_final:
-                    k = ease(clamp((t - t_final) / 0.6))
-                    if final == 'D': sc *= 1 + 0.1 * k; glw = GOLD; cx -= sgn * 40 * k
-                    elif final == side: sc *= 1 + 0.35 * k; cx = lerp(cx, W / 2, k); by = lerp(by, base + 60, k); glw = GOLD
-                    else: grey = k; alpha = 1 - 0.65 * k; sc *= 1 - 0.25 * k; cx += sgn * 140 * k
-                bw, bh = box[0] if side == 'L' else box[1]
-                ground_shadow(c, cx, by + 6, bw * 0.38 * sc, 26, a=0.35 * alpha)
-                im = img(left if side == 'L' else right)
-                draw_img(c, im, cx, by, bw, bh, sc, flip[0] if side == 'L' else flip[1], alpha, grey, glw)
-            # winner drawn last so it sits in front
+                    k = ease(clamp((t - t_final) / 0.6)); d = t - t_final
+                    if final == 'D':
+                        cyc = (d % 1.1) / 1.1
+                        cx = lerp(W / 2 + sgn * HOME, W / 2 + sgn * CONTACT, math.sin(cyc * math.pi) ** 2); atk = cyc < 0.5; glw = GOLD
+                    elif final == side:
+                        continue   # drawn on top below
+                    else:
+                        cx = W / 2 + sgn * (HOME + 160 * k); rot = sgn * 70 * k; by += 40 * k; grey = k; alpha = 1 - 0.5 * k
+                ground_shadow(c, cx, base + 6, bw * 0.38 * sc, 26, a=0.35 * alpha)
+                for q in fx: dust(c, cx, base, q)
+                if run > 0:   # motion ghosts
+                    for g in (1, 2):
+                        fighter(c, name, cx + sgn * 60 * g, by, bw, bh, sc, fl, 0.18 / g, grey, None, rot, t, atk, run)
+                fighter(c, name, cx, by, bw, bh, sc, fl, alpha, grey, glw, rot, t, atk, run)
             if in_final and final in ('L', 'R'):
-                side = final; sgn = -1 if side == 'L' else 1; k = ease(clamp((t - t_final) / 0.6))
+                side = final; sgn = -1 if side == 'L' else 1; k = ease(clamp((t - t_final) / 0.6)); d = t - t_final
                 bw, bh = box[0] if side == 'L' else box[1]
-                draw_img(c, img(left if side == 'L' else right), lerp(W / 2 + sgn * 270, W / 2, k), lerp(base, base + 60, k), bw, bh,
-                         1 + 0.35 * k + 0.015 * math.sin(t * 2.6), flip[0] if side == 'L' else flip[1], 1.0, 0.0, GOLD)
+                hop = abs(math.sin(d * 4.5)) * 70 * k
+                fighter(c, left if side == 'L' else right, lerp(W / 2 + sgn * HOME, W / 2, k), lerp(base, base + 60, k) - hop, bw, bh,
+                        1 + 0.3 * k + 0.015 * math.sin(t * 2.6), flip[0] if side == 'L' else flip[1], 1.0, 0.0, GOLD, 4 * math.sin(d * 4.5), t, atk=(d % 1.6) < 0.5)
+            # impact flashes at each hit
+            for tp in [0.55] + [tp + 0.15 for tp in t_point]:
+                d = t - tp
+                if 0 <= d < 0.4:
+                    burst(c, W / 2, base - 300, 50, 60 + 420 * ease_out(clamp(d / 0.3)), 16, GOLD, 1 - d / 0.4, width=12)
+                    if d < 0.08: c.drawRect(skia.Rect(-50, -50, W + 50, H + 50), paint('#ffffff', 0.35 * (1 - d / 0.08)))
             # ---- opening clash burst + VS
             if t < 2.6 and not in_final:
                 d = t - 0.55
-                if d > 0: burst(c, W / 2, 900, 60, 60 + 520 * ease_out(clamp(d / 0.4)), 18, GOLD, max(0, 1 - d / 0.6), width=14)
                 k = back(clamp((t - 0.5) / 0.3)) if t > 0.5 else 0
                 if k > 0:
                     with at(c, W / 2, 900, s=k * (1 + 0.05 * math.sin(t * 9))):

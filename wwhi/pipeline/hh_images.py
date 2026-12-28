@@ -26,6 +26,24 @@ F = {  # name: (prompt, w, h)
  'shark': ('a great white shark with jaws wide open, full body side view facing right, ' + STYLE, 896, 640),
  'croc': ('a huge saltwater crocodile lying low on the ground on four short legs, long flat body and tail, jaws wide open, side view, ' + STYLE, 1024, 576),
 }
+F.update({
+ 'man1': ('a determined muscular cartoon man in a red t-shirt and jeans charging forward, running towards the right, full body, stylised 3d animated movie character, modern animated film quality, appealing cartoon proportions, clean shading, vibrant colours, plain flat grey background', 640, 896),
+ 'man2': ('a determined stocky cartoon man in a blue vest and shorts running forward with fists up, full body, stylised 3d animated movie character, modern animated film quality, appealing cartoon proportions, clean shading, vibrant colours, plain flat grey background', 640, 896),
+ 'man3': ('a determined tall cartoon man in a green hoodie running forward shouting, full body, stylised 3d animated movie character, modern animated film quality, appealing cartoon proportions, clean shading, vibrant colours, plain flat grey background', 640, 896),
+ 'gorilla_atk': ('a huge angry silverback gorilla charging forward on all fours, mouth open roaring, full body side view facing right, epic 3d animated movie style, pixar quality, vibrant colours, plain flat grey background', 896, 640),
+ 'lion_atk': ('a male lion leaping through the air to attack, claws out, mouth open roaring, full body side view facing right, epic 3d animated movie style, pixar quality, vibrant colours, plain flat grey background', 896, 640),
+ 'tiger_atk': ('a bengal tiger pouncing through the air to attack, claws out, snarling, full body side view facing left, epic 3d animated movie style, pixar quality, vibrant colours, plain flat grey background', 896, 640),
+ 'shark_atk': ('a great white shark lunging forward with jaws wide open, splash, side view facing right, epic 3d animated movie style, pixar quality, vibrant colours, plain flat grey background', 896, 640),
+ 'croc_atk': ('a saltwater crocodile lunging forward low with jaws wide open, splash, side view facing left, epic 3d animated movie style, pixar quality, vibrant colours, plain flat grey background', 896, 640),
+ 'swimmer_atk': ('an olympic swimmer in blue swim shorts and white cap doing a powerful freestyle stroke, splashing, full body side view, stylised 3d animated movie character, modern animated film quality, appealing cartoon proportions, clean shading, vibrant colours, plain flat grey background', 896, 640),
+ 'footballer_atk': ('a footballer in a red kit striking a football with a powerful kick, full body, stylised 3d animated movie character, modern animated film quality, appealing cartoon proportions, clean shading, vibrant colours, plain flat grey background', 640, 896),
+ 'rugby_atk': ('a huge rugby player in a green kit diving into a tackle, full body side view facing left, stylised 3d animated movie character, modern animated film quality, appealing cartoon proportions, clean shading, vibrant colours, plain flat grey background', 896, 640),
+ 'runner_atk': ('a marathon runner in a blue vest sprinting hard, full body side view facing left, stylised 3d animated movie character, modern animated film quality, appealing cartoon proportions, clean shading, vibrant colours, plain flat grey background', 640, 896),
+ 'sprinter_atk': ('a sprinter in a yellow and green vest exploding out of the starting blocks, full body side view facing left, stylised 3d animated movie character, modern animated film quality, appealing cartoon proportions, clean shading, vibrant colours, plain flat grey background', 640, 896),
+ 'tennis_atk': ('a tennis player in white smashing a serve, racket swinging down, full body, stylised 3d animated movie character, modern animated film quality, appealing cartoon proportions, clean shading, vibrant colours, plain flat grey background', 640, 896),
+ 'pitcher_atk': ('a baseball pitcher in white and red following through after throwing, leg kick, full body side view facing left, stylised 3d animated movie character, modern animated film quality, appealing cartoon proportions, clean shading, vibrant colours, plain flat grey background', 640, 896),
+ 'cyclist_atk': ('a racing cyclist in a yellow jersey sprinting out of the saddle on a road bike, side view facing right, stylised 3d animated movie character, modern animated film quality, appealing cartoon proportions, clean shading, vibrant colours, plain flat grey background', 896, 640),
+})
 BG = {
  'bg_stadium': ('an epic empty sports stadium at night, bright floodlights, smoke, blue and red lights, dramatic, cinematic, 3d render, no people', 768, 1344),
  'bg_jungle': ('an epic jungle clearing arena at sunset, dramatic god rays, mist, cinematic, 3d animated movie style, no animals', 768, 1344),
