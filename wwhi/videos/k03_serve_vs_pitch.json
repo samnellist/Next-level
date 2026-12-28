@@ -1,0 +1,43 @@
+{
+ "name": "HH_03_Serve_vs_Pitch",
+ "out_dir": "build/k03_serve_vs_pitch",
+ "channel": "Head To Head",
+ "script": "Fastest tennis serve versus fastest baseball pitch. Pick one now. Round one, speed. The fastest serve ever recorded hit 263 kilometres an hour. The fastest pitch, 170. Point to tennis. Round two, reaction time. A pitch only travels 18 metres, so the batter gets even less time to react. Point to baseball. One, one. It's a draw. The serve is faster, but the pitch is harder to hit. Did you pick right?",
+ "spoken": "Fastest tennis serve versus fastest baseball pitch. Pick one now. Round one, speed. The fastest serve ever recorded hit 263 kilometres an hour. The fastest pitch, 170. Point to tennis. Round two, reaction time. A pitch only travels 18 metres, so the batter gets even less time to react. Point to baseball. One, one. It's a draw. The serve is faster, but the pitch is harder to hit. Did you pick right?",
+ "hook": "WHICH IS HARDER?",
+ "end_q": "",
+ "keywords": [
+  "263",
+  "170",
+  "tennis",
+  "18",
+  "metres",
+  "baseball",
+  "One,",
+  "one.",
+  "draw",
+  "faster",
+  "harder"
+ ],
+ "speed": 1.2,
+ "style": "cartoon",
+ "endcard": 0.15,
+ "rounds": [
+  [
+   "SPEED",
+   "L"
+  ],
+  [
+   "REACTION TIME",
+   "R"
+  ]
+ ],
+ "winner": "D",
+ "names": [
+  "TENNIS",
+  "BASEBALL"
+ ],
+ "title": "Fastest tennis serve vs fastest baseball pitch 🎾⚾",
+ "description": "263 km/h vs 170 km/h… but which is harder to hit? 👇 #headtohead #versus #tennis #baseball #shorts",
+ "pinned": "Tennis or baseball? Which would you rather face? 🎾⚾"
+}

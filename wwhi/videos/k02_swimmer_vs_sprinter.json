@@ -1,0 +1,45 @@
+{
+ "name": "HH_02_Swimmer_vs_Sprinter",
+ "out_dir": "build/k02_swimmer_vs_sprinter",
+ "channel": "Head To Head",
+ "script": "World's fastest swimmer versus world's fastest sprinter, over 100 metres. Pick one now. Round one, top speed. The fastest sprinter hit about 44 kilometres an hour. Top swimmers manage around 8. Point to the sprinter. Round two, the finish. The 100 metre record is 9.58 seconds. In the pool, it's 46.4. Point to the sprinter. Round three, swap sports. In the water, the swimmer wins easily. Point to the swimmer. Two, one to the sprinter. Did you pick right?",
+ "spoken": "World's fastest swimmer versus world's fastest sprinter, over 100 metres. Pick one now. Round one, top speed. The fastest sprinter hit about 44 kilometres an hour. Top swimmers manage around 8. Point to the sprinter. Round two, the finish. The 100 metre record is 9.58 seconds. In the pool, it's 46.4. Point to the sprinter. Round three, swap sports. In the water, the swimmer wins easily. Point to the swimmer. Two, one to the sprinter. Did you pick right?",
+ "hook": "WHO'S FASTER?",
+ "end_q": "",
+ "keywords": [
+  "44",
+  "8",
+  "9.58",
+  "46.4",
+  "sprinter",
+  "swimmer",
+  "water",
+  "Two,",
+  "one"
+ ],
+ "speed": 1.2,
+ "style": "cartoon",
+ "endcard": 0.15,
+ "rounds": [
+  [
+   "TOP SPEED",
+   "R"
+  ],
+  [
+   "THE FINISH",
+   "R"
+  ],
+  [
+   "SWAP SPORTS",
+   "L"
+  ]
+ ],
+ "winner": "R",
+ "names": [
+  "SWIMMER",
+  "SPRINTER"
+ ],
+ "title": "World's fastest swimmer vs fastest sprinter 🏊🏃",
+ "description": "100 metres… who wins? 👇 #headtohead #versus #swimming #sprinting #shorts",
+ "pinned": "Swimmer or sprinter? Who did you pick? 🏊🏃"
+}

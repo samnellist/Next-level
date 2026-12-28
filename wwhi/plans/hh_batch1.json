@@ -2,11 +2,44 @@
  "channel": "Head To Head",
  "token_env": "HH_REFRESH_TOKEN",
  "category": "27",
- "tags": ["versus", "who would win", "head to head", "shorts"],
+ "tags": [
+  "versus",
+  "who would win",
+  "head to head",
+  "shorts"
+ ],
  "videos": [
-  ["v01_lion_vs_tiger", "2026-12-30T12:00:00Z"], ["v02_dog_vs_cat", "2026-12-30T18:00:00Z"],
-  ["v03_everest_vs_ocean", "2026-12-31T12:00:00Z"], ["v06_f1_vs_hypercar", "2026-12-31T18:00:00Z"],
-  ["v04_earth_vs_jupiter", "2027-01-01T12:00:00Z"], ["v08_shark_vs_croc", "2027-01-01T18:00:00Z"],
-  ["v05_titanic_vs_cruise", "2027-01-02T12:00:00Z"], ["v07_football_vs_nfl", "2027-01-02T18:00:00Z"]
+  [
+   "k01_gorilla_vs_100_men",
+   "2026-12-30T12:00:00Z"
+  ],
+  [
+   "k07_lion_vs_tiger",
+   "2026-12-30T18:00:00Z"
+  ],
+  [
+   "k04_ronaldo_vs_nba",
+   "2026-12-31T12:00:00Z"
+  ],
+  [
+   "k08_shark_vs_croc",
+   "2026-12-31T18:00:00Z"
+  ],
+  [
+   "k02_swimmer_vs_sprinter",
+   "2027-01-01T12:00:00Z"
+  ],
+  [
+   "k05_football_vs_rugby",
+   "2027-01-01T18:00:00Z"
+  ],
+  [
+   "k03_serve_vs_pitch",
+   "2027-01-02T12:00:00Z"
+  ],
+  [
+   "k06_cyclist_vs_marathon",
+   "2027-01-02T18:00:00Z"
+  ]
  ]
 }

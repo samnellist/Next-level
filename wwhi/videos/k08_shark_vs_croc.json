@@ -1,0 +1,47 @@
+{
+ "name": "HH_08_Shark_vs_Croc",
+ "out_dir": "build/k08_shark_vs_croc",
+ "channel": "Head To Head",
+ "script": "Great white shark versus saltwater crocodile. Pick one now. Round one, size. Both can grow to around six metres. Point each. Round two, bite. The croc has the strongest bite ever measured. The shark's has never been tested. Point to the croc. Round three, home turf. In deep water, the shark wins. Point to the shark. Two, two. It's a draw. It all depends where they fight. Did you pick right?",
+ "spoken": "Great white shark versus saltwater crocodile. Pick one now. Round one, size. Both can grow to around six metres. Point each. Round two, bite. The croc has the strongest bite ever measured. The shark's has never been tested. Point to the croc. Round three, home turf. In deep water, the shark wins. Point to the shark. Two, two. It's a draw. It all depends where they fight. Did you pick right?",
+ "hook": "WHO WINS?",
+ "end_q": "",
+ "keywords": [
+  "six",
+  "metres",
+  "strongest",
+  "bite",
+  "croc",
+  "shark",
+  "deep",
+  "water",
+  "Two,",
+  "two.",
+  "draw"
+ ],
+ "speed": 1.2,
+ "style": "cartoon",
+ "endcard": 0.15,
+ "rounds": [
+  [
+   "SIZE",
+   "B"
+  ],
+  [
+   "BITE",
+   "R"
+  ],
+  [
+   "HOME TURF",
+   "L"
+  ]
+ ],
+ "winner": "D",
+ "names": [
+  "GREAT WHITE",
+  "CROC"
+ ],
+ "title": "Great white shark vs crocodile: who would win? 🦈🐊",
+ "description": "Round by round… 👇 #headtohead #versus #shark #crocodile #shorts",
+ "pinned": "Shark or croc? Who did you pick? 🦈🐊"
+}

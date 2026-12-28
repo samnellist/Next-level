@@ -1,0 +1,46 @@
+{
+ "name": "HH_04_Ronaldo_vs_NBA",
+ "out_dir": "build/k04_ronaldo_vs_nba",
+ "channel": "Head To Head",
+ "script": "Ronaldo's highest header versus an NBA dunk. Pick one now. Round one, height. Ronaldo's famous header was 2.56 metres up. An NBA dunker reaches above a 3.05 metre rim. Point to the NBA. Round two, size. Ronaldo is 1.87 metres. The average NBA player is around 1.98. Point to the NBA. Round three, difficulty. Ronaldo did it in boots, on grass, heading a moving ball. Point to Ronaldo. Two, one to the NBA. Did you pick right?",
+ "spoken": "Ronaldo's highest header versus an NBA dunk. Pick one now. Round one, height. Ronaldo's famous header was 2.56 metres up. An NBA dunker reaches above a 3.05 metre rim. Point to the NBA. Round two, size. Ronaldo is 1.87 metres. The average NBA player is around 1.98. Point to the NBA. Round three, difficulty. Ronaldo did it in boots, on grass, heading a moving ball. Point to Ronaldo. Two, one to the NBA. Did you pick right?",
+ "hook": "WHO JUMPS HIGHER?",
+ "end_q": "",
+ "keywords": [
+  "2.56",
+  "3.05",
+  "NBA",
+  "1.87",
+  "1.98",
+  "boots",
+  "grass",
+  "Ronaldo",
+  "Two,",
+  "one"
+ ],
+ "speed": 1.2,
+ "style": "cartoon",
+ "endcard": 0.15,
+ "rounds": [
+  [
+   "HEIGHT",
+   "R"
+  ],
+  [
+   "SIZE",
+   "R"
+  ],
+  [
+   "DIFFICULTY",
+   "L"
+  ]
+ ],
+ "winner": "R",
+ "names": [
+  "RONALDO",
+  "NBA DUNK"
+ ],
+ "title": "Ronaldo's header vs an NBA dunk: who jumps higher? ⚽🏀",
+ "description": "2.56 m vs the rim… 👇 #headtohead #versus #ronaldo #nba #shorts",
+ "pinned": "Ronaldo or NBA? Who did you pick? ⚽🏀"
+}

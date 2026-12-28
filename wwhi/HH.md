@@ -10,15 +10,19 @@ anything is uploaded or scheduled.
 - Login key: env var `HH_REFRESH_TOKEN` (+ `YT_CLIENT_ID` / `YT_CLIENT_SECRET`). Never print key values.
 - Profile picture: `images/Versus_profile_A.png` (big VS with lightning; B = Max vs cheetah).
 
-## The format (every video)
-- First second: `vs_split` split screen, both sides, name tags, `vs_badge`, hook pill ("WHO WINS?").
-- Second line: "Pick one now" with a 3-2-1 `countdown`. Viewers commit, then stay to see if they were right.
-- Head-to-head stats (`stat_bar`), the showdown, a twist where there is one, then `winner` crown.
-- End: "Did you pick right?" and back to the face-off (loop). 18–25 s, no follow line, no end card.
-- Pin: "Who did you pick?". Titles "X vs Y: who would win? 🦁🐯".
-- Facts must be real and checked; say "estimated" / "models suggest" when they are.
+## The format (v2, every video): fight card
+- Engine: `cartoon/vs2.py`. A scenes.py is one line: `build, SFX = make('lion', 'tiger', 'bg_jungle', values=[...], flip=(False, True), box=(...))`.
+- json carries `rounds` ([[STAT, 'L'|'R'|'B'], ...]), `winner` ('L'|'R'|'D') and `names` [L, R].
+- Script pattern: "X versus Y. Pick one now. Round one, STAT. ... Point to X. Round two ... Two, one. ... Did you pick right?"
+  The engine finds "Pick", "Round one/two/three", each "Point", and the final score line in the voice.
+- Look: AI fighters (`assets/hh/*.png`, cut-outs) on an AI arena, fighting-game scoreboard, slam-in round cards,
+  stat pills under the HUD, +1 flying to the score, winner gold glow / loser greys out, WINNER crown or IT'S A DRAW + confetti.
+- New fighters: add prompts to `pipeline/hh_images.py` (setup line at the top), run it with /tmp/wwhi-ai.
+  Left fighter faces right, right fighter faces left (use `flip`). Keep humans generic: kit colours, no real faces.
+- Mostly sport and animal matchups (the research: animal vs animal and "100 men vs 1 gorilla" go viral). Every
+  round must have a clear point (or "Point each"), and the result must be unmistakable: winner or draw.
+- 22–29 s, voice speed 1.2. Pin: "Who did you pick?"
 - First time in a chat: `bash wwhi/setup_cloud.sh` then `. /tmp/wwhi-venv/bin/activate`.
-- Configs `videos/vNN_<name>.json` + `videos/vNN_<name>/scenes.py`; output `out/HH_NN_<Name>.mp4`.
 
 ## Posting
 - 2 a day, 12:00 and 18:00 UK: `python pipeline/yt_schedule.py plans/hh_batch1.json`

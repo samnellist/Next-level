@@ -1,0 +1,46 @@
+{
+ "name": "HH_06_Cyclist_vs_Marathon",
+ "out_dir": "build/k06_cyclist_vs_marathon",
+ "channel": "Head To Head",
+ "script": "Tour de France rider versus marathon runner. Who burns more energy? Pick one now. Round one, one day. A marathon burns around 2,600 calories. A big Tour mountain stage can burn over 6,000. Point to the rider. Round two, time. An elite marathon takes about two hours. A Tour stage can take five or six. Point to the rider. Round three, in a row. Tour riders race 21 stages in just over three weeks. Point to the rider. Three, nil. Did you pick right?",
+ "spoken": "Tour de France rider versus marathon runner. Who burns more energy? Pick one now. Round one, one day. A marathon burns around 2,600 calories. A big Tour mountain stage can burn over 6,000. Point to the rider. Round two, time. An elite marathon takes about two hours. A Tour stage can take five or six. Point to the rider. Round three, in a row. Tour riders race 21 stages in just over three weeks. Point to the rider. Three, nil. Did you pick right?",
+ "hook": "WHO BURNS MORE?",
+ "end_q": "",
+ "keywords": [
+  "2,600",
+  "6,000",
+  "calories",
+  "two",
+  "five",
+  "six",
+  "21",
+  "stages",
+  "Three,",
+  "nil"
+ ],
+ "speed": 1.2,
+ "style": "cartoon",
+ "endcard": 0.15,
+ "rounds": [
+  [
+   "ONE DAY",
+   "L"
+  ],
+  [
+   "TIME",
+   "L"
+  ],
+  [
+   "IN A ROW",
+   "L"
+  ]
+ ],
+ "winner": "L",
+ "names": [
+  "TOUR RIDER",
+  "MARATHON"
+ ],
+ "title": "Tour de France rider vs marathon runner: who burns more? 🚴🏃",
+ "description": "6,000 calories in a day… 👇 #headtohead #versus #tourdefrance #marathon #shorts",
+ "pinned": "Cyclist or runner? Who did you pick? 🚴🏃"
+}

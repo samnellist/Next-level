@@ -1,0 +1,46 @@
+{
+ "name": "HH_05_Football_vs_Rugby",
+ "out_dir": "build/k05_football_vs_rugby",
+ "channel": "Head To Head",
+ "script": "Footballer versus rugby player. Who's the better athlete? Pick one now. Round one, distance. A top footballer runs 10 to 13 kilometres a match. A rugby player, around 6 to 7. Point to football. Round two, power. Rugby forwards can weigh over 110 kilos, and make huge hits all game. Point to rugby. Round three, speed. Both have sprinters who hit over 35 kilometres an hour. Point each. Two, two. It's a draw. Did you pick right?",
+ "spoken": "Footballer versus rugby player. Who's the better athlete? Pick one now. Round one, distance. A top footballer runs 10 to 13 kilometres a match. A rugby player, around 6 to 7. Point to football. Round two, power. Rugby forwards can weigh over 110 kilos, and make huge hits all game. Point to rugby. Round three, speed. Both have sprinters who hit over 35 kilometres an hour. Point each. Two, two. It's a draw. Did you pick right?",
+ "hook": "WHO'S TOUGHER?",
+ "end_q": "",
+ "keywords": [
+  "10",
+  "13",
+  "6",
+  "7",
+  "110",
+  "kilos",
+  "35",
+  "Two,",
+  "two.",
+  "draw"
+ ],
+ "speed": 1.2,
+ "style": "cartoon",
+ "endcard": 0.15,
+ "rounds": [
+  [
+   "DISTANCE",
+   "L"
+  ],
+  [
+   "POWER",
+   "R"
+  ],
+  [
+   "SPEED",
+   "B"
+  ]
+ ],
+ "winner": "D",
+ "names": [
+  "FOOTBALL",
+  "RUGBY"
+ ],
+ "title": "Footballer vs rugby player: who's the better athlete? ⚽🏉",
+ "description": "Round by round… 👇 #headtohead #versus #football #rugby #shorts",
+ "pinned": "Football or rugby: which is harder? ⚽🏉"
+}

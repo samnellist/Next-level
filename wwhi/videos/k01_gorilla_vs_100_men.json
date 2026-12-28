@@ -1,0 +1,47 @@
+{
+ "name": "HH_01_Gorilla_vs_100_Men",
+ "out_dir": "build/k01_gorilla_vs_100_men",
+ "channel": "Head To Head",
+ "script": "One hundred men versus one gorilla. Pick a side now. Round one, strength. A silverback can be several times stronger than a man. Point to the gorilla. Round two, weight. A silverback is around 200 kilos. A hundred men weigh over seven tonnes. Point to the men. Round three, stamina. A gorilla tires fast, and the men can take turns. Point to the men. Two, one. Experts say the men would win, but plenty would get hurt. Did you pick right?",
+ "spoken": "One hundred men versus one gorilla. Pick a side now. Round one, strength. A silverback can be several times stronger than a man. Point to the gorilla. Round two, weight. A silverback is around 200 kilos. A hundred men weigh over seven tonnes. Point to the men. Round three, stamina. A gorilla tires fast, and the men can take turns. Point to the men. Two, one. Experts say the men would win, but plenty would get hurt. Did you pick right?",
+ "hook": "WHO WINS?",
+ "end_q": "",
+ "keywords": [
+  "gorilla",
+  "strength",
+  "200",
+  "seven",
+  "tonnes",
+  "stamina",
+  "men",
+  "Two,",
+  "one.",
+  "Experts",
+  "hurt"
+ ],
+ "speed": 1.2,
+ "style": "cartoon",
+ "endcard": 0.15,
+ "rounds": [
+  [
+   "STRENGTH",
+   "L"
+  ],
+  [
+   "WEIGHT",
+   "R"
+  ],
+  [
+   "STAMINA",
+   "R"
+  ]
+ ],
+ "winner": "R",
+ "names": [
+  "1 GORILLA",
+  "100 MEN"
+ ],
+ "title": "100 men vs 1 gorilla: who would win? 🦍",
+ "description": "The internet's biggest debate, settled round by round 👇 #headtohead #versus #gorilla #100menvsgorilla #shorts",
+ "pinned": "Gorilla or 100 men? Who did you pick? 🦍"
+}
