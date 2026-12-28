@@ -8,6 +8,17 @@ description: Make a "Head To Head" versus YouTube Short for Sam's third channel 
 Channel brief and posting rules: `HH.md`. General rules for all of Sam's channels: `CLAUDE.md`.
 Sam checks every video before anything is uploaded. Short replies; titles, descriptions and pins in separate copy boxes.
 
+## DEFAULT FORMAT (since 28 Dec): stats battle cards (`cartoon/statcard.py`)
+Sam's call after testing: no fight scenes (too slow to make); stats-only, made to look sharp. ~5 min per video.
+- 2 full-scene portraits per matchup (no cut-outs): add a set to `pipeline/scene_images.py` (768x1344, ~60 s each), plus
+  an optional hook backdrop shown behind the cards in the first second.
+- json: `names`, `stats` = [[LABEL, L_text, R_text, L_num|null, R_num|null, 'L'|'R'|'B'], ...] (4–5 rows), `winner`, `final_phrase`.
+- Script: "X versus Y. Pick a side now. LABEL. <left fact>. <right fact>. LABEL. ... Final score, three, two. X wins. Did you pick right?"
+  Say each LABEL word exactly as written (the row appears on it).
+- scenes.py: `from statcard import make; build, SFX = make('assets/hh/scenes/<set>/02_x.png', '.../03_y.png', focus=((0.5,0.3),(0.5,0.5)), hook_bg='.../01_hook.png')`
+- Reference: `videos/k10_gorilla_stats`. Run `python pipeline/qc.py out/<file>.mp4` and look at the sheet before sending.
+The fight-card (`vs2.py`) and hybrid fight-sequence versions below are kept for reference only.
+
 ## 0. Setup (once per chat)
 ```bash
 bash wwhi/setup_cloud.sh && . /tmp/wwhi-venv/bin/activate          # engine, voice, captions (~15 s)

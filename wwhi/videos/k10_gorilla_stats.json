@@ -1,0 +1,79 @@
+{
+ "name": "HH_10_Gorilla_vs_100_Men_STATS",
+ "out_dir": "build/k10_gorilla_stats",
+ "channel": "Head To Head",
+ "script": "One hundred men versus one gorilla. Pick a side now. Weight. The gorilla, 200 kilos. The men, 7,500. Strength. One silverback beats several men. Bite. The gorilla's is thought to hit 1,300 PSI. A man's, about 160. Stamina. The gorilla tires fast. The men take turns. Numbers. One against a hundred. Final score, three, two. The men win. Did you pick right?",
+ "spoken": "One hundred men versus one gorilla. Pick a side now. Weight. The gorilla, 200 kilos. The men, 7,500. Strength. One silverback beats several men. Bite. The gorilla's is thought to hit 1,300 PSI. A man's, about 160. Stamina. The gorilla tires fast. The men take turns. Numbers. One against a hundred. Final score, three, two. The men win. Did you pick right?",
+ "hook": "WHO WINS?",
+ "end_q": "",
+ "keywords": [
+  "hundred",
+  "gorilla",
+  "Weight.",
+  "200",
+  "7,500",
+  "Strength.",
+  "Bite.",
+  "1,300",
+  "160",
+  "Stamina.",
+  "Numbers.",
+  "three,",
+  "two.",
+  "win."
+ ],
+ "speed": 1.15,
+ "style": "cartoon",
+ "endcard": 0.15,
+ "names": [
+  "1 GORILLA",
+  "100 MEN"
+ ],
+ "stats": [
+  [
+   "WEIGHT",
+   "200 KG",
+   "7,500 KG",
+   200,
+   7500,
+   "R"
+  ],
+  [
+   "STRENGTH",
+   "SEVERAL MEN",
+   "1 MAN",
+   5,
+   1,
+   "L"
+  ],
+  [
+   "BITE",
+   "1,300 PSI",
+   "160 PSI",
+   1300,
+   160,
+   "L"
+  ],
+  [
+   "STAMINA",
+   "TIRES FAST",
+   "TAKE TURNS",
+   null,
+   null,
+   "R"
+  ],
+  [
+   "NUMBERS",
+   "1",
+   "100",
+   1,
+   100,
+   "R"
+  ]
+ ],
+ "winner": "R",
+ "final_phrase": "Final score",
+ "title": "100 men vs 1 gorilla: who would win? 🦍",
+ "description": "Stat by stat… who did you pick? 👇 #headtohead #versus #gorilla #100menvsgorilla #shorts",
+ "pinned": "Gorilla or 100 men? Who did you pick? 🦍"
+}
