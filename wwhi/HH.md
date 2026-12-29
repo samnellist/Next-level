@@ -4,11 +4,27 @@ Read this and `CLAUDE.md` first. Sam's third YouTube Shorts channel. Short repli
 has to do something, titles / descriptions / pins in separate copy boxes. He checks every video before
 anything is uploaded or scheduled.
 
+## STATUS (29 Dec) and the next job, read this first
+- **Format is decided: stats battle cards** (`cartoon/statcard.py`; see the head-to-head skill, "DEFAULT FORMAT").
+  Sam approved the test `videos/k10_gorilla_stats` → `out/HH_10_Gorilla_vs_100_Men_STATS.mp4` and said "make the rest like this".
+  Rejected along the way: drawn 2D cartoons (cheap), cut-out fight cards and fight sequences (looked cheap / too slow).
+- **Next job: remake the other 7 in the stats-card style** (scripts/facts already exist in `videos/k02`–`k08` json; turn
+  their rounds into 4–5 stat rows each, keep the facts):
+  lion vs tiger · Ronaldo header vs NBA dunk · great white vs croc · fastest swimmer vs fastest sprinter ·
+  footballer vs rugby player · tennis serve vs baseball pitch · Tour de France rider vs marathon runner.
+  For each: 2 portraits (+ optional hook backdrop) via a new set in `pipeline/scene_images.py`, json with `stats`,
+  voice, render, `python pipeline/qc.py`, look at the sheet. Real athletes = generic characters in kit colours.
+- Then send all 8 to Sam with titles, descriptions, pins (copy boxes) and the slots in `plans/hh_batch1.json`
+  (update the keys to the new k-files; the gorilla one is `k10_gorilla_stats`).
+- **Posting is blocked until Sam creates the Head To Head channel and saves `HH_REFRESH_TOKEN`** (same steps as How To
+  Guide: Chrome Incognito OAuth Playground, scopes youtube.force-ssl + yt-analytics.readonly, pick the HH account).
+- Sam's standing rule (CLAUDE.md): decide, say what you think plainly, do it; don't just agree.
+
 ## The channel
 - **Head To Head**: "this vs that" showdowns on any topic (animals, space, sport, vehicles, nature).
   The *format* is the niche: keep the format fixed, vary the topic.
 - Login key: env var `HH_REFRESH_TOKEN` (+ `YT_CLIENT_ID` / `YT_CLIENT_SECRET`). Never print key values.
-- Profile picture: `images/Versus_profile_A.png` (big VS with lightning; B = Max vs cheetah).
+- Profile picture: `images/Versus_profile_A.png` (big VS with lightning).
 
 ## The format (v2, every video): fight card
 - Engine: `cartoon/vs2.py`. A scenes.py is one line: `build, SFX = make('lion', 'tiger', 'bg_jungle', values=[...], flip=(False, True), box=(...))`.
