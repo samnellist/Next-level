@@ -207,6 +207,8 @@ def check(p):
         if q: warn.append(f'silence at {q} s')
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-vf', 'scale=108:192', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True).stdout; X = np.frombuffer(raw, np.uint8).reshape(-1, 192, 108, 3).astype(np.float32); G = X.mean(3); M = np.ones((192, 108), bool); M[int(192 * .645):int(192 * .745)] = False   # ignore captions
     df = np.array([np.abs(b - a)[M].mean() for a, b in zip(G, G[1:])]); med = np.median(df) + .2; cuts = [i + 1 for i in range(len(df)) if df[i] > 9 and df[i] > 5 * max(np.median(df[max(0, i - 6):i + 7]), .3)]
+    cj = os.path.join(os.path.dirname(os.path.abspath(p)), 'cuts.json')
+    if os.path.exists(cj): cuts = [round(x * 30) for x in json.load(open(cj))]   # known cuts beat guessing
     if G[0].std() < 14: bad.append('first frame is nearly empty')
     if G[0].mean() < 14: warn.append('first frame is very dark')
     if df[:9].mean() < .25: bad.append('nothing moves in the first 0.3 s')
@@ -218,7 +220,7 @@ def check(p):
     if single: bad.append(f'one-frame flash (wrong frame) at frames {single}')
     gaps = np.diff([0, *cuts, len(G)]) / 30
     if gaps.max() > 5: warn.append(f'one shot lasts {gaps.max():.1f} s')
-    loop = np.abs(G[0] - G[-1])[M].mean(); idx = np.linspace(0, len(X) - 1, 24).astype(int); sh = Image.new('RGB', (12 * 160, 2 * 284))
+    loop = np.abs(G[0] - G[-1])[M].mean(); idx = np.linspace(0, len(X) - 3, 24).astype(int); sh = Image.new('RGB', (12 * 160, 2 * 284))
     for k, i in enumerate(idx): f = subprocess.run(['ffmpeg', '-v', 'error', '-ss', f'{i / 30:.3f}', '-i', p, '-frames:v', '1', '-vf', 'scale=160:284', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True).stdout; f and sh.paste(Image.frombytes('RGB', (160, 284), f), (k % 12 * 160, k // 12 * 284))
     o = p[:-4] + '_check.jpg'; sh.save(o, quality=88)
     for b in bad: print('FAIL ', b)
