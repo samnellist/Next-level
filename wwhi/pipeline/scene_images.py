@@ -9,6 +9,7 @@ STYLE = ('still from a 3d animated movie, cinematic lighting, dramatic compositi
          'sharp focus, vertical frame')
 NEG = 'blurry, text, watermark, logo, deformed, extra limbs, disfigured, ugly, low quality, cropped, frame, border, split screen'
 SETS = {
+ 'lightning': {'01_storm': 'a man in his 30s with short brown hair, a short beard, a red hoodie and blue jeans standing alone in an open grass field under a huge dark thunderstorm, lightning crackling in the clouds above him, wide shot', '02_strike': 'a giant bright lightning bolt striking a man in his 30s with short brown hair, a short beard, a red hoodie and blue jeans in an open field at night, blinding white light, sparks, his body glowing, dramatic', '03_xray': 'x-ray view of a human skeleton glowing bright blue with electricity surging through the bones, dark background, sparks', '04_bolt': 'extreme close up of a huge jagged lightning bolt crackling with energy, purple and white plasma, dark storm clouds', '05_sun': 'a blazing lightning bolt next to the burning surface of the sun in space, glowing plasma, dramatic comparison', '06_shoes': 'a pair of smoking burnt sneakers lying in wet grass after a lightning strike, smoke rising, night, close up', '07_skin': "close up of a man's back with red fern-like branching lightning patterns on the skin, lichtenberg figure, medical photo style", '08_heart': 'x-ray view of a human chest with a glowing red heart, electric sparks around it, medical 3d render, dark background', '09_hospital': 'a man in his 30s with short brown hair, a short beard, a red hoodie and blue jeans sitting up in a hospital bed smiling with a thumbs up, doctor beside him, bright hospital room', '10_run': 'a man in his 30s with short brown hair, a short beard, a red hoodie and blue jeans running towards a house to shelter from a thunderstorm, rain, lightning in the sky, motion', '11_clouds': 'towering dark thunderstorm clouds at dusk with lightning flashing inside them, ominous, wide shot', '12_ground': 'a lightning bolt hitting the ground in an open field, an explosion of sparks and dirt, night, dramatic'},
  'gorilla': {
   '01_hook': 'a giant angry silverback gorilla in the middle of a colosseum arena surrounded by a crowd of men charging at it, men flying through the air, dust clouds, epic action',
   '02_gorilla': 'a giant silverback gorilla roaring and beating its chest in a colosseum arena, low angle hero shot',
@@ -27,6 +28,7 @@ SETS = {
  },
 }
 name = sys.argv[1]; seed = int(sys.argv[2]) if len(sys.argv) > 2 else 11
+STYLE = 'realistic 3d CGI animation render, like a modern animated explainer film, realistic skin and lighting, cinematic, dramatic, highly detailed, sharp focus, vertical frame' if name == 'lightning' else STYLE
 out = os.path.join(ROOT, 'assets', 'hh', 'scenes', name); os.makedirs(out, exist_ok=True)
 pipe = DiffusionPipeline.from_pretrained("segmind/SSD-1B", torch_dtype=torch.float32, use_safetensors=True)
 pipe.load_lora_weights("latent-consistency/lcm-lora-ssd-1b"); pipe.fuse_lora()

@@ -1,0 +1,31 @@
+{
+ "name": "WWHI_33_Struck_By_Lightning",
+ "out_dir": "build/33_struck_by_lightning",
+ "script": "This man is about to be struck by lightning. The bolt carries around 30,000 amps. It's five times hotter than the surface of the Sun. It can blast his shoes right off his feet, and leave fern-shaped burns on his skin, called Lichtenberg figures. The real danger is his heart. The shock can make it stop. But here's the twist. About nine in ten people actually survive. So when you hear thunder, get inside.",
+ "spoken": "This man is about to be struck by lightning. The bolt carries around 30,000 amps. It's five times hotter than the surface of the Sun. It can blast his shoes right off his feet, and leave fern-shaped burns on his skin, called Lichtenberg figures. The real danger is his heart. The shock can make it stop. But here's the twist. About nine in ten people actually survive. So when you hear thunder, get inside.",
+ "hook": "STRUCK BY LIGHTNING?!",
+ "end_q": "",
+ "keywords": [
+  "lightning",
+  "30,000",
+  "amps",
+  "five",
+  "Sun",
+  "shoes",
+  "burns",
+  "Lichtenberg",
+  "heart",
+  "stop",
+  "twist",
+  "nine",
+  "ten",
+  "survive",
+  "inside"
+ ],
+ "speed": 1.08,
+ "style": "cartoon",
+ "endcard": 0.15,
+ "title": "What happens if you get struck by lightning? ⚡",
+ "description": "It's 5x hotter than the Sun… but most people survive 👇 #whatwouldhappenif #lightning #science #body #shorts",
+ "pinned": "Have you ever seen lightning strike up close? ⚡"
+}
