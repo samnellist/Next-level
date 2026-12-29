@@ -14,13 +14,13 @@ def build(ctx):
     T = ctx.T; END = ctx.total
     a = T('Most people'); b = T('That burning'); c_ = T('Its carbon'); d = T('If you trained'); e = T('and freedivers'); f = T('The world record'); g = T('But never'); h = T('So how long')
     S = [(0.0, a, shot(P + '01_hold.png', 'in', dur=a)),
-         (a, b, shot(P + '02_strain.png', 'in', dur=b - a, extra=lambda c, lt, t: big_label(c, '30 - 90 SECONDS', lt, y=520))),
-         (b, c_, shot(P + '03_lungs.png', 'in', dur=c_ - b, extra=lambda c, lt, t: big_label(c, 'NOT LOW OXYGEN', lt, y=520, size=80))),
-         (c_, d, shot(P + '04_co2.png', 'in', dur=d - c_, extra=lambda c, lt, t: big_label(c, 'CO2 BUILDING UP', lt, y=520, fill='#ff3b3b', tc='#ffffff', size=80))),
+         (a, b, shot(P + '02_strain.png', 'in', dur=b - a)),
+         (b, c_, shot(P + '03_lungs.png', 'in', dur=c_ - b)),
+         (c_, d, shot(P + '02_strain.png', 'out', dur=d - c_)),
          (d, e, shot(P + '05_train.png', 'in', dur=e - d)),
-         (e, f, shot(P + '06_diver.png', 'down', dur=f - e, extra=lambda c, lt, t: big_label(c, '5+ MINUTES', lt, y=520))),
-         (f, g, shot(P + '07_record.png', 'in', dur=g - f, extra=lambda c, lt, t: big_label(c, 'RECORD: 11+ MINUTES', lt, y=520, size=80))),
-         (g, h, shot(P + '08_buddy.png', 'in', dur=h - g, extra=lambda c, lt, t: big_label(c, 'NEVER ALONE IN WATER', lt, y=520, fill='#ff3b3b', tc='#ffffff', size=74))),
+         (e, f, shot(P + '06_diver.png', 'down', dur=f - e)),
+         (f, g, shot(P + '07_record.png', 'in', dur=g - f)),
+         (g, h, shot(P + '05_train.png', 'out', dur=h - g)),
          (h, END, shot(P + '09_exhale.png', 'in', dur=END - h))]
     return seg(S, END)
 

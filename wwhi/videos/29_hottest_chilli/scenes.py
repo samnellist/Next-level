@@ -13,15 +13,15 @@ P = 'assets/hh/scenes/chilli/'
 def build(ctx):
     T = ctx.T; END = ctx.total
     a = T('And you'); b = T('Pepper X'); c_ = T('A jalapeño', 1); d = T('Your brain'); e = T('You sweat'); f = T('you might'); g = T('Water just'); h = T('Milk actually'); i = T('The pain')
-    S = [(0.0, a, shot(P + '01_fire.png', 'punch', shake_at=(0.1, 1.2), extra=lambda c, lt, t: big_label(c, '500X HOTTER', lt, y=1580, size=90, delay=0.3))),
+    S = [(0.0, a, shot(P + '01_fire.png', 'in')),
          (a, b, shot(P + '02_pepperx.png', 'in', dur=b - a)),
-         (b, c_, shot(P + '02_pepperx.png', 'out', dur=c_ - b, extra=lambda c, lt, t: big_label(c, '2,700,000 SCOVILLE', lt, y=1580, size=70))),
-         (c_, d, shot(P + '03_jalapeno.png', 'in', dur=d - c_, extra=lambda c, lt, t: big_label(c, '5,000', lt, y=1580, fill='#06d6a0', tc='#ffffff'))),
+         (b, c_, shot(P + '02_pepperx.png', 'out', dur=c_ - b)),
+         (c_, d, shot(P + '03_jalapeno.png', 'in', dur=d - c_)),
          (d, e, shot(P + '04_brain.png', 'in', dur=e - d)),
-         (e, f, shot(P + '05_sweat.png', 'punch')),
-         (f, g, shot(P + '06_sick.png', 'in', dur=g - f)),
-         (g, h, shot(P + '07_water.png', 'in', dur=h - g, extra=lambda c, lt, t: big_label(c, 'WATER SPREADS IT', lt, y=1580, fill='#ff3b3b', tc='#ffffff', size=70))),
-         (h, i, shot(P + '08_milk.png', 'in', dur=i - h, extra=lambda c, lt, t: big_label(c, 'MILK HELPS', lt, y=1580, fill='#06d6a0', tc='#ffffff'))),
+         (e, f, shot(P + '05_sweat.png', 'in')),
+         (f, g, shot(P + '06_sick.png', 'out', dur=g - f)),
+         (g, h, shot(P + '07_water.png', 'in', dur=h - g)),
+         (h, i, shot(P + '08_milk.png', 'in', dur=i - h)),
          (i, END, shot(P + '09_relief.png', 'in', dur=END - i))]
     return seg(S, END)
 

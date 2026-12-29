@@ -13,15 +13,15 @@ P = 'assets/hh/scenes/flea/'
 def build(ctx):
     T = ctx.T; END = ctx.total
     a = T('A flea', 1); b = T('For you'); c_ = T('Youd clear'); d = T('But coming'); e = T('youd hit'); f = T('Fleas survive'); g = T('You wouldnt'); h = T('So maybe')
-    S = [(0.0, a, shot(P + '01_eye.png', 'up', dur=a, extra=lambda c, lt, t: big_label(c, 'OVER THE LONDON EYE', lt, y=1580, size=70, delay=1.0))),
-         (a, a + 1.5, shot(P + '02_flea.png', 'punch', extra=lambda c, lt, t: big_label(c, '100X ITS LENGTH', lt, y=1580, size=70))),
-         (a + 1.5, b, shot(P + '03_launch.png', 'up', dur=b - a - 1.5, shake_at=(0.05,))),
-         (b, c_, shot(P + '04_height.png', 'out', dur=c_ - b, extra=lambda c, lt, t: big_label(c, '170 METRES', lt, y=1580))),
+    S = [(0.0, a, shot(P + '01_eye.png', 'up', dur=a)),
+         (a, a + 1.5, shot(P + '08_flealand.png', 'in')),
+         (a + 1.5, b, shot(P + '03_launch.png', 'up', dur=b - a - 1.5)),
+         (b, c_, shot(P + '04_height.png', 'out', dur=c_ - b)),
          (c_, d, shot(P + '05_stadium.png', 'right', dur=d - c_)),
          (d, e, shot(P + '06_fall.png', 'in', dur=e - d)),
-         (e, e + 1.3, shot(P + '06_fall.png', 'punch', extra=lambda c, lt, t: big_label(c, '~200 KM/H', lt, y=1580))),
-         (e + 1.3, f, shot(P + '07_impact.png', 'punch', flash_at=(0.0,), shake_at=(0.0,))),
-         (f, g, shot(P + '08_flealand.png', 'in', dur=g - f)),
+         (e, e + 1.3, shot(P + '06_fall.png', 'in')),
+         (e + 1.3, f, shot(P + '07_impact.png', 'in')),
+         (f, g, shot(P + '08_flealand.png', 'out', dur=g - f)),
          (g, h, shot(P + '09_dazed.png', 'in', dur=h - g)),
          (h, END, shot(P + '10_normal.png', 'in', dur=END - h))]
     return seg(S, END)

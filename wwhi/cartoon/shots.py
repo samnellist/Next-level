@@ -52,7 +52,7 @@ def shot(img, move='in', dur=2.5, flicker=False, flash_at=(), shake_at=(), extra
         for ts in flash_at:
             d = lt - ts
             if 0 <= d < 0.35: c.drawRect(skia.Rect(0, 0, W, H), paint('#ffffff', 0.95 * (1 - d / 0.35) ** 1.5))
-        vignette(c, 0.45)
+        vignette(c, 0.2)
         if extra: extra(c, lt, t)
     return fn
 

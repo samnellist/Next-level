@@ -17,14 +17,14 @@ def tf(c, lt, t):
 def build(ctx):
     T = ctx.T; END = ctx.total
     a = T('False', 1); b = T('A sneeze'); c_ = T('Shutting'); d = T('and some'); e = T('Scientists'); f = T('Handy'); g = T('Now try')
-    S = [(0.0, 1.5, shot(P + '01_sneeze.png', 'punch', shake_at=(0.15,), extra=tf)),
+    S = [(0.0, 1.5, shot(P + '01_sneeze.png', 'in', extra=tf)),
          (1.5, a, shot(P + '02_eye.png', 'in', dur=a - 1.5, extra=tf)),
-         (a, b, shot(P + '03_laugh.png', 'punch', extra=lambda c, lt, t: big_label(c, 'FALSE', lt, y=520, size=130, fill='#ff3b3b', tc='#ffffff', delay=0.0))),
+         (a, b, shot(P + '03_laugh.png', 'in')),
          (b, c_, shot(P + '04_xray.png', 'in', dur=c_ - b)),
-         (c_, d, shot(P + '05_blink.png', 'in', dur=d - c_, extra=lambda c, lt, t: big_label(c, 'JUST A REFLEX', lt, y=1580))),
+         (c_, d, shot(P + '05_blink.png', 'in', dur=d - c_)),
          (d, e, shot(P + '06_open.png', 'in', dur=e - d)),
          (e, f, shot(P + '07_germs.png', 'in', dur=f - e)),
-         (f, g, shot(P + '08_cloud.png', 'right', dur=g - f, extra=lambda c, lt, t: big_label(c, 'UP TO 8 METRES', lt, y=1580))),
+         (f, g, shot(P + '08_cloud.png', 'right', dur=g - f)),
          (g, END, shot(P + '09_tickle.png', 'in', dur=END - g))]
     return seg(S, END)
 
