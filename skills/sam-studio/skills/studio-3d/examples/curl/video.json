@@ -1,0 +1,93 @@
+{
+ "channel": "htg",
+ "key": "HTG_curl_free_kick_3D",
+ "script": "How to curl a free kick. Don't hit the middle of the ball. Hit it off to one side, with the inside of your foot. That makes the ball spin. The spin drags air around with it, and that pushes the ball sideways. From 20 metres out, it can bend more than 2 metres. So aim outside the wall, and let the spin bring it back.",
+ "title": "How to curl a free kick like a pro ⚽",
+ "description": "The trick is where you hit the ball 👇 #howto #football #freekick #soccer #shorts",
+ "pin": "Left foot or right foot? 👇",
+ "facts": [
+  {
+   "claim": "A free kick from 20 metres can bend more than 2 metres: measured lift coefficients of 0.23 to 0.29 give about 2.3 metres over 18.3 metres",
+   "source": "https://stem.techspherejournals.com/index.php/tsjpas/article/download/48/38",
+   "checked": "2026-12-29"
+  },
+  {
+   "claim": "Hitting off centre makes the ball spin and the Magnus effect pushes it sideways",
+   "source": "https://en.wikipedia.org/wiki/Curl_(association_football)",
+   "checked": "2026-12-29"
+  }
+ ],
+ "yellow": [
+  "curl",
+  "side",
+  "inside",
+  "spin",
+  "sideways",
+  "outside"
+ ],
+ "labels": [
+  {
+   "text": "Not here",
+   "t0": 1.38,
+   "t1": 1.93,
+   "y": 360
+  },
+  {
+   "text": "Hit here",
+   "t0": 2.79,
+   "t1": 3.94,
+   "y": 360
+  },
+  {
+   "text": "Slow motion",
+   "t0": 4.04,
+   "t1": 5.38,
+   "y": 360
+  }
+ ],
+ "sfx": [
+  {
+   "kind": "kick",
+   "t": 0.05,
+   "gain": 0.5
+  },
+  {
+   "kind": "cheer",
+   "t": 0.75,
+   "gain": 0.16
+  },
+  {
+   "kind": "kick",
+   "t": 1.98,
+   "gain": 0.5
+  },
+  {
+   "kind": "groan",
+   "t": 2.38,
+   "gain": 0.12
+  },
+  {
+   "kind": "kick",
+   "t": 4.27,
+   "gain": 0.5
+  },
+  {
+   "kind": "kick",
+   "t": 14.19,
+   "gain": 0.5
+  },
+  {
+   "kind": "cheer",
+   "t": 15.12,
+   "gain": 0.22
+  }
+ ],
+ "thumb": {
+  "t": 0.03,
+  "text": "CURL IT\nLIKE THIS",
+  "yellow": [
+   "curl"
+  ],
+  "y": 1050
+ }
+}
