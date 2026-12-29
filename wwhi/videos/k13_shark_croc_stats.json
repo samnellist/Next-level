@@ -1,0 +1,73 @@
+{
+ "name": "HH_13_Shark_vs_Croc_STATS",
+ "out_dir": "build/k13_shark_croc_stats",
+ "channel": "Head To Head",
+ "script": "Great white shark versus saltwater crocodile. Pick a side now. Length. Both can reach about six metres. Weight. The shark, up to 2,000 kilos. The croc, about 1,000. Bite. The croc's is the strongest ever measured. The shark's is untested. Speed. The shark can burst to 40. The croc, under 30. Land. Only one of them can walk. Final score, three, three. It's a draw. Deep water, shark. Shallows, croc. Did you pick right?",
+ "spoken": "Great white shark versus saltwater crocodile. Pick a side now. Length. Both can reach about six metres. Weight. The shark, up to 2,000 kilos. The croc, about 1,000. Bite. The croc's is the strongest ever measured. The shark's is untested. Speed. The shark can burst to 40. The croc, under 30. Land. Only one of them can walk. Final score, three, three. It's a draw. Deep water, shark. Shallows, croc. Did you pick right?",
+ "hook": "WHO WINS?",
+ "end_q": "",
+ "keywords": [
+  "six",
+  "2,000",
+  "1,000.",
+  "strongest",
+  "40.",
+  "30.",
+  "walk.",
+  "draw."
+ ],
+ "speed": 1.15,
+ "style": "cartoon",
+ "endcard": 0.15,
+ "names": [
+  "GREAT WHITE",
+  "CROC"
+ ],
+ "stats": [
+  [
+   "LENGTH",
+   "6 M",
+   "6 M",
+   6,
+   6,
+   "B"
+  ],
+  [
+   "WEIGHT",
+   "2,000 KG",
+   "1,000 KG",
+   2000,
+   1000,
+   "L"
+  ],
+  [
+   "BITE",
+   "UNTESTED",
+   "16,414 N",
+   null,
+   null,
+   "R"
+  ],
+  [
+   "SPEED",
+   "40 KM/H",
+   "29 KM/H",
+   40,
+   29,
+   "L"
+  ],
+  [
+   "LAND",
+   "STRANDED",
+   "WALKS",
+   null,
+   null,
+   "R"
+  ]
+ ],
+ "winner": "D",
+ "final_phrase": "Final score",
+ "title": "Great white shark vs crocodile: who would win? 🦈🐊",
+ "description": "Stat by stat… it goes right to the last one 👇 #headtohead #versus #shark #crocodile #shorts",
+ "pinned": "Shark or croc? Who did you pick? 🦈🐊"
+}

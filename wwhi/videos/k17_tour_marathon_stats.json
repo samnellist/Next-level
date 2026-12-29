@@ -1,0 +1,74 @@
+{
+ "name": "HH_17_Tour_vs_Marathon_STATS",
+ "out_dir": "build/k17_tour_marathon_stats",
+ "channel": "Head To Head",
+ "script": "Tour de France rider versus marathon runner. Pick a side now. Energy. A big mountain stage can burn over 6,000 calories. A marathon, about 2,600. Impact. Every running step hits with over twice your body weight. Time. A stage can take five hours. The best marathons, about two. Rest. Riders can coast downhill. Runners never can. Races. One marathon, or 21 stages in three weeks. Final score, three, two. The rider wins. Did you pick right?",
+ "spoken": "Tour de France rider versus marathon runner. Pick a side now. Energy. A big mountain stage can burn over 6,000 calories. A marathon, about 2,600. Impact. Every running step hits with over twice your body weight. Time. A stage can take five hours. The best marathons, about two. Rest. Riders can coast downhill. Runners never can. Races. One marathon, or 21 stages in three weeks. Final score, three, two. The rider wins. Did you pick right?",
+ "hook": "WHO'S TOUGHER?",
+ "end_q": "",
+ "keywords": [
+  "6,000",
+  "2,600.",
+  "twice",
+  "five",
+  "two.",
+  "coast",
+  "never",
+  "21",
+  "rider"
+ ],
+ "speed": 1.27,
+ "style": "cartoon",
+ "endcard": 0.15,
+ "names": [
+  "TOUR RIDER",
+  "MARATHON"
+ ],
+ "stats": [
+  [
+   "ENERGY",
+   "6,000+ CAL",
+   "2,600 CAL",
+   6000,
+   2600,
+   "L"
+  ],
+  [
+   "IMPACT",
+   "LOW",
+   "2X WEIGHT",
+   null,
+   null,
+   "R"
+  ],
+  [
+   "TIME",
+   "5 HOURS",
+   "2 HOURS",
+   5,
+   2,
+   "L"
+  ],
+  [
+   "REST",
+   "CAN COAST",
+   "NO COASTING",
+   null,
+   null,
+   "R"
+  ],
+  [
+   "RACES",
+   "21 STAGES",
+   "1 RACE",
+   21,
+   1,
+   "L"
+  ]
+ ],
+ "winner": "L",
+ "final_phrase": "Final score",
+ "title": "Tour de France rider vs marathon runner: who's tougher? 🚴🏃",
+ "description": "6,000 calories in a day vs 42 km non-stop 👇 #headtohead #versus #tourdefrance #marathon #shorts",
+ "pinned": "Cyclist or runner? Who did you pick? 🚴🏃"
+}

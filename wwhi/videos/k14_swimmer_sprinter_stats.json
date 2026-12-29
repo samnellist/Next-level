@@ -1,0 +1,73 @@
+{
+ "name": "HH_14_Swimmer_vs_Sprinter_STATS",
+ "out_dir": "build/k14_swimmer_sprinter_stats",
+ "channel": "Head To Head",
+ "script": "World's fastest swimmer versus world's fastest sprinter. Pick a side now. Top speed. The sprinter hit about 44. The swimmer, about 8. Resistance. Water is about 800 times denser than air. 100 metres. The sprinter, 9.58 seconds. The swimmer, 46.4. Swap sports. In the pool, the swimmer wins easily. Distance. In 46 seconds, a top runner finishes 400 metres. Final score, three, two. The sprinter wins. Did you pick right?",
+ "spoken": "World's fastest swimmer versus world's fastest sprinter. Pick a side now. Top speed. The sprinter hit about 44. The swimmer, about 8. Resistance. Water is about 800 times denser than air. 100 metres. The sprinter, 9.58 seconds. The swimmer, 46.4. Swap sports. In the pool, the swimmer wins easily. Distance. In 46 seconds, a top runner finishes 400 metres. Final score, three, two. The sprinter wins. Did you pick right?",
+ "hook": "WHO WINS?",
+ "end_q": "",
+ "keywords": [
+  "44.",
+  "8.",
+  "800",
+  "9.58",
+  "46.4.",
+  "pool,",
+  "400",
+  "sprinter"
+ ],
+ "speed": 1.2,
+ "style": "cartoon",
+ "endcard": 0.15,
+ "names": [
+  "SWIMMER",
+  "SPRINTER"
+ ],
+ "stats": [
+  [
+   "TOP SPEED",
+   "8 KM/H",
+   "44 KM/H",
+   8,
+   44,
+   "R"
+  ],
+  [
+   "RESISTANCE",
+   "WATER",
+   "AIR",
+   null,
+   null,
+   "L"
+  ],
+  [
+   "100 METRES",
+   "46.4 S",
+   "9.58 S",
+   null,
+   null,
+   "R"
+  ],
+  [
+   "SWAP",
+   "IN THE POOL",
+   "SINKING",
+   null,
+   null,
+   "L"
+  ],
+  [
+   "DISTANCE",
+   "100 M",
+   "400 M",
+   100,
+   400,
+   "R"
+  ]
+ ],
+ "winner": "R",
+ "final_phrase": "Final score",
+ "title": "World's fastest swimmer vs fastest sprinter 🏊🏃",
+ "description": "9.58 seconds vs 46.4… who did you pick? 👇 #headtohead #versus #swimming #sprinting #shorts",
+ "pinned": "Swimmer or sprinter? Who did you pick? 🏊🏃"
+}

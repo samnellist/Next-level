@@ -147,7 +147,7 @@ def make(left_img, right_img, focus=((0.5, 0.35), (0.5, 0.35)), hook_bg=None):
                     d = t - tw_
                     if 0 <= d < 0.3 and stats[i][5] in (side, 'B'): pop = 1 + 0.5 * (1 - d / 0.3)
                 with at(c, W / 2 + sgn * 70, 862, s=pop * clamp(t / 0.3)):
-                    rrect(c, -48, -50, 96, 100, 20, colr, lw=5, cel=False); text(c, str(v), 0, 30, 80, '#ffffff', lw=6)
+                    rrect(c, -48, -50, 96, 100, 20, colr, lw=5, cel=False); text(c, str(v), 0, 0, 80, '#ffffff', lw=6)
             # ---- pick countdown (rows area is empty then)
             if t_pick <= t < (t_stat[0] if t_stat else t_pick + 1.4):
                 q = t - t_pick; n = 3 - int(q / 0.4)
@@ -175,7 +175,7 @@ def make(left_img, right_img, focus=((0.5, 0.35), (0.5, 0.35)), hook_bg=None):
                     win_side = won and w_ in (side, 'B')
                     colr = GOLD if win_side else ('#ffffff' if not won else '#6b7096')
                     fs_ = int(min(RH * 0.62, 520 / max(4, len(txt)))); fs_ = max(28, fs_)
-                    text(c, txt, W / 2 + sgn * 390, y + fs_ * 0.38, fs_, colr, lw=7, a=a, align='center')
+                    text(c, txt, W / 2 + sgn * 390, y, fs_, colr, lw=7, a=a, align='center')
             # ---- final stamp
             if in_final:
                 d = t - t_final; k = back(clamp(d / 0.3)) if d < 0.3 else 1.0

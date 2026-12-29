@@ -8,14 +8,14 @@ anything is uploaded or scheduled.
 - **Format is decided: stats battle cards** (`cartoon/statcard.py`; see the head-to-head skill, "DEFAULT FORMAT").
   Sam approved the test `videos/k10_gorilla_stats` → `out/HH_10_Gorilla_vs_100_Men_STATS.mp4` and said "make the rest like this".
   Rejected along the way: drawn 2D cartoons (cheap), cut-out fight cards and fight sequences (looked cheap / too slow).
-- **Next job: remake the other 7 in the stats-card style** (scripts/facts already exist in `videos/k02`–`k08` json; turn
-  their rounds into 4–5 stat rows each, keep the facts):
-  lion vs tiger · Ronaldo header vs NBA dunk · great white vs croc · fastest swimmer vs fastest sprinter ·
-  footballer vs rugby player · tennis serve vs baseball pitch · Tour de France rider vs marathon runner.
-  For each: 2 portraits (+ optional hook backdrop) via a new set in `pipeline/scene_images.py`, json with `stats`,
-  voice, render, `python pipeline/qc.py`, look at the sheet. Real athletes = generic characters in kit colours.
-- Then send all 8 to Sam with titles, descriptions, pins (copy boxes) and the slots in `plans/hh_batch1.json`
-  (update the keys to the new k-files; the gorilla one is `k10_gorilla_stats`).
+- **All 7 remade in the stats-card style and sent to Sam (29 Dec), waiting for his OK**: `videos/k11`–`k17` → `out/HH_11`–`HH_17_*_STATS.mp4`,
+  all pass qc. With the gorilla (`k10`) that is the batch of 8; `plans/hh_batch1.json` already has the new keys. Don't upload until Sam says so,
+  and re-date the slots if they have passed.
+- Results: tiger 3-2 · dunk 3-2 · shark/croc 3-3 draw · sprinter 3-2 · football/rugby 3-3 draw · baseball harder 3-2 (was a draw in v2) · Tour rider 3-2.
+- Image lessons: people holding kit (racket, ball, hoop) need `scene_images.py <set> 11 --hq` (~7 min each on a free CPU); fast mode is fine for animals and portraits.
+  Never ask for a swimmer standing by a pool (comes out undressed). Check for spare or missing arms and crop tighter if they are at the edge
+  (header and pitcher were hand-cropped after generating). First frame (`hook_bg`) must show a face or jaws, not an empty stadium.
+- Script lesson: a stat LABEL's first word must not be spoken earlier in the previous stat, or its row pops up early.
 - **Posting is blocked until Sam creates the Head To Head channel and saves `HH_REFRESH_TOKEN`** (same steps as How To
   Guide: Chrome Incognito OAuth Playground, scopes youtube.force-ssl + yt-analytics.readonly, pick the HH account).
 - Sam's standing rule (CLAUDE.md): decide, say what you think plainly, do it; don't just agree.

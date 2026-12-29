@@ -1,0 +1,74 @@
+{
+ "name": "HH_12_Ronaldo_vs_NBA_STATS",
+ "out_dir": "build/k12_header_dunk_stats",
+ "channel": "Head To Head",
+ "script": "Ronaldo's famous header versus an NBA dunk. Pick a side now. Takeoff. Ronaldo jumped off grass, in boots. Height. He headed it at 2.56 metres. A dunker's hand clears a 3.05 metre rim. Ball. His was flying at him. Dunkers hold theirs. Size. He's 1.87. The average NBA player, about 1.98. How often. NBA players do it every night. Final score, three, two. The dunk wins. Did you pick right?",
+ "spoken": "Ronaldo's famous header versus an NBA dunk. Pick a side now. Takeoff. Ronaldo jumped off grass, in boots. Height. He headed it at 2.56 metres. A dunker's hand clears a 3.05 metre rim. Ball. His was flying at him. Dunkers hold theirs. Size. He's 1.87. The average NBA player, about 1.98. How often. NBA players do it every night. Final score, three, two. The dunk wins. Did you pick right?",
+ "hook": "WHICH IS BETTER?",
+ "end_q": "",
+ "keywords": [
+  "grass,",
+  "2.56",
+  "3.05",
+  "flying",
+  "1.87.",
+  "1.98.",
+  "every",
+  "night.",
+  "dunk"
+ ],
+ "speed": 1.2,
+ "style": "cartoon",
+ "endcard": 0.15,
+ "names": [
+  "RONALDO",
+  "NBA DUNK"
+ ],
+ "stats": [
+  [
+   "TAKEOFF",
+   "GRASS",
+   "HARDWOOD",
+   null,
+   null,
+   "L"
+  ],
+  [
+   "HEIGHT",
+   "2.56 M",
+   "3.05 M+",
+   2.56,
+   3.05,
+   "R"
+  ],
+  [
+   "BALL",
+   "MOVING",
+   "IN HAND",
+   null,
+   null,
+   "L"
+  ],
+  [
+   "SIZE",
+   "1.87 M",
+   "1.98 M",
+   1.87,
+   1.98,
+   "R"
+  ],
+  [
+   "HOW OFTEN",
+   "RARE",
+   "EVERY NIGHT",
+   null,
+   null,
+   "R"
+  ]
+ ],
+ "winner": "R",
+ "final_phrase": "Final score",
+ "title": "Ronaldo's header vs an NBA dunk: which is better? ⚽🏀",
+ "description": "2.56 metres vs the rim… who did you pick? 👇 #headtohead #versus #ronaldo #nba #shorts",
+ "pinned": "Ronaldo's header or the dunk? Who did you pick? ⚽🏀"
+}

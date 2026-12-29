@@ -1,5 +1,5 @@
 """Full-scene AI shots (no cut-outs): one complete picture per shot, 768x1344 portrait.
-  /tmp/wwhi-ai/bin/python wwhi/pipeline/scene_images.py <set> [seed]
+  /tmp/wwhi-ai/bin/python wwhi/pipeline/scene_images.py <set>[,<set>...] [seed] [suffix]
 Shots are defined in SETS below; existing files are skipped (delete one to remake it)."""
 import os, sys, time, torch
 from diffusers import DiffusionPipeline, LCMScheduler
@@ -25,17 +25,55 @@ SETS = {
   '13_down': 'a giant gorilla pinned flat on the ground under a pile of men, arena, dust settling',
   '14_win': 'a crowd of men cheering with fists raised in a colosseum arena, celebration, golden light, confetti',
  },
+ 'lion_tiger': {
+  '01_hook': 'one huge orange bengal tiger with black stripes charging at the camera through dust, roaring with open jaws, jungle at sunset, epic action',
+  '02_lion': 'portrait of a huge male lion with a thick golden mane roaring, african savanna at sunset, low angle hero shot',
+  '03_tiger': 'portrait of a huge orange bengal tiger with black stripes snarling, dark misty jungle, low angle hero shot',
+ },
+ 'header_dunk': {
+  '01_hook': 'a packed floodlit stadium at night seen from the pitch, a football flying through the air towards the camera, dramatic light beams',
+  '02_header': 'a male soccer player in a plain red soccer kit jumping high in the air heading a white soccer ball with his forehead, soccer stadium at night, waist up action shot',
+  '03_dunk': 'a male basketball player in a plain blue basketball kit slam dunking a basketball into the hoop, one hand on the rim, indoor arena, low angle action shot',
+ },
+ 'shark_croc': {
+  '01_hook': 'side view of a great white shark swimming in deep blue ocean, whole body, light rays',
+  '02_shark': 'a great white shark with open jaws bursting out of stormy ocean water, huge splash, epic action',
+  '03_croc': 'a huge saltwater crocodile with open jaws and big teeth at the edge of a muddy river, front view, mangrove swamp',
+ },
+ 'swim_sprint': {
+  '01_hook': 'an olympic swimming pool with big water splashes in lanes, stadium lights, dramatic low angle',
+  '02_swimmer': 'a male swimmer racing butterfly stroke towards the camera, front view, head and shoulders out of the water, blue swim cap and mirrored racing goggles, mouth open, huge water splash, olympic pool',
+  '03_sprinter': 'portrait of a muscular male sprinter in a plain yellow and green running vest on a red athletics track, stadium at night, hero shot',
+ },
+ 'foot_rugby': {
+  '01_hook': 'a packed floodlit stadium at night with a green grass pitch, smoke and light beams, dramatic low angle',
+  '02_footballer': 'portrait of an athletic male soccer player in a plain blue soccer kit, a full size black and white soccer ball in front of his chest, floodlit stadium at night, hero shot',
+  '03_rugby': 'portrait of a huge muscular bearded male rugby player in a red and black hooped rugby shirt, muddy, arms folded, floodlit rugby stadium in the rain with tall white H shaped goal posts behind, hero shot',
+ },
+ 'serve_pitch': {
+  '01_hook': 'a glowing tennis ball flying at extreme speed towards the camera with motion trails, stadium at night, epic action',
+  '02_tennis': 'a male tennis player in a white shirt hitting a powerful serve with a tennis racket, yellow tennis ball, tennis stadium at night, waist up action shot',
+  '03_pitcher': 'a male baseball pitcher in a plain red cap and plain white jersey throwing a baseball towards the camera, baseball stadium at night, waist up action shot',
+ },
+ 'tour_marathon': {
+  '01_hook': 'a steep winding mountain road in the alps with crowds of cheering fans on both sides, dramatic sunlight',
+  '02_cyclist': 'a male road cyclist in a plain yellow jersey and helmet riding a racing bike up a mountain road, front view, alps, hero shot',
+  '03_runner': 'a slim male marathon runner in a plain orange running vest running on a city street lined with crowds, front view, waist up, hero shot',
+ },
 }
+HQ = '--hq' in sys.argv   # full-quality mode, ~7 min per image: use for people holding kit (rackets, bats, hoops)
+if HQ: sys.argv.remove('--hq')
 name = sys.argv[1]; seed = int(sys.argv[2]) if len(sys.argv) > 2 else 11
-out = os.path.join(ROOT, 'assets', 'hh', 'scenes', name); os.makedirs(out, exist_ok=True)
 pipe = DiffusionPipeline.from_pretrained("segmind/SSD-1B", torch_dtype=torch.float32, use_safetensors=True)
-pipe.load_lora_weights("latent-consistency/lcm-lora-ssd-1b"); pipe.fuse_lora()
-pipe.scheduler = LCMScheduler.from_config(pipe.scheduler.config)
-for k, p in SETS[name].items():
+if not HQ: pipe.load_lora_weights("latent-consistency/lcm-lora-ssd-1b"); pipe.fuse_lora()
+if not HQ: pipe.scheduler = LCMScheduler.from_config(pipe.scheduler.config)
+for name, k, p in [(n, k, p) for n in name.split(',') for k, p in SETS[n].items()]:
+    out = os.path.join(ROOT, 'assets', 'hh', 'scenes', name); os.makedirs(out, exist_ok=True)
     f = os.path.join(out, k + '.png')
     if os.path.exists(f): continue
+    if len(sys.argv) > 3: f = f.replace('.png', sys.argv[3] + '.png')   # optional suffix: make alternatives to pick from
     t = time.time()
-    im = pipe(p + ', ' + STYLE, negative_prompt=NEG, num_inference_steps=4, guidance_scale=1.0, width=768, height=1344,
+    im = pipe(p + ', ' + STYLE, negative_prompt=NEG, num_inference_steps=22 if HQ else 4, guidance_scale=7.0 if HQ else 1.0, width=768, height=1344,
               generator=torch.Generator().manual_seed(seed)).images[0]
-    im.save(f); print(k, round(time.time() - t), 's', flush=True)
+    im.save(f); print(name, k, round(time.time() - t), 's', flush=True)
 print('ALL_DONE')

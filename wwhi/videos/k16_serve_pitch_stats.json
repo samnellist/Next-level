@@ -1,0 +1,74 @@
+{
+ "name": "HH_16_Serve_vs_Pitch_STATS",
+ "out_dir": "build/k16_serve_pitch_stats",
+ "channel": "Head To Head",
+ "script": "Fastest tennis serve versus fastest baseball pitch. Which is harder to hit? Pick a side now. Speed. The serve, 263 kilometres an hour. The pitch, 170. Time. The batter gets about 0.4 seconds. In tennis, about half a second. Bounce. The serve kicks up off the court. Ball. The baseball is over twice as heavy. Bat. It's under 7 centimetres wide. A racket, about 25. Final score, three, two. The pitch is harder. Did you pick right?",
+ "spoken": "Fastest tennis serve versus fastest baseball pitch. Which is harder to hit? Pick a side now. Speed. The serve, 263 kilometres an hour. The pitch, 170. Time. The batter gets about 0.4 seconds. In tennis, about half a second. Bounce. The serve kicks up off the court. Ball. The baseball is over twice as heavy. Bat. It's under 7 centimetres wide. A racket, about 25. Final score, three, two. The pitch is harder. Did you pick right?",
+ "hook": "HARDER TO HIT?",
+ "end_q": "",
+ "keywords": [
+  "263",
+  "170.",
+  "0.4",
+  "half",
+  "kicks",
+  "twice",
+  "7",
+  "25.",
+  "harder."
+ ],
+ "speed": 1.22,
+ "style": "cartoon",
+ "endcard": 0.15,
+ "names": [
+  "TENNIS",
+  "BASEBALL"
+ ],
+ "stats": [
+  [
+   "SPEED",
+   "263 KM/H",
+   "170 KM/H",
+   263,
+   170,
+   "L"
+  ],
+  [
+   "TIME",
+   "ABOUT 0.5 S",
+   "ABOUT 0.4 S",
+   null,
+   null,
+   "R"
+  ],
+  [
+   "BOUNCE",
+   "YES",
+   "NO",
+   null,
+   null,
+   "L"
+  ],
+  [
+   "BALL",
+   "58 G",
+   "145 G",
+   58,
+   145,
+   "R"
+  ],
+  [
+   "BAT",
+   "25 CM WIDE",
+   "7 CM WIDE",
+   null,
+   null,
+   "R"
+  ]
+ ],
+ "winner": "R",
+ "final_phrase": "Final score",
+ "title": "Tennis serve vs baseball pitch: which is harder to hit? 🎾⚾",
+ "description": "263 km/h vs 170 km/h… but speed isn't everything 👇 #headtohead #versus #tennis #baseball #shorts",
+ "pinned": "Which would you rather face: the serve or the pitch? 🎾⚾"
+}

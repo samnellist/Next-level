@@ -1,0 +1,75 @@
+{
+ "name": "HH_15_Football_vs_Rugby_STATS",
+ "out_dir": "build/k15_football_rugby_stats",
+ "channel": "Head To Head",
+ "script": "Footballer versus rugby player. Pick a side now. Distance. A footballer runs 10 to 13 kilometres a match. Rugby, about 6. Weight. The footballer, about 75 kilos. A rugby forward, over 110. Minutes. Football, 90. Rugby, 80. Tackles. A football match has about 35. Rugby, over 150. Sprint. The fastest in both top 35 kilometres an hour. Final score, three, three. It's a draw. Did you pick right?",
+ "spoken": "Footballer versus rugby player. Pick a side now. Distance. A footballer runs 10 to 13 kilometres a match. Rugby, about 6. Weight. The footballer, about 75 kilos. A rugby forward, over 110. Minutes. Football, 90. Rugby, 80. Tackles. A football match has about 35. Rugby, over 150. Sprint. The fastest in both top 35 kilometres an hour. Final score, three, three. It's a draw. Did you pick right?",
+ "hook": "WHO'S TOUGHER?",
+ "end_q": "",
+ "keywords": [
+  "10",
+  "13",
+  "6.",
+  "75",
+  "110.",
+  "90.",
+  "80.",
+  "35.",
+  "150.",
+  "draw."
+ ],
+ "speed": 1.2,
+ "style": "cartoon",
+ "endcard": 0.15,
+ "names": [
+  "FOOTBALL",
+  "RUGBY"
+ ],
+ "stats": [
+  [
+   "DISTANCE",
+   "10-13 KM",
+   "6 KM",
+   11.5,
+   6,
+   "L"
+  ],
+  [
+   "WEIGHT",
+   "75 KG",
+   "110+ KG",
+   75,
+   110,
+   "R"
+  ],
+  [
+   "MINUTES",
+   "90",
+   "80",
+   90,
+   80,
+   "L"
+  ],
+  [
+   "TACKLES",
+   "35",
+   "150+",
+   35,
+   150,
+   "R"
+  ],
+  [
+   "SPRINT",
+   "35+ KM/H",
+   "35+ KM/H",
+   35,
+   35,
+   "B"
+  ]
+ ],
+ "winner": "D",
+ "final_phrase": "Final score",
+ "title": "Footballer vs rugby player: who's tougher? ⚽🏉",
+ "description": "Stat by stat… and it couldn't be closer 👇 #headtohead #versus #football #rugby #shorts",
+ "pinned": "Football or rugby: which is harder? ⚽🏉"
+}

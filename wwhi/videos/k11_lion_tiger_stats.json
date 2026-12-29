@@ -1,0 +1,74 @@
+{
+ "name": "HH_11_Lion_vs_Tiger_STATS",
+ "out_dir": "build/k11_lion_tiger_stats",
+ "channel": "Head To Head",
+ "script": "Lion versus tiger. Pick a side now. Weight. A big lion, 250 kilos. A big tiger, up to 300. Speed. A lion can hit about 80. A tiger, about 65. Brain. For their skull size, tigers have the bigger one. Armour. A lion's mane may help protect its neck. Style. Lions fight as a pride. Tigers fight solo. Final score, three, two. The tiger wins. Did you pick right?",
+ "spoken": "Lion versus tiger. Pick a side now. Weight. A big lion, 250 kilos. A big tiger, up to 300. Speed. A lion can hit about 80. A tiger, about 65. Brain. For their skull size, tigers have the bigger one. Armour. A lion's mane may help protect its neck. Style. Lions fight as a pride. Tigers fight solo. Final score, three, two. The tiger wins. Did you pick right?",
+ "hook": "WHO WINS?",
+ "end_q": "",
+ "keywords": [
+  "250",
+  "300",
+  "80",
+  "65",
+  "tigers",
+  "mane",
+  "pride",
+  "solo",
+  "tiger"
+ ],
+ "speed": 1.15,
+ "style": "cartoon",
+ "endcard": 0.15,
+ "names": [
+  "LION",
+  "TIGER"
+ ],
+ "stats": [
+  [
+   "WEIGHT",
+   "250 KG",
+   "300 KG",
+   250,
+   300,
+   "R"
+  ],
+  [
+   "SPEED",
+   "80 KM/H",
+   "65 KM/H",
+   80,
+   65,
+   "L"
+  ],
+  [
+   "BRAIN",
+   "SMALLER",
+   "BIGGER",
+   null,
+   null,
+   "R"
+  ],
+  [
+   "ARMOUR",
+   "MANE",
+   "NONE",
+   null,
+   null,
+   "L"
+  ],
+  [
+   "STYLE",
+   "PRIDE",
+   "SOLO",
+   null,
+   null,
+   "R"
+  ]
+ ],
+ "winner": "R",
+ "final_phrase": "Final score",
+ "title": "Lion vs tiger: who would win? 🦁🐯",
+ "description": "Stat by stat… and the last one decides it 👇 #headtohead #versus #lionvstiger #animals #shorts",
+ "pinned": "Lion or tiger? Who did you pick? 🦁🐯"
+}

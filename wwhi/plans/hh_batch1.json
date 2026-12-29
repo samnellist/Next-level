@@ -10,35 +10,35 @@
  ],
  "videos": [
   [
-   "k01_gorilla_vs_100_men",
+   "k10_gorilla_stats",
    "2026-12-30T12:00:00Z"
   ],
   [
-   "k07_lion_vs_tiger",
+   "k11_lion_tiger_stats",
    "2026-12-30T18:00:00Z"
   ],
   [
-   "k04_ronaldo_vs_nba",
+   "k12_header_dunk_stats",
    "2026-12-31T12:00:00Z"
   ],
   [
-   "k08_shark_vs_croc",
+   "k13_shark_croc_stats",
    "2026-12-31T18:00:00Z"
   ],
   [
-   "k02_swimmer_vs_sprinter",
+   "k14_swimmer_sprinter_stats",
    "2027-01-01T12:00:00Z"
   ],
   [
-   "k05_football_vs_rugby",
+   "k15_football_rugby_stats",
    "2027-01-01T18:00:00Z"
   ],
   [
-   "k03_serve_vs_pitch",
+   "k16_serve_pitch_stats",
    "2027-01-02T12:00:00Z"
   ],
   [
-   "k06_cyclist_vs_marathon",
+   "k17_tour_marathon_stats",
    "2027-01-02T18:00:00Z"
   ]
  ]
