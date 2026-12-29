@@ -1,47 +1,27 @@
-"""WWHI 30: training breath-holds. Untrained people typically manage ~30-90 s; the urge to breathe is driven mainly by rising CO2. Trained freedivers commonly hold 5+ min static; the AIDA static apnea record is over 11 minutes (11:35, Stephane Mifsud, 2009). Never practise breath-holding in water alone (shallow water blackout)."""
-import math, random
+"""WWHI 30 hold breath (realistic shots, on-screen timer kept). Facts unchanged from scenes_cartoon.py."""
+from shots import shot, big_label, ecg
 from toon import *
-from props import *
-from max2d import draw_max
 
 
 def seg(S, END):
     S = S + [(S[-1][1], END, S[0][2])] if S[-1][1] < END else S
     return [(a - 0.05 if i else a, b - 0.05 if i < len(S) - 1 else b, f) for i, (a, b, f) in enumerate(S)]
 
+P = 'assets/hh/scenes/breath/'
+
+
 def build(ctx):
     T = ctx.T; END = ctx.total
-    t1 = T('Most people'); t2 = T('That burning'); t3 = T('Its carbon'); t4 = T('If you trained'); t5 = T('and freedivers'); t6 = T('The world record'); t7 = T('But never'); t8 = T('So how long')
-
-    def deep(c, lt, t, val, hand):
-        underwater(c, t, top='#1fa3d6', bot='#06324f')
-        with at(c, W / 2, 1150 + math.sin(t * 1.5) * 20, rot=-10): draw_max(c, 0, 0, 0.95, 'jump', 0.3, expr='determined', talk=False)
-        bubbles(c, W / 2 + 30, 650, t, n=6)
-        stopwatch(c, 840, 380, 120, val, hand=hand)
-
-    def s_hook(c, lt, t):
-        vgrad(c, '#ffd6e8', '#fff2f8'); draw_max(c, W / 2, 1300, 1.0, 'shocked', t, talk=False)
-        circle(c, W / 2 - 80, 1300 - 470, 40, '#ff9aa2', ink=False, cel=False, a=0.7); circle(c, W / 2 + 80, 1300 - 470, 40, '#ff9aa2', ink=False, cel=False, a=0.7)
-    def s_untrained(c, lt, t):
-        vgrad(c, '#ffe3d0', '#fff2e8'); draw_max(c, 330, 1450, 0.95, 'shocked', t, talk=False)
-        v = int(30 + 60 * ease(clamp(lt / 2.6))); stopwatch(c, 780, 800, 190, f'{v}s', hand=v / 120)
-        label_pill(c, '30 – 90 SECONDS', W / 2, 400, 60, '#ffd400')
-    def s_burn(c, lt, t):
-        vgrad(c, '#4a3f70', '#2a2348'); lungs(c, W / 2, 900, 1.6, k=1.0, co2=0.0); label_pill(c, 'NOT LOW OXYGEN', W / 2, 400, 60, '#ffffff', INK)
-    def s_co2(c, lt, t):
-        vgrad(c, '#4a3f70', '#2a2348'); lungs(c, W / 2, 900, 1.6, k=1.0, co2=clamp(lt / 1.5)); label_pill(c, 'CO2 BUILDS UP', W / 2, 400, 60, '#ff5964', '#ffffff')
-    def s_train(c, lt, t):
-        vgrad(c, '#bff1ff', '#eafcff'); draw_max(c, 330, 1450, 0.95, 'flex', t, talk=False)
-        m = 1 + int(4 * ease(clamp(lt / 1.8))); stopwatch(c, 760, 800, 180, f'{m}:00', hand=m / 6); label_pill(c, 'DAY BY DAY', 760, 1060, 54, '#06d6a0', '#ffffff')
-    def s_five(c, lt, t): deep(c, lt, t, f'{int(5 * ease_out(clamp(lt / 1.6)))}:00', 0.42)
-    def s_record(c, lt, t):
-        vgrad(c, '#1d2a6b', '#0a1240'); trophy(c, W / 2, 1100, 1.2); big_number(c, '11+ MIN', W / 2, 520, 160, '#ffd400')
-    def s_never(c, lt, t):
-        sea_surface(c, 1000, t); warn(c, W / 2, 640, 1.2)
-        draw_max(c, 300, 1500, 0.8, 'point', t); draw_max(c, 780, 1500, 0.8, 'wave', t + 1, flip=True)
-        label_pill(c, 'NEVER ALONE', W / 2, 360, 70, '#ff5964', '#ffffff')
-
-    S = [(0.0, t1, s_hook), (t1, t2, s_untrained), (t2, t3, s_burn), (t3, t4, s_co2), (t4, t5, s_train), (t5, t6, s_five), (t6, t7, s_record), (t7, t8, s_never), (t8, END, s_hook)]
+    a = T('Most people'); b = T('That burning'); c_ = T('Its carbon'); d = T('If you trained'); e = T('and freedivers'); f = T('The world record'); g = T('But never'); h = T('So how long')
+    S = [(0.0, a, shot(P + '01_hold.png', 'in', dur=a)),
+         (a, b, shot(P + '02_strain.png', 'in', dur=b - a, extra=lambda c, lt, t: big_label(c, '30 - 90 SECONDS', lt, y=520))),
+         (b, c_, shot(P + '03_lungs.png', 'in', dur=c_ - b, extra=lambda c, lt, t: big_label(c, 'NOT LOW OXYGEN', lt, y=520, size=80))),
+         (c_, d, shot(P + '04_co2.png', 'in', dur=d - c_, extra=lambda c, lt, t: big_label(c, 'CO2 BUILDING UP', lt, y=520, fill='#ff3b3b', tc='#ffffff', size=80))),
+         (d, e, shot(P + '05_train.png', 'in', dur=e - d)),
+         (e, f, shot(P + '06_diver.png', 'down', dur=f - e, extra=lambda c, lt, t: big_label(c, '5+ MINUTES', lt, y=520))),
+         (f, g, shot(P + '07_record.png', 'in', dur=g - f, extra=lambda c, lt, t: big_label(c, 'RECORD: 11+ MINUTES', lt, y=520, size=80))),
+         (g, h, shot(P + '08_buddy.png', 'in', dur=h - g, extra=lambda c, lt, t: big_label(c, 'NEVER ALONE IN WATER', lt, y=520, fill='#ff3b3b', tc='#ffffff', size=74))),
+         (h, END, shot(P + '09_exhale.png', 'in', dur=END - h))]
     return seg(S, END)
 
 
