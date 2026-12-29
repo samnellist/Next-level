@@ -4,7 +4,11 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.pat
 import compose as C
 from shots import SH, CUTS, END, D
 from PIL import Image
-cfg, words, d = C.load(os.path.join(ROOT, 'videos', 'h10_brain_freeze_3d.json')); cfg['total'] = END; cfg['cuts'] = CUTS
+cfg, words, d = C.load(os.path.join(ROOT, 'videos', 'h10_brain_freeze_3d.json')); cfg['total'] = END;
+for w in words['words']:  # the aligner gave 'Scientists' no length, so its caption never showed; times read off the voice wave
+    if w['w'] == 'Scientists': w['a'], w['b'] = 5.38, 5.92
+    elif w['w'] == 'think' : w['a'] = 5.94
+cfg['cuts'] = CUTS
 s = {k: a for a, b, k in SH}; e = {k: b for a, b, k in SH}
 L = lambda txt, a, b, y=430, fill=(255, 212, 0), tc=(20, 15, 10), size=66: dict(kind='label', text=txt, a=a, b=b, y=y, fill=fill, tc=tc, size=size, x=C.W / 2)
 cfg['extras'] = [L('ROOF OF YOUR MOUTH', 4.35, e['C_cold'], y=250), L('BLOOD VESSEL', s['V_squeeze'] + .1, 6.8, y=250), L('SQUEEZE!', 6.95, e['V_squeeze'], y=250, fill=(120, 190, 255)),

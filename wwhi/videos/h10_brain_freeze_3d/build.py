@@ -40,7 +40,7 @@ def pose(t):
         M.arm(far.lerp(mo, c), (0, 0, 0)); look(((-6.9, -8.2, .15), (.05, -.62, -.92)), ((-6.3, -7.4, .05), (.02, -.66, -.85)), e)
     elif kind == 'C_cold':
         q = ease(clamp(lt / .55)); y = -.42 - .04 * (1 - q); z = pal_z(y) - .118 - .055 * (1 - q); C.pose(0, (-.06, y, z, 1), 1); glow('cold', ease(clamp((lt - .45) / .9)) * (.88 + .12 * sn(t * 9)))
-        e2 = ease(clamp((lt - .15) / 1.3)); look(((10.5, -1.6, .3), (0, .0, -.28)), ((6.4, -1.3, -.15), (0, -.45, -.30)), e2, 58)
+        e2 = .9 * ease(clamp((lt - .15) / 1.3)) + .1 * k; look(((10.5, -1.6, .3), (0, .0, -.28)), ((6.4, -1.3, -.15), (0, -.45, -.30)), e2, 58)
     elif kind in ('V_squeeze', 'V_swell', 'V_calm'):
         if kind == 'V_squeeze': r = 1 - .56 * ease(clamp((lt - 1.05) / .55)); cold = ease(clamp((lt - .75) / .7)); hot = 0; cam2 = ((1.7, -9.6, -2.0), (0, 0, 0)), ((1.1, -8.0, -1.2), (0, 0, 0))
         elif kind == 'V_swell': q = clamp((lt - .22) / .42); r = .44 + (1.34 - .44) * (ease(q) + .10 * sn(clamp((lt - .64) / .6) * math.pi * 2) * (q >= 1) * (1 - clamp((lt - .64) / .6))); cold = 1 - q; hot = ease(q); cam2 = ((-1.6, -9.6, 1.4), (0, 0, 0)), ((-1.2, -11.6, .9), (0, 0, 0))
@@ -51,9 +51,9 @@ def pose(t):
     elif kind == 'C_feel':
         C.pose(0, None, 1.4, pulse=.62 + lt * .9); glow('feel', .8); glow('forehead', ease(clamp((lt - .35) / .5)) * (.85 + .15 * sn(t * 12))); look(((8.6, -1.6, .3), (0, -.18, -.05)), ((7.4, -2.2, .4), (0, -.48, .12)), e, 55)
     elif kind == 'M_ouch':
-        M.show(True, cone=False); head(6 + 1.0 * sn(t * 31), 1.4 * sn(t * 37), 0); M.face('grit', -9, -9, -.03 + .01 * sn(t * 28), -13); glow('forehead', .75 + .25 * sn(t * 12)); look(((-1.2, -7.6, .5), (0, 0, -.18)), ((-.7, -6.3, .6), (0, 0, -.05)), e)
+        M.show(True, cone=False); head(6 + 1.0 * sn(t * 31), 1.4 * sn(t * 37), 0); M.face('grit', -9, -9, -.03 + .01 * sn(t * 28), -13); glow('forehead', .75 + .25 * sn(t * 12)); look(((-1.2, -8.2, .1), (0, 0, -.62)), ((-.7, -7.1, .1), (0, 0, -.56)), e)  # mouth stays above the caption
     elif kind == 'C_press':
-        p = ease(clamp((lt - .55) / .55)); p2 = p + .015 * sn(lt * 9) * (p >= 1); C.pose(min(1, p2), None, 1.35); glow('warm', ease(clamp((lt - 1.15) / 1.1))); look(((7.6, -1.5, -.05), (0, -.24, -.32)), ((5.9, -1.3, -.2), (0, -.46, -.36)), ease(clamp(lt / 1.6)), 58)
+        p = ease(clamp((lt - .55) / .55)); p2 = p + .015 * sn(lt * 9) * (p >= 1); C.pose(min(1, p2), None, 1.35); glow('warm', ease(clamp((lt - 1.15) / 1.1))); look(((7.6, -1.5, -.05), (0, -.24, -.32)), ((5.9, -1.3, -.2), (0, -.46, -.36)), (.88 * ease(clamp(lt / 1.6)) + .12 * k), 58)
     elif kind == 'M_relief':
         q = ease(clamp((lt - .15) / .45)); M.show(True, cone=False); head(-4 * sn(q * math.pi), 0, 0); M.face('grit' if q < .25 else 'calm', -9 + 49 * q, -9 - 46 * q, -.03 + .06 * q, -13 * (1 - q)); glow('forehead', .8 * (1 - ease(clamp(lt / .5)))); look(((-.7, -7.4, .3), (0, 0, -.30)), ((-.3, -8.0, .2), (0, 0, -.38)), e)
     elif kind == 'M_end':
