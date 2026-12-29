@@ -8,9 +8,9 @@ anything is uploaded or scheduled.
 - **Format is decided: stats battle cards** (`cartoon/statcard.py`; see the head-to-head skill, "DEFAULT FORMAT").
   Sam approved the test `videos/k10_gorilla_stats` → `out/HH_10_Gorilla_vs_100_Men_STATS.mp4` and said "make the rest like this".
   Rejected along the way: drawn 2D cartoons (cheap), cut-out fight cards and fight sequences (looked cheap / too slow).
-- **All 7 remade in the stats-card style and sent to Sam (29 Dec), waiting for his OK**: `videos/k11`–`k17` → `out/HH_11`–`HH_17_*_STATS.mp4`,
-  all pass qc. With the gorilla (`k10`) that is the batch of 8; `plans/hh_batch1.json` already has the new keys. Don't upload until Sam says so,
-  and re-date the slots if they have passed.
+- **All 7 remade in the stats-card style and sent to Sam, and he said on 29 Dec to schedule all of them**: `videos/k11`–`k17` → `out/HH_11`–`HH_17_*_STATS.mp4`,
+  all pass qc. With the gorilla (`k10`) that is the batch of 8; `plans/hh_batch1.json` already has the new keys. Only the missing `HH_REFRESH_TOKEN` stopped it.
+  When the key is there: re-date any slot that has passed (keep the order, 12:00 and 18:00 UK), then run `yt_schedule.py`. Thumbnails are in `out/`.
 - Results: tiger 3-2 · dunk 3-2 · shark/croc 3-3 draw · sprinter 3-2 · football/rugby 3-3 draw · baseball harder 3-2 (was a draw in v2) · Tour rider 3-2.
 - Image lessons: people holding kit (racket, ball, hoop) need `scene_images.py <set> 11 --hq` (~7 min each on a free CPU); fast mode is fine for animals and portraits.
   Never ask for a swimmer standing by a pool (comes out undressed). Check for spare or missing arms and crop tighter if they are at the edge
