@@ -23,7 +23,8 @@ def build(ctx):
          (b, c_, shot(P + '04_xray.png', 'in', dur=c_ - b)),
          (c_, d, shot(P + '05_blink.png', 'in', dur=d - c_)),
          (d, e, shot(P + '06_open.png', 'in', dur=e - d)),
-         (e, f, shot(P + '07_germs.png', 'in', dur=f - e)),
+         (e, e + 1.4, shot(P + '07_germs.png', 'in', dur=1.4)),
+         (e + 1.4, f, shot(P + '03_laugh.png', 'in', dur=f - e - 1.4)),
          (f, g, shot(P + '08_cloud.png', 'right', dur=g - f)),
          (g, END, shot(P + '09_tickle.png', 'in', dur=END - g))]
     return seg(S, END)
