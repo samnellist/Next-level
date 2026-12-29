@@ -8,16 +8,25 @@ anything is uploaded or scheduled.
 - **Format is decided: stats battle cards** (`cartoon/statcard.py`; see the head-to-head skill, "DEFAULT FORMAT").
   Sam approved the test `videos/k10_gorilla_stats` → `out/HH_10_Gorilla_vs_100_Men_STATS.mp4` and said "make the rest like this".
   Rejected along the way: drawn 2D cartoons (cheap), cut-out fight cards and fight sequences (looked cheap / too slow).
-- **All 7 remade in the stats-card style and sent to Sam, and he said on 29 Dec to schedule all of them**: `videos/k11`–`k17` → `out/HH_11`–`HH_17_*_STATS.mp4`,
-  all pass qc. With the gorilla (`k10`) that is the batch of 8; `plans/hh_batch1.json` already has the new keys. Only the missing `HH_REFRESH_TOKEN` stopped it.
-  When the key is there: re-date any slot that has passed (keep the order, 12:00 and 18:00 UK), then run `yt_schedule.py`. Thumbnails are in `out/`.
+- **Batch of 8 (`k10`-`k17`) is UPLOADED AND SCHEDULED (done 29 Dec). Do NOT run `plans/hh_batch1.json` again: it would upload duplicates.**
+  - 2026-12-30 12:00 UK · `k10_gorilla_stats` · qL197lKG4Qg
+  - 2026-12-30 18:00 UK · `k11_lion_tiger_stats` · pDHvFvlcemU
+  - 2026-12-31 12:00 UK · `k12_header_dunk_stats` · yqGbrZ-vPj0
+  - 2026-12-31 18:00 UK · `k13_shark_croc_stats` · tnjpxY4oyac
+  - 2027-01-01 12:00 UK · `k14_swimmer_sprinter_stats` · cacAX2jccEM
+  - 2027-01-01 18:00 UK · `k15_football_rugby_stats` · 5w8otde60qs
+  - 2027-01-02 12:00 UK · `k16_serve_pitch_stats` · d1HdL8MelVU
+  - 2027-01-02 18:00 UK · `k17_tour_marathon_stats` · BByGOxE_aX8
+- **Thumbnails still to do**: YouTube refused all 8 (403, no permission for custom thumbnails) because the new channel needs phone
+  verification (Sam does it at youtube.com/verify on the Head to Head account). Then set `out/*_thumb.png` on the IDs above
+  with `thumbnails/set` (see the end of `yt_schedule.py`).
+- Pins by hand as each goes live (`pinned` in each `videos/k*.json`).
 - Results: tiger 3-2 · dunk 3-2 · shark/croc 3-3 draw · sprinter 3-2 · football/rugby 3-3 draw · baseball harder 3-2 (was a draw in v2) · Tour rider 3-2.
 - Image lessons: people holding kit (racket, ball, hoop) need `scene_images.py <set> 11 --hq` (~7 min each on a free CPU); fast mode is fine for animals and portraits.
   Never ask for a swimmer standing by a pool (comes out undressed). Check for spare or missing arms and crop tighter if they are at the edge
   (header and pitcher were hand-cropped after generating). First frame (`hook_bg`) must show a face or jaws, not an empty stadium.
 - Script lesson: a stat LABEL's first word must not be spoken earlier in the previous stat, or its row pops up early.
-- **Posting is blocked until Sam creates the Head To Head channel and saves `HH_REFRESH_TOKEN`** (same steps as How To
-  Guide: Chrome Incognito OAuth Playground, scopes youtube.force-ssl + yt-analytics.readonly, pick the HH account).
+- Channel exists and `HH_REFRESH_TOKEN` works. Its exact title is **Head to Head** (small "to"); plans must match it exactly.
 - Sam's standing rule (CLAUDE.md): decide, say what you think plainly, do it; don't just agree.
 
 ## The channel
