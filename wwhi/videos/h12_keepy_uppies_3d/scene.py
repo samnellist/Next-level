@@ -121,6 +121,8 @@ ln = [S.box('dash', (.085, .012, .022), (x, -.36, 1.03), S.mat('wline', (1, .62,
 cam = S.camera(45); L0 = lambda t: (V((.62, -2.35, .40)), V((0, -.10, .82)))
 S.shot(cam, 0, t_man, ((.42, -1.72, .24), (0, -.10, .80)), ((.30, -1.62, .26), (0, -.10, .82)), lens=24)
 S.shot(cam, t_man, t_yours, ((-.55, -4.0, .75), (0, .3, 1.38)), ((-.25, -3.6, .75), (0, .3, 1.42)), lens=31)
+for o_ in [ball, *ball.children_recursive]:   # the ball reaches the lens at frame 175: gone past, never inside the camera (that frame was black)
+    for f_, h_ in ((0, False), (F(t_why) - 2, True), (F(t_why), False)): o_.hide_render = h_; o_.keyframe_insert('hide_render', frame=f_)
 S.shot(cam, t_yours, t_why, (CAM3 + V((.10, -.45, .02)), (.05, 0, .80)), (CAM3, (.05, 0, .82)), lens=40)
 S.shot(cam, t_why, t_flop, ((1.35, -3.6, .34), (.25, 0, .72)), ((1.25, -3.3, .32), (.25, 0, .72)), lens=42)
 XT = XC + V((0, -.08, .56))
