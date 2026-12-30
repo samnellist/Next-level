@@ -165,7 +165,7 @@ class Ghost:
         W = h.world; bn = S.bone_mat(); s.nm = S.mat('nervem', (1, .70, .08), rough=.35, emit=.8); s.O = []
         def gyr(p): q = np.sin(p[1] * 210 + 3.2 * np.sin(p[2] * 130)) * np.sin(p[2] * 190 + 3 * np.sin(p[1] * 110 + p[0] * 160)); return .0022 * np.exp(-(q / .25) ** 2)
         import anatomy as A
-        s.bm = A.emissive('gbrain', (.80, .40, .38), (1, .55, .10)); br = S.sculpt('gbrain', lambda p: smin(ell([np.abs(p[0]), p[1], p[2]], (.028, .012, 1.755), (.034, .076, .058)), ell(p, (0, .055, 1.700), (.036, .028, .020)), .006) + gyr(p), ((-.075, .075), (-.09, .11), (1.67, 1.83)), .0022, s.bm); h._stick(br, 'head')
+        s.bm = A.emissive('gbrain', (.80, .40, .38), (1, .30, .03)); br = S.sculpt('gbrain', lambda p: smin(ell([np.abs(p[0]), p[1], p[2]], (.028, .012, 1.755), (.034, .076, .058)), ell(p, (0, .055, 1.700), (.036, .028, .020)), .006) + gyr(p), ((-.075, .075), (-.09, .11), (1.67, 1.83)), .0022, s.bm); h._stick(br, 'head')
         hp, ck, nk, hd = W('hips', 0), W('chest', 0), W('neck', 0), W('head', 0); back = Vector((0, .055 * h.k, 0)); ctr = W('head', 0).lerp(W('head', 1), .55)
         up = Vector((0, 0, .062)); SP = S.spline([hp + up * .5, hp.lerp(ck, .5) + up * .8, ck + up, ck.lerp(nk, .5) + up * 1.05, nk + up * .55, hd + up * .15, hd.lerp(ctr, .55)], 80); s.O.append(S.tube('cord', SP, .0085, s.nm))
         vf = lambda p: smin(smin(np.maximum(L(p[0], p[1]) - .019, np.abs(p[2]) - .0105), cap(p, (0, .014, 0), (0, .045, -.008), .007, .005), .006), cap([np.abs(p[0]), p[1], p[2]], (.01, .014, 0), (.036, .022, .002), .006, .005), .006); v, f, _ = mesh(vf, ((-.05, .05), (-.03, .06), (-.02, .02)), .003); me = None
@@ -190,7 +190,7 @@ class Ghost:
                 else: p = s.paths[j][int(min(1, (v - .62) / .38) * 79)]
                 b.location = p; b.scale = ((1 - .22 * i) if on else .001,) * 3; b.keyframe_insert('location', frame=f); b.keyframe_insert('scale', frame=f)
         import anatomy as A
-        A.set_glow(s.bm, 2.2 * math.exp(-((u - .27) / .09) ** 2), f)
+        A.set_glow(s.bm, .4 * math.exp(-((u - .27) / .09) ** 2), f)
 
 def tidy_shorts(h):
     """bent legs can push thigh skin through the shorts: drop the part of the leg that the shorts hide"""
