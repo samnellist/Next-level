@@ -40,6 +40,166 @@
   "snaps",
   "up"
  ],
- "labels": [],
- "sfx": []
+ "labels": [
+  {
+   "text": "Slow motion",
+   "t0": 1.6,
+   "t1": 3.68,
+   "y": 170
+  },
+  {
+   "text": "Up to 9,000 degrees a second",
+   "t0": 4.84,
+   "t1": 6.38,
+   "y": 170,
+   "size": 56
+  },
+  {
+   "text": "1. Stand side-on",
+   "t0": 8.24,
+   "t1": 9.32,
+   "y": 170
+  },
+  {
+   "text": "2. Step",
+   "t0": 9.42,
+   "t1": 10.8,
+   "y": 170
+  },
+  {
+   "text": "3. Hips first",
+   "t0": 10.9,
+   "t1": 12.0,
+   "y": 170
+  },
+  {
+   "text": "4. Arm last",
+   "t0": 12.1,
+   "t1": 13.55,
+   "y": 170
+  },
+  {
+   "text": "Slow motion",
+   "t0": 15.72,
+   "t1": 16.78,
+   "y": 170
+  }
+ ],
+ "sfx": [
+  {
+   "kind": "whoosh",
+   "t": 0.19,
+   "gain": 0.3
+  },
+  {
+   "kind": "wind",
+   "t": 0.63,
+   "gain": 0.18,
+   "d": 0.9
+  },
+  {
+   "kind": "rumble",
+   "t": 1.55,
+   "gain": 0.1,
+   "d": 2.0
+  },
+  {
+   "kind": "whoosh",
+   "t": 2.95,
+   "gain": 0.16
+  },
+  {
+   "kind": "riser",
+   "t": 4.75,
+   "gain": 0.1
+  },
+  {
+   "kind": "whoosh",
+   "t": 5.5,
+   "gain": 0.22
+  },
+  {
+   "kind": "whoosh",
+   "t": 7.05,
+   "gain": 0.1
+  },
+  {
+   "kind": "step",
+   "t": 7.82,
+   "gain": 0.22
+  },
+  {
+   "kind": "fail",
+   "t": 7.75,
+   "gain": 0.12
+  },
+  {
+   "kind": "step",
+   "t": 8.45,
+   "gain": 0.14
+  },
+  {
+   "kind": "step",
+   "t": 8.85,
+   "gain": 0.18
+  },
+  {
+   "kind": "step",
+   "t": 10.45,
+   "gain": 0.3
+  },
+  {
+   "kind": "whoosh",
+   "t": 11.3,
+   "gain": 0.12
+  },
+  {
+   "kind": "heartbeat",
+   "t": 12.15,
+   "gain": 0.22,
+   "d": 0.6
+  },
+  {
+   "kind": "heartbeat",
+   "t": 13.0,
+   "gain": 0.22,
+   "d": 0.6
+  },
+  {
+   "kind": "riser",
+   "t": 14.6,
+   "gain": 0.1
+  },
+  {
+   "kind": "impact",
+   "t": 15.3,
+   "gain": 0.12
+  },
+  {
+   "kind": "whoosh",
+   "t": 16.2,
+   "gain": 0.3
+  },
+  {
+   "kind": "impact",
+   "t": 16.25,
+   "gain": 0.1
+  },
+  {
+   "kind": "whoosh",
+   "t": 17.0,
+   "gain": 0.18
+  },
+  {
+   "kind": "wind",
+   "t": 16.95,
+   "gain": 0.1,
+   "d": 1.2
+  },
+  {
+   "kind": "cheer",
+   "t": 17.4,
+   "gain": 0.08
+  }
+ ]
 }
