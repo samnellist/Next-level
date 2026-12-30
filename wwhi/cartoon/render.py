@@ -90,10 +90,13 @@ def post(img, t):
     return img * _post['v'] + g
 
 
+HARD = False
+
+
 def draw(shots, t, v2=False):
     if not v2:
         return Image.fromarray(np.clip(draw_raw(shots, t), 0, 255).astype(np.uint8))
-    cuts = [a for a, b, f in shots[1:]]
+    cuts = [] if HARD else [a for a, b, f in shots[1:]]   # Zack style: plain hard cuts
     img = None
     for ci, cut in enumerate(cuts):
         if abs(t - cut) < TR:
@@ -134,6 +137,7 @@ def main():
     key = sys.argv[1]; v2 = '--classic' not in sys.argv   # upgraded style is the default; --classic = old look
     tag = sys.argv[sys.argv.index('--tag') + 1] if '--tag' in sys.argv else ''
     cfg, words, d, shots, ctx = load(key, v2)
+    global HARD; HARD = bool(cfg.get('hard_cuts'))
     if v2:
         import max2d; max2d.TALK = talk_env(d)
     ov = C.Overlay(cfg, words)

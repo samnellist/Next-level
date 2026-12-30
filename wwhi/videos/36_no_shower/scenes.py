@@ -14,11 +14,12 @@ def seq(P, beats, END):
     return out
 
 P = 'assets/zack/36_no_shower/'
-BEATS = [0, 2.2, 3.7, 7.0, 9.6, 11.5, 15.1, 16.6, 18.6]
+SHOTS = [(0, 's01'), (2.2, 's02'), (3.7, 's03'), (5.1, 's03x'), (7.0, 's04'), (9.6, 's05'), (11.5, 's06'), (13.3, 's06x'), (15.1, 's07'), (16.6, 's08'), (18.6, 's09')]
+BEATS = [t for t, _ in SHOTS]
 
 
 def build(ctx):
-    return seq(P, [(t, 's%02d' % (i + 1)) for i, t in enumerate(BEATS)], ctx.total)
+    return seq(P, SHOTS, ctx.total)
 
 
 def SFX(ctx):
