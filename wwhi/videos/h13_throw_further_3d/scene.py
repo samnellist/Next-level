@@ -81,6 +81,7 @@ XT.h.pose(**XT.g(xu(t_deg + .8))); SH = X.h.world('armR', 0); EL = X.h.world('ar
 SP = V((0, 0, .55)); SG = Sling(SP); b2 = S.ball('ball2', .046, bm, n=28)
 for f in range(F(t_sling) - 1, F(t_snap) + 2):
     t = f / 30; k = ease((t - t_sling) / .62); y = .06 + .52 * k + (.006 * math.sin(t * 60) if k >= 1 else 0); c = SP + V((0, y, .63 - .16 * k)); SG.set(c, f); b2.location = c + V((0, -.050, 0)); b2.keyframe_insert('location', frame=f)
+for o in [o for o in S.scene.objects if o.name.startswith(('umbrella', 'towel'))]: S.visible(o, [(0, t_sling), (t_snap, DUR + 1)], DUR)   # an umbrella corner poked into the slingshot shot
 for o in [*SG.O, b2]: S.visible(o, [(t_sling, t_snap)], DUR)
 # ---- three angles
 AR = []; cols = ((8, (.95, .10, .06)), (30, (.10, .85, .25)), (66, (.95, .10, .06))); vs = {8: 27, 30: 27, 66: 24}; res = {}
