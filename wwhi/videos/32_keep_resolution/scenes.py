@@ -1,32 +1,30 @@
-"""WWHI 32 New Year resolution (realistic shots). Facts unchanged from scenes_cartoon.py."""
-from shots import shot, big_label, ecg
+"""32_keep_resolution v2: one new story-beat picture per line (Zack-D-style), medium/wide shots. Facts unchanged (see scenes_cartoon.py)."""
+from shots import shot
 from toon import *
 
+MOVES = ['in', 'right', 'out', 'left', 'up', 'in', 'down', 'right', 'out', 'left', 'in', 'up', 'out']
 
-def seg(S, END):
-    S = S + [(S[-1][1], END, S[0][2])] if S[-1][1] < END else S
-    return [(a - 0.05 if i else a, b - 0.05 if i < len(S) - 1 else b, f) for i, (a, b, f) in enumerate(S)]
 
-P = 'assets/hh/scenes/newyear/'
+def seq(P, beats, END, extras=None):
+    """beats = [(start_time, 'sNN')]; one new picture per beat, alternating camera moves"""
+    extras = extras or {}
+    out = []
+    for i, (t0, k) in enumerate(beats):
+        t1 = beats[i + 1][0] if i + 1 < len(beats) else END
+        out.append((t0 - 0.05 if i else t0, t1 - 0.05 if i + 1 < len(beats) else t1,
+                    shot(P + k + '.png', MOVES[i % len(MOVES)], dur=max(0.6, t1 - t0), extra=extras.get(k))))
+    return out
+
+P = 'assets/hh/scenes/newyear2/'
 
 
 def build(ctx):
     T = ctx.T; END = ctx.total
-    a = T('Theres even'); b = T('But what if'); c_ = T('Around day'); d = T('Thats how'); e = T('Ten minutes'); f = T('Ten thousand'); g = T('So')
-    S = [(0.0, 1.8, shot(P + '01_fireworks.png', 'in')),
-         (1.8, a, shot(P + '02_quit.png', 'in', dur=a - 1.8)),
-         (a, b, shot(P + '03_calendar.png', 'in', dur=b - a)),
-         (b, c_, shot(P + '04_run.png', 'in', dur=c_ - b)),
-         (c_, d, shot(P + '05_easy.png', 'in', dur=d - c_)),
-         (d, e, shot(P + '06_brain.png', 'in', dur=e - d)),
-         (e, e + 1.9, shot(P + '07_books.png', 'up', dur=1.9)),
-         (e + 1.9, f, shot(P + '06_brain.png', 'out', dur=f - e - 1.9)),
-         (f, g, shot(P + '08_road.png', 'in', dur=g - f)),
-         (g, END, shot(P + '09_ask.png', 'in', dur=END - g))]
-    return seg(S, END)
+    a = T('Theres even'); b = T('But what if'); c_ = T('Around day'); d = T('it stops'); e = T('Thats how'); f = T('to become'); g = T('Ten minutes'); h = T('Thats about'); i = T('Ten thousand'); j = T('Thats like'); k = T('So')
+    return seq(P, [(0.0, 's01'), (1.9, 's02'), (a, 's03'), (b, 's04'), (c_, 's05'), (d, 's06'), (e, 's07'), (f, 's08'), (g, 's09'), (h, 's10'), (i, 's11'), (j, 's12'), (k, 's13')], END)
 
 
 def SFX(ctx):
     T = ctx.T
-    return [{"kind": "boom", "t": 0.1}, {"kind": "cheer", "t": 0.2}, {"kind": "fail", "t": 1.8}, {"kind": "whoosh", "t": T('But what if')},
-            {"kind": "reveal", "t": T('Around day')}, {"kind": "pop", "t": T('Ten minutes') + 1.0}, {"kind": "flyby", "t": T('Ten thousand')}, {"kind": "boom", "t": T('So')}]
+    return [{"kind": "boom", "t": 0.1}, {"kind": "cheer", "t": 0.2}, {"kind": "fail", "t": 1.9}, {"kind": "whoosh", "t": T('But what if')},
+            {"kind": "reveal", "t": T('Around day')}, {"kind": "pop", "t": T('Ten minutes') + 1.0}, {"kind": "flyby", "t": T('Ten thousand')}]

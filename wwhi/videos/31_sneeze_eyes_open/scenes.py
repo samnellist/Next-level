@@ -1,35 +1,31 @@
-"""WWHI 31 sneeze (realistic shots, true/false quiz kept). Facts unchanged from scenes_cartoon.py."""
-from shots import shot, big_label, ecg
+"""31_sneeze_eyes_open v2: one new story-beat picture per line (Zack-D-style), medium/wide shots. Facts unchanged (see scenes_cartoon.py)."""
+from shots import shot
 from toon import *
 
-
-def seg(S, END):
-    S = S + [(S[-1][1], END, S[0][2])] if S[-1][1] < END else S
-    return [(a - 0.05 if i else a, b - 0.05 if i < len(S) - 1 else b, f) for i, (a, b, f) in enumerate(S)]
-
-P = 'assets/hh/scenes/sneeze/'
+MOVES = ['in', 'right', 'out', 'left', 'up', 'in', 'down', 'right', 'out', 'left', 'in', 'up', 'out']
 
 
-def tf(c, lt, t):
-    label_pill(c, 'TRUE', 270, 1580, 84, '#06d6a0', '#ffffff'); label_pill(c, 'FALSE', 810, 1580, 84, '#ff3b3b', '#ffffff')
+def seq(P, beats, END, extras=None):
+    """beats = [(start_time, 'sNN')]; one new picture per beat, alternating camera moves"""
+    extras = extras or {}
+    out = []
+    for i, (t0, k) in enumerate(beats):
+        t1 = beats[i + 1][0] if i + 1 < len(beats) else END
+        out.append((t0 - 0.05 if i else t0, t1 - 0.05 if i + 1 < len(beats) else t1,
+                    shot(P + k + '.png', MOVES[i % len(MOVES)], dur=max(0.6, t1 - t0), extra=extras.get(k))))
+    return out
+
+P = 'assets/hh/scenes/sneeze2/'
 
 
 def build(ctx):
     T = ctx.T; END = ctx.total
-    a = T('False', 1); b = T('A sneeze'); c_ = T('Shutting'); d = T('and some'); e = T('Scientists'); f = T('Handy'); g = T('Now try')
-    S = [(0.0, 1.5, shot(P + '01_sneeze.png', 'in', extra=tf)),
-         (1.5, a, shot(P + '02_eye.png', 'in', dur=a - 1.5, extra=tf)),
-         (a, b, shot(P + '03_laugh.png', 'in')),
-         (b, c_, shot(P + '04_xray.png', 'in', dur=c_ - b)),
-         (c_, d, shot(P + '05_blink.png', 'in', dur=d - c_)),
-         (d, e, shot(P + '06_open.png', 'in', dur=e - d)),
-         (e, e + 1.4, shot(P + '07_germs.png', 'in', dur=1.4)),
-         (e + 1.4, f, shot(P + '03_laugh.png', 'in', dur=f - e - 1.4)),
-         (f, g, shot(P + '08_cloud.png', 'right', dur=g - f)),
-         (g, END, shot(P + '09_tickle.png', 'in', dur=END - g))]
-    return seg(S, END)
+    a = T('Sneeze with'); b = T('and your eyeballs'); c_ = T('False', 1); d = T('A sneeze'); e = T('Shutting'); f = T('and some'); g = T('Scientists'); h = T('Handy'); i = T('Now try')
+    tf = lambda c, lt, t: (label_pill(c, 'TRUE', 270, 1580, 84, '#06d6a0', '#ffffff'), label_pill(c, 'FALSE', 810, 1580, 84, '#ff3b3b', '#ffffff'))
+    return seq(P, [(0.0, 's01'), (a, 's02'), (b, 's03'), (c_, 's04'), (d, 's05'), (e, 's06'), (f, 's07'), (g, 's08'), (g + 1.4, 's09'), (h, 's10'), (i, 's11')], END,
+               {'s01': tf, 's02': tf, 's03': tf})
 
 
 def SFX(ctx):
     T = ctx.T
-    return [{"kind": "boom", "t": 0.15}, {"kind": "boing", "t": 0.3}, {"kind": "fail", "t": T('False', 1)}, {"kind": "flyby", "t": T('Handy') + 0.4}]
+    return [{"kind": "boing", "t": 0.2}, {"kind": "pop", "t": T('Sneeze with')}, {"kind": "fail", "t": T('False', 1)}, {"kind": "whoosh", "t": T('Handy')}]

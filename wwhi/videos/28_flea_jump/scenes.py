@@ -1,33 +1,30 @@
-"""WWHI 28 flea (realistic shots). Facts unchanged from scenes_cartoon.py."""
-from shots import shot, big_label, ecg
+"""28_flea_jump v2: one new story-beat picture per line (Zack-D-style), medium/wide shots. Facts unchanged (see scenes_cartoon.py)."""
+from shots import shot
 from toon import *
 
+MOVES = ['in', 'right', 'out', 'left', 'up', 'in', 'down', 'right', 'out', 'left', 'in', 'up', 'out']
 
-def seg(S, END):
-    S = S + [(S[-1][1], END, S[0][2])] if S[-1][1] < END else S
-    return [(a - 0.05 if i else a, b - 0.05 if i < len(S) - 1 else b, f) for i, (a, b, f) in enumerate(S)]
 
-P = 'assets/hh/scenes/flea/'
+def seq(P, beats, END, extras=None):
+    """beats = [(start_time, 'sNN')]; one new picture per beat, alternating camera moves"""
+    extras = extras or {}
+    out = []
+    for i, (t0, k) in enumerate(beats):
+        t1 = beats[i + 1][0] if i + 1 < len(beats) else END
+        out.append((t0 - 0.05 if i else t0, t1 - 0.05 if i + 1 < len(beats) else t1,
+                    shot(P + k + '.png', MOVES[i % len(MOVES)], dur=max(0.6, t1 - t0), extra=extras.get(k))))
+    return out
+
+P = 'assets/hh/scenes/flea2/'
 
 
 def build(ctx):
     T = ctx.T; END = ctx.total
-    a = T('A flea', 1); b = T('For you'); c_ = T('Youd clear'); d = T('But coming'); e = T('youd hit'); f = T('Fleas survive'); g = T('You wouldnt'); h = T('So maybe')
-    S = [(0.0, a, shot(P + '01_eye.png', 'up', dur=a)),
-         (a, a + 1.5, shot(P + '08_flealand.png', 'in')),
-         (a + 1.5, b, shot(P + '03_launch.png', 'up', dur=b - a - 1.5)),
-         (b, c_, shot(P + '04_height.png', 'out', dur=c_ - b)),
-         (c_, d, shot(P + '05_stadium.png', 'right', dur=d - c_)),
-         (d, e, shot(P + '06_fall.png', 'in', dur=e - d)),
-         (e, e + 1.3, shot(P + '06_fall.png', 'in')),
-         (e + 1.3, f, shot(P + '07_impact.png', 'in')),
-         (f, g, shot(P + '08_flealand.png', 'out', dur=g - f)),
-         (g, h, shot(P + '09_dazed.png', 'in', dur=h - g)),
-         (h, END, shot(P + '10_normal.png', 'in', dur=END - h))]
-    return seg(S, END)
+    a = T('and you'); b = T('A flea', 1); c_ = T('For you'); d = T('Youd clear'); e = T('But coming'); f = T('youd hit'); g = T('Fleas survive'); h = T('You wouldnt'); i = T('So maybe')
+    return seq(P, [(0.0, 's02'), (a, 's01'), (b, 's03'), (c_, 's05'), (d, 's06'), (e, 's07'), (f, 's08'), (f + 1.6, 's09'), (g, 's10'), (h, 's11'), (i, 's12')], END)
 
 
 def SFX(ctx):
     T = ctx.T
-    return [{"kind": "flyby", "t": 0.1}, {"kind": "boing", "t": T('A flea', 1)}, {"kind": "whoosh", "t": T('For you')}, {"kind": "flyby", "t": T('Youd clear')},
-            {"kind": "riser", "t": T('But coming')}, {"kind": "boom", "t": T('youd hit') + 1.3}, {"kind": "boing", "t": T('Fleas survive')}, {"kind": "groan", "t": T('You wouldnt')}]
+    return [{"kind": "whoosh", "t": T('and you')}, {"kind": "flyby", "t": T('and you') + 0.2}, {"kind": "boing", "t": T('A flea', 1)}, {"kind": "flyby", "t": T('Youd clear')},
+            {"kind": "riser", "t": T('But coming')}, {"kind": "boom", "t": T('youd hit') + 1.6}, {"kind": "groan", "t": T('You wouldnt')}, {"kind": "boing", "t": T('So maybe')}]
