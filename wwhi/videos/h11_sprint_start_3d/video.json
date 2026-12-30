@@ -1,0 +1,216 @@
+{
+ "channel": "htg",
+ "key": "HTG_11_Sprint_Start_3D",
+ "script": "How to start a sprint. This runner got thrown out of a world final for being one thousandth of a second too fast. The bang comes from a speaker behind you. It shakes tiny hairs in your ear. Then a signal races through your brain to your legs. Officials say that takes at least a tenth of a second. Go sooner, and you're out. So don't guess. Wait for the bang, push back hard with both feet, and stay low. And that's",
+ "title": "How to start a sprint (and not get thrown out) 😳",
+ "description": "Wait for the bang, push back hard with both feet, and stay low 👇\n1. Don't guess the gun\n2. Push back with both feet\n3. Stay low\n#howto #sprint #running #athletics #shorts",
+ "pin": "Fair rule or unfair? 👇",
+ "facts": [
+  {
+   "claim": "At the 2022 world final (110 m hurdles) a runner was disqualified for a 0.099 s reaction, one thousandth of a second under the 0.100 s limit",
+   "source": "https://nfl.com/news/eagles-wr-devon-allen-disqualified-due-to-false-start-in-110-meter-hurdles-final",
+   "checked": "2026-12-30"
+  },
+  {
+   "claim": "Electronic starting guns play the bang through a speaker behind each runner so everyone hears it together",
+   "source": "https://www.popsci.com/technology/article/2012-07/electronic-futuristic-starting-gun-eliminates-advantages-races/",
+   "checked": "2026-12-30"
+  },
+  {
+   "claim": "Starting blocks have sensors; a reaction under a tenth of a second counts as a false start",
+   "source": "https://www.smithsonianmag.com/innovation/timekeeping-tech-keeps-olympics-fair-180949712/",
+   "checked": "2026-12-30"
+  },
+  {
+   "claim": "Sound bends tiny hair-like tips on hair cells in the inner ear, which signal the brain",
+   "source": "https://www.nidcd.nih.gov/health/how-do-we-hear",
+   "checked": "2026-12-30"
+  },
+  {
+   "claim": "Harder drive from the legs, the rear leg especially, gives a better start from the blocks",
+   "source": "https://ojs.ub.uni-konstanz.de/cpa/article/view/4432",
+   "checked": "2026-12-30"
+  }
+ ],
+ "yellow": [
+  "thousandth",
+  "speaker",
+  "hairs",
+  "brain",
+  "legs",
+  "tenth",
+  "out",
+  "wait",
+  "push",
+  "low"
+ ],
+ "labels": [
+  {
+   "text": "Slow motion",
+   "t0": 3.28,
+   "t1": 3.9,
+   "y": 330
+  },
+  {
+   "text": "Slow motion",
+   "t0": 12.05,
+   "t1": 13.3,
+   "y": 330
+  },
+  {
+   "text": "1. Wait",
+   "t0": 16.86,
+   "t1": 17.8,
+   "y": 330
+  },
+  {
+   "text": "2. Push back",
+   "t0": 17.88,
+   "t1": 19.45,
+   "y": 330
+  },
+  {
+   "text": "3. Stay low",
+   "t0": 19.52,
+   "t1": 20.0,
+   "y": 330
+  }
+ ],
+ "sfx": [
+  {
+   "kind": "cheer",
+   "t": 0.0,
+   "gain": 0.1
+  },
+  {
+   "kind": "step",
+   "t": 0.05,
+   "gain": 0.2
+  },
+  {
+   "kind": "step",
+   "t": 0.42,
+   "gain": 0.2
+  },
+  {
+   "kind": "step",
+   "t": 0.8,
+   "gain": 0.2
+  },
+  {
+   "kind": "step",
+   "t": 1.18,
+   "gain": 0.2
+  },
+  {
+   "kind": "step",
+   "t": 1.55,
+   "gain": 0.2
+  },
+  {
+   "kind": "groan",
+   "t": 1.95,
+   "gain": 0.16
+  },
+  {
+   "kind": "heartbeat",
+   "t": 3.25,
+   "d": 0.6,
+   "gain": 0.3
+  },
+  {
+   "kind": "fail",
+   "t": 4.36,
+   "gain": 0.2
+  },
+  {
+   "kind": "boom",
+   "t": 6.12,
+   "gain": 0.34
+  },
+  {
+   "kind": "rumble",
+   "t": 6.65,
+   "d": 1.6,
+   "gain": 0.12
+  },
+  {
+   "kind": "underwater",
+   "t": 8.24,
+   "d": 1.26,
+   "gain": 0.16
+  },
+  {
+   "kind": "whoosh",
+   "t": 9.6,
+   "gain": 0.12
+  },
+  {
+   "kind": "whoosh",
+   "t": 10.9,
+   "gain": 0.14
+  },
+  {
+   "kind": "riser",
+   "t": 14.3,
+   "gain": 0.12
+  },
+  {
+   "kind": "heartbeat",
+   "t": 14.65,
+   "d": 0.6,
+   "gain": 0.28
+  },
+  {
+   "kind": "fail",
+   "t": 15.05,
+   "gain": 0.16
+  },
+  {
+   "kind": "impact",
+   "t": 15.42,
+   "gain": 0.16
+  },
+  {
+   "kind": "heartbeat",
+   "t": 16.05,
+   "d": 0.6,
+   "gain": 0.28
+  },
+  {
+   "kind": "boom",
+   "t": 17.53,
+   "gain": 0.38
+  },
+  {
+   "kind": "impact",
+   "t": 18.3,
+   "gain": 0.12
+  },
+  {
+   "kind": "step",
+   "t": 19.55,
+   "gain": 0.2
+  },
+  {
+   "kind": "step",
+   "t": 19.93,
+   "gain": 0.2
+  },
+  {
+   "kind": "step",
+   "t": 20.3,
+   "gain": 0.2
+  },
+  {
+   "kind": "step",
+   "t": 20.68,
+   "gain": 0.2
+  },
+  {
+   "kind": "cheer",
+   "t": 19.5,
+   "gain": 0.12
+  }
+ ]
+}
