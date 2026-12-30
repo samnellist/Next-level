@@ -1,0 +1,45 @@
+{
+ "channel": "htg",
+ "key": "HTG_13_Throw_Further_3D",
+ "script": "How to throw a ball further. This is the fastest move your body can make. Your shoulder can spin at 9,000 degrees a second. But not if you only use your arm. So stand side-on, and step with your opposite foot. Turn your hips first, and let your arm get left behind. That stretches your shoulder like a slingshot. Then it snaps forward. Aim up, but not too high. And that's",
+ "title": "How to throw a ball further 🎯",
+ "description": "The power comes from your hips, not your arm 👇\n1. Stand side-on\n2. Step with your opposite foot\n3. Turn your hips first, arm last\n#howto #throwing #cricket #baseball #shorts",
+ "pin": "How far can you throw? 👇",
+ "facts": [
+  {
+   "claim": "Shoulder rotation in a throw can reach about 9,000 degrees per second, the fastest motion the human body produces",
+   "source": "https://news.harvard.edu/gazette/story/2013/06/right-down-the-middle-explained/",
+   "checked": "2026-12-30"
+  },
+  {
+   "claim": "Tendons and ligaments across the shoulder are stretched like the bands of a slingshot, then released",
+   "source": "https://www.smithsonianmag.com/science-nature/how-the-human-body-evolved-to-throw-fastballs-2953790/",
+   "checked": "2026-12-30"
+  },
+  {
+   "claim": "Most of the work is made at the hips; legs, hips, torso, shoulder, elbow, wrist in order",
+   "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3785139/",
+   "checked": "2026-12-30"
+  },
+  {
+   "claim": "Best release angle for distance is well below 45 degrees, about 30 in a throw-in study",
+   "source": "https://arxiv.org/abs/physics/0601149",
+   "checked": "2026-12-30"
+  }
+ ],
+ "yellow": [
+  "fastest",
+  "9,000",
+  "arm",
+  "side-on",
+  "step",
+  "opposite",
+  "hips",
+  "behind",
+  "slingshot",
+  "snaps",
+  "up"
+ ],
+ "labels": [],
+ "sfx": []
+}
