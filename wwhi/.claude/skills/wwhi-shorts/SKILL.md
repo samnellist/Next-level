@@ -9,6 +9,13 @@ Channel briefs: `CLAUDE.md` (What If, general rules) and `HTG.md` (How To Guide)
 anything is uploaded. Short replies; titles, descriptions and pins in separate copy boxes. Blender was dropped
 (too slow without a GPU): everything is the 2D skia engine in `cartoon/`.
 
+## Look: Zack D Films (Dec 2026 onward)
+**Read `wwhi/ZACK.md` first and follow it exactly.** Pictures come from `pipeline/zimg.py` (Juggernaut XL Lightning,
+`{MAN}` = the same man in a plain white t-shirt and jeans), shot lists live in `videos/<key>/zshots.json`, picked
+images go in `assets/zack/<key>/sNN.png`. Safe poses only (sitting, waist-up, close-ups, wide places): never jumping,
+falling, kneeling or mid-air bodies. Check every image at full size. Configs use `"cap_style": "zack"`, `"flash": false`.
+Topics: fun, sport, funny everyday, "how good would you get". No bugs or gross body science.
+
 ## 0. Setup (once per chat)
 `bash wwhi/setup_cloud.sh && . /tmp/wwhi-venv/bin/activate` (~15 s: engine, Kokoro voice, faster-whisper captions).
 

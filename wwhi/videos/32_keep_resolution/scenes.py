@@ -2,7 +2,7 @@
 from shots import shot
 from toon import *
 
-MOVES = ['in', 'right', 'out', 'left', 'up', 'in', 'down', 'right', 'out', 'left', 'in', 'up', 'out']
+MOVES = ['zin', 'zright', 'zout', 'zleft']
 
 
 def seq(P, beats, END, extras=None):
@@ -15,7 +15,7 @@ def seq(P, beats, END, extras=None):
                     shot(P + k + '.png', MOVES[i % len(MOVES)], dur=max(0.6, t1 - t0), extra=extras.get(k))))
     return out
 
-P = 'assets/hh/scenes/newyear2/'
+P = 'assets/zack/32_keep_resolution/'
 
 
 def build(ctx):

@@ -30,7 +30,15 @@ def camera(move, k):
     e = ease(clamp(k))
     return {'in': (1.06 + 0.14 * e, 0, 0), 'out': (1.22 - 0.14 * e, 0, 0), 'left': (1.18, 60 - 120 * e, 0), 'right': (1.18, -60 + 120 * e, 0),
             'up': (1.18, 0, 70 - 140 * e), 'down': (1.18, 0, -70 + 140 * e), 'punch': (1.0 + 0.3 * ease_out(clamp(k * 3)), 0, 0),
-            'still': (1.06, 0, 0)}[move]
+            'still': (1.06, 0, 0),
+            # Zack-style: gentle 2-10% drift, top kept in frame (heads never cropped)
+            'zin': top(1.02 + 0.08 * e), 'zout': top(1.10 - 0.08 * e),
+            'zleft': top(1.07, 25 - 50 * e), 'zright': top(1.07, -25 + 50 * e)}[move]
+
+
+def top(z, dx=0):
+    """zoom z with the picture's top edge held near the frame top (nothing cut from the top)"""
+    return (z, dx, (z - 1) * H * 0.5)
 
 
 def shot(img, move='in', dur=2.5, flicker=False, flash_at=(), shake_at=(), extra=None, grade=None):

@@ -14,12 +14,12 @@ ANTON = os.path.join(FONTS, 'Anton-Regular.ttf'); MONT = os.path.join(FONTS, 'Mo
 _fc = {}
 
 
-def font(path, size):
-    k = (path, size)
+def font(path, size, wt=900):
+    k = (path, size, wt)
     if k not in _fc:
         f = ImageFont.truetype(path, size)
         if path == MONT:
-            try: f.set_variation_by_axes([900])
+            try: f.set_variation_by_axes([wt])
             except Exception: pass
         _fc[k] = f
     return _fc[k]
@@ -96,11 +96,15 @@ KEY = set()
 _cap = {}
 
 
+ZACK = False   # Zack D Films captions: white sentence case, soft shadow, no yellow (cfg "cap_style": "zack")
+
+
 def caption_img(c, size=104, stroke=9):
     k = (tuple(c['words']), tuple(c['hl']))
     if k in _cap: return _cap[k]
-    f = font(ANTON, size)
-    words = [w.upper() for w in c['words']]
+    if ZACK: size, stroke = 78, 3
+    f = font(MONT, size, 700) if ZACK else font(ANTON, size)
+    words = list(c['words']) if ZACK else [w.upper() for w in c['words']]
     sp = f.getlength(' ')
     ws = [f.getlength(w) for w in words]; tw = sum(ws) + sp * (len(words) - 1)
     lines = [list(range(len(words)))]
@@ -114,8 +118,8 @@ def caption_img(c, size=104, stroke=9):
     for li, idx in enumerate(lines):
         lw = sum(ws[i] for i in idx) + sp * (len(idx) - 1); x = (W - lw) / 2; y = 20 + li * lh
         for i in idx:
-            col = YEL if i in c['hl'] else WHITE
-            d.text((x, y), words[i], font=f, fill=col, stroke_width=stroke, stroke_fill=(0, 0, 0))
+            col = WHITE if ZACK else (YEL if i in c['hl'] else WHITE)
+            d.text((x, y), words[i], font=f, fill=col, stroke_width=stroke, stroke_fill=(30, 30, 30) if ZACK else (0, 0, 0))
             x += ws[i] + sp
     sh = im.filter(ImageFilter.GaussianBlur(6)); a = np.array(sh); a[..., :3] = 0; a[..., 3] = (a[..., 3] * 0.55).astype(np.uint8)
     out = Image.alpha_composite(Image.fromarray(a).transform(im.size, Image.AFFINE, (1, 0, -4, 0, 1, -6)), im)
@@ -154,6 +158,7 @@ def zoom(img, z, cx=W / 2, cy=H / 2):
 
 class Overlay:
     def __init__(self, cfg, words):
+        global ZACK; ZACK = cfg.get('cap_style') == 'zack'
         self.cfg = cfg; self.vend = words['dur']
         self.dur = cfg.get('total', self.vend + 2.8)
         KEY.update(norm(k) for k in cfg.get('keywords', []))
@@ -171,7 +176,7 @@ class Overlay:
         z = 1.0
         if t < 0.35: z *= 1 + 0.18 * (1 - t / 0.35) ** 2
         cs = [c['a'] for c in self.caps if c['a'] <= t]
-        if cs and t - cs[-1] < 0.2 and t < self.vend: z *= 1 + 0.045 * (1 - (t - cs[-1]) / 0.2) ** 2
+        if cs and t - cs[-1] < 0.2 and t < self.vend and not ZACK: z *= 1 + 0.045 * (1 - (t - cs[-1]) / 0.2) ** 2
         img = zoom(img, z)
         # flash on cuts
         dc = min([t - c for c in self.cuts if c <= t] or [9])
@@ -187,7 +192,7 @@ class Overlay:
         else:
             for c in self.caps:
                 if c['a'] <= t < c['b']:
-                    ci = caption_img(c); s = pop((t - c['a']) / 0.16) * 0.85 + 0.15 if t - c['a'] < 0.16 else 1.0
+                    ci = caption_img(c); s = pop((t - c['a']) / 0.16) * 0.85 + 0.15 if t - c['a'] < 0.16 and not ZACK else 1.0
                     paste_c(img, ci, W / 2, int(H * 0.70), s=s); break
         if t < 2.5:
             a = min(1, (t - 0.1) / 0.2) if t > 0.1 else 0
