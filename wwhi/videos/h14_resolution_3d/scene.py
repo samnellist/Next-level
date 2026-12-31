@@ -37,13 +37,14 @@ MD = Meadow(); WS = 1.45; PASS = (t_brain - t_ev) / 4
 def walk(y0, t, ta, v=1.45): d = (t - ta) * v; g = gait(d / stride_len(v) + .1, v); return dict(pose=g, at=(0, y0 - d))
 def stroll(t):
     if t < t_path: return dict(pose=dict(idle(t), head=(8, -6 + 12 * math.sin(t * 2))), at=(0, 3.0))
-    if t < t_once: return dict(pose=idle(t), at=(0, 3.0))
+    if t < t_once: return walk(1.6, t, t_path, 1.6)
     if t < t_ev: return walk(1.9, t, t_once)
     if t < t_brain: i = min(3, int((t - t_ev) / PASS)); return walk((.4, -1.2, .6, -.6)[i], t, t_ev + i * PASS, 1.9)
     return walk(-.6, t, t_still, 1.5)
 def worn(t): return (min(3, int((t - t_ev) / PASS)) + 1) / 4 if t < t_brain else 1
 def grass(t):
-    if t < t_once: return lambda y: (0, 1)
+    if t < t_path: return lambda y: (0, 1)
+    if t < t_once: return lambda y: (1, .07)                                     # what a habit looks like when it is finished: a clear path
     if t < t_ev:
         y0 = stroll(t)['at'][1]; rise = ease((t - t_spr) / .55); wv = .10 * math.exp(-max(0, t - t_spr - .45) * 5) * math.sin((t - t_spr) * 16) if t > t_spr + .45 else 0
         return lambda y: (max(0, ease((y - y0 + .34) / .42) * (1 - rise * (y > y0 + .55)) + wv * (y > y0 + .55)), 1)
@@ -119,7 +120,7 @@ S.shot(cam, 0, t_big, (r(-.50, -3.65, .60), r(.03, 0, 1.52)), (r(-.28, -3.2, .60
 S.shot(cam, t_big, t_quit, (r(-3.0, -3.1, .75), r(0, -.35, 1.12)), (r(-2.8, -3.0, .62), r(0, -.45, .90)), lens=29)
 S.shot(cam, t_quit, t_hab, (CA + V((-.35, -3.55, .10)), CA + V((.0, 0, -.02))), (CA + V((-.12, -3.15, .10)), CA + V((.0, 0, .0))), lens=34)
 S.shot(cam, t_hab, t_path, ((-1.5, 6.6, 2.05), (.1, -1.0, .72)), ((-1.1, 6.0, 1.95), (.05, -1.0, .72)), lens=30)
-S.shot(cam, t_path, t_once, ((.10, 2.0, 1.55), (0, -6, .20)), ((.0, -1.6, 1.10), (0, -9, .15)), lens=28)
+S.shot(cam, t_path, t_once, lambda t: ((.42 - .30 * (t - t_path) / (t_once - t_path), stroll(t)['at'][1] + 3.1, .85 + .75 * ease((t - t_path) / (t_once - t_path))), (.02, stroll(t)['at'][1] - .6, .80)), lens=28)
 S.shot(cam, t_once, t_ev, ((1.05, 4.7, 2.15), (-.02, -.2, .42)), ((.95, 4.3, 2.35), (0, -.4, .35)), lens=33)
 S.shot(cam, t_ev, t_brain, ((-1.5, 4.3, 3.0), (.05, -1.7, .25)), ((-1.2, 4.0, 3.3), (.05, -1.9, .20)), lens=30)
 S.shot(cam, t_brain, t_tiny, (BN.ctr + V((.50, -.38, .05)), BN.ctr + V((0, .005, -.025))), (BN.ctr + V((.33, -.19, .035)), BN.ctr + V((0, .005, -.010))), lens=42)
