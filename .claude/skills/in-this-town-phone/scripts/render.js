@@ -14,7 +14,7 @@ const srv = http.createServer((q, r) => { const [, k, ...p] = decodeURIComponent
   else if (mode === 'stills') {
     fs.rmSync(O + '/st', { recursive: true, force: true }); fs.mkdirSync(O + '/st'); const c = [...info.cuts, info.end]; const t0 = Date.now();
     for (let i = 0; i + 1 < c.length; i++) fs.writeFileSync(`${O}/st/${String(i).padStart(3, '0')}.jpg`, await shot(first.p, (c[i] + c[i + 1]) / 2));
-    const n = c.length - 1; execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', O + '/st/%03d.jpg', '-vf', `scale=270:480,tile=7x${Math.ceil(n / 7)}`, '-frames:v', '1', O + '/sheet.jpg']); console.log(`${n} shots, ${((Date.now() - t0) / n / 1000).toFixed(2)}s per picture`);
+    const n = c.length - 1; execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', O + '/st/%03d.jpg', '-vf', `scale=270:480,tile=9x${Math.ceil(n / 9)}`, '-frames:v', '1', O + '/sheet.jpg']); console.log(`${n} shots, ${((Date.now() - t0) / n / 1000).toFixed(2)}s per picture`);
   } else {
     const total = Math.round(info.end * FPS), t0 = Date.now(); let done = 0;
     const pages = [first]; while (pages.length < N) pages.push(await open());

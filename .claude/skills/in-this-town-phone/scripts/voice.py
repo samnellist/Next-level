@@ -1,52 +1,71 @@
-"""voice.py <story_dir>: story.txt (one line = one beat) -> out/narration.wav + out/timing.json, in the trend's voice:
-fast (about 255 words a minute) and pitched up to about 188 Hz, the measured average of the hits.
-ENGINE=kokoro (free, default; VOICE=am_liam) or ENGINE=eleven (ElevenLabs "Chris"; VOICE=another name in the account).
-The ElevenLabs key is added by the session's network secret for api.elevenlabs.io, never typed in chat or stored here."""
-import difflib, io, json, os, re, subprocess, sys, urllib.request
+"""voice.py <story_dir>: story.txt (one line = one beat) -> out/narration.wav + out/timing.json.
+The narrator is Chatterbox (free, MIT), an expressive voice, then pitched up a little and sped up like the trend's voice.
+Lines are spoken in groups, so the reading flows; every group is listened back to and spoken again if a word is missing.
+ENGINE=chatter (default) | eleven (ElevenLabs "Chris" through the session's network secret for api.elevenlabs.io) ; HZ, WPM, LIVELY, SEED tune it.
+Takes are kept in out/takes: changing HZ or WPM is quick, and only changed lines are spoken again."""
+import difflib, hashlib, json, os, re, subprocess, sys, urllib.request
+from multiprocessing import get_context
 import numpy as np, soundfile as sf
-S = sys.argv[1]; M = os.path.expanduser('~/.cache/in-this-town-phone/models/'); eng = os.environ.get('ENGINE', 'kokoro')
-WPM, HZ, GAP, HOLD = float(os.environ.get('WPM', 255)), float(os.environ.get('HZ', 188)), .1, 2.3; SR = 24000
-lines = [l.strip() for l in open(os.path.join(S, 'story.txt')) if l.strip()]
+S = sys.argv[1]; eng = os.environ.get('ENGINE', 'chatter'); SR = 24000; HOLD = 1.0
+WPM, HZ, LIVELY, SEED = (float(os.environ.get(k, d)) for k, d in (('WPM', 250), ('HZ', 200), ('LIVELY', .75), ('SEED', 4)))
+norm = lambda x: re.sub(r'[^a-z0-9 ]', '', x.lower().replace('\n', ' ')).split()
+def hear(a):
+    from faster_whisper import WhisperModel
+    global W
+    if 'W' not in globals(): W = WhisperModel('base.en', device='cpu', compute_type='int8', cpu_threads=2)
+    return [w for s in W.transcribe(np.interp(np.arange(0, len(a), SR / 16000), np.arange(len(a)), a).astype(np.float32), word_timestamps=True)[0] for w in s.words]
 def ff(a, af): return np.frombuffer(subprocess.run(['ffmpeg', '-loglevel', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-af', af, '-ar', str(SR), '-f', 'f32le', '-'], input=a.astype(np.float32).tobytes(), capture_output=True, check=True).stdout, np.float32)
-def ff16(a): return np.interp(np.arange(0, len(a), SR / 16000), np.arange(len(a)), a).astype(np.float32)
 def f0(a):
     r = []; n = 1200
     for i in range(0, len(a) - 2 * n, n):
         x = a[i:i + 2 * n]
-        if np.sqrt((x ** 2).mean()) < .03: continue
-        x = x - x.mean(); c = np.correlate(x, x, 'full')[2 * n - 1:]; k = c[SR // 400:SR // 65]; j = k.argmax()
-        if k[j] > .5 * c[0]: r.append(SR / (j + SR // 400))
+        if np.sqrt((x ** 2).mean()) < .04: continue
+        x = x - x.mean(); c = np.correlate(x, x, 'full')[2 * n - 1:]; k = c[SR // 400:SR // 70]; j = k.argmax()
+        if k[j] > .6 * c[0]: r.append(SR / (j + SR // 400))
     return float(np.median(r))
-if eng == 'eleven':
+def eleven(txt, _):
     H = {'xi-api-key': 'set-by-network-secret', 'content-type': 'application/json'}; want = os.environ.get('VOICE', 'Chris').lower()
     vs = json.load(urllib.request.urlopen(urllib.request.Request('https://api.elevenlabs.io/v1/voices', headers=H), timeout=30))['voices']
-    vid = next((v['voice_id'] for v in vs if v['name'].lower().startswith(want)), None) or sys.exit(f'no voice called {want} in this account')
-    def say(l):
-        b = json.dumps(dict(text=l, model_id='eleven_multilingual_v2', voice_settings=dict(stability=.35, similarity_boost=.8, style=.45))).encode()
-        d = urllib.request.urlopen(urllib.request.Request(f'https://api.elevenlabs.io/v1/text-to-speech/{vid}?output_format=mp3_44100_128', data=b, headers=H), timeout=120).read()
-        return np.frombuffer(subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', '-', '-ar', str(SR), '-ac', '1', '-f', 'f32le', '-'], input=d, capture_output=True, check=True).stdout, np.float32)
-else:
-    from kokoro_onnx import Kokoro
-    K = Kokoro(M + 'kokoro-v1.0.onnx', M + 'voices-v1.0.bin'); say = lambda l: K.create(l, voice=os.environ.get('VOICE', 'am_liam'), speed=1.1, lang='en-us')[0]
-raw = []
-for l in lines:
-    a = say(l); a = a / np.abs(a).max() * .9; loud = np.where(np.abs(a) > .02)[0]; raw.append(a[max(0, loud[0] - 300):loud[-1] + 900])
-words = sum(len(l.split()) for l in lines); spoken = sum(map(len, raw)) / SR
-base = f0(np.concatenate(raw)); p = min(1.6, max(.9, HZ / base)); total = max(1, spoken / (words / WPM * 60 - GAP * len(lines))); tempo = min(1.7, max(.7, total / p))
-out = []; T = []; t = 0.
-for l, a in zip(lines, raw):
-    a = ff(a, f'asetrate={SR * p:.0f},aresample={SR},atempo={tempo:.4f},highpass=f=90,treble=g=3:f=5000'); d = len(a) / SR; W = l.split()
-    w = [len(re.sub(r'\W', '', x)) + 1.5 + (3 if x[-1] in '.!?,' and j < len(W) - 1 else 0) for j, x in enumerate(W)]; c = np.concatenate([[0], np.cumsum(w)]) / sum(w) * d
-    T.append(dict(text=l, start=t, end=t + d, words=[[x, t + c[j], t + c[j + 1]] for j, x in enumerate(W)])); out += [a, np.zeros(int(GAP * SR), np.float32)]; t += len(a) / SR + int(GAP * SR) / SR
-a = np.concatenate(out); a = a / np.abs(a).max() * .9; os.makedirs(S + '/out', exist_ok=True); sf.write(S + '/out/narration.wav', a, SR)
-# captions: replace the estimated word times with heard ones wherever the speech tool recognises the word
-from faster_whisper import WhisperModel
-hw = [w for s in WhisperModel('base.en', device='cpu', compute_type='int8').transcribe(ff16(a), word_timestamps=True)[0] for w in s.words]
-n = lambda x: re.sub(r'[^a-z0-9]', '', x.lower()); flat = [w for l in T for w in l['words']]; hit = 0
-for m in difflib.SequenceMatcher(None, [n(w[0]) for w in flat], [n(w.word) for w in hw], autojunk=False).get_matching_blocks():
-    for i in range(m.size):
-        w, h = flat[m.a + i], hw[m.b + i]
-        if abs(w[1] - h.start) < .6: w[1], w[2] = h.start, h.end; hit += 1
-for a_, b_ in zip(flat, flat[1:]): b_[1] = max(b_[1], a_[1] + .05); a_[2] = b_[1] if b_[1] - a_[2] < .3 else a_[2]
-json.dump(dict(lines=T, end=t + HOLD), open(S + '/out/timing.json', 'w'))
-print(f'{eng}: {len(lines)} lines, {t:.1f}s, {words / t * 60:.0f} words a minute, pitch {base:.0f} -> {f0(a):.0f} Hz, captions matched {hit}/{len(flat)}')
+    vid = next(v['voice_id'] for v in vs if v['name'].lower().startswith(want)); b = json.dumps(dict(text=txt, model_id='eleven_multilingual_v2', voice_settings=dict(stability=.35, similarity_boost=.8, style=.45))).encode()
+    d = urllib.request.urlopen(urllib.request.Request(f'https://api.elevenlabs.io/v1/text-to-speech/{vid}?output_format=mp3_44100_128', data=b, headers=H), timeout=120).read()
+    return np.frombuffer(subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', '-', '-ar', str(SR), '-ac', '1', '-f', 'f32le', '-'], input=d, capture_output=True, check=True).stdout, np.float32)
+def chatter(txt, seed):
+    import torch
+    global C
+    if 'C' not in globals():
+        torch.set_num_threads(2); from chatterbox.tts import ChatterboxTTS; C = ChatterboxTTS.from_pretrained('cpu')
+    torch.manual_seed(int(seed)); return C.generate(txt, exaggeration=LIVELY, cfg_weight=.4).squeeze().numpy()
+def take(txt):
+    f = f"{S}/out/takes/{hashlib.md5(f'{eng}{txt}{LIVELY}{SEED}'.encode()).hexdigest()[:12]}.wav"
+    if os.path.exists(f): return f
+    best = None
+    for k in range(3):
+        a = (eleven if eng == 'eleven' else chatter)(txt, SEED + 100 * k); a = a / np.abs(a).max() * .9; h = norm(' '.join(w.word for w in hear(a))); m = difflib.SequenceMatcher(None, norm(txt), h, autojunk=False).ratio()
+        if best is None or m > best[0]: best = (m, a)
+        if m > .93: break
+    sf.write(f, best[1], SR); print(f'{best[0]:.2f} {txt[:70]}', flush=True); return f
+if __name__ == '__main__':
+    lines = [l.strip() for l in open(S + '/story.txt') if l.strip()]; os.makedirs(S + '/out/takes', exist_ok=True); G = [[]]
+    for l in lines:
+        if G[-1] and len(' '.join(G[-1] + [l])) > 170: G.append([])
+        G[-1].append(l)
+    with get_context('spawn').Pool(2) as P: files = P.map(take, [' '.join(g) for g in G], chunksize=1)
+    raw = [ff(sf.read(f, dtype='float32')[0], 'silenceremove=start_periods=1:start_threshold=-40dB,silenceremove=stop_periods=-1:stop_duration=0.2:stop_threshold=-38dB:stop_silence=0.14:detection=rms') for f in files]
+    words = sum(len(l.split()) for l in lines); base = f0(np.concatenate(raw)); p = min(1.3, max(.95, HZ / base)); tot = max(p * .92, (sum(map(len, raw)) / SR) / (words / WPM * 60 - .12 * len(raw))); tempo = tot / p
+    a = np.concatenate([np.concatenate([ff(x, f'asetrate={SR * p:.0f},aresample={SR},atempo={tempo:.4f},highpass=f=80,acompressor=threshold=-18dB:ratio=3:attack=5:release=80:makeup=4dB,treble=g=2:f=5500'), np.zeros(int(.12 * SR), np.float32)]) for x in raw]); a = a / np.abs(a).max() * .9; sf.write(S + '/out/narration.wav', a, SR); end = len(a) / SR
+    flat = [[x, None, None] for l in lines for x in l.split()]; hw = hear(a); n1 = lambda x: ''.join(norm(x)); hit = 0
+    for m in difflib.SequenceMatcher(None, [n1(w[0]) for w in flat], [n1(w.word) for w in hw], autojunk=False).get_matching_blocks():
+        for i in range(m.size): flat[m.a + i][1:] = [hw[m.b + i].start, hw[m.b + i].end]; hit += 1
+    i = 0
+    while i < len(flat):  # words the listener missed share the space between their neighbours
+        if flat[i][1] is None:
+            j = i
+            while j < len(flat) and flat[j][1] is None: j += 1
+            a0 = flat[i - 1][2] if i else 0; b0 = flat[j][1] if j < len(flat) else end - .15; q = max(.06, (b0 - a0) / (j - i))
+            for k in range(i, j): flat[k][1:] = [a0 + q * (k - i), a0 + q * (k - i + 1)]
+            i = j
+        else: i += 1
+    for x, y in zip(flat, flat[1:]): y[1] = max(y[1], x[1] + .05); x[2] = y[1] if y[1] - x[2] < .3 else x[2]
+    T = []; i = 0
+    for l in lines: w = flat[i:i + len(l.split())]; i += len(w); T.append(dict(text=l, start=w[0][1], end=w[-1][2], words=w))
+    json.dump(dict(lines=T, end=end + HOLD), open(S + '/out/timing.json', 'w')); print(f'{eng}: {len(lines)} lines, {end:.1f}s, {words / end * 60:.0f} words a minute, pitch x{p:.2f} ({base:.0f} -> {f0(a):.0f} Hz), speed x{tot:.2f}, captions matched {hit}/{len(flat)}')
