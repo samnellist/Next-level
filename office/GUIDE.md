@@ -22,6 +22,8 @@ Rooms: ideas, writing, art, studio, quality, posting, results. `at` and `updated
 ## Making shift (one channel per session)
 Sunday makes 8 (Mon to Thu, 12:00 and 18:00 UK). Wednesday makes 6 (Fri to Sun). **Never upload to YouTube in this shift.**
 
+0. Before anything else, run `git push --dry-run origin HEAD:refs/heads/claude/office-files-<code>-<YYYY-MM-DD>`. If it is refused, make nothing: videos could not be
+   saved. Put it in `workers/publisher`, notify Sam ("Add the Next-level repository to this scheduled task, then run it again") and stop.
 1. Check out the channel's branch above on a new local branch `claude/office-<code>-<YYYY-MM-DD>`, and copy in `office/` from this guide's branch.
    Run `bash wwhi/setup_cloud.sh` and activate `/tmp/wwhi-venv`. Read the guide files and the skills in `wwhi/.claude/skills/`.
 2. `python office/yt.py slots <CODE>` lists what is booked, recent titles and the free slots. Also list `board`: a card in `running`, `ok` or
