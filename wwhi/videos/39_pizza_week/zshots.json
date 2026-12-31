@@ -9,11 +9,11 @@
  "s08": "{MAN} at a table pushing away an open pizza box, (disgusted face)1.5, waist up",
  "s09": "{MAN} (grinning)1.4 holding up a slice of pizza happily, cosy living room at night, waist up",
  "s05c": {
-  "p": "{MAN} slumped low on a sofa with both hands on his round full stomach, (puffed cheeks, groaning, eyes half closed, miserable)1.6, empty pizza boxes on the floor, medium shot",
-  "cfg": 2.0
+  "p": "{MAN} slumped low on a sofa with both hands on his full stomach, (bloated, groaning, miserable face)1.3, empty pizza boxes on the floor, medium shot",
+  "cfg": 1.5
  },
  "s08c": {
-  "p": "{MAN} sitting at a table leaning back away from an open pizza box, one hand raised, (disgusted face, nose wrinkled, tongue out)1.6, waist up",
-  "cfg": 2.0
+  "p": "{MAN} sitting at a table leaning back away from an open pizza box, one hand up, (disgusted face, nose wrinkled)1.3, waist up",
+  "cfg": 1.5
  }
 }
