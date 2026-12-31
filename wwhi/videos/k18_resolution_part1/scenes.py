@@ -4,11 +4,11 @@ Facts: Quitter's Day = second Friday of January (8 Jan 2027, day 8). 66 days = a
 from statcard import make
 
 build, SFX = make([
-    ['assets/hh/scenes/resolution/02_disc_portrait.png', (0.5, 0.15)],
-    ['assets/hh/scenes/resolution/02_disc_portrait.png', (0.5, 0.15)],
-    ['assets/hh/scenes/resolution/03_disc_run.png', (0.5, 0.15)],
-    ['assets/hh/scenes/resolution/04_disc_gym.png', (0.5, 0.15)],
-    ['assets/hh/scenes/resolution/02_disc_portrait.png', (0.5, 0.15)]], [
+    ['assets/hh/scenes/resolution/02_disc_portrait.png', (0.5, 0.0)],
+    ['assets/hh/scenes/resolution/02_disc_portrait.png', (0.5, 0.0)],
+    ['assets/hh/scenes/resolution/03_disc_run.png', (0.5, 0.0)],
+    ['assets/hh/scenes/resolution/04_disc_gym.png', (0.5, 0.0)],
+    ['assets/hh/scenes/resolution/02_disc_portrait.png', (0.5, 0.0)]], [
     ['assets/hh/scenes/resolution/06_tom_hype.png', (0.5, 0.15)],
     ['assets/hh/scenes/resolution/06_tom_hype.png', (0.5, 0.15)],
     ['assets/hh/scenes/resolution/06_tom_hype.png', (0.5, 0.15)],

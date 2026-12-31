@@ -17,6 +17,10 @@ anything is uploaded or scheduled.
   - 2027-01-01 18:00 UK · `k15_football_rugby_stats` · 5w8otde60qs
   - 2027-01-02 12:00 UK · `k16_serve_pitch_stats` · d1HdL8MelVU
   - 2027-01-02 18:00 UK · `k17_tour_marathon_stats` · BByGOxE_aX8
+- **New Year two-parter made 31 Dec, WAITING FOR SAM'S OK** (`k18` Part 1, `k19` Part 2; `out/HH_18_*`, `HH_19_*`). Once he says yes:
+  upload Part 1 for Fri 1 Jan 12:00 and Part 2 for 18:00, and move the other four on by one day (`videos.update` publishAt, don't re-upload):
+  `k14` Sat 2 Jan 12:00, `k15` Sat 18:00, `k16` Sun 3 Jan 12:00, `k17` Sun 18:00. Leave Monday empty: Sam wants to plan Monday on Sunday.
+  Story videos: `statcard.make` takes a list of pictures per side; json `part`, `start_score`, winner `P`. Render with `--jobs 4` for speed.
 - **Thumbnails still to do**: YouTube refused all 8 (403, no permission for custom thumbnails) because the new channel needs phone
   verification (Sam does it at youtube.com/verify on the Head to Head account). Then set `out/*_thumb.png` on the IDs above
   with `thumbnails/set` (see the end of `yt_schedule.py`).
