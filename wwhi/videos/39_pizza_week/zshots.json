@@ -23,5 +23,9 @@
  "s08d": {
   "p": "close up of {MAN}, (disgusted grimace, tongue out, recoiling)1.5, leaning away from a slice of pizza, kitchen behind",
   "cfg": 1.8
+ },
+ "s08e": {
+  "p": "close up of {MAN} at a kitchen table, (disgusted face, nose wrinkled, grimacing, looking away)1.4, pushing a pizza box away with one hand",
+  "cfg": 1.7
  }
 }
