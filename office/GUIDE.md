@@ -63,8 +63,12 @@ Sunday makes 8 (Mon to Thu, 12:00 and 18:00 UK). Wednesday makes 6 (Fri to Sun).
    - "already on YouTube": set `booked` with that url if it is this same video. Never upload twice.
    - Slot passed or taken: book the channel's next free 12:00 or 18:00, set `at` to it and say so in `problem`.
    - Anything else: leave it `approved`, put the error in `problem`, and tell Sam in the notification.
-3. **Rejected:** his `reason` is on the card. Fix that video on its branch, check it as above, hand it over again as `state:"ok"` with `fixed:true` on the old
-   history (`previousReason`), keeping the slot if it is still at least 3 hours away. If the idea itself was the problem, make a different one.
+3. **Rejected:** his `reason` is on the card. Fix that video on its branch, check it as above, hand it over again on the same card as `state:"ok"` (move `reason` to
+   `previousReason`), clearing `decidedAt`, keeping the slot if it is still at least 3 hours away. If the idea itself was the problem, make a different one.
 4. Update `publisher` in `workers`, and notify Sam of what was booked, with each pin comment to add by hand.
 
 Never change or delete anything already on YouTube, never print keys, and never touch the `claude/...` branches of Sam's other chats except to read them.
+
+## Keeping the office's storage free
+It holds 1 GB, about six weeks of previews. In a booking shift, for each `booked` card whose `at` is more than 7 days ago and that has a `url`: set its
+`video` to null, then `delete_asset` that preview. Only previews the office uploaded, never a video still waiting for Sam.
