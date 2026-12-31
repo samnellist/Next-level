@@ -1,0 +1,192 @@
+{
+ "channel": "htg",
+ "key": "HTG_16_Knuckleball_3D",
+ "script": "How to hit a knuckleball. The free kick that fools goalkeepers. A normal free kick spins, so it bends one way. This one hardly spins at all. So the air shoves it left, then right, by about a whole ball. Hit just below the middle with your laces. Keep your ankle locked. Then stop your leg short. No spin, no warning. And that's",
+ "title": "How to hit a knuckleball free kick ⚽",
+ "description": "The free kick keepers hate 👇\n1. Hit just below the middle of the ball\n2. Use your laces, ankle locked\n3. Stop your leg short\n#howto #football #freekick #knuckleball #shorts",
+ "pin": "Who hits the best knuckleball ever? 👇",
+ "facts": [
+  {
+   "claim": "A football kicked with very low spin zigzags, drifting sideways by roughly one ball diameter (0.2 m)",
+   "source": "https://meetings-archive.aps.org/dfd/2012/g24/1/",
+   "checked": "2026-12-31"
+  },
+  {
+   "claim": "Cause is unsteady lift from the air, not the seams or the ball being squashed",
+   "source": "https://researchportal.ip-paris.fr/en/publications/physics-of-knuckleballs/",
+   "checked": "2026-12-31"
+  },
+  {
+   "claim": "Laces, right below the centre; pull back slightly after contact",
+   "source": "https://kiwix.lema.org/wikihow_en_maxi_2023-03/Knuckle-a-Soccer-Ball",
+   "checked": "2026-12-31"
+  }
+ ],
+ "yellow": [
+  "knuckleball",
+  "fools",
+  "spins",
+  "bends",
+  "hardly",
+  "left",
+  "right",
+  "whole",
+  "below",
+  "laces",
+  "locked",
+  "short",
+  "spin",
+  "warning"
+ ],
+ "labels": [
+  {
+   "text": "Normal: bends one way",
+   "t0": 3.37,
+   "t1": 5.92,
+   "y": 170
+  },
+  {
+   "text": "No spin",
+   "t0": 6.07,
+   "t1": 7.62,
+   "y": 170
+  },
+  {
+   "text": "One ball wide",
+   "t0": 9.58,
+   "t1": 10.65,
+   "y": 170
+  },
+  {
+   "text": "1. Below the middle",
+   "t0": 10.8,
+   "t1": 12.62,
+   "y": 170
+  },
+  {
+   "text": "2. Lock your ankle",
+   "t0": 12.77,
+   "t1": 13.85,
+   "y": 170
+  },
+  {
+   "text": "3. Stop short",
+   "t0": 14.0,
+   "t1": 15.22,
+   "y": 170
+  }
+ ],
+ "sfx": [
+  {
+   "kind": "kick",
+   "t": 0.06,
+   "gain": 0.5
+  },
+  {
+   "kind": "whoosh",
+   "t": 0.15,
+   "gain": 0.22
+  },
+  {
+   "kind": "impact",
+   "t": 1.05,
+   "gain": 0.14
+  },
+  {
+   "kind": "cheer",
+   "t": 1.05,
+   "gain": 0.1
+  },
+  {
+   "kind": "riser",
+   "t": 1.57,
+   "gain": 0.1
+  },
+  {
+   "kind": "whoosh",
+   "t": 2.37,
+   "gain": 0.16
+  },
+  {
+   "kind": "ooh",
+   "t": 2.72,
+   "gain": 0.1
+  },
+  {
+   "kind": "kick",
+   "t": 3.39,
+   "gain": 0.3
+  },
+  {
+   "kind": "whoosh",
+   "t": 3.57,
+   "gain": 0.12
+  },
+  {
+   "kind": "wind",
+   "t": 5.97,
+   "gain": 0.1,
+   "d": 3.4
+  },
+  {
+   "kind": "whoosh",
+   "t": 8.42,
+   "gain": 0.18
+  },
+  {
+   "kind": "whoosh",
+   "t": 8.92,
+   "gain": 0.2
+  },
+  {
+   "kind": "pop",
+   "t": 9.58,
+   "gain": 0.14
+  },
+  {
+   "kind": "pop",
+   "t": 10.85,
+   "gain": 0.12
+  },
+  {
+   "kind": "kick",
+   "t": 12.39,
+   "gain": 0.42
+  },
+  {
+   "kind": "impact",
+   "t": 13.07,
+   "gain": 0.2
+  },
+  {
+   "kind": "step",
+   "t": 14.07,
+   "gain": 0.12
+  },
+  {
+   "kind": "kick",
+   "t": 14.32,
+   "gain": 0.5
+  },
+  {
+   "kind": "impact",
+   "t": 15.59,
+   "gain": 0.16
+  },
+  {
+   "kind": "groan",
+   "t": 15.74,
+   "gain": 0.1
+  },
+  {
+   "kind": "step",
+   "t": 16.73,
+   "gain": 0.12
+  },
+  {
+   "kind": "step",
+   "t": 17.01,
+   "gain": 0.12
+  }
+ ]
+}
