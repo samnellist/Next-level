@@ -1,0 +1,216 @@
+   0    0.08  In
+   1    0.09  this
+   2    0.30  town,
+   3    0.54  when
+   4    0.74  you
+   5    0.82  get
+   6    0.94  scared,
+   7    1.30  you
+   8    1.53  freeze.   <- sentence ends
+   9    2.16  Like
+  10    2.20  a
+  11    2.24  statue.   <- sentence ends
+  12    3.02  Officer
+  13    3.10  Dan
+  14    3.23  saw
+  15    3.39  a
+  16    3.44  spider
+  17    3.76  on
+  18    3.86  Tuesday.   <- sentence ends
+  19    4.74  He's
+  20    4.82  still
+  21    4.88  there.   <- sentence ends
+  22    5.54  Mr.   <- sentence ends
+  23    5.62  Price
+  24    5.75  opened
+  25    6.01  his
+  26    6.14  electric
+  27    6.49  bill.   <- sentence ends
+  28    7.10  Frozen.   <- sentence ends
+  29    7.62  Mid-scream.   <- sentence ends
+  30    8.24  My
+  31    8.32  little
+  32    8.38  sister
+  33    8.67  Ivy
+  34    8.81  is
+  35    8.98  scared
+  36    9.19  of
+  37    9.28  everything.   <- sentence ends
+  38   10.20  Dogs.   <- sentence ends
+  39   10.80  Bees.   <- sentence ends
+  40   11.36  The
+  41   11.44  dark.   <- sentence ends
+  42   12.02  Loud
+  43   12.06  sneezes.   <- sentence ends
+  44   12.88  She
+  45   12.96  spends
+  46   13.03  half
+  47   13.22  her
+  48   13.33  life
+  49   13.62  frozen.   <- sentence ends
+  50   14.16  I
+  51   14.16  walk
+  52   14.24  her
+  53   14.26  to
+  54   14.35  school
+  55   14.63  every
+  56   14.90  day.   <- sentence ends
+  57   15.40  Ten
+  58   15.48  minutes.   <- sentence ends
+  59   16.12  Two
+  60   16.20  hours
+  61   16.24  if
+  62   16.34  there's
+  63   16.69  a
+  64   16.86  bee.   <- sentence ends
+  65   17.32  Me?   <- sentence ends
+  66   17.62  I've
+  67   17.70  never
+  68   17.86  frozen.   <- sentence ends
+  69   18.54  Not
+  70   18.62  once.   <- sentence ends
+  71   19.18  Dad
+  72   19.26  says
+  73   19.31  I'm
+  74   19.48  the
+  75   19.60  bravest
+  76   19.94  kid
+  77   20.09  in
+  78   20.19  town.   <- sentence ends
+  79   20.78  Then
+  80   20.86  Big
+  81   20.91  Ron
+  82   21.08  moved
+  83   21.31  in
+  84   21.52  next
+  85   21.61  door.   <- sentence ends
+  86   22.20  He's
+  87   22.28  thirteen.   <- sentence ends
+  88   22.88  He's
+  89   22.96  huge.   <- sentence ends
+  90   23.60  He
+  91   23.60  takes
+  92   23.68  everybody's
+  93   24.04  lunch.   <- sentence ends
+  94   24.60  Today
+  95   24.68  he
+  96   24.70  walked
+  97   24.94  straight
+  98   25.34  at
+  99   25.40  Ivy.   <- sentence ends
+ 100   25.96  She
+ 101   26.04  froze.   <- sentence ends
+ 102   26.62  Right
+ 103   26.64  in
+ 104   26.70  the
+ 105   26.75  middle
+ 106   26.97  of
+ 107   27.04  the
+ 108   27.15  sidewalk.   <- sentence ends
+ 109   27.60  Big
+ 110   27.75  Ron
+ 111   27.90  raised
+ 112   28.20  his
+ 113   28.35  hand.   <- sentence ends
+ 114   29.02  And
+ 115   29.04  I
+ 116   29.07  jumped
+ 117   29.28  in
+ 118   29.33  front
+ 119   29.50  of
+ 120   29.66  her.   <- sentence ends
+ 121   30.02  My
+ 122   30.10  knees
+ 123   30.12  were
+ 124   30.32  shaking.   <- sentence ends
+ 125   31.08  My
+ 126   31.13  heart
+ 127   31.16  was
+ 128   31.27  pounding.   <- sentence ends
+ 129   32.10  I
+ 130   32.10  was
+ 131   32.14  more
+ 132   32.18  scared
+ 133   32.40  than
+ 134   32.55  I've
+ 135   32.84  ever
+ 136   32.87  been.   <- sentence ends
+ 137   33.44  But
+ 138   33.44  I
+ 139   33.52  didn't
+ 140   33.74  freeze.   <- sentence ends
+ 141   34.48  And
+ 142   34.52  that's
+ 143   34.60  when
+ 144   34.78  I
+ 145   34.82  got
+ 146   34.92  it.   <- sentence ends
+ 147   35.26  You
+ 148   35.34  only
+ 149   35.37  freeze
+ 150   35.57  when
+ 151   35.70  you're
+ 152   36.00  scared
+ 153   36.10  for
+ 154   36.20  yourself.   <- sentence ends
+ 155   36.86  I
+ 156   36.86  was
+ 157   36.94  never
+ 158   37.08  brave.   <- sentence ends
+ 159   37.78  I
+ 160   37.78  was
+ 161   37.86  just
+ 162   37.91  always
+ 163   38.19  scared
+ 164   38.52  for
+ 165   38.61  Ivy.   <- sentence ends
+ 166   39.18  Big
+ 167   39.26  Ron
+ 168   39.26  stared
+ 169   39.58  at
+ 170   39.68  me.   <- sentence ends
+ 171   40.16  Then
+ 172   40.24  he
+ 173   40.33  froze.   <- sentence ends
+ 174   41.10  Right
+ 175   41.18  there.   <- sentence ends
+ 176   41.68  We
+ 177   41.70  left
+ 178   41.76  him
+ 179   41.81  on
+ 180   41.88  the
+ 181   41.98  sidewalk.   <- sentence ends
+ 182   42.70  Ivy
+ 183   42.75  held
+ 184   42.78  my
+ 185   42.84  hand
+ 186   43.04  the
+ 187   43.15  whole
+ 188   43.44  way
+ 189   43.50  home.   <- sentence ends
+ 190   44.08  She
+ 191   44.14  didn't
+ 192   44.22  freeze
+ 193   44.47  once.   <- sentence ends
+ 194   44.98  Not
+ 195   45.06  at
+ 196   45.06  dogs.   <- sentence ends
+ 197   45.74  Not
+ 198   45.80  at
+ 199   45.82  bees.   <- sentence ends
+ 200   46.50  Because
+ 201   46.60  now
+ 202   46.75  she
+ 203   46.90  was
+ 204   47.05  scared
+ 205   47.34  for
+ 206   47.49  me.   <- sentence ends
+ 207   47.96  In
+ 208   48.01  this
+ 209   48.04  town,
+ 210   48.26  nobody
+ 211   48.52  freezes
+ 212   48.82  for
+ 213   48.95  someone
+ 214   49.26  they
+ 215   49.49  love.   <- sentence ends

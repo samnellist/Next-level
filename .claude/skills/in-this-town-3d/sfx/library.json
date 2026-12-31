@@ -1,0 +1,134 @@
+{
+ "whoosh": {
+  "kind": "sfx",
+  "seconds": 0.8,
+  "prompt": "fast cartoon whoosh swish, air movement, clean, short",
+  "use": "fast camera move, someone spins or runs past"
+ },
+ "whoosh_hat": {
+  "kind": "sfx",
+  "seconds": 1.0,
+  "prompt": "quick cartoon whoosh, a hat flying off, short and light",
+  "use": "something thrown or flying"
+ },
+ "pop": {
+  "kind": "sfx",
+  "seconds": 0.5,
+  "prompt": "single cartoon pop, bubble pop, bright and short",
+  "use": "a face changes, something appears"
+ },
+ "ding": {
+  "kind": "sfx",
+  "seconds": 0.8,
+  "prompt": "bright single bell ding, idea moment, clean",
+  "use": "an idea, a realisation, a rule appears"
+ },
+ "boing": {
+  "kind": "sfx",
+  "seconds": 0.8,
+  "prompt": "cartoon spring boing, comedic bounce",
+  "use": "a jump, a silly beat"
+ },
+ "step_a": {
+  "kind": "sfx",
+  "seconds": 0.5,
+  "prompt": "one single footstep, sneaker on a concrete sidewalk, outdoors, close",
+  "use": "auto footsteps (do not cue)"
+ },
+ "step_b": {
+  "kind": "sfx",
+  "seconds": 0.5,
+  "prompt": "one single footstep, hard shoe on a concrete sidewalk, outdoors, close",
+  "use": "auto footsteps (do not cue)"
+ },
+ "kid_laugh": {
+  "kind": "sfx",
+  "seconds": 2.0,
+  "prompt": "a young boy bursts out giggling and laughing happily, outdoors",
+  "use": "a kid laughs"
+ },
+ "man_laugh": {
+  "kind": "sfx",
+  "seconds": 2.5,
+  "prompt": "a grown man bursts into a big hearty belly laugh, outdoors",
+  "use": "an adult laughs"
+ },
+ "crowd_laugh": {
+  "kind": "sfx",
+  "seconds": 2.5,
+  "prompt": "a small group of neighbours laughing together happily, outdoors street",
+  "use": "everyone laughs"
+ },
+ "gasp": {
+  "kind": "sfx",
+  "seconds": 1.2,
+  "prompt": "a few people gasp in surprise at once, short",
+  "use": "shock, the rule is broken"
+ },
+ "record_scratch": {
+  "kind": "sfx",
+  "seconds": 1.0,
+  "prompt": "vinyl record scratch stop, comedic freeze moment",
+  "use": "everything stops, freeze frame joke"
+ },
+ "thud": {
+  "kind": "sfx",
+  "seconds": 0.7,
+  "prompt": "cartoon thud, something soft hits the ground",
+  "use": "a fall, an object lands"
+ },
+ "whistle": {
+  "kind": "sfx",
+  "seconds": 1.0,
+  "prompt": "police officer blows a whistle, one sharp blast, outdoors",
+  "use": "an enforcer stops someone"
+ },
+ "sting": {
+  "kind": "sfx",
+  "seconds": 1.5,
+  "prompt": "dramatic suspense sting, two low orchestral hits, dun dun, comedic tension",
+  "use": "the moment it goes wrong"
+ },
+ "riser": {
+  "kind": "sfx",
+  "seconds": 1.5,
+  "prompt": "short tension riser whoosh building up, cinematic, ends abruptly",
+  "use": "build-up right before the turn"
+ },
+ "cheer": {
+  "kind": "sfx",
+  "seconds": 2.0,
+  "prompt": "small crowd of neighbours cheering and clapping outdoors",
+  "use": "happy ending, everyone joins"
+ },
+ "playful": {
+  "kind": "music",
+  "seconds": 60,
+  "prompt": "Light playful cartoon background music for a short animated story, pizzicato strings, soft glockenspiel, bouncy upright bass and light brushed drums, 105 bpm, cheerful and quirky, no vocals, steady energy from start to end, no big intro or outro",
+  "use": "default music bed for funny stories"
+ },
+ "tense": {
+  "kind": "music",
+  "seconds": 60,
+  "prompt": "Quirky suspenseful background music for a funny animated story, sneaky pizzicato strings, ticking percussion, low bassoon and soft marimba, 100 bpm, mysterious but comedic, no vocals, steady energy from start to end, no big intro or outro",
+  "use": "music bed for stories with a strict rule or a chase"
+ },
+ "honk": {
+  "kind": "sfx",
+  "seconds": 1.0,
+  "prompt": "a single loud funny cartoon goose honk, close, no music",
+  "use": "someone turns into a goose, a goose honks"
+ },
+ "whisper": {
+  "kind": "sfx",
+  "seconds": 1.6,
+  "prompt": "a creepy breathy whisper close to the ear, a soft drawn-out hiss of a name, no music",
+  "use": "a shadow or ghost whispers"
+ },
+ "lock_click": {
+  "kind": "sfx",
+  "seconds": 0.8,
+  "prompt": "a door lock clicking shut from the inside, quiet house at night, single click",
+  "use": "a door is locked"
+ }
+}

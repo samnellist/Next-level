@@ -1,0 +1,210 @@
+   0    0.08  In
+   1    0.10  this
+   2    0.25  town,
+   3    0.50  if
+   4    0.58  you
+   5    0.76  hurt
+   6    0.88  someone,
+   7    1.30  you
+   8    1.55  walk
+   9    1.63  backwards.   <- sentence ends
+  10    2.36  Until
+  11    2.46  you
+  12    2.50  say
+  13    2.76  sorry.   <- sentence ends
+  14    3.48  Mr.   <- sentence ends
+  15    3.58  Price
+  16    3.60  has
+  17    3.72  walked
+  18    3.96  backwards
+  19    4.32  since
+  20    4.52  1998.   <- sentence ends
+  21    5.66  He
+  22    5.66  still
+  23    5.70  won't
+  24    5.81  say
+  25    5.99  who.   <- sentence ends
+  26    6.64  Officer
+  27    6.74  Dan
+  28    6.89  yelled
+  29    7.22  at
+  30    7.38  a
+  31    7.40  kid
+  32    7.54  once.   <- sentence ends
+  33    8.26  He
+  34    8.34  backed
+  35    8.36  right
+  36    8.59  into
+  37    8.75  a
+  38    8.79  tree.   <- sentence ends
+  39    9.42  Mom
+  40    9.52  ate
+  41    9.54  my
+  42    9.67  fries.   <- sentence ends
+  43   10.50  Three
+  44   10.60  steps
+  45   10.62  backwards.   <- sentence ends
+  46   11.48  Sorry
+  47   11.58  came
+  48   11.77  fast.   <- sentence ends
+  49   12.32  Me?   <- sentence ends
+  50   12.64  I've
+  51   12.74  walked
+  52   12.84  backwards
+  53   13.19  for
+  54   13.40  four
+  55   13.48  days.   <- sentence ends
+  56   14.02  On
+  57   14.12  Friday,
+  58   14.23  my
+  59   14.35  best
+  60   14.50  friend
+  61   14.78  Finn
+  62   14.95  cried
+  63   15.18  at
+  64   15.27  the
+  65   15.57  soccer
+  66   15.67  game.   <- sentence ends
+  67   16.08  In
+  68   16.13  front
+  69   16.18  of
+  70   16.19  everybody.   <- sentence ends
+  71   16.90  And
+  72   16.90  I
+  73   17.00  called
+  74   17.12  him
+  75   17.27  a
+  76   17.32  baby.   <- sentence ends
+  77   17.94  Everyone
+  78   18.04  laughed.   <- sentence ends
+  79   18.74  Finn
+  80   18.84  didn't.   <- sentence ends
+  81   19.34  Now
+  82   19.34  I
+  83   19.44  walk
+  84   19.53  to
+  85   19.63  school
+  86   19.83  backwards.   <- sentence ends
+  87   20.62  I
+  88   20.67  walk
+  89   20.72  into
+  90   20.87  poles.   <- sentence ends
+  91   21.52  I
+  92   21.60  walk
+  93   21.62  into
+  94   21.81  doors.   <- sentence ends
+  95   22.46  I
+  96   22.46  walked
+  97   22.56  into
+  98   22.61  the
+  99   22.75  principal.   <- sentence ends
+ 100   23.52  But
+ 101   23.52  I'm
+ 102   23.62  not
+ 103   23.67  saying
+ 104   23.98  sorry.   <- sentence ends
+ 105   24.64  He
+ 106   24.74  started
+ 107   24.84  it.   <- sentence ends
+ 108   25.24  Then
+ 109   25.34  Finn
+ 110   25.40  stopped
+ 111   25.66  coming
+ 112   25.95  to
+ 113   26.00  school.   <- sentence ends
+ 114   26.60  One
+ 115   26.70  day.   <- sentence ends
+ 116   27.18  Two
+ 117   27.28  days.   <- sentence ends
+ 118   27.80  Three
+ 119   27.90  days.   <- sentence ends
+ 120   28.26  So
+ 121   28.36  I
+ 122   28.37  walked
+ 123   28.78  to
+ 124   29.02  his
+ 125   29.11  house.   <- sentence ends
+ 126   30.04  Backwards.   <- sentence ends
+ 127   30.58  Twenty
+ 128   30.68  minutes.   <- sentence ends
+ 129   31.30  His
+ 130   31.30  mom
+ 131   31.40  opened
+ 132   31.59  the
+ 133   31.70  door.   <- sentence ends
+ 134   32.40  And
+ 135   32.44  she
+ 136   32.50  told
+ 137   32.73  me.   <- sentence ends
+ 138   33.22  On
+ 139   33.32  Friday,
+ 140   33.51  Finn's
+ 141   33.76  dad
+ 142   33.98  moved
+ 143   34.12  away.   <- sentence ends
+ 144   34.74  He
+ 145   34.80  drove
+ 146   34.84  past
+ 147   34.99  the
+ 148   35.13  field
+ 149   35.50  during
+ 150   35.64  the
+ 151   35.78  game.   <- sentence ends
+ 152   36.46  Finn
+ 153   36.50  wasn't
+ 154   36.58  crying
+ 155   36.83  about
+ 156   37.04  soccer.   <- sentence ends
+ 157   37.72  He
+ 158   37.72  was
+ 159   37.82  waving
+ 160   38.05  goodbye.   <- sentence ends
+ 161   38.94  And
+ 162   38.94  I
+ 163   39.04  laughed
+ 164   39.31  at
+ 165   39.43  him.   <- sentence ends
+ 166   40.08  Then
+ 167   40.18  Finn
+ 168   40.30  came
+ 169   40.53  out.   <- sentence ends
+ 170   41.04  His
+ 171   41.14  eyes
+ 172   41.18  were
+ 173   41.37  red.   <- sentence ends
+ 174   41.86  My
+ 175   41.89  legs
+ 176   41.96  were
+ 177   42.06  shaking.   <- sentence ends
+ 178   42.78  I
+ 179   42.79  said
+ 180   42.88  it.   <- sentence ends
+ 181   43.18  I'm
+ 182   43.28  sorry.   <- sentence ends
+ 183   43.66  My
+ 184   43.68  feet
+ 185   43.76  turned
+ 186   43.95  around.   <- sentence ends
+ 187   44.54  And
+ 188   44.54  for
+ 189   44.64  the
+ 190   44.66  first
+ 191   44.87  time
+ 192   45.04  in
+ 193   45.12  four
+ 194   45.30  days,
+ 195   45.58  I
+ 196   45.62  walked
+ 197   45.83  toward
+ 198   46.09  my
+ 199   46.12  best
+ 200   46.26  friend.   <- sentence ends
+ 201   46.82  In
+ 202   46.89  this
+ 203   46.92  town,
+ 204   47.16  sorry
+ 205   47.39  is
+ 206   47.58  the
+ 207   47.62  only
+ 208   47.80  way
+ 209   47.94  forward.   <- sentence ends

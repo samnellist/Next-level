@@ -1,0 +1,463 @@
+   0    0.12  In
+   1    0.28  this
+   2    0.48  town,
+   3    0.78  a
+   4    0.88  statue
+   5    1.26  plays
+   6    1.52  hide
+   7    1.70  and
+   8    1.84  seek
+   9    2.06  every
+  10    2.32  Saturday.   <- sentence ends
+  11    2.90  With
+  12    3.02  the
+  13    3.12  whole
+  14    3.40  street.   <- sentence ends
+  15    3.80  If
+  16    3.90  he
+  17    4.02  finds
+  18    4.32  you,
+  19    4.60  you
+  20    4.72  turn
+  21    4.86  to
+  22    5.00  stone.   <- sentence ends
+  23    5.42  He
+  24    5.50  has
+  25    5.78  never
+  26    6.14  lost.   <- sentence ends
+  27    6.68  Mr.   <- sentence ends
+  28    6.92  Dale
+  29    7.16  hid
+  30    7.30  behind
+  31    7.54  a
+  32    7.64  tree.   <- sentence ends
+  33    7.96  A
+  34    8.04  very
+  35    8.30  thin
+  36    8.60  tree.   <- sentence ends
+  37    8.92  When
+  38    9.02  the
+  39    9.14  statue
+  40    9.44  came,
+  41    9.82  he
+  42   10.08  ran.   <- sentence ends
+  43   10.60  Stone.   <- sentence ends
+  44   11.08  Mrs.   <- sentence ends
+  45   11.36  Price
+  46   11.60  hid
+  47   11.74  in
+  48   11.84  a
+  49   11.92  trash
+  50   12.18  can
+  51   12.36  with
+  52   12.46  her
+  53   12.62  dog.   <- sentence ends
+  54   12.96  She
+  55   13.10  jumped
+  56   13.30  out
+  57   13.42  and
+  58   13.60  ran.   <- sentence ends
+  59   13.88  The
+  60   13.98  dog
+  61   14.28  stayed.   <- sentence ends
+  62   14.78  Stone.   <- sentence ends
+  63   15.20  The
+  64   15.30  mailman
+  65   15.60  dropped
+  66   15.84  all
+  67   15.96  his
+  68   16.12  letters
+  69   16.40  and
+  70   16.58  ran.   <- sentence ends
+  71   17.02  Stone.   <- sentence ends
+  72   17.40  My
+  73   17.54  dad
+  74   17.72  has
+  75   17.88  played
+  76   18.10  for
+  77   18.26  twenty
+  78   18.56  years
+  79   18.90  and
+  80   19.08  never
+  81   19.28  been
+  82   19.48  found.   <- sentence ends
+  83   19.88  He
+  84   19.96  just
+  85   20.12  stands
+  86   20.40  on
+  87   20.50  the
+  88   20.60  lawn
+  89   20.82  and
+  90   20.90  pretends
+  91   21.20  to
+  92   21.28  be
+  93   21.36  a
+  94   21.46  statue.   <- sentence ends
+  95   21.90  The
+  96   22.00  statue
+  97   22.34  walks
+  98   22.58  right
+  99   22.80  past
+ 100   23.08  him.   <- sentence ends
+ 101   23.36  Every
+ 102   23.70  single
+ 103   24.00  time.   <- sentence ends
+ 104   24.44  I
+ 105   24.52  think
+ 106   24.68  he's
+ 107   24.82  just
+ 108   24.94  being
+ 109   25.14  polite.   <- sentence ends
+ 110   25.62  This
+ 111   25.78  Saturday,
+ 112   26.16  my
+ 113   26.28  little
+ 114   26.48  brother
+ 115   26.78  Leo
+ 116   27.10  played
+ 117   27.34  for
+ 118   27.44  the
+ 119   27.54  first
+ 120   27.76  time.   <- sentence ends
+ 121   28.12  Leo
+ 122   28.34  is
+ 123   28.50  six.   <- sentence ends
+ 124   28.88  When
+ 125   28.98  we
+ 126   29.10  play
+ 127   29.24  at
+ 128   29.36  home,
+ 129   29.66  he
+ 130   29.82  hides
+ 131   30.16  behind
+ 132   30.44  his
+ 133   30.56  own
+ 134   30.76  hands.   <- sentence ends
+ 135   31.24  "One,"
+ 136   31.98  said
+ 137   32.12  the
+ 138   32.24  statue.   <- sentence ends
+ 139   32.72  The
+ 140   32.86  whole
+ 141   33.10  street
+ 142   33.34  ran.   <- sentence ends
+ 143   33.72  "Fifty."   <- sentence ends
+ 144   34.30  Gus
+ 145   34.48  took
+ 146   34.60  the
+ 147   34.72  best
+ 148   34.94  spot,
+ 149   35.20  behind
+ 150   35.42  the
+ 151   35.52  big
+ 152   35.70  oak.   <- sentence ends
+ 153   36.08  Gus
+ 154   36.30  is
+ 155   36.46  twelve.   <- sentence ends
+ 156   36.92  He
+ 157   37.04  always
+ 158   37.28  takes
+ 159   37.46  the
+ 160   37.56  best
+ 161   37.82  spot.   <- sentence ends
+ 162   38.18  I
+ 163   38.28  grabbed
+ 164   38.56  Leo
+ 165   38.80  and
+ 166   38.90  we
+ 167   39.08  dove
+ 168   39.32  into
+ 169   39.52  the
+ 170   39.64  bushes.   <- sentence ends
+ 171   40.30  "One
+ 172   40.48  hundred."   <- sentence ends
+ 173   41.00  The
+ 174   41.08  ground
+ 175   41.32  started
+ 176   41.58  shaking.   <- sentence ends
+ 177   42.08  Thud.   <- sentence ends
+ 178   42.36  Thud.   <- sentence ends
+ 179   42.70  Thud.   <- sentence ends
+ 180   43.08  The
+ 181   43.18  statue
+ 182   43.48  walked
+ 183   43.70  past
+ 184   43.92  the
+ 185   44.06  oak.   <- sentence ends
+ 186   44.32  He
+ 187   44.40  walked
+ 188   44.62  past
+ 189   44.82  the
+ 190   44.92  bushes.   <- sentence ends
+ 191   45.46  Then
+ 192   45.68  Leo
+ 193   45.98  got
+ 194   46.14  the
+ 195   46.22  hiccups.   <- sentence ends
+ 196   46.82  Hic.   <- sentence ends
+ 197   47.16  The
+ 198   47.28  statue
+ 199   47.62  stopped.   <- sentence ends
+ 200   48.14  Hic.   <- sentence ends
+ 201   48.46  He
+ 202   48.56  turned
+ 203   48.76  around.   <- sentence ends
+ 204   49.22  I
+ 205   49.28  put
+ 206   49.40  my
+ 207   49.54  hand
+ 208   49.78  over
+ 209   49.94  Leo's
+ 210   50.22  mouth.   <- sentence ends
+ 211   50.64  Hic.   <- sentence ends
+ 212   50.98  It
+ 213   51.10  came
+ 214   51.28  out
+ 215   51.40  of
+ 216   51.46  his
+ 217   51.64  nose.   <- sentence ends
+ 218   52.14  The
+ 219   52.26  statue
+ 220   52.64  walked
+ 221   52.90  straight
+ 222   53.14  towards
+ 223   53.46  us.   <- sentence ends
+ 224   53.76  Gus
+ 225   53.96  saw
+ 226   54.08  it
+ 227   54.22  too.   <- sentence ends
+ 228   54.54  He
+ 229   54.66  jumped
+ 230   54.86  out
+ 231   55.00  from
+ 232   55.14  behind
+ 233   55.42  the
+ 234   55.58  oak
+ 235   55.82  and
+ 236   56.06  ran.   <- sentence ends
+ 237   56.48  He
+ 238   56.58  pushed
+ 239   56.78  past
+ 240   57.02  us
+ 241   57.14  so
+ 242   57.32  hard
+ 243   57.56  that
+ 244   57.72  Leo
+ 245   58.00  fell
+ 246   58.18  out
+ 247   58.28  of
+ 248   58.36  the
+ 249   58.48  bushes.   <- sentence ends
+ 250   59.00  Right
+ 251   59.16  at
+ 252   59.28  the
+ 253   59.38  statue's
+ 254   59.76  feet.   <- sentence ends
+ 255   60.14  Leo
+ 256   60.40  looked
+ 257   60.66  up.   <- sentence ends
+ 258   60.92  The
+ 259   61.06  statue
+ 260   61.46  looked
+ 261   61.64  down.   <- sentence ends
+ 262   62.02  His
+ 263   62.18  huge
+ 264   62.46  stone
+ 265   62.74  hand
+ 266   63.00  came
+ 267   63.18  down,
+ 268   63.62  slowly.   <- sentence ends
+ 269   64.18  I
+ 270   64.26  could
+ 271   64.40  have
+ 272   64.58  run.   <- sentence ends
+ 273   65.12  Gus
+ 274   65.42  did.   <- sentence ends
+ 275   65.72  But
+ 276   65.86  I
+ 277   66.06  jumped
+ 278   66.32  out
+ 279   66.44  and
+ 280   66.58  stood
+ 281   66.72  in
+ 282   66.84  front
+ 283   66.98  of
+ 284   67.06  my
+ 285   67.20  brother.   <- sentence ends
+ 286   67.64  "Find
+ 287   67.88  me
+ 288   68.02  instead,"
+ 289   68.64  I
+ 290   68.80  said.   <- sentence ends
+ 291   69.10  The
+ 292   69.20  statue
+ 293   69.54  pointed
+ 294   69.84  at
+ 295   69.98  me.   <- sentence ends
+ 296   70.20  I
+ 297   70.32  closed
+ 298   70.60  my
+ 299   70.82  eyes.   <- sentence ends
+ 300   71.32  I
+ 301   71.44  waited
+ 302   71.70  to
+ 303   71.84  turn
+ 304   72.00  to
+ 305   72.16  stone.   <- sentence ends
+ 306   72.60  Nothing
+ 307   72.86  happened.   <- sentence ends
+ 308   73.34  I
+ 309   73.46  opened
+ 310   73.68  one
+ 311   73.84  eye.   <- sentence ends
+ 312   74.14  The
+ 313   74.24  statue
+ 314   74.50  was
+ 315   74.62  pointing
+ 316   74.88  past
+ 317   75.16  me.   <- sentence ends
+ 318   75.34  At
+ 319   75.52  Gus.   <- sentence ends
+ 320   75.90  Gus
+ 321   76.16  froze
+ 322   76.54  in
+ 323   76.62  the
+ 324   76.72  middle
+ 325   76.92  of
+ 326   77.02  the
+ 327   77.16  street.   <- sentence ends
+ 328   77.54  Gray
+ 329   77.82  crawled
+ 330   78.10  up
+ 331   78.20  his
+ 332   78.34  legs.   <- sentence ends
+ 333   78.74  Up
+ 334   78.86  his
+ 335   79.06  arms.   <- sentence ends
+ 336   79.58  All
+ 337   79.74  the
+ 338   79.84  way
+ 339   80.04  to
+ 340   80.14  his
+ 341   80.32  very
+ 342   80.58  surprised
+ 343   81.10  face.   <- sentence ends
+ 344   81.68  Stone.   <- sentence ends
+ 345   82.12  Then
+ 346   82.24  the
+ 347   82.36  statue
+ 348   82.76  knelt
+ 349   83.00  down
+ 350   83.22  and
+ 351   83.36  whispered.   <- sentence ends
+ 352   83.84  "I
+ 353   83.96  never
+ 354   84.20  turn
+ 355   84.44  anyone
+ 356   84.76  to
+ 357   84.92  stone
+ 358   85.18  for
+ 359   85.30  being
+ 360   85.54  found."   <- sentence ends
+ 361   86.04  "Only
+ 362   86.28  for
+ 363   86.42  running
+ 364   86.66  away
+ 365   86.94  and
+ 366   87.08  leaving
+ 367   87.34  someone
+ 368   87.58  behind."   <- sentence ends
+ 369   88.26  I
+ 370   88.34  looked
+ 371   88.52  at
+ 372   88.62  the
+ 373   88.74  stone
+ 374   89.00  people.   <- sentence ends
+ 375   89.44  Every
+ 376   89.72  one
+ 377   89.82  of
+ 378   89.94  them
+ 379   90.08  had
+ 380   90.28  run.   <- sentence ends
+ 381   90.64  Every
+ 382   90.96  one
+ 383   91.12  of
+ 384   91.22  them
+ 385   91.36  had
+ 386   91.54  left
+ 387   91.78  someone.   <- sentence ends
+ 388   92.30  And
+ 389   92.40  my
+ 390   92.60  dad,
+ 391   92.98  still
+ 392   93.16  standing
+ 393   93.42  on
+ 394   93.52  the
+ 395   93.62  lawn,
+ 396   93.90  had
+ 397   94.08  never
+ 398   94.36  run
+ 399   94.52  from
+ 400   94.70  anything.   <- sentence ends
+ 401   95.20  The
+ 402   95.30  statue
+ 403   95.68  touched
+ 404   95.90  Mr.   <- sentence ends
+ 405   96.12  Dale.   <- sentence ends
+ 406   96.54  He
+ 407   96.64  woke
+ 408   96.90  up.   <- sentence ends
+ 409   97.10  He
+ 410   97.22  touched
+ 411   97.44  Mrs.   <- sentence ends
+ 412   97.70  Price.   <- sentence ends
+ 413   98.16  She
+ 414   98.28  woke
+ 415   98.54  up
+ 416   98.70  and
+ 417   98.84  hugged
+ 418   99.04  her
+ 419   99.18  dog.   <- sentence ends
+ 420   99.66  Then
+ 421   99.76  he
+ 422   99.86  walked
+ 423  100.06  back
+ 424  100.24  to
+ 425  100.32  his
+ 426  100.46  spot
+ 427  100.66  in
+ 428  100.74  the
+ 429  100.86  park.   <- sentence ends
+ 430  101.28  Leo
+ 431  101.48  held
+ 432  101.64  my
+ 433  101.76  hand
+ 434  102.00  the
+ 435  102.10  whole
+ 436  102.30  way
+ 437  102.46  home.   <- sentence ends
+ 438  102.82  He
+ 439  102.94  still
+ 440  103.10  had
+ 441  103.24  the
+ 442  103.32  hiccups.   <- sentence ends
+ 443  103.90  Now,
+ 444  104.20  two
+ 445  104.38  statues
+ 446  104.78  play
+ 447  104.96  hide
+ 448  105.12  and
+ 449  105.24  seek
+ 450  105.42  every
+ 451  105.62  Saturday.   <- sentence ends
+ 452  106.08  The
+ 453  106.18  new
+ 454  106.30  one
+ 455  106.44  counts
+ 456  106.72  really
+ 457  106.96  fast,
+ 458  107.34  and
+ 459  107.46  he
+ 460  107.76  never,
+ 461  108.20  ever
+ 462  108.50  runs.   <- sentence ends

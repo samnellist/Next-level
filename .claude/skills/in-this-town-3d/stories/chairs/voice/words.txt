@@ -1,0 +1,443 @@
+   0    0.12  In
+   1    0.28  this
+   2    0.48  town,
+   3    0.76  a
+   4    0.86  giant
+   5    1.16  plays
+   6    1.48  Musical
+   7    1.80  Chairs
+   8    2.16  every
+   9    2.40  Saturday.   <- sentence ends
+  10    2.92  With
+  11    3.06  the
+  12    3.18  whole
+  13    3.48  street.   <- sentence ends
+  14    3.88  Get
+  15    4.02  left
+  16    4.20  without
+  17    4.44  a
+  18    4.56  chair,
+  19    4.86  and
+  20    5.04  you
+  21    5.16  become
+  22    5.44  his
+  23    5.60  footstool.   <- sentence ends
+  24    6.16  For
+  25    6.30  a
+  26    6.40  whole
+  27    6.70  week.   <- sentence ends
+  28    7.06  Mr.   <- sentence ends
+  29    7.32  Dale
+  30    7.60  sat
+  31    7.80  down
+  32    8.02  too
+  33    8.20  early.   <- sentence ends
+  34    8.60  Footstool.   <- sentence ends
+  35    9.16  Mrs.   <- sentence ends
+  36    9.42  Price
+  37    9.68  sat
+  38    9.86  on
+  39    9.96  the
+  40   10.06  mailman.   <- sentence ends
+  41   10.46  The
+  42   10.56  mailman
+  43   10.96  sat
+  44   11.16  on
+  45   11.34  nothing.   <- sentence ends
+  46   11.84  Footstool.   <- sentence ends
+  47   12.42  Both
+  48   12.68  of
+  49   12.80  them.   <- sentence ends
+  50   12.96  My
+  51   13.08  dad
+  52   13.24  has
+  53   13.36  played
+  54   13.56  for
+  55   13.70  thirty
+  56   13.98  years
+  57   14.38  and
+  58   14.54  never
+  59   14.80  lost.   <- sentence ends
+  60   15.32  His
+  61   15.54  trick?   <- sentence ends
+  62   15.90  He
+  63   16.00  brings
+  64   16.18  his
+  65   16.30  own
+  66   16.48  chair.   <- sentence ends
+  67   16.90  Nobody
+  68   17.16  has
+  69   17.30  ever
+  70   17.54  checked.   <- sentence ends
+  71   17.92  Last
+  72   18.16  year
+  73   18.28  he
+  74   18.38  fell
+  75   18.50  asleep
+  76   18.74  in
+  77   18.86  round
+  78   19.14  one.   <- sentence ends
+  79   19.42  He
+  80   19.58  still
+  81   19.86  won.   <- sentence ends
+  82   20.30  This
+  83   20.46  Saturday
+  84   20.82  was
+  85   20.94  my
+  86   21.12  little
+  87   21.34  sister's
+  88   21.66  first
+  89   21.90  game.   <- sentence ends
+  90   22.42  Bea
+  91   22.62  is
+  92   22.86  five.   <- sentence ends
+  93   23.50  Bea
+  94   23.64  is
+  95   23.84  slow
+  96   24.10  at
+  97   24.28  everything.   <- sentence ends
+  98   24.80  She
+  99   25.06  walks
+ 100   25.40  slow.   <- sentence ends
+ 101   25.82  She
+ 102   25.96  eats
+ 103   26.20  slow.   <- sentence ends
+ 104   26.56  She
+ 105   26.68  once
+ 106   26.82  took
+ 107   26.98  a
+ 108   27.08  whole
+ 109   27.34  afternoon
+ 110   27.66  to
+ 111   27.76  put
+ 112   27.88  on
+ 113   28.04  one
+ 114   28.24  sock.   <- sentence ends
+ 115   28.74  The
+ 116   28.94  giant
+ 117   29.30  turned
+ 118   29.48  on
+ 119   29.58  his
+ 120   29.74  radio.   <- sentence ends
+ 121   30.20  Everybody
+ 122   30.62  marched
+ 123   30.88  around
+ 124   31.10  the
+ 125   31.22  chairs.   <- sentence ends
+ 126   31.62  The
+ 127   31.72  music
+ 128   32.00  stopped.   <- sentence ends
+ 129   32.34  Everybody
+ 130   32.70  sat.   <- sentence ends
+ 131   32.98  Except
+ 132   33.24  Bea.   <- sentence ends
+ 133   33.54  She
+ 134   33.64  was
+ 135   33.80  still
+ 136   33.98  marching.   <- sentence ends
+ 137   34.36  The
+ 138   34.46  giant
+ 139   34.70  looked
+ 140   34.88  at
+ 141   34.98  her.   <- sentence ends
+ 142   35.18  Then
+ 143   35.34  at
+ 144   35.44  the
+ 145   35.54  last
+ 146   35.78  empty
+ 147   36.00  chair.   <- sentence ends
+ 148   36.30  He
+ 149   36.40  pushed
+ 150   36.58  it
+ 151   36.70  under
+ 152   36.88  her
+ 153   37.04  with
+ 154   37.20  one
+ 155   37.40  finger.   <- sentence ends
+ 156   37.74  I
+ 157   37.82  started
+ 158   38.08  breathing
+ 159   38.42  again.   <- sentence ends
+ 160   38.90  Round
+ 161   39.14  after
+ 162   39.34  round,
+ 163   39.68  the
+ 164   39.78  chairs
+ 165   40.00  disappeared.   <- sentence ends
+ 166   40.60  A
+ 167   40.70  dog
+ 168   40.98  won
+ 169   41.12  a
+ 170   41.20  chair.   <- sentence ends
+ 171   41.52  Nobody
+ 172   41.78  knows
+ 173   41.98  whose
+ 174   42.16  dog.   <- sentence ends
+ 175   42.70  Soon
+ 176   42.86  there
+ 177   42.98  were
+ 178   43.14  two
+ 179   43.32  chairs
+ 180   43.62  left.   <- sentence ends
+ 181   43.96  And
+ 182   44.08  three
+ 183   44.26  of
+ 184   44.42  us.   <- sentence ends
+ 185   44.78  Me.   <- sentence ends
+ 186   45.20  Bea.   <- sentence ends
+ 187   45.50  And
+ 188   45.72  Gus.   <- sentence ends
+ 189   46.38  Gus
+ 190   46.58  is
+ 191   46.76  twelve.   <- sentence ends
+ 192   47.28  He
+ 193   47.34  has
+ 194   47.50  never
+ 195   47.72  lost
+ 196   47.96  a
+ 197   48.04  Saturday.   <- sentence ends
+ 198   48.48  He
+ 199   48.56  has
+ 200   48.70  never
+ 201   48.92  let
+ 202   49.10  anyone
+ 203   49.42  else
+ 204   49.66  win
+ 205   49.90  either.   <- sentence ends
+ 206   50.40  The
+ 207   50.48  music
+ 208   50.78  stopped.   <- sentence ends
+ 209   51.40  I
+ 210   51.54  sat.   <- sentence ends
+ 211   52.14  Bea
+ 212   52.38  sat.   <- sentence ends
+ 213   52.90  Gus
+ 214   53.14  was
+ 215   53.30  left
+ 216   53.50  standing.   <- sentence ends
+ 217   53.96  His
+ 218   54.14  face
+ 219   54.38  went
+ 220   54.64  red.   <- sentence ends
+ 221   55.12  Then
+ 222   55.22  he
+ 223   55.40  grabbed
+ 224   55.82  Bea's
+ 225   56.06  chair.   <- sentence ends
+ 226   56.46  And
+ 227   56.60  pulled
+ 228   56.76  it
+ 229   56.96  right
+ 230   57.14  out
+ 231   57.28  from
+ 232   57.42  under
+ 233   57.64  her.   <- sentence ends
+ 234   57.98  Bea
+ 235   58.16  landed
+ 236   58.42  on
+ 237   58.52  the
+ 238   58.64  road.   <- sentence ends
+ 239   59.02  The
+ 240   59.16  whole
+ 241   59.44  street
+ 242   59.78  gasped.   <- sentence ends
+ 243   60.30  Gus
+ 244   60.48  sat
+ 245   60.68  down
+ 246   60.88  and
+ 247   60.98  crossed
+ 248   61.22  his
+ 249   61.40  arms.   <- sentence ends
+ 250   61.80  The
+ 251   61.92  giant
+ 252   62.24  reached
+ 253   62.50  for
+ 254   62.66  Bea.   <- sentence ends
+ 255   63.02  So
+ 256   63.18  I
+ 257   63.24  did
+ 258   63.36  the
+ 259   63.50  dumbest
+ 260   63.78  thing
+ 261   63.96  I
+ 262   64.00  have
+ 263   64.18  ever
+ 264   64.38  done.   <- sentence ends
+ 265   64.76  I
+ 266   64.90  stood
+ 267   65.16  up.   <- sentence ends
+ 268   65.38  "Take
+ 269   65.54  my
+ 270   65.68  chair,
+ 271   66.02  Bea."   <- sentence ends
+ 272   66.54  She
+ 273   66.74  sat.   <- sentence ends
+ 274   67.02  And
+ 275   67.16  I
+ 276   67.22  was
+ 277   67.34  the
+ 278   67.48  only
+ 279   67.70  one
+ 280   67.84  left
+ 281   68.04  standing.   <- sentence ends
+ 282   68.46  The
+ 283   68.58  giant's
+ 284   68.90  huge
+ 285   69.22  hand
+ 286   69.52  came
+ 287   69.74  down.   <- sentence ends
+ 288   70.10  He
+ 289   70.22  flipped
+ 290   70.42  me
+ 291   70.56  over
+ 292   70.72  like
+ 293   70.84  a
+ 294   70.92  pancake.   <- sentence ends
+ 295   71.42  And
+ 296   71.52  he
+ 297   71.64  put
+ 298   71.76  his
+ 299   71.94  feet
+ 300   72.12  on
+ 301   72.22  my
+ 302   72.38  back.   <- sentence ends
+ 303   72.74  They
+ 304   72.90  smelled
+ 305   73.12  like
+ 306   73.26  old
+ 307   73.42  cheese
+ 308   73.68  and
+ 309   73.84  thunder.   <- sentence ends
+ 310   74.24  Then
+ 311   74.44  Bea
+ 312   74.64  got
+ 313   74.86  up.   <- sentence ends
+ 314   75.06  She
+ 315   75.20  dragged
+ 316   75.42  her
+ 317   75.56  little
+ 318   75.76  chair
+ 319   75.96  across
+ 320   76.20  the
+ 321   76.30  road.   <- sentence ends
+ 322   76.72  All
+ 323   76.82  the
+ 324   76.90  way
+ 325   77.06  to
+ 326   77.16  the
+ 327   77.28  giant.   <- sentence ends
+ 328   77.72  "You
+ 329   77.82  can
+ 330   77.94  sit
+ 331   78.14  too,"
+ 332   78.56  she
+ 333   78.74  said.   <- sentence ends
+ 334   79.06  The
+ 335   79.16  giant
+ 336   79.48  stared
+ 337   79.72  at
+ 338   79.82  her.   <- sentence ends
+ 339   80.02  For
+ 340   80.22  thirty
+ 341   80.54  years,
+ 342   80.88  nobody
+ 343   81.12  had
+ 344   81.28  ever
+ 345   81.54  offered
+ 346   81.76  him
+ 347   81.88  a
+ 348   81.98  chair.   <- sentence ends
+ 349   82.34  He
+ 350   82.48  sat
+ 351   82.70  down.   <- sentence ends
+ 352   83.10  Very
+ 353   83.30  carefully.   <- sentence ends
+ 354   83.74  The
+ 355   83.84  chair
+ 356   84.08  went
+ 357   84.28  crack.   <- sentence ends
+ 358   84.68  The
+ 359   84.80  giant
+ 360   85.08  went
+ 361   85.34  boom.   <- sentence ends
+ 362   85.76  And
+ 363   85.92  he
+ 364   86.06  was
+ 365   86.18  the
+ 366   86.32  only
+ 367   86.60  one
+ 368   86.76  without
+ 369   87.04  a
+ 370   87.14  chair.   <- sentence ends
+ 371   87.62  "Footstool,"
+ 372   88.42  said
+ 373   88.60  Bea.   <- sentence ends
+ 374   88.98  The
+ 375   89.10  giant
+ 376   89.40  sighed.   <- sentence ends
+ 377   89.80  He
+ 378   89.90  got
+ 379   90.06  down
+ 380   90.26  on
+ 381   90.34  his
+ 382   90.50  hands
+ 383   90.74  and
+ 384   90.82  knees.   <- sentence ends
+ 385   91.28  Mr.   <- sentence ends
+ 386   91.52  Dale
+ 387   91.76  stood
+ 388   91.92  up
+ 389   92.02  and
+ 390   92.16  stretched.   <- sentence ends
+ 391   92.58  Mrs.   <- sentence ends
+ 392   92.88  Price
+ 393   93.30  and
+ 394   93.40  the
+ 395   93.50  mailman
+ 396   93.84  stood
+ 397   94.02  up
+ 398   94.16  too.   <- sentence ends
+ 399   94.70  I
+ 400   94.82  was
+ 401   95.06  free.   <- sentence ends
+ 402   95.48  Now,
+ 403   95.68  every
+ 404   95.90  Saturday,
+ 405   96.28  a
+ 406   96.38  giant
+ 407   96.66  plays
+ 408   96.92  Musical
+ 409   97.22  Chairs
+ 410   97.42  with
+ 411   97.52  the
+ 412   97.62  whole
+ 413   97.86  street.   <- sentence ends
+ 414   98.16  But
+ 415   98.32  he
+ 416   98.46  is
+ 417   98.58  the
+ 418   98.72  chair.   <- sentence ends
+ 419   99.14  Bea
+ 420   99.36  sits
+ 421   99.54  on
+ 422   99.64  him
+ 423   99.86  every
+ 424  100.10  time.   <- sentence ends
+ 425  100.48  She
+ 426  100.60  is
+ 427  100.72  still
+ 428  100.94  slow.   <- sentence ends
+ 429  101.30  She
+ 430  101.40  never
+ 431  101.60  has
+ 432  101.82  to
+ 433  101.90  hurry.   <- sentence ends
+ 434  102.28  And
+ 435  102.42  Gus?   <- sentence ends
+ 436  102.88  Gus
+ 437  103.08  is
+ 438  103.22  still
+ 439  103.44  looking
+ 440  103.70  for
+ 441  103.80  a
+ 442  103.90  chair.   <- sentence ends

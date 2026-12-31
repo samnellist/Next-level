@@ -1,0 +1,212 @@
+   0    0.08  In
+   1    0.09  this
+   2    0.30  town,
+   3    0.56  when
+   4    0.76  someone
+   5    1.01  talks
+   6    1.22  about
+   7    1.43  you,
+   8    1.66  you
+   9    1.95  jump.   <- sentence ends
+  10    2.40  Mr.   <- sentence ends
+  11    2.48  Price
+  12    2.74  jumps
+  13    2.99  all
+  14    3.16  day.   <- sentence ends
+  15    3.72  Everybody
+  16    3.83  talks
+  17    4.02  about
+  18    4.21  his
+  19    4.32  hair.   <- sentence ends
+  20    4.90  Officer
+  21    4.98  Dan
+  22    5.06  jumped
+  23    5.32  forty
+  24    5.66  times
+  25    5.80  at
+  26    5.88  his
+  27    6.03  own
+  28    6.14  wedding.   <- sentence ends
+  29    6.88  Mom
+  30    6.97  jumps
+  31    6.98  every
+  32    7.22  Sunday.   <- sentence ends
+  33    7.90  That's
+  34    7.99  when
+  35    8.01  Grandma
+  36    8.27  calls
+  37    8.45  Aunt
+  38    8.66  Linda.   <- sentence ends
+  39    9.20  Me?   <- sentence ends
+  40    9.21  I
+  41    9.28  never
+  42    9.50  jumped.   <- sentence ends
+  43   10.20  Not
+  44   10.28  once
+  45   10.46  in
+  46   10.57  eleven
+  47   10.96  years.   <- sentence ends
+  48   11.64  Nobody
+  49   11.72  talked
+  50   11.90  about
+  51   12.10  me.   <- sentence ends
+  52   12.50  I
+  53   12.50  was
+  54   12.59  the
+  55   12.64  quiet
+  56   12.87  kid.   <- sentence ends
+  57   13.34  Then
+  58   13.43  on
+  59   13.49  Monday,
+  60   13.93  I
+  61   14.11  jumped.   <- sentence ends
+  62   14.76  Then
+  63   14.84  again.   <- sentence ends
+  64   15.00  And
+  65   15.16  again.   <- sentence ends
+  66   15.86  Two
+  67   15.97  hundred
+  68   16.09  jumps
+  69   16.35  a
+  70   16.40  day.   <- sentence ends
+  71   16.96  Someone
+  72   17.04  was
+  73   17.13  talking
+  74   17.42  about
+  75   17.70  me
+  76   17.72  nonstop.   <- sentence ends
+  77   18.34  And
+  78   18.36  I
+  79   18.42  knew
+  80   18.54  who.   <- sentence ends
+  81   19.04  The
+  82   19.12  kids
+  83   19.12  at
+  84   19.20  school.   <- sentence ends
+  85   19.80  They
+  86   19.88  whisper.   <- sentence ends
+  87   20.40  They
+  88   20.48  point.   <- sentence ends
+  89   20.96  So
+  90   20.96  I
+  91   21.04  stopped
+  92   21.31  going
+  93   21.72  outside.   <- sentence ends
+  94   22.24  I
+  95   22.33  quit
+  96   22.34  soccer.   <- sentence ends
+  97   22.96  I
+  98   22.96  quit
+  99   23.05  the
+ 100   23.06  school
+ 101   23.33  play.   <- sentence ends
+ 102   23.88  Then
+ 103   23.96  Grandma
+ 104   24.12  came
+ 105   24.28  over.   <- sentence ends
+ 106   24.78  The
+ 107   24.86  whole
+ 108   24.86  time
+ 109   25.02  she
+ 110   25.13  was
+ 111   25.24  here,
+ 112   25.52  I
+ 113   25.54  didn't
+ 114   25.79  jump
+ 115   25.97  once.   <- sentence ends
+ 116   26.30  The
+ 117   26.45  second
+ 118   26.75  she
+ 119   26.90  left,
+ 120   27.20  I
+ 121   27.26  jumped
+ 122   27.55  again.   <- sentence ends
+ 123   28.20  So
+ 124   28.20  I
+ 125   28.28  followed
+ 126   28.74  her.   <- sentence ends
+ 127   29.49  She
+ 128   29.52  stopped
+ 129   29.79  at
+ 130   29.87  Mr.   <- sentence ends
+ 131   30.16  Price.   <- sentence ends
+ 132   30.66  Then
+ 133   30.74  Officer
+ 134   31.01  Dan.   <- sentence ends
+ 135   31.58  Then
+ 136   31.63  a
+ 137   31.66  total
+ 138   31.92  stranger.   <- sentence ends
+ 139   32.78  My
+ 140   32.86  grandson
+ 141   32.96  scored
+ 142   33.21  a
+ 143   33.25  goal.   <- sentence ends
+ 144   33.80  My
+ 145   33.88  grandson
+ 146   34.05  reads
+ 147   34.28  big
+ 148   34.56  books.   <- sentence ends
+ 149   35.08  My
+ 150   35.16  grandson
+ 151   35.27  is
+ 152   35.38  the
+ 153   35.49  kindest
+ 154   35.84  boy
+ 155   35.93  in
+ 156   36.02  town.   <- sentence ends
+ 157   36.60  Every
+ 158   36.68  time
+ 159   36.79  she
+ 160   36.94  said
+ 161   37.12  my
+ 162   37.21  name,
+ 163   37.49  I
+ 164   37.53  jumped.   <- sentence ends
+ 165   38.28  Grandma
+ 166   38.36  hasn't
+ 167   38.52  left
+ 168   38.67  her
+ 169   38.78  house
+ 170   39.04  in
+ 171   39.04  two
+ 172   39.15  years.   <- sentence ends
+ 173   39.74  She's
+ 174   39.82  too
+ 175   39.93  shy.   <- sentence ends
+ 176   40.52  But
+ 177   40.60  she
+ 178   40.60  went
+ 179   40.82  out
+ 180   40.98  every
+ 181   41.28  day.   <- sentence ends
+ 182   41.41  Just
+ 183   41.65  to
+ 184   41.74  talk
+ 185   41.96  about
+ 186   42.23  me.   <- sentence ends
+ 187   42.82  So
+ 188   42.84  now
+ 189   42.90  I
+ 190   42.90  talk
+ 191   43.16  about
+ 192   43.58  Grandma.   <- sentence ends
+ 193   43.86  To
+ 194   43.98  everyone.   <- sentence ends
+ 195   44.96  And
+ 196   45.04  somewhere
+ 197   45.26  across
+ 198   45.53  town,
+ 199   45.81  a
+ 200   45.85  little
+ 201   46.14  old
+ 202   46.28  lady
+ 203   46.49  is
+ 204   46.56  jumping.   <- sentence ends
+ 205   47.42  In
+ 206   47.44  this
+ 207   47.50  town,
+ 208   47.76  she
+ 209   47.89  jumps
+ 210   48.18  the
+ 211   48.29  highest.   <- sentence ends

@@ -1,0 +1,210 @@
+   0    0.08  In
+   1    0.09  this
+   2    0.27  town,
+   3    0.54  when
+   4    0.77  someone
+   5    1.03  misses
+   6    1.30  you,
+   7    1.54  you
+   8    1.81  glow.   <- sentence ends
+   9    2.40  Our
+  10    2.42  dog
+  11    2.50  Biscuit
+  12    2.86  glows
+  13    3.17  all
+  14    3.18  day
+  15    3.30  while
+  16    3.51  we're
+  17    3.71  at
+  18    3.79  school.   <- sentence ends
+  19    4.58  Officer
+  20    4.68  Dan
+  21    4.84  glows
+  22    5.11  on
+  23    5.35  his
+  24    5.38  day
+  25    5.54  off.   <- sentence ends
+  26    6.12  Nobody
+  27    6.24  knows
+  28    6.52  who
+  29    6.69  misses
+  30    7.03  him.   <- sentence ends
+  31    7.68  Mr.   <- sentence ends
+  32    7.76  Price
+  33    7.90  has
+  34    8.05  never
+  35    8.30  glowed.   <- sentence ends
+  36    8.96  Not
+  37    9.04  once.   <- sentence ends
+  38    9.66  My
+  39    9.66  big
+  40    9.74  brother
+  41   10.08  Max
+  42   10.43  used
+  43   10.50  to
+  44   10.59  glow
+  45   10.78  all
+  46   10.92  the
+  47   11.06  time.   <- sentence ends
+  48   11.70  Then
+  49   11.79  he
+  50   11.86  got
+  51   12.06  mean.   <- sentence ends
+  52   12.70  He
+  53   12.78  slammed
+  54   12.95  doors.   <- sentence ends
+  55   13.54  He
+  56   13.62  called
+  57   13.77  me
+  58   13.87  "the
+  59   14.02  baby."   <- sentence ends
+  60   14.66  Nobody
+  61   14.74  wanted
+  62   14.98  to
+  63   15.08  miss
+  64   15.28  Max.   <- sentence ends
+  65   15.86  In
+  66   15.94  September,
+  67   16.18  Max
+  68   16.29  left
+  69   16.46  for
+  70   16.63  college.   <- sentence ends
+  71   17.36  Mom
+  72   17.44  cried.   <- sentence ends
+  73   18.00  I
+  74   18.09  said,
+  75   18.32  "Good."   <- sentence ends
+  76   18.86  That
+  77   18.95  night,
+  78   19.11  Max
+  79   19.23  called
+  80   19.48  home.   <- sentence ends
+  81   20.00  "Why
+  82   20.01  am
+  83   20.05  I
+  84   20.08  glowing?   <- sentence ends
+  85   20.80  Who
+  86   20.88  misses
+  87   21.01  me?"   <- sentence ends
+  88   21.50  Mom
+  89   21.59  said
+  90   21.62  it
+  91   21.71  wasn't
+  92   21.98  her.   <- sentence ends
+  93   22.50  Dad
+  94   22.59  said
+  95   22.67  it
+  96   22.78  wasn't
+  97   23.11  him.   <- sentence ends
+  98   23.68  I
+  99   23.69  said
+ 100   23.76  nothing.   <- sentence ends
+ 101   24.38  Every
+ 102   24.46  night,
+ 103   24.78  I
+ 104   24.83  sat
+ 105   24.99  on
+ 106   25.15  his
+ 107   25.25  bed.   <- sentence ends
+ 108   25.78  I
+ 109   25.80  wore
+ 110   25.87  his
+ 111   25.92  old
+ 112   26.04  hoodie.   <- sentence ends
+ 113   26.64  And
+ 114   26.73  every
+ 115   26.77  night,
+ 116   27.08  Max
+ 117   27.21  glowed
+ 118   27.48  brighter.   <- sentence ends
+ 119   28.11  His
+ 120   28.16  roommate
+ 121   28.54  had
+ 122   28.77  to
+ 123   28.79  sleep
+ 124   29.01  in
+ 125   29.10  sunglasses.   <- sentence ends
+ 126   30.20  Then
+ 127   30.20  I
+ 128   30.28  started
+ 129   30.60  glowing
+ 130   31.02  too.   <- sentence ends
+ 131   31.64  Every
+ 132   31.72  night
+ 133   32.04  at
+ 134   32.14  nine.   <- sentence ends
+ 135   32.76  Nobody
+ 136   32.84  knew
+ 137   33.02  who
+ 138   33.16  it
+ 139   33.25  was.   <- sentence ends
+ 140   33.84  On
+ 141   33.92  Christmas
+ 142   34.20  Eve,
+ 143   34.61  Max
+ 144   34.65  came
+ 145   34.87  home.   <- sentence ends
+ 146   35.52  He
+ 147   35.52  was
+ 148   35.58  so
+ 149   35.60  bright,
+ 150   35.90  the
+ 151   36.02  neighbors
+ 152   36.39  turned
+ 153   36.63  their
+ 154   36.83  lights
+ 155   37.07  off.   <- sentence ends
+ 156   37.58  He
+ 157   37.67  walked
+ 158   37.72  right
+ 159   37.94  up
+ 160   38.02  to
+ 161   38.10  me.   <- sentence ends
+ 162   38.54  "It's
+ 163   38.62  you,"
+ 164   38.86  he
+ 165   38.96  said.   <- sentence ends
+ 166   39.52  I
+ 167   39.61  said,
+ 168   39.75  "You
+ 169   39.92  too."   <- sentence ends
+ 170   40.50  Every
+ 171   40.58  night
+ 172   40.90  at
+ 173   41.00  nine,
+ 174   41.31  Max
+ 175   41.47  looked
+ 176   41.79  at
+ 177   41.89  my
+ 178   41.99  picture.   <- sentence ends
+ 179   42.88  He
+ 180   42.90  missed
+ 181   42.97  his
+ 182   43.01  little
+ 183   43.24  brother.   <- sentence ends
+ 184   43.90  He
+ 185   43.91  just
+ 186   43.98  didn't
+ 187   44.16  know
+ 188   44.33  how
+ 189   44.45  to
+ 190   44.53  say
+ 191   44.66  it.   <- sentence ends
+ 192   45.04  Neither
+ 193   45.19  did
+ 194   45.31  I.   <- sentence ends
+ 195   45.70  In
+ 196   45.75  this
+ 197   45.78  town,
+ 198   46.02  you
+ 199   46.13  can
+ 200   46.26  hide
+ 201   46.47  that
+ 202   46.60  you
+ 203   46.73  miss
+ 204   46.90  someone.   <- sentence ends
+ 205   47.64  You
+ 206   47.66  can't
+ 207   47.75  hide
+ 208   47.96  the
+ 209   48.06  glow.   <- sentence ends

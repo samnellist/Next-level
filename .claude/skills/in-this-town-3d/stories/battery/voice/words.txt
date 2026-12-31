@@ -1,0 +1,549 @@
+   0    0.12  In
+   1    0.26  this
+   2    0.44  town,
+   3    0.72  everyone
+   4    0.98  has
+   5    1.10  a
+   6    1.20  battery
+   7    1.50  over
+   8    1.66  their
+   9    1.80  head.   <- sentence ends
+  10    2.14  Mine
+  11    2.32  says
+  12    2.56  two
+  13    2.72  percent.   <- sentence ends
+  14    3.22  When
+  15    3.34  you're
+  16    3.50  happy,
+  17    3.92  it
+  18    4.06  charges.   <- sentence ends
+  19    4.58  When
+  20    4.70  you're
+  21    4.86  sad,
+  22    5.26  it
+  23    5.42  drains.   <- sentence ends
+  24    6.00  And
+  25    6.10  at
+  26    6.30  zero,
+  27    6.78  you
+  28    6.94  power
+  29    7.26  off.   <- sentence ends
+  30    7.56  Forever.   <- sentence ends
+  31    8.04  So
+  32    8.18  everybody
+  33    8.54  here
+  34    8.72  is
+  35    8.96  very,
+  36    9.28  very
+  37    9.56  happy.   <- sentence ends
+  38    9.98  Mrs.   <- sentence ends
+  39   10.20  Pell
+  40   10.36  next
+  41   10.52  door
+  42   10.72  laughs
+  43   10.94  at
+  44   11.00  her
+  45   11.12  own
+  46   11.28  mailbox.   <- sentence ends
+  47   11.76  Ninety-one
+  48   12.08  percent.   <- sentence ends
+  49   12.52  Mr.   <- sentence ends
+  50   12.74  Ortiz
+  51   13.08  sold
+  52   13.22  his
+  53   13.36  car
+  54   13.54  to
+  55   13.60  buy
+  56   13.76  a
+  57   13.92  joke
+  58   14.16  book.   <- sentence ends
+  59   14.44  Ninety-four.   <- sentence ends
+  60   15.02  The
+  61   15.10  weatherman
+  62   15.44  cried
+  63   15.66  on
+  64   15.78  live
+  65   16.02  TV
+  66   16.26  in
+  67   16.36  1998.   <- sentence ends
+  68   17.00  They
+  69   17.16  still
+  70   17.34  show
+  71   17.48  the
+  72   17.58  clip
+  73   17.74  at
+  74   17.86  Halloween.   <- sentence ends
+  75   18.44  Dad
+  76   18.66  charges
+  77   19.00  by
+  78   19.14  telling
+  79   19.34  the
+  80   19.50  same
+  81   19.72  joke
+  82   19.94  every
+  83   20.14  morning.   <- sentence ends
+  84   20.52  It's
+  85   20.66  about
+  86   20.90  a
+  87   21.04  cow.   <- sentence ends
+  88   21.38  It's
+  89   21.52  not
+  90   21.72  funny.   <- sentence ends
+  91   22.06  Mom
+  92   22.28  laughs
+  93   22.52  anyway.   <- sentence ends
+  94   22.94  Every
+  95   23.12  single
+  96   23.36  time.   <- sentence ends
+  97   23.74  Eighty-eight
+  98   24.06  percent.   <- sentence ends
+  99   24.54  My
+ 100   24.66  little
+ 101   24.84  sister
+ 102   25.14  Bea
+ 103   25.46  is
+ 104   25.56  at
+ 105   25.78  one
+ 106   25.92  hundred.   <- sentence ends
+ 107   26.40  Always.   <- sentence ends
+ 108   26.94  She's
+ 109   27.24  six.   <- sentence ends
+ 110   27.60  She
+ 111   27.72  thinks
+ 112   27.90  everything
+ 113   28.18  is
+ 114   28.34  funny.   <- sentence ends
+ 115   28.66  Even
+ 116   28.92  taxes.   <- sentence ends
+ 117   29.50  Yesterday
+ 118   29.86  she
+ 119   29.98  laughed
+ 120   30.18  at
+ 121   30.26  a
+ 122   30.34  spoon
+ 123   30.58  for
+ 124   30.72  twenty
+ 125   30.92  minutes.   <- sentence ends
+ 126   31.34  And
+ 127   31.48  me?   <- sentence ends
+ 128   31.92  Two
+ 129   32.06  percent.   <- sentence ends
+ 130   32.52  My
+ 131   32.66  whole
+ 132   32.94  life.   <- sentence ends
+ 133   33.46  At
+ 134   33.60  school,
+ 135   33.92  low
+ 136   34.10  battery
+ 137   34.36  kids
+ 138   34.58  sit
+ 139   34.72  in
+ 140   34.78  the
+ 141   34.90  front
+ 142   35.10  row,
+ 143   35.34  next
+ 144   35.50  to
+ 145   35.60  the
+ 146   35.72  outlet.   <- sentence ends
+ 147   36.12  I've
+ 148   36.24  had
+ 149   36.34  the
+ 150   36.46  same
+ 151   36.68  seat
+ 152   36.86  since
+ 153   37.04  kindergarten.   <- sentence ends
+ 154   37.60  Hugs
+ 155   37.78  are
+ 156   37.86  against
+ 157   38.10  the
+ 158   38.22  rules
+ 159   38.44  at
+ 160   38.56  school.   <- sentence ends
+ 161   38.90  Too
+ 162   39.00  much
+ 163   39.20  charge
+ 164   39.46  moves
+ 165   39.64  around.   <- sentence ends
+ 166   40.08  Mr.   <- sentence ends
+ 167   40.34  Gus,
+ 168   40.58  the
+ 169   40.66  crossing
+ 170   40.94  guard,
+ 171   41.18  hasn't
+ 172   41.42  smiled
+ 173   41.68  in
+ 174   41.82  forty
+ 175   42.12  years.   <- sentence ends
+ 176   42.54  He's
+ 177   42.66  at
+ 178   42.78  eleven.   <- sentence ends
+ 179   43.16  He
+ 180   43.26  says
+ 181   43.42  that's
+ 182   43.56  what
+ 183   43.68  happens
+ 184   43.94  when
+ 185   44.06  you
+ 186   44.18  think
+ 187   44.38  too
+ 188   44.52  much.   <- sentence ends
+ 189   44.92  Then,
+ 190   45.22  on
+ 191   45.38  Monday,
+ 192   45.74  the
+ 193   45.82  power
+ 194   46.04  plant
+ 195   46.20  announced
+ 196   46.54  Charge
+ 197   46.84  Day.   <- sentence ends
+ 198   47.18  Once
+ 199   47.34  a
+ 200   47.44  year,
+ 201   47.66  the
+ 202   47.76  whole
+ 203   47.98  town
+ 204   48.20  gets
+ 205   48.38  scanned.   <- sentence ends
+ 206   48.80  Anyone
+ 207   49.04  under
+ 208   49.24  five
+ 209   49.44  percent
+ 210   49.72  goes
+ 211   49.90  to
+ 212   49.98  the
+ 213   50.08  Recharge
+ 214   50.44  Center.   <- sentence ends
+ 215   50.78  Nobody
+ 216   51.02  comes
+ 217   51.22  back
+ 218   51.38  from
+ 219   51.50  the
+ 220   51.60  Recharge
+ 221   51.98  Center.   <- sentence ends
+ 222   52.32  Well,
+ 223   52.48  they
+ 224   52.64  do.   <- sentence ends
+ 225   52.90  They
+ 226   53.02  just
+ 227   53.20  smile
+ 228   53.50  all
+ 229   53.60  the
+ 230   53.70  time.   <- sentence ends
+ 231   54.10  Even
+ 232   54.24  at
+ 233   54.38  funerals.   <- sentence ends
+ 234   54.84  I
+ 235   54.96  tried
+ 236   55.28  everything.   <- sentence ends
+ 237   55.74  I
+ 238   55.84  watched
+ 239   56.10  forty
+ 240   56.32  cat
+ 241   56.50  videos.   <- sentence ends
+ 242   57.04  Three
+ 243   57.20  percent.   <- sentence ends
+ 244   57.64  One
+ 245   57.78  cat
+ 246   57.94  looked
+ 247   58.10  disappointed
+ 248   58.50  in
+ 249   58.60  me.   <- sentence ends
+ 250   58.84  Two.   <- sentence ends
+ 251   59.12  Dad's
+ 252   59.40  cow
+ 253   59.68  joke.   <- sentence ends
+ 254   59.94  Still
+ 255   60.16  two.   <- sentence ends
+ 256   60.48  Mom
+ 257   60.70  tickled
+ 258   60.94  me.   <- sentence ends
+ 259   61.14  Three.   <- sentence ends
+ 260   61.44  Kim
+ 261   61.60  showed
+ 262   61.78  me
+ 263   61.88  a
+ 264   61.94  video
+ 265   62.20  of
+ 266   62.28  a
+ 267   62.38  dog
+ 268   62.58  on
+ 269   62.68  a
+ 270   62.76  skateboard.   <- sentence ends
+ 271   63.26  I
+ 272   63.32  went
+ 273   63.42  up
+ 274   63.52  to
+ 275   63.66  four.   <- sentence ends
+ 276   63.98  Then
+ 277   64.10  the
+ 278   64.20  dog
+ 279   64.48  fell
+ 280   64.72  off.   <- sentence ends
+ 281   64.98  Two
+ 282   65.10  again.   <- sentence ends
+ 283   65.50  On
+ 284   65.64  Thursday,
+ 285   65.98  I
+ 286   66.04  dropped
+ 287   66.22  to
+ 288   66.36  one
+ 289   66.50  percent.   <- sentence ends
+ 290   66.96  My
+ 291   67.08  hands
+ 292   67.30  started
+ 293   67.50  to
+ 294   67.62  flicker,
+ 295   67.98  like
+ 296   68.12  a
+ 297   68.26  bad
+ 298   68.60  lamp.   <- sentence ends
+ 299   68.94  Every
+ 300   69.12  night
+ 301   69.30  that
+ 302   69.48  week,
+ 303   69.72  Bea
+ 304   69.94  cried
+ 305   70.34  for
+ 306   70.44  exactly
+ 307   70.80  ten
+ 308   71.04  seconds
+ 309   71.32  before
+ 310   71.52  she
+ 311   71.64  fell
+ 312   71.76  asleep.   <- sentence ends
+ 313   72.12  And
+ 314   72.30  every
+ 315   72.48  night,
+ 316   72.72  I
+ 317   72.82  climbed
+ 318   73.06  into
+ 319   73.22  her
+ 320   73.36  bed
+ 321   73.56  and
+ 322   73.68  hugged
+ 323   73.88  her
+ 324   73.96  until
+ 325   74.16  she
+ 326   74.30  stopped.   <- sentence ends
+ 327   74.72  She
+ 328   74.82  always
+ 329   75.04  woke
+ 330   75.16  up
+ 331   75.24  at
+ 332   75.36  one
+ 333   75.48  hundred.   <- sentence ends
+ 334   75.84  Then
+ 335   76.04  came
+ 336   76.30  Charge
+ 337   76.62  Day.   <- sentence ends
+ 338   76.92  The
+ 339   77.04  whole
+ 340   77.26  town
+ 341   77.52  lined
+ 342   77.76  up
+ 343   77.86  in
+ 344   77.94  the
+ 345   78.08  square.   <- sentence ends
+ 346   78.48  The
+ 347   78.58  clock
+ 348   78.84  tower
+ 349   79.20  rang.   <- sentence ends
+ 350   79.54  The
+ 351   79.66  scanner
+ 352   79.96  beeped.   <- sentence ends
+ 353   80.30  Green.   <- sentence ends
+ 354   80.82  Green.   <- sentence ends
+ 355   81.38  Green.   <- sentence ends
+ 356   81.88  Then
+ 357   82.00  it
+ 358   82.12  got
+ 359   82.32  to
+ 360   82.44  me.   <- sentence ends
+ 361   82.78  One
+ 362   82.94  percent.   <- sentence ends
+ 363   83.48  Red.   <- sentence ends
+ 364   83.92  Two
+ 365   84.06  men
+ 366   84.20  in
+ 367   84.32  white
+ 368   84.50  coats
+ 369   84.76  grabbed
+ 370   84.98  my
+ 371   85.16  arms.   <- sentence ends
+ 372   85.58  Bea
+ 373   85.82  screamed.   <- sentence ends
+ 374   86.42  She
+ 375   86.54  ran
+ 376   86.66  across
+ 377   86.86  the
+ 378   86.96  square
+ 379   87.18  and
+ 380   87.36  hugged
+ 381   87.58  me
+ 382   87.72  as
+ 383   87.90  hard
+ 384   88.08  as
+ 385   88.18  she
+ 386   88.34  could.   <- sentence ends
+ 387   88.70  And
+ 388   88.78  her
+ 389   88.96  battery
+ 390   89.26  started
+ 391   89.50  to
+ 392   89.64  drop.   <- sentence ends
+ 393   89.94  Ninety.   <- sentence ends
+ 394   90.40  Seventy.   <- sentence ends
+ 395   90.84  Fifty.   <- sentence ends
+ 396   91.28  Mine
+ 397   91.50  went
+ 398   91.68  up.   <- sentence ends
+ 399   91.90  Ten.   <- sentence ends
+ 400   92.30  Thirty.   <- sentence ends
+ 401   92.72  Fifty.   <- sentence ends
+ 402   93.20  That's
+ 403   93.38  when
+ 404   93.48  I
+ 405   93.54  understood.   <- sentence ends
+ 406   94.12  Bea
+ 407   94.24  doesn't
+ 408   94.48  cry
+ 409   94.68  because
+ 410   94.92  she's
+ 411   95.12  sad.   <- sentence ends
+ 412   95.56  She
+ 413   95.68  cries
+ 414   95.90  because
+ 415   96.12  she's
+ 416   96.30  empty.   <- sentence ends
+ 417   96.66  She
+ 418   96.76  was
+ 419   96.94  born
+ 420   97.18  with
+ 421   97.28  a
+ 422   97.40  battery
+ 423   97.72  that
+ 424   97.88  leaks.   <- sentence ends
+ 425   98.42  Hugs
+ 426   98.76  move
+ 427   99.02  charge.   <- sentence ends
+ 428   99.74  For
+ 429   99.92  six
+ 430  100.16  years,
+ 431  100.46  every
+ 432  100.64  single
+ 433  100.84  night,
+ 434  101.08  I'd
+ 435  101.20  been
+ 436  101.36  giving
+ 437  101.58  her
+ 438  101.72  mine.   <- sentence ends
+ 439  102.14  I
+ 440  102.22  wasn't
+ 441  102.42  the
+ 442  102.58  saddest
+ 443  102.86  kid
+ 444  103.00  in
+ 445  103.14  town.   <- sentence ends
+ 446  103.52  I
+ 447  103.60  was
+ 448  103.70  her
+ 449  103.86  charger.   <- sentence ends
+ 450  104.28  And
+ 451  104.42  now
+ 452  104.66  she
+ 453  104.76  was
+ 454  104.88  giving
+ 455  105.04  it
+ 456  105.18  all
+ 457  105.38  back.   <- sentence ends
+ 458  105.80  "Stop,
+ 459  106.10  Bea.   <- sentence ends
+ 460  106.40  You'll
+ 461  106.56  hit
+ 462  106.82  zero."   <- sentence ends
+ 463  107.32  She
+ 464  107.42  didn't
+ 465  107.66  stop.   <- sentence ends
+ 466  108.00  Forty.   <- sentence ends
+ 467  108.44  Thirty.   <- sentence ends
+ 468  108.88  Her
+ 469  109.02  hands
+ 470  109.32  started
+ 471  109.52  to
+ 472  109.64  flicker.   <- sentence ends
+ 473  110.00  So
+ 474  110.10  I
+ 475  110.18  hugged
+ 476  110.36  her
+ 477  110.50  back.   <- sentence ends
+ 478  110.92  Fifty.   <- sentence ends
+ 479  111.44  Fifty.   <- sentence ends
+ 480  111.90  Fifty.   <- sentence ends
+ 481  112.38  The
+ 482  112.46  numbers
+ 483  112.70  stopped
+ 484  112.92  moving.   <- sentence ends
+ 485  113.32  The
+ 486  113.44  scanner
+ 487  113.80  beeped.   <- sentence ends
+ 488  114.16  Green.   <- sentence ends
+ 489  114.64  Both
+ 490  114.82  of
+ 491  114.98  us.   <- sentence ends
+ 492  115.32  Mom
+ 493  115.52  hugged
+ 494  115.78  us.   <- sentence ends
+ 495  116.08  Dad
+ 496  116.30  hugged
+ 497  116.56  us.   <- sentence ends
+ 498  116.82  Then
+ 499  116.94  the
+ 500  117.04  whole
+ 501  117.24  square
+ 502  117.48  started
+ 503  117.70  hugging.   <- sentence ends
+ 504  118.08  Somebody
+ 505  118.34  even
+ 506  118.52  hugged
+ 507  118.72  Mr.   <- sentence ends
+ 508  119.00  Gus.   <- sentence ends
+ 509  119.44  He
+ 510  119.52  made
+ 511  119.64  a
+ 512  119.74  noise
+ 513  120.02  like
+ 514  120.14  a
+ 515  120.26  door
+ 516  120.42  that
+ 517  120.54  hasn't
+ 518  120.82  opened
+ 519  121.06  in
+ 520  121.18  forty
+ 521  121.42  years.   <- sentence ends
+ 522  121.86  It
+ 523  121.94  was
+ 524  122.04  a
+ 525  122.14  laugh.   <- sentence ends
+ 526  122.52  In
+ 527  122.60  this
+ 528  122.76  town,
+ 529  123.02  everyone
+ 530  123.26  has
+ 531  123.38  a
+ 532  123.46  battery
+ 533  123.72  over
+ 534  123.88  their
+ 535  124.02  head.   <- sentence ends
+ 536  124.34  Mine
+ 537  124.52  says
+ 538  124.74  fifty.   <- sentence ends
+ 539  125.16  So
+ 540  125.26  does
+ 541  125.40  Bea's.   <- sentence ends
+ 542  125.80  Mr.   <- sentence ends
+ 543  126.02  Gus
+ 544  126.20  says
+ 545  126.38  sixty.   <- sentence ends
+ 546  126.76  He's
+ 547  126.92  unbearable
+ 548  127.42  now.   <- sentence ends

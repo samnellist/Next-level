@@ -1,0 +1,443 @@
+   0    0.14  In
+   1    0.26  this
+   2    0.46  town,
+   3    0.70  a
+   4    0.82  snowman
+   5    1.24  plays
+   6    1.50  tag
+   7    1.88  every
+   8    2.16  winter.   <- sentence ends
+   9    2.54  With
+  10    2.68  the
+  11    2.80  whole
+  12    3.12  street.   <- sentence ends
+  13    3.56  If
+  14    3.64  he
+  15    3.78  tags
+  16    4.16  you,
+  17    4.52  you
+  18    4.66  turn
+  19    4.80  into
+  20    4.98  a
+  21    5.10  snowman.   <- sentence ends
+  22    5.56  Nobody
+  23    5.78  has
+  24    5.92  ever
+  25    6.12  tagged
+  26    6.34  him
+  27    6.50  back.   <- sentence ends
+  28    7.04  Mr.   <- sentence ends
+  29    7.32  Dale
+  30    7.58  hid
+  31    7.76  in
+  32    7.86  a
+  33    7.98  snowdrift.   <- sentence ends
+  34    8.40  He
+  35    8.50  was
+  36    8.62  already
+  37    8.90  halfway
+  38    9.22  there.   <- sentence ends
+  39    9.80  Snowman.   <- sentence ends
+  40   10.28  Mrs.   <- sentence ends
+  41   10.52  Price
+  42   10.76  threw
+  43   10.90  a
+  44   11.00  snowball
+  45   11.36  at
+  46   11.50  him.   <- sentence ends
+  47   11.72  He
+  48   11.88  ate
+  49   12.08  it.   <- sentence ends
+  50   12.58  Snowman.   <- sentence ends
+  51   13.20  Her
+  52   13.36  dog
+  53   13.66  licked
+  54   13.86  his
+  55   14.04  leg.   <- sentence ends
+  56   14.44  Snow
+  57   14.72  dog.   <- sentence ends
+  58   15.00  He
+  59   15.12  seems
+  60   15.34  happier
+  61   15.78  that
+  62   15.98  way.   <- sentence ends
+  63   16.30  The
+  64   16.38  mailman
+  65   16.70  was
+  66   16.86  just
+  67   17.02  delivering
+  68   17.36  mail.   <- sentence ends
+  69   17.80  Snowman.   <- sentence ends
+  70   18.30  My
+  71   18.46  dad
+  72   18.64  has
+  73   18.80  played
+  74   19.00  for
+  75   19.16  twenty
+  76   19.52  years
+  77   19.90  and
+  78   20.10  never
+  79   20.32  been
+  80   20.52  tagged.   <- sentence ends
+  81   20.96  His
+  82   21.14  trick?   <- sentence ends
+  83   21.46  He
+  84   21.54  wears
+  85   21.76  five
+  86   21.98  coats.   <- sentence ends
+  87   22.44  The
+  88   22.56  snowman
+  89   22.88  can't
+  90   23.06  tell
+  91   23.24  which
+  92   23.42  one
+  93   23.52  is
+  94   23.64  him.   <- sentence ends
+  95   23.96  Neither
+  96   24.16  can
+  97   24.28  my
+  98   24.42  mom.   <- sentence ends
+  99   24.80  Last
+ 100   25.08  year
+ 101   25.24  the
+ 102   25.36  snowman
+ 103   25.72  tagged
+ 104   26.04  one
+ 105   26.14  of
+ 106   26.22  the
+ 107   26.34  coats.   <- sentence ends
+ 108   26.82  Dad
+ 109   27.06  wasn't
+ 110   27.26  even
+ 111   27.46  in
+ 112   27.58  it.   <- sentence ends
+ 113   27.86  This
+ 114   28.06  winter,
+ 115   28.28  my
+ 116   28.42  little
+ 117   28.62  sister
+ 118   28.96  Bea
+ 119   29.28  played
+ 120   29.60  for
+ 121   29.72  the
+ 122   29.84  first
+ 123   30.08  time.   <- sentence ends
+ 124   30.54  Bea
+ 125   30.74  is
+ 126   30.92  five.   <- sentence ends
+ 127   31.38  Bea
+ 128   31.58  loves
+ 129   31.86  snowmen.   <- sentence ends
+ 130   32.30  She
+ 131   32.40  hugs
+ 132   32.66  every
+ 133   32.88  snowman
+ 134   33.20  she
+ 135   33.36  sees.   <- sentence ends
+ 136   33.80  This
+ 137   33.96  week
+ 138   34.14  she
+ 139   34.28  hugged
+ 140   34.56  four
+ 141   34.84  snowmen.   <- sentence ends
+ 142   35.30  And
+ 143   35.42  a
+ 144   35.54  mailbox.   <- sentence ends
+ 145   36.12  She
+ 146   36.28  calls
+ 147   36.58  all
+ 148   36.70  of
+ 149   36.82  them
+ 150   37.08  Gerald.   <- sentence ends
+ 151   37.64  "Tag!"   <- sentence ends
+ 152   38.22  said
+ 153   38.36  the
+ 154   38.48  snowman.   <- sentence ends
+ 155   39.00  The
+ 156   39.14  whole
+ 157   39.42  street
+ 158   39.68  ran.   <- sentence ends
+ 159   40.04  Except
+ 160   40.34  Bea.   <- sentence ends
+ 161   40.76  Bea
+ 162   40.90  ran
+ 163   41.14  straight
+ 164   41.40  at
+ 165   41.52  him
+ 166   41.66  with
+ 167   41.76  her
+ 168   41.92  arms
+ 169   42.18  open.   <- sentence ends
+ 170   42.58  I
+ 171   42.68  grabbed
+ 172   42.90  her
+ 173   43.04  scarf
+ 174   43.28  and
+ 175   43.42  pulled
+ 176   43.62  her
+ 177   43.74  behind
+ 178   44.00  Dad's
+ 179   44.26  coats.   <- sentence ends
+ 180   44.90  The
+ 181   45.02  snowman
+ 182   45.38  slid
+ 183   45.60  past
+ 184   45.94  us.   <- sentence ends
+ 185   46.34  Then
+ 186   46.58  Gus
+ 187   46.84  saw
+ 188   47.00  us.   <- sentence ends
+ 189   47.64  Gus
+ 190   47.88  is
+ 191   48.04  twelve.   <- sentence ends
+ 192   48.54  He
+ 193   48.62  has
+ 194   48.84  never
+ 195   49.06  been
+ 196   49.26  tagged.   <- sentence ends
+ 197   49.76  And
+ 198   49.90  he
+ 199   50.00  has
+ 200   50.26  never
+ 201   50.54  shared
+ 202   50.80  a
+ 203   50.88  hiding
+ 204   51.20  spot.   <- sentence ends
+ 205   51.68  The
+ 206   51.80  snowman
+ 207   52.12  turned
+ 208   52.34  towards
+ 209   52.58  him.   <- sentence ends
+ 210   52.86  So
+ 211   53.04  Gus
+ 212   53.30  grabbed
+ 213   53.66  Bea.   <- sentence ends
+ 214   54.04  And
+ 215   54.20  held
+ 216   54.34  her
+ 217   54.44  up
+ 218   54.54  in
+ 219   54.64  front
+ 220   54.80  of
+ 221   54.90  him
+ 222   55.04  like
+ 223   55.18  a
+ 224   55.28  shield.   <- sentence ends
+ 225   55.82  The
+ 226   55.96  snowman's
+ 227   56.44  icy
+ 228   56.76  hand
+ 229   57.06  reached
+ 230   57.32  for
+ 231   57.50  her.   <- sentence ends
+ 232   57.80  Bea
+ 233   58.00  smiled.   <- sentence ends
+ 234   58.52  She
+ 235   58.62  thought
+ 236   58.78  it
+ 237   58.86  was
+ 238   58.98  a
+ 239   59.08  hug.   <- sentence ends
+ 240   59.48  So
+ 241   59.64  I
+ 242   59.72  did
+ 243   59.84  the
+ 244   60.00  dumbest
+ 245   60.30  thing
+ 246   60.56  I
+ 247   60.62  have
+ 248   60.80  ever
+ 249   61.02  done.   <- sentence ends
+ 250   61.42  I
+ 251   61.56  jumped
+ 252   61.76  in
+ 253   61.88  front
+ 254   62.06  of
+ 255   62.14  her.   <- sentence ends
+ 256   62.44  "Tag
+ 257   62.74  me
+ 258   62.86  instead!"   <- sentence ends
+ 259   63.52  He
+ 260   63.66  tagged
+ 261   63.96  me.   <- sentence ends
+ 262   64.26  The
+ 263   64.36  cold
+ 264   64.60  started
+ 265   64.92  in
+ 266   65.04  my
+ 267   65.20  feet.   <- sentence ends
+ 268   65.50  It
+ 269   65.62  crawled
+ 270   65.86  up
+ 271   65.94  my
+ 272   66.14  legs.   <- sentence ends
+ 273   66.60  Up
+ 274   66.70  my
+ 275   66.90  arms.   <- sentence ends
+ 276   67.30  All
+ 277   67.42  the
+ 278   67.52  way
+ 279   67.64  to
+ 280   67.72  my
+ 281   67.88  face.   <- sentence ends
+ 282   68.28  My
+ 283   68.42  nose
+ 284   68.70  turned
+ 285   68.88  into
+ 286   69.08  a
+ 287   69.20  carrot.   <- sentence ends
+ 288   69.60  Snowman.   <- sentence ends
+ 289   70.22  Then
+ 290   70.42  Bea
+ 291   70.62  did
+ 292   70.76  what
+ 293   70.90  she
+ 294   71.08  always
+ 295   71.34  does.   <- sentence ends
+ 296   71.82  She
+ 297   71.94  hugged
+ 298   72.14  a
+ 299   72.24  snowman.   <- sentence ends
+ 300   72.76  She
+ 301   72.92  hugged
+ 302   73.16  me.   <- sentence ends
+ 303   73.54  And
+ 304   73.66  something
+ 305   73.96  warm
+ 306   74.26  happened.   <- sentence ends
+ 307   74.68  The
+ 308   74.80  snow
+ 309   74.98  on
+ 310   75.06  my
+ 311   75.22  face
+ 312   75.44  started
+ 313   75.68  to
+ 314   75.84  drip.   <- sentence ends
+ 315   76.10  Then
+ 316   76.24  my
+ 317   76.44  arms.   <- sentence ends
+ 318   76.78  Then
+ 319   76.92  my
+ 320   77.10  legs.   <- sentence ends
+ 321   77.52  I
+ 322   77.60  could
+ 323   77.76  move
+ 324   77.94  again.   <- sentence ends
+ 325   78.42  Bea
+ 326   78.60  looked
+ 327   78.78  up
+ 328   78.86  at
+ 329   78.96  the
+ 330   79.06  big
+ 331   79.20  snowman.   <- sentence ends
+ 332   79.66  She
+ 333   79.80  opened
+ 334   80.00  her
+ 335   80.22  arms.   <- sentence ends
+ 336   80.62  The
+ 337   80.74  snowman
+ 338   81.08  stepped
+ 339   81.32  back.   <- sentence ends
+ 340   81.66  For
+ 341   81.78  twenty
+ 342   82.06  years,
+ 343   82.38  everybody
+ 344   82.74  had
+ 345   82.88  run
+ 346   83.00  away
+ 347   83.22  from
+ 348   83.38  him.   <- sentence ends
+ 349   83.66  Nobody
+ 350   83.88  had
+ 351   84.02  ever
+ 352   84.26  run
+ 353   84.44  towards
+ 354   84.72  him.   <- sentence ends
+ 355   85.06  Bea
+ 356   85.20  hugged
+ 357   85.40  him
+ 358   85.54  anyway.   <- sentence ends
+ 359   85.94  He
+ 360   86.06  started
+ 361   86.28  to
+ 362   86.42  drip.   <- sentence ends
+ 363   86.68  Mr.   <- sentence ends
+ 364   86.92  Dale
+ 365   87.14  dripped
+ 366   87.38  too,
+ 367   87.64  and
+ 368   87.78  woke
+ 369   88.04  up.   <- sentence ends
+ 370   88.24  Mrs.   <- sentence ends
+ 371   88.50  Price
+ 372   88.76  woke
+ 373   89.00  up
+ 374   89.18  and
+ 375   89.32  hugged
+ 376   89.52  her
+ 377   89.68  dog.   <- sentence ends
+ 378   90.02  The
+ 379   90.12  mailman
+ 380   90.48  woke
+ 381   90.72  up
+ 382   90.86  and
+ 383   91.00  finished
+ 384   91.26  his
+ 385   91.40  mail.   <- sentence ends
+ 386   91.74  The
+ 387   91.86  big
+ 388   92.04  snowman
+ 389   92.40  got
+ 390   92.54  smaller
+ 391   92.80  and
+ 392   92.92  smaller.   <- sentence ends
+ 393   93.34  Until
+ 394   93.52  he
+ 395   93.62  was
+ 396   93.72  just
+ 397   93.88  Bea's
+ 398   94.14  size.   <- sentence ends
+ 399   94.60  Then
+ 400   94.72  he
+ 401   94.84  tapped
+ 402   95.08  Gus
+ 403   95.26  on
+ 404   95.34  the
+ 405   95.44  shoulder.   <- sentence ends
+ 406   95.96  "Tag,"
+ 407   96.48  he
+ 408   96.62  said.   <- sentence ends
+ 409   96.92  Gus
+ 410   97.08  didn't
+ 411   97.24  even
+ 412   97.42  have
+ 413   97.58  time
+ 414   97.74  to
+ 415   97.92  run.   <- sentence ends
+ 416   98.26  Now,
+ 417   98.54  every
+ 418   98.76  winter,
+ 419   99.08  a
+ 420   99.20  snowman
+ 421   99.54  plays
+ 422   99.78  tag
+ 423  100.02  with
+ 424  100.16  the
+ 425  100.28  whole
+ 426  100.54  street.   <- sentence ends
+ 427  100.82  A
+ 428  100.94  small
+ 429  101.22  one.   <- sentence ends
+ 430  101.46  Bea
+ 431  101.64  always
+ 432  101.88  lets
+ 433  102.02  him
+ 434  102.20  win.   <- sentence ends
+ 435  102.52  And
+ 436  102.68  Gus
+ 437  102.88  has
+ 438  102.98  been
+ 439  103.10  a
+ 440  103.20  snowman
+ 441  103.56  since
+ 442  103.78  Tuesday.   <- sentence ends

@@ -1,0 +1,468 @@
+   0    0.14  In
+   1    0.26  this
+   2    0.46  town,
+   3    0.78  a
+   4    0.90  giant
+   5    1.18  plays
+   6    1.46  Duck
+   7    1.70  Duck
+   8    2.02  Goose
+   9    2.34  every
+  10    2.54  Saturday.   <- sentence ends
+  11    3.06  With
+  12    3.18  the
+  13    3.28  whole
+  14    3.54  street.   <- sentence ends
+  15    3.92  We
+  16    4.02  sit
+  17    4.14  in
+  18    4.24  a
+  19    4.34  circle
+  20    4.62  on
+  21    4.72  the
+  22    4.84  road.   <- sentence ends
+  23    5.16  He
+  24    5.28  walks
+  25    5.48  around
+  26    5.74  us
+  27    5.84  and
+  28    6.00  taps
+  29    6.24  our
+  30    6.38  heads.   <- sentence ends
+  31    6.88  Duck.   <- sentence ends
+  32    7.32  Duck.   <- sentence ends
+  33    7.70  Duck.   <- sentence ends
+  34    8.06  If
+  35    8.14  he
+  36    8.26  says
+  37    8.52  goose,
+  38    8.96  you
+  39    9.18  run.   <- sentence ends
+  40    9.48  If
+  41    9.56  he
+  42    9.68  catches
+  43   10.06  you,
+  44   10.36  you
+  45   10.52  turn
+  46   10.72  into
+  47   10.94  a
+  48   11.06  goose.   <- sentence ends
+  49   11.54  Nobody
+  50   11.78  has
+  51   11.90  ever
+  52   12.08  beaten
+  53   12.28  him
+  54   12.42  back
+  55   12.58  to
+  56   12.68  the
+  57   12.78  spot.   <- sentence ends
+  58   13.14  Nobody
+  59   13.40  knows
+  60   13.58  what
+  61   13.72  happens
+  62   13.98  if
+  63   14.10  you
+  64   14.26  do.   <- sentence ends
+  65   14.58  Mr.   <- sentence ends
+  66   14.82  Dale
+  67   15.06  tripped
+  68   15.28  over
+  69   15.40  his
+  70   15.52  own
+  71   15.68  shoelaces.   <- sentence ends
+  72   16.36  Honk.   <- sentence ends
+  73   16.70  Mrs.   <- sentence ends
+  74   16.96  Price
+  75   17.20  ran
+  76   17.34  the
+  77   17.42  wrong
+  78   17.68  way.   <- sentence ends
+  79   18.04  Straight
+  80   18.22  into
+  81   18.36  his
+  82   18.54  leg.   <- sentence ends
+  83   19.00  Honk.   <- sentence ends
+  84   19.40  The
+  85   19.50  mailman
+  86   19.86  stopped
+  87   20.14  to
+  88   20.24  deliver
+  89   20.56  a
+  90   20.66  letter.   <- sentence ends
+  91   21.06  To
+  92   21.18  the
+  93   21.32  giant.   <- sentence ends
+  94   21.86  Honk.   <- sentence ends
+  95   22.24  Our
+  96   22.40  street
+  97   22.60  has
+  98   22.74  eleven
+  99   23.08  geese
+ 100   23.36  now.   <- sentence ends
+ 101   23.68  They
+ 102   23.80  still
+ 103   23.98  come
+ 104   24.12  to
+ 105   24.24  every
+ 106   24.44  game.   <- sentence ends
+ 107   24.74  They
+ 108   24.90  sit
+ 109   25.02  in
+ 110   25.12  the
+ 111   25.22  circle
+ 112   25.52  too.   <- sentence ends
+ 113   25.76  My
+ 114   25.90  dad
+ 115   26.06  has
+ 116   26.18  played
+ 117   26.38  for
+ 118   26.52  twenty
+ 119   26.78  years
+ 120   27.08  and
+ 121   27.24  never
+ 122   27.44  been
+ 123   27.62  picked.   <- sentence ends
+ 124   27.96  His
+ 125   28.14  trick?   <- sentence ends
+ 126   28.44  A
+ 127   28.54  bike
+ 128   28.74  helmet.   <- sentence ends
+ 129   29.12  The
+ 130   29.22  giant
+ 131   29.52  taps
+ 132   29.76  it,
+ 133   29.88  hurts
+ 134   30.08  his
+ 135   30.20  finger,
+ 136   30.50  and
+ 137   30.62  moves
+ 138   30.90  on.   <- sentence ends
+ 139   31.20  This
+ 140   31.38  Saturday,
+ 141   31.74  my
+ 142   31.86  little
+ 143   32.04  sister
+ 144   32.30  Bea
+ 145   32.46  played
+ 146   32.66  for
+ 147   32.78  the
+ 148   32.88  first
+ 149   33.10  time.   <- sentence ends
+ 150   33.70  Bea
+ 151   33.88  is
+ 152   34.06  five.   <- sentence ends
+ 153   34.46  Bea
+ 154   34.60  has
+ 155   34.82  never
+ 156   35.06  won
+ 157   35.18  a
+ 158   35.34  race.   <- sentence ends
+ 159   35.84  Not
+ 160   36.00  even
+ 161   36.14  against
+ 162   36.40  the
+ 163   36.54  geese.   <- sentence ends
+ 164   37.06  We
+ 165   37.18  sat
+ 166   37.44  down.   <- sentence ends
+ 167   37.80  The
+ 168   37.90  ground
+ 169   38.24  shook.   <- sentence ends
+ 170   38.70  Duck.   <- sentence ends
+ 171   39.04  Every
+ 172   39.30  tap
+ 173   39.54  pushed
+ 174   39.74  my
+ 175   39.88  head
+ 176   40.04  into
+ 177   40.22  my
+ 178   40.36  shoulders.   <- sentence ends
+ 179   40.92  Duck.   <- sentence ends
+ 180   41.30  Then
+ 181   41.42  he
+ 182   41.54  stopped
+ 183   41.70  behind
+ 184   41.96  Gus.   <- sentence ends
+ 185   42.32  Gus
+ 186   42.52  is
+ 187   42.70  twelve.   <- sentence ends
+ 188   43.18  He
+ 189   43.26  is
+ 190   43.38  the
+ 191   43.56  fastest
+ 192   43.98  kid
+ 193   44.14  on
+ 194   44.24  our
+ 195   44.44  street.   <- sentence ends
+ 196   44.70  He
+ 197   44.80  has
+ 198   45.02  never
+ 199   45.32  been
+ 200   45.48  the
+ 201   45.64  goose.   <- sentence ends
+ 202   46.04  The
+ 203   46.16  giant
+ 204   46.42  lifted
+ 205   46.64  his
+ 206   46.80  finger.   <- sentence ends
+ 207   47.12  And
+ 208   47.28  Gus
+ 209   47.52  pointed
+ 210   47.76  at
+ 211   47.88  Bea.   <- sentence ends
+ 212   48.28  "Pick
+ 213   48.54  her,"
+ 214   48.94  he
+ 215   49.08  whispered.   <- sentence ends
+ 216   49.52  "She's
+ 217   49.78  slow."   <- sentence ends
+ 218   50.24  The
+ 219   50.34  giant
+ 220   50.56  moved
+ 221   50.78  one
+ 222   50.96  spot.   <- sentence ends
+ 223   51.30  He
+ 224   51.46  stopped
+ 225   51.72  behind
+ 226   51.94  my
+ 227   52.10  sister.   <- sentence ends
+ 228   52.54  Bea
+ 229   52.70  looked
+ 230   52.88  up
+ 231   52.98  at
+ 232   53.08  me.   <- sentence ends
+ 233   53.30  Her
+ 234   53.44  lip
+ 235   53.64  was
+ 236   53.76  shaking.   <- sentence ends
+ 237   54.28  "Goose."   <- sentence ends
+ 238   54.88  Bea
+ 239   55.12  ran.   <- sentence ends
+ 240   55.46  The
+ 241   55.56  giant
+ 242   55.78  ran
+ 243   56.00  after
+ 244   56.20  her.   <- sentence ends
+ 245   56.44  One
+ 246   56.60  step
+ 247   56.78  for
+ 248   56.92  him
+ 249   57.12  was
+ 250   57.26  twenty
+ 251   57.52  for
+ 252   57.64  her.   <- sentence ends
+ 253   57.94  His
+ 254   58.10  shadow
+ 255   58.46  covered
+ 256   58.72  her.   <- sentence ends
+ 257   58.96  His
+ 258   59.10  hand
+ 259   59.34  came
+ 260   59.52  down.   <- sentence ends
+ 261   59.88  So
+ 262   60.02  I
+ 263   60.06  did
+ 264   60.18  the
+ 265   60.32  dumbest
+ 266   60.62  thing
+ 267   60.88  I
+ 268   60.94  have
+ 269   61.16  ever
+ 270   61.38  done.   <- sentence ends
+ 271   61.86  I
+ 272   62.00  jumped
+ 273   62.22  up
+ 274   62.32  and
+ 275   62.46  tapped
+ 276   62.64  the
+ 277   62.74  giant's
+ 278   63.08  leg.   <- sentence ends
+ 279   63.40  "Goose!"   <- sentence ends
+ 280   64.36  I
+ 281   64.48  yelled.   <- sentence ends
+ 282   65.12  Everybody
+ 283   65.52  gasped.   <- sentence ends
+ 284   66.10  Nobody
+ 285   66.32  had
+ 286   66.50  ever
+ 287   66.70  made
+ 288   66.86  the
+ 289   67.00  giant
+ 290   67.24  the
+ 291   67.38  goose.   <- sentence ends
+ 292   68.04  Rules
+ 293   68.44  are
+ 294   68.70  rules.   <- sentence ends
+ 295   69.38  He
+ 296   69.46  had
+ 297   69.58  to
+ 298   69.72  chase
+ 299   70.00  me
+ 300   70.12  instead.   <- sentence ends
+ 301   70.88  I
+ 302   71.06  ran.   <- sentence ends
+ 303   71.52  I
+ 304   71.60  made
+ 305   71.76  it
+ 306   71.88  half
+ 307   72.14  way.   <- sentence ends
+ 308   72.60  Honk.   <- sentence ends
+ 309   72.96  Feathers.   <- sentence ends
+ 310   73.44  A
+ 311   73.58  beak.   <- sentence ends
+ 312   74.06  I
+ 313   74.14  was
+ 314   74.26  a
+ 315   74.36  goose.   <- sentence ends
+ 316   74.78  Bea
+ 317   74.96  stood
+ 318   75.14  in
+ 319   75.22  the
+ 320   75.34  middle
+ 321   75.50  of
+ 322   75.60  the
+ 323   75.70  circle
+ 324   76.00  and
+ 325   76.18  cried.   <- sentence ends
+ 326   76.70  Then
+ 327   76.82  she
+ 328   76.98  wiped
+ 329   77.20  her
+ 330   77.34  nose.   <- sentence ends
+ 331   77.84  She
+ 332   77.98  walked
+ 333   78.20  up
+ 334   78.28  to
+ 335   78.38  the
+ 336   78.54  giant.   <- sentence ends
+ 337   78.94  And
+ 338   79.04  she
+ 339   79.20  tapped
+ 340   79.40  his
+ 341   79.56  leg
+ 342   79.82  too.   <- sentence ends
+ 343   80.25  "Goose,"
+ 344   80.84  she
+ 345   81.04  said.   <- sentence ends
+ 346   81.40  And
+ 347   81.52  she
+ 348   81.82  ran.   <- sentence ends
+ 349   82.16  The
+ 350   82.28  giant
+ 351   82.60  laughed
+ 352   82.90  and
+ 353   83.04  ran
+ 354   83.30  after
+ 355   83.50  her.   <- sentence ends
+ 356   83.82  Then
+ 357   83.98  the
+ 358   84.06  eleven
+ 359   84.34  geese
+ 360   84.56  stood
+ 361   84.80  up.   <- sentence ends
+ 362   85.10  All
+ 363   85.24  at
+ 364   85.40  once.   <- sentence ends
+ 365   85.78  And
+ 366   85.94  me.   <- sentence ends
+ 367   86.34  Twelve
+ 368   86.58  geese
+ 369   86.90  waddled
+ 370   87.28  right
+ 371   87.42  into
+ 372   87.58  his
+ 373   87.70  path.   <- sentence ends
+ 374   88.08  The
+ 375   88.28  giant
+ 376   88.62  tripped.   <- sentence ends
+ 377   89.00  The
+ 378   89.16  whole
+ 379   89.50  street
+ 380   89.80  shook.   <- sentence ends
+ 381   90.20  And
+ 382   90.36  Bea
+ 383   90.56  sat
+ 384   90.76  down
+ 385   90.98  in
+ 386   91.06  the
+ 387   91.14  empty
+ 388   91.38  spot.   <- sentence ends
+ 389   91.78  She
+ 390   91.90  had
+ 391   92.06  beaten
+ 392   92.34  him.   <- sentence ends
+ 393   92.58  The
+ 394   92.70  giant
+ 395   92.98  sat
+ 396   93.18  up
+ 397   93.30  and
+ 398   93.42  looked
+ 399   93.58  at
+ 400   93.66  his
+ 401   93.78  hands.   <- sentence ends
+ 402   94.26  They
+ 403   94.38  were
+ 404   94.54  turning
+ 405   94.86  white.   <- sentence ends
+ 406   95.26  Feathers
+ 407   95.56  grew
+ 408   95.70  on
+ 409   95.78  his
+ 410   95.96  arms.   <- sentence ends
+ 411   96.28  His
+ 412   96.42  nose
+ 413   96.70  grew
+ 414   96.86  into
+ 415   97.02  a
+ 416   97.14  big
+ 417   97.34  orange
+ 418   97.60  beak.   <- sentence ends
+ 419   98.08  Honk.   <- sentence ends
+ 420   98.56  And
+ 421   98.68  one
+ 422   98.82  by
+ 423   99.04  one,
+ 424   99.24  the
+ 425   99.36  geese
+ 426   99.58  turned
+ 427   99.78  back
+ 428   99.94  into
+ 429  100.14  people.   <- sentence ends
+ 430  100.56  Mr.   <- sentence ends
+ 431  100.82  Dale.   <- sentence ends
+ 432  101.22  Mrs.   <- sentence ends
+ 433  101.48  Price.   <- sentence ends
+ 434  101.94  The
+ 435  102.08  mailman.   <- sentence ends
+ 436  102.72  Me.   <- sentence ends
+ 437  103.10  Now,
+ 438  103.36  every
+ 439  103.56  Saturday,
+ 440  103.98  a
+ 441  104.08  goose
+ 442  104.30  plays
+ 443  104.54  Duck
+ 444  104.72  Duck
+ 445  104.98  Goose
+ 446  105.22  with
+ 447  105.34  our
+ 448  105.46  whole
+ 449  105.68  street.   <- sentence ends
+ 450  106.10  A
+ 451  106.20  very
+ 452  106.46  big
+ 453  106.68  goose.   <- sentence ends
+ 454  107.04  He
+ 455  107.16  still
+ 456  107.34  taps
+ 457  107.56  our
+ 458  107.68  heads.   <- sentence ends
+ 459  108.12  But
+ 460  108.24  only
+ 461  108.48  one
+ 462  108.62  of
+ 463  108.72  us
+ 464  108.82  ever
+ 465  108.98  gets
+ 466  109.20  picked.   <- sentence ends
+ 467  109.72  Gus.   <- sentence ends

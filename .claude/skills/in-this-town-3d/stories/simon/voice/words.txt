@@ -1,0 +1,436 @@
+   0    0.12  In
+   1    0.24  this
+   2    0.44  town,
+   3    0.76  a
+   4    0.86  giant
+   5    1.16  granny
+   6    1.52  plays
+   7    2.24  Simon
+   8    2.50  Says
+   9    2.70  every
+  10    2.92  Sunday.   <- sentence ends
+  11    3.46  With
+  12    3.60  the
+  13    3.72  whole
+  14    4.00  street.   <- sentence ends
+  15    4.54  Do
+  16    4.80  anything
+  17    5.20  Simon
+  18    5.42  didn't
+  19    5.64  say,
+  20    5.86  and
+  21    5.96  she
+  22    6.10  drops
+  23    6.32  you
+  24    6.38  in
+  25    6.46  her
+  26    6.60  handbag.   <- sentence ends
+  27    7.30  Nobody
+  28    7.62  has
+  29    7.90  ever
+  30    8.14  come
+  31    8.28  out
+  32    8.40  of
+  33    8.50  the
+  34    8.60  handbag.   <- sentence ends
+  35    9.12  "Simon
+  36    9.64  says
+  37    9.88  wave."   <- sentence ends
+  38   10.36  Mr.   <- sentence ends
+  39   10.60  Dale
+  40   10.84  waved.   <- sentence ends
+  41   11.32  Then
+  42   11.44  he
+  43   11.56  scratched
+  44   11.84  his
+  45   11.98  nose.   <- sentence ends
+  46   12.56  Handbag.   <- sentence ends
+  47   13.20  "Simon
+  48   13.48  says
+  49   13.76  sit."   <- sentence ends
+  50   14.24  Mrs.   <- sentence ends
+  51   14.48  Price
+  52   14.68  sat
+  53   14.86  down.   <- sentence ends
+  54   15.20  Right
+  55   15.36  on
+  56   15.46  her
+  57   15.60  dog.   <- sentence ends
+  58   16.00  The
+  59   16.10  dog
+  60   16.34  stood
+  61   16.52  up.   <- sentence ends
+  62   16.70  Handbag.   <- sentence ends
+  63   17.14  Both
+  64   17.36  of
+  65   17.44  them.   <- sentence ends
+  66   17.66  The
+  67   17.76  mailman
+  68   18.04  was
+  69   18.20  just
+  70   18.34  delivering
+  71   18.66  a
+  72   18.74  letter.   <- sentence ends
+  73   19.14  Handbag.   <- sentence ends
+  74   19.72  My
+  75   19.82  dad
+  76   19.98  has
+  77   20.10  played
+  78   20.28  for
+  79   20.46  thirty
+  80   20.80  years
+  81   21.18  and
+  82   21.34  never
+  83   21.60  lost.   <- sentence ends
+  84   22.10  His
+  85   22.26  trick?   <- sentence ends
+  86   22.56  He
+  87   22.64  doesn't
+  88   22.86  listen.   <- sentence ends
+  89   23.28  To
+  90   23.46  anything.   <- sentence ends
+  91   23.90  Mom
+  92   24.10  says
+  93   24.24  he
+  94   24.34  trained
+  95   24.52  his
+  96   24.66  whole
+  97   24.86  life
+  98   25.06  for
+  99   25.20  this.   <- sentence ends
+ 100   25.54  Last
+ 101   25.82  year
+ 102   26.00  the
+ 103   26.10  granny
+ 104   26.30  told
+ 105   26.42  him
+ 106   26.52  to
+ 107   26.66  sit.   <- sentence ends
+ 108   26.94  He
+ 109   27.02  was
+ 110   27.14  already
+ 111   27.46  sitting.   <- sentence ends
+ 112   27.82  This
+ 113   27.94  Sunday
+ 114   28.16  was
+ 115   28.26  my
+ 116   28.38  little
+ 117   28.58  sister's
+ 118   28.88  first
+ 119   29.10  game.   <- sentence ends
+ 120   29.50  Bea
+ 121   29.66  is
+ 122   29.84  five.   <- sentence ends
+ 123   30.22  Bea
+ 124   30.40  copies
+ 125   30.70  everything.   <- sentence ends
+ 126   31.22  If
+ 127   31.32  you
+ 128   31.44  yawn,
+ 129   31.74  she
+ 130   31.90  yawns.   <- sentence ends
+ 131   32.32  If
+ 132   32.40  you
+ 133   32.52  sneeze,
+ 134   32.86  she
+ 135   33.02  sneezes.   <- sentence ends
+ 136   33.50  If
+ 137   33.58  you
+ 138   33.70  fall
+ 139   33.92  over,
+ 140   34.22  she
+ 141   34.34  falls
+ 142   34.60  over.   <- sentence ends
+ 143   34.90  On
+ 144   35.06  purpose.   <- sentence ends
+ 145   35.50  "Simon
+ 146   35.90  says
+ 147   36.16  jump."   <- sentence ends
+ 148   36.54  Everybody
+ 149   36.92  jumped.   <- sentence ends
+ 150   37.26  Bea
+ 151   37.44  jumped
+ 152   37.64  twice.   <- sentence ends
+ 153   38.08  The
+ 154   38.16  granny
+ 155   38.48  squinted
+ 156   38.84  at
+ 157   38.96  her.   <- sentence ends
+ 158   39.16  "Simon
+ 159   39.44  says
+ 160   39.66  touch
+ 161   39.82  your
+ 162   39.96  toes."   <- sentence ends
+ 163   40.50  Bea
+ 164   40.66  touched
+ 165   40.86  my
+ 166   41.00  toes.   <- sentence ends
+ 167   41.44  The
+ 168   41.54  granny
+ 169   41.74  let
+ 170   41.86  it
+ 171   41.94  go.   <- sentence ends
+ 172   42.24  Then
+ 173   42.44  Gus
+ 174   42.68  noticed.   <- sentence ends
+ 175   43.12  Gus
+ 176   43.32  is
+ 177   43.46  twelve.   <- sentence ends
+ 178   43.86  He
+ 179   43.94  has
+ 180   44.20  never
+ 181   44.52  lost
+ 182   44.78  a
+ 183   44.88  Sunday.   <- sentence ends
+ 184   45.28  He
+ 185   45.36  has
+ 186   45.48  also
+ 187   45.68  never
+ 188   45.88  had
+ 189   45.98  a
+ 190   46.10  friend.   <- sentence ends
+ 191   46.46  And
+ 192   46.58  he
+ 193   46.70  knew
+ 194   46.86  Bea
+ 195   47.02  copies
+ 196   47.36  everything.   <- sentence ends
+ 197   47.86  So
+ 198   47.94  he
+ 199   48.04  scratched
+ 200   48.32  his
+ 201   48.42  head.   <- sentence ends
+ 202   48.78  Slowly.   <- sentence ends
+ 203   49.28  Bea's
+ 204   49.48  hand
+ 205   49.70  started
+ 206   49.90  to
+ 207   50.02  rise.   <- sentence ends
+ 208   50.44  I
+ 209   50.56  grabbed
+ 210   50.84  it
+ 211   50.94  and
+ 212   51.06  held
+ 213   51.22  it
+ 214   51.32  down.   <- sentence ends
+ 215   51.70  Gus
+ 216   51.90  rubbed
+ 217   52.06  his
+ 218   52.22  tummy.   <- sentence ends
+ 219   52.56  Bea's
+ 220   52.76  other
+ 221   52.96  hand
+ 222   53.16  started
+ 223   53.36  to
+ 224   53.46  rise.   <- sentence ends
+ 225   53.92  I
+ 226   54.00  grabbed
+ 227   54.22  that
+ 228   54.38  one
+ 229   54.56  too.   <- sentence ends
+ 230   54.88  Gus
+ 231   55.10  smiled
+ 232   55.34  at
+ 233   55.44  me.   <- sentence ends
+ 234   55.64  And
+ 235   55.74  he
+ 236   55.92  did
+ 237   56.04  the
+ 238   56.14  chicken
+ 239   56.42  dance.   <- sentence ends
+ 240   56.90  Bea's
+ 241   57.16  elbows
+ 242   57.48  started
+ 243   57.72  flapping.   <- sentence ends
+ 244   58.14  I
+ 245   58.22  hugged
+ 246   58.40  her
+ 247   58.50  as
+ 248   58.62  tight
+ 249   58.76  as
+ 250   58.86  I
+ 251   58.96  could.   <- sentence ends
+ 252   59.24  She
+ 253   59.36  couldn't
+ 254   59.60  move.   <- sentence ends
+ 255   60.02  But
+ 256   60.16  I
+ 257   60.28  could.   <- sentence ends
+ 258   60.64  The
+ 259   60.74  granny
+ 260   60.96  turned
+ 261   61.14  around.   <- sentence ends
+ 262   61.60  "You,"
+ 263   62.00  she
+ 264   62.14  said.   <- sentence ends
+ 265   62.38  "Simon
+ 266   62.64  never
+ 267   62.88  said
+ 268   63.08  hug."   <- sentence ends
+ 269   63.50  Her
+ 270   63.64  huge
+ 271   63.88  hand
+ 272   64.14  came
+ 273   64.28  down
+ 274   64.44  and
+ 275   64.56  lifted
+ 276   64.78  me
+ 277   64.98  up.   <- sentence ends
+ 278   65.22  Higher.   <- sentence ends
+ 279   65.64  Over
+ 280   65.80  the
+ 281   65.96  street.   <- sentence ends
+ 282   66.26  Over
+ 283   66.40  the
+ 284   66.52  open
+ 285   66.72  handbag.   <- sentence ends
+ 286   67.12  It
+ 287   67.24  smelled
+ 288   67.44  like
+ 289   67.62  peppermints
+ 290   68.00  and
+ 291   68.16  old
+ 292   68.38  cat.   <- sentence ends
+ 293   68.74  I
+ 294   68.80  could
+ 295   68.96  see
+ 296   69.08  Mr.   <- sentence ends
+ 297   69.30  Dale
+ 298   69.54  in
+ 299   69.66  there,
+ 300   70.00  waving.   <- sentence ends
+ 301   70.48  Then
+ 302   70.66  Bea
+ 303   70.82  did
+ 304   70.98  what
+ 305   71.12  she
+ 306   71.26  always
+ 307   71.50  does.   <- sentence ends
+ 308   71.96  She
+ 309   72.10  copied.   <- sentence ends
+ 310   72.54  She
+ 311   72.68  copied
+ 312   72.94  the
+ 313   73.04  granny.   <- sentence ends
+ 314   73.50  Same
+ 315   73.74  squint.   <- sentence ends
+ 316   74.10  Same
+ 317   74.32  voice.   <- sentence ends
+ 318   74.92  "Simon
+ 319   75.18  says
+ 320   75.38  put
+ 321   75.52  him
+ 322   75.68  down."   <- sentence ends
+ 323   76.12  The
+ 324   76.22  granny
+ 325   76.60  froze.   <- sentence ends
+ 326   77.14  For
+ 327   77.30  thirty
+ 328   77.56  years,
+ 329   77.80  nobody
+ 330   78.06  had
+ 331   78.26  ever
+ 332   78.44  said
+ 333   78.64  Simon
+ 334   78.90  says
+ 335   79.10  to
+ 336   79.18  her.   <- sentence ends
+ 337   79.42  And
+ 338   79.50  she
+ 339   79.64  always
+ 340   79.86  plays
+ 341   80.02  by
+ 342   80.12  the
+ 343   80.24  rules.   <- sentence ends
+ 344   80.64  She
+ 345   80.76  put
+ 346   80.88  me
+ 347   81.02  down.   <- sentence ends
+ 348   81.52  "Simon
+ 349   81.82  says
+ 350   82.02  open
+ 351   82.16  your
+ 352   82.28  handbag,"
+ 353   82.78  said
+ 354   82.96  Bea.   <- sentence ends
+ 355   83.24  The
+ 356   83.34  granny
+ 357   83.60  opened
+ 358   83.82  it.   <- sentence ends
+ 359   84.02  Out
+ 360   84.18  climbed
+ 361   84.36  Mr.   <- sentence ends
+ 362   84.58  Dale.   <- sentence ends
+ 363   84.98  Out
+ 364   85.16  climbed
+ 365   85.44  Mrs.   <- sentence ends
+ 366   85.70  Price
+ 367   85.96  and
+ 368   86.06  her
+ 369   86.20  dog.   <- sentence ends
+ 370   86.64  Out
+ 371   86.80  climbed
+ 372   87.08  the
+ 373   87.20  mailman,
+ 374   87.66  still
+ 375   87.84  holding
+ 376   88.06  his
+ 377   88.20  letter.   <- sentence ends
+ 378   88.62  "Simon
+ 379   88.84  says
+ 380   89.00  pick
+ 381   89.14  up
+ 382   89.30  Gus,"
+ 383   89.76  said
+ 384   89.92  Bea.   <- sentence ends
+ 385   90.28  Gus
+ 386   90.58  ran.   <- sentence ends
+ 387   90.92  He
+ 388   91.02  didn't
+ 389   91.20  get
+ 390   91.40  far.   <- sentence ends
+ 391   91.82  Handbag.   <- sentence ends
+ 392   92.36  Now,
+ 393   92.68  every
+ 394   93.02  Sunday,
+ 395   93.38  a
+ 396   93.52  giant
+ 397   93.76  granny
+ 398   94.02  plays
+ 399   94.36  Simon
+ 400   94.72  Says
+ 401   95.08  with
+ 402   95.20  the
+ 403   95.34  whole
+ 404   95.62  street.   <- sentence ends
+ 405   95.94  But
+ 406   96.12  Bea
+ 407   96.34  is
+ 408   96.54  Simon.   <- sentence ends
+ 409   96.96  The
+ 410   97.06  granny
+ 411   97.30  is
+ 412   97.48  terrible
+ 413   97.86  at
+ 414   98.00  it.   <- sentence ends
+ 415   98.12  She
+ 416   98.24  keeps
+ 417   98.44  scratching
+ 418   98.76  her
+ 419   98.90  nose.   <- sentence ends
+ 420   99.40  Gus
+ 421   99.58  has
+ 422   99.68  been
+ 423   99.78  in
+ 424   99.86  the
+ 425   99.98  handbag
+ 426  100.28  for
+ 427  100.40  three
+ 428  100.58  Sundays.   <- sentence ends
+ 429  101.08  And
+ 430  101.18  my
+ 431  101.36  dad?   <- sentence ends
+ 432  101.72  He
+ 433  101.82  still
+ 434  101.96  hasn't
+ 435  102.18  noticed.   <- sentence ends

@@ -1,0 +1,225 @@
+   0    0.09  In
+   1    0.10  this
+   2    0.27  town,
+   3    0.56  when
+   4    0.81  someone
+   5    1.14  needs
+   6    1.40  you,
+   7    1.82  your
+   8    1.86  feet
+   9    2.03  take
+  10    2.19  you
+  11    2.26  there.   <- sentence ends
+  12    2.84  You
+  13    2.90  can't
+  14    2.99  stop
+  15    3.17  them.   <- sentence ends
+  16    3.74  You
+  17    3.84  just
+  18    3.88  walk.   <- sentence ends
+  19    4.50  Officer
+  20    4.60  Dan's
+  21    4.85  feet
+  22    5.04  take
+  23    5.30  him
+  24    5.39  to
+  25    5.49  the
+  26    5.64  donut
+  27    5.90  shop.   <- sentence ends
+  28    6.46  Nobody
+  29    6.56  needs
+  30    6.73  him
+  31    6.86  there.   <- sentence ends
+  32    7.44  He
+  33    7.53  just
+  34    7.54  says
+  35    7.76  they
+  36    7.95  do.   <- sentence ends
+  37    8.48  Mom's
+  38    8.58  feet
+  39    8.71  took
+  40    8.93  her
+  41    9.09  to
+  42    9.28  my
+  43    9.31  school
+  44    9.64  twice
+  45    9.91  last
+  46   10.34  week.   <- sentence ends
+  47   10.76  I
+  48   10.86  forgot
+  49   10.92  my
+  50   11.02  lunch.   <- sentence ends
+  51   11.68  Both
+  52   11.78  times.   <- sentence ends
+  53   12.38  Me?   <- sentence ends
+  54   12.78  My
+  55   12.84  feet
+  56   12.88  never
+  57   13.10  took
+  58   13.27  me
+  59   13.36  anywhere.   <- sentence ends
+  60   14.20  Until
+  61   14.30  Tuesday.   <- sentence ends
+  62   15.02  Tuesday
+  63   15.12  was
+  64   15.13  the
+  65   15.26  last
+  66   15.43  game
+  67   15.60  of
+  68   15.81  the
+  69   15.83  season.   <- sentence ends
+  70   16.52  I'm
+  71   16.52  the
+  72   16.62  only
+  73   16.70  goalie
+  74   16.98  we
+  75   17.07  have.   <- sentence ends
+  76   17.68  Ten
+  77   17.78  minutes
+  78   18.03  before
+  79   18.29  kickoff,
+  80   18.70  my
+  81   18.78  feet
+  82   18.96  turned
+  83   19.23  around.   <- sentence ends
+  84   19.90  I
+  85   20.00  grabbed
+  86   20.07  a
+  87   20.12  fence.   <- sentence ends
+  88   20.80  My
+  89   20.87  feet
+  90   20.90  kept
+  91   21.11  going.   <- sentence ends
+  92   21.84  They
+  93   21.94  walked
+  94   21.97  me
+  95   22.05  down
+  96   22.21  the
+  97   22.33  street.   <- sentence ends
+  98   22.70  Past
+  99   22.94  my
+ 100   23.06  house.   <- sentence ends
+ 101   23.70  Straight
+ 102   23.87  into
+ 103   24.09  old
+ 104   24.21  Mr.   <- sentence ends
+ 105   24.43  Grimes'
+ 106   24.75  yard.   <- sentence ends
+ 107   25.42  Mr.   <- sentence ends
+ 108   25.49  Grimes
+ 109   25.69  yells
+ 110   25.95  at
+ 111   26.05  kids.   <- sentence ends
+ 112   26.72  He
+ 113   26.76  keeps
+ 114   26.82  every
+ 115   26.99  ball
+ 116   27.17  that
+ 117   27.35  lands
+ 118   27.58  in
+ 119   27.68  his
+ 120   27.81  yard.   <- sentence ends
+ 121   28.40  Thirty-seven
+ 122   28.55  balls.   <- sentence ends
+ 123   29.11  I
+ 124   29.16  did
+ 125   29.25  not
+ 126   29.39  want
+ 127   29.58  to
+ 128   29.67  help
+ 129   29.86  Mr.   <- sentence ends
+ 130   30.09  Grimes.   <- sentence ends
+ 131   30.90  Then
+ 132   30.95  I
+ 133   31.00  heard
+ 134   31.29  him.   <- sentence ends
+ 135   31.98  Behind
+ 136   32.08  the
+ 137   32.11  house.   <- sentence ends
+ 138   32.76  He
+ 139   32.76  had
+ 140   32.86  fallen.   <- sentence ends
+ 141   33.46  He
+ 142   33.52  couldn't
+ 143   33.61  get
+ 144   33.77  up.   <- sentence ends
+ 145   34.20  Nobody
+ 146   34.30  else
+ 147   34.40  heard
+ 148   34.60  him.   <- sentence ends
+ 149   35.10  Nobody.   <- sentence ends
+ 150   35.56  I
+ 151   35.56  sat
+ 152   35.63  with
+ 153   35.66  him
+ 154   35.76  until
+ 155   35.98  the
+ 156   36.11  ambulance
+ 157   36.52  came.   <- sentence ends
+ 158   37.10  We
+ 159   37.19  lost
+ 160   37.20  the
+ 161   37.35  game.   <- sentence ends
+ 162   38.02  Nine
+ 163   38.02  to
+ 164   38.12  nothing.   <- sentence ends
+ 165   38.78  The
+ 166   38.88  next
+ 167   38.88  day,
+ 168   39.15  I
+ 169   39.20  knocked
+ 170   39.59  on
+ 171   39.70  his
+ 172   39.86  door.   <- sentence ends
+ 173   40.56  He
+ 174   40.66  gave
+ 175   40.69  me
+ 176   40.82  all
+ 177   41.01  thirty-seven
+ 178   41.40  balls.   <- sentence ends
+ 179   42.22  He
+ 180   42.23  wasn't
+ 181   42.32  keeping
+ 182   42.63  them
+ 183   42.81  to
+ 184   42.99  be
+ 185   43.02  mean.   <- sentence ends
+ 186   43.54  He
+ 187   43.54  was
+ 188   43.64  waiting
+ 189   43.82  for
+ 190   43.94  someone
+ 191   44.32  to
+ 192   44.35  knock.   <- sentence ends
+ 193   44.92  Now
+ 194   44.95  my
+ 195   45.02  feet
+ 196   45.15  take
+ 197   45.35  me
+ 198   45.45  to
+ 199   45.55  Mr.   <- sentence ends
+ 200   45.80  Grimes
+ 201   46.10  every
+ 202   46.35  Tuesday.   <- sentence ends
+ 203   47.28  He
+ 204   47.28  says
+ 205   47.38  nobody
+ 206   47.52  needs
+ 207   47.78  me
+ 208   47.88  there.   <- sentence ends
+ 209   48.54  He
+ 210   48.64  just
+ 211   48.67  says
+ 212   48.89  that.   <- sentence ends
+ 213   49.11  In
+ 214   49.34  this
+ 215   49.44  town,
+ 216   49.77  your
+ 217   49.99  feet
+ 218   50.39  know
+ 219   50.43  who
+ 220   50.60  needs
+ 221   50.91  you
+ 222   51.05  before
+ 223   51.41  you
+ 224   51.56  do.   <- sentence ends

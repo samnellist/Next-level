@@ -1,0 +1,214 @@
+   0    0.10  In
+   1    0.10  this
+   2    0.31  town,
+   3    0.59  when
+   4    0.79  you
+   5    0.94  get
+   6    1.09  angry,
+   7    1.51  you
+   8    1.57  grow.   <- sentence ends
+   9    1.80  Mr.   <- sentence ends
+  10    2.11  Price
+  11    2.47  is
+  12    2.54  eleven
+  13    2.93  feet
+  14    3.31  tall.   <- sentence ends
+  15    3.46  He
+  16    3.59  reads
+  17    3.93  the
+  18    4.13  news.   <- sentence ends
+  19    4.42  Officer
+  20    4.86  Dan
+  21    5.09  grew
+  22    5.30  two
+  23    5.49  feet
+  24    5.86  in
+  25    5.92  traffic.   <- sentence ends
+  26    6.32  He
+  27    6.42  still
+  28    6.67  can't
+  29    6.88  fit
+  30    7.02  through
+  31    7.36  his
+  32    7.50  own
+  33    7.83  door.   <- sentence ends
+  34    7.88  Me?   <- sentence ends
+  35    8.39  I
+  36    8.44  was
+  37    8.61  the
+  38    8.78  tallest
+  39    9.36  kid
+  40    9.39  in
+  41    9.47  fifth
+  42    9.94  grade.   <- sentence ends
+  43   10.12  Because
+  44   10.47  of
+  45   10.57  my
+  46   10.67  little
+  47   10.97  brother,
+  48   11.41  Leo.   <- sentence ends
+  49   11.58  Leo
+  50   11.80  takes
+  51   12.16  my
+  52   12.30  stuff.   <- sentence ends
+  53   12.68  Leo
+  54   12.88  breaks
+  55   13.35  my
+  56   13.42  stuff.   <- sentence ends
+  57   13.78  Leo
+  58   13.94  follows
+  59   14.33  me
+  60   14.45  everywhere.   <- sentence ends
+  61   15.02  On
+  62   15.12  Saturday,
+  63   15.58  he
+  64   15.69  let
+  65   15.81  my
+  66   15.90  new
+  67   16.04  skateboard
+  68   16.56  roll
+  69   16.73  into
+  70   17.03  the
+  71   17.08  street.   <- sentence ends
+  72   17.32  A
+  73   17.42  truck
+  74   17.70  crushed
+  75   18.15  it.   <- sentence ends
+  76   18.30  Flat.   <- sentence ends
+  77   18.68  I
+  78   18.78  grew
+  79   19.03  three
+  80   19.24  feet.   <- sentence ends
+  81   19.54  Right
+  82   19.76  there
+  83   19.98  on
+  84   20.06  the
+  85   20.21  sidewalk.   <- sentence ends
+  86   20.56  I
+  87   20.66  yelled
+  88   21.07  so
+  89   21.23  loud
+  90   21.59  the
+  91   21.70  whole
+  92   22.07  street
+  93   22.11  looked.   <- sentence ends
+  94   22.36  Leo
+  95   22.56  didn't
+  96   23.03  run.   <- sentence ends
+  97   23.18  He
+  98   23.30  just
+  99   23.55  looked
+ 100   23.93  up
+ 101   24.05  at
+ 102   24.17  me.   <- sentence ends
+ 103   24.34  He
+ 104   24.46  looked
+ 105   24.83  so
+ 106   25.01  small.   <- sentence ends
+ 107   25.28  Every
+ 108   25.59  day
+ 109   25.73  I
+ 110   25.78  got
+ 111   25.95  angrier.   <- sentence ends
+ 112   26.36  Every
+ 113   26.61  day
+ 114   26.76  I
+ 115   26.81  got
+ 116   27.03  bigger.   <- sentence ends
+ 117   27.28  I
+ 118   27.38  couldn't
+ 119   27.66  fit
+ 120   27.79  through
+ 121   28.09  our
+ 122   28.22  door.   <- sentence ends
+ 123   28.42  I
+ 124   28.52  slept
+ 125   28.77  in
+ 126   28.86  the
+ 127   29.09  yard.   <- sentence ends
+ 128   29.37  Then
+ 129   29.49  Leo
+ 130   29.65  stopped
+ 131   30.02  following
+ 132   30.50  me.   <- sentence ends
+ 133   30.62  No
+ 134   30.74  knocking.   <- sentence ends
+ 135   31.24  No
+ 136   31.38  questions.   <- sentence ends
+ 137   32.04  Nothing.   <- sentence ends
+ 138   32.56  On
+ 139   32.67  Friday,
+ 140   33.12  I
+ 141   33.23  found
+ 142   33.45  him
+ 143   33.62  on
+ 144   33.73  the
+ 145   34.07  porch.   <- sentence ends
+ 146   34.24  He
+ 147   34.33  was
+ 148   34.47  holding
+ 149   34.80  my
+ 150   34.91  skateboard.   <- sentence ends
+ 151   35.38  Glued
+ 152   35.63  back
+ 153   35.83  together.   <- sentence ends
+ 154   36.24  He
+ 155   36.36  fixed
+ 156   36.65  it
+ 157   36.77  all
+ 158   36.95  week.   <- sentence ends
+ 159   37.20  He
+ 160   37.30  spent
+ 161   37.51  his
+ 162   37.64  birthday
+ 163   38.00  money
+ 164   38.22  on
+ 165   38.31  new
+ 166   38.44  wheels.   <- sentence ends
+ 167   38.74  He
+ 168   38.94  said,
+ 169   39.43  "I
+ 170   39.47  just
+ 171   39.65  wanted
+ 172   39.92  to
+ 173   40.01  skate
+ 174   40.25  with
+ 175   40.42  you."   <- sentence ends
+ 176   40.60  And
+ 177   40.83  I
+ 178   40.91  shrank.   <- sentence ends
+ 179   41.38  One
+ 180   41.62  foot.   <- sentence ends
+ 181   41.96  Then
+ 182   42.14  another.   <- sentence ends
+ 183   42.48  Until
+ 184   42.71  I
+ 185   42.79  was
+ 186   42.88  just
+ 187   43.06  his
+ 188   43.19  big
+ 189   43.32  brother
+ 190   43.64  again.   <- sentence ends
+ 191   43.92  Leo
+ 192   44.08  still
+ 193   44.36  breaks
+ 194   44.69  my
+ 195   44.80  stuff.   <- sentence ends
+ 196   45.10  Now
+ 197   45.26  we
+ 198   45.41  fix
+ 199   45.53  it
+ 200   45.64  together.   <- sentence ends
+ 201   46.10  In
+ 202   46.25  this
+ 203   46.55  town,
+ 204   46.96  the
+ 205   47.08  angriest
+ 206   47.61  people
+ 207   47.70  are
+ 208   47.83  the
+ 209   48.16  biggest.   <- sentence ends
+ 210   48.32  I'd
+ 211   48.50  rather
+ 212   48.86  be
+ 213   48.99  small.   <- sentence ends

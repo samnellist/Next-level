@@ -1,0 +1,438 @@
+   0    0.12  In
+   1    0.22  this
+   2    0.44  town,
+   3    0.70  a
+   4    0.80  giant
+   5    1.10  plays
+   6    1.42  Red
+   7    1.66  Light,
+   8    2.02  Green
+   9    2.22  Light
+  10    2.46  every
+  11    2.68  Sunday.   <- sentence ends
+  12    3.10  With
+  13    3.22  the
+  14    3.34  whole
+  15    3.68  street.   <- sentence ends
+  16    4.02  Move
+  17    4.18  on
+  18    4.34  red,
+  19    4.68  and
+  20    4.76  he
+  21    4.88  puts
+  22    5.04  you
+  23    5.12  in
+  24    5.18  his
+  25    5.34  pocket.   <- sentence ends
+  26    5.84  Nobody
+  27    6.06  has
+  28    6.26  ever
+  29    6.44  come
+  30    6.58  out
+  31    6.70  of
+  32    6.78  the
+  33    6.90  pocket.   <- sentence ends
+  34    7.40  Mr.   <- sentence ends
+  35    7.64  Dale
+  36    7.90  sneezed
+  37    8.24  on
+  38    8.42  red.   <- sentence ends
+  39    8.80  Pocket.   <- sentence ends
+  40    9.24  Mrs.   <- sentence ends
+  41    9.48  Price's
+  42    9.78  phone
+  43   10.04  rang.   <- sentence ends
+  44   10.48  Pocket.   <- sentence ends
+  45   10.98  The
+  46   11.08  mailman
+  47   11.48  was
+  48   11.66  just
+  49   11.84  delivering
+  50   12.20  mail.   <- sentence ends
+  51   12.56  Pocket.   <- sentence ends
+  52   13.00  My
+  53   13.14  dad
+  54   13.30  has
+  55   13.46  played
+  56   13.66  for
+  57   13.84  thirty
+  58   14.18  years
+  59   14.52  and
+  60   14.68  never
+  61   14.96  lost.   <- sentence ends
+  62   15.44  His
+  63   15.62  trick?   <- sentence ends
+  64   16.00  "Be
+  65   16.16  a
+  66   16.30  mailbox."   <- sentence ends
+  67   16.96  He
+  68   17.08  really
+  69   17.34  does
+  70   17.56  look
+  71   17.70  like
+  72   17.84  a
+  73   17.94  mailbox.   <- sentence ends
+  74   18.48  Last
+  75   18.72  year
+  76   18.84  a
+  77   18.94  squirrel
+  78   19.22  tried
+  79   19.36  to
+  80   19.48  mail
+  81   19.66  a
+  82   19.80  nut
+  83   19.98  in
+  84   20.14  him.   <- sentence ends
+  85   20.42  This
+  86   20.58  Sunday
+  87   20.80  was
+  88   20.92  my
+  89   21.06  little
+  90   21.28  sister's
+  91   21.66  first
+  92   21.90  game.   <- sentence ends
+  93   22.32  Bea
+  94   22.52  is
+  95   22.74  five.   <- sentence ends
+  96   23.20  Bea
+  97   23.34  cannot
+  98   23.64  stand
+  99   23.90  still
+ 100   24.08  for
+ 101   24.26  three
+ 102   24.50  seconds.   <- sentence ends
+ 103   25.06  She
+ 104   25.22  moves
+ 105   25.44  in
+ 106   25.52  her
+ 107   25.70  sleep.   <- sentence ends
+ 108   25.98  She
+ 109   26.12  moves
+ 110   26.32  in
+ 111   26.46  photos.   <- sentence ends
+ 112   27.17  "Green
+ 113   27.50  light!"   <- sentence ends
+ 114   27.90  Everybody
+ 115   28.34  ran.   <- sentence ends
+ 116   28.71  "Red
+ 117   29.24  light!"   <- sentence ends
+ 118   29.74  Everybody
+ 119   30.14  froze.   <- sentence ends
+ 120   30.70  Except
+ 121   31.00  Bea.   <- sentence ends
+ 122   31.38  She
+ 123   31.66  wobbled
+ 124   32.02  like
+ 125   32.22  jelly.   <- sentence ends
+ 126   32.60  The
+ 127   32.72  giant
+ 128   33.02  turned
+ 129   33.22  around.   <- sentence ends
+ 130   33.62  He
+ 131   33.72  leaned
+ 132   33.92  down.   <- sentence ends
+ 133   34.20  He
+ 134   34.34  stared
+ 135   34.56  at
+ 136   34.64  her
+ 137   34.78  for
+ 138   34.88  a
+ 139   34.98  very
+ 140   35.22  long
+ 141   35.46  time.   <- sentence ends
+ 142   35.92  I
+ 143   36.06  stopped
+ 144   36.34  breathing.   <- sentence ends
+ 145   36.84  Then
+ 146   36.94  he
+ 147   37.06  turned
+ 148   37.28  back.   <- sentence ends
+ 149   37.68  "Green
+ 150   37.98  light!"   <- sentence ends
+ 151   38.40  Bea
+ 152   38.60  ran
+ 153   38.84  so
+ 154   39.06  fast
+ 155   39.30  she
+ 156   39.44  lost
+ 157   39.66  a
+ 158   39.76  shoe.   <- sentence ends
+ 159   40.16  "Red
+ 160   40.40  light!"   <- sentence ends
+ 161   40.78  The
+ 162   40.90  shoe
+ 163   41.10  kept
+ 164   41.30  rolling.   <- sentence ends
+ 165   41.78  The
+ 166   41.88  giant
+ 167   42.14  looked
+ 168   42.32  at
+ 169   42.42  the
+ 170   42.54  shoe.   <- sentence ends
+ 171   42.98  Then
+ 172   43.10  at
+ 173   43.24  Bea.   <- sentence ends
+ 174   43.66  The
+ 175   43.78  shoe
+ 176   43.96  went
+ 177   44.08  in
+ 178   44.16  the
+ 179   44.26  pocket.   <- sentence ends
+ 180   44.76  "Green
+ 181   45.02  light!"   <- sentence ends
+ 182   45.44  We
+ 183   45.60  ran.   <- sentence ends
+ 184   46.14  "Red
+ 185   46.44  light!"   <- sentence ends
+ 186   46.92  A
+ 187   47.04  fly
+ 188   47.30  landed
+ 189   47.62  on
+ 190   47.76  Bea's
+ 191   48.02  nose.   <- sentence ends
+ 192   48.46  Her
+ 193   48.60  face
+ 194   48.86  went
+ 195   49.06  red.   <- sentence ends
+ 196   49.40  Her
+ 197   49.54  eyes
+ 198   49.80  filled
+ 199   50.00  with
+ 200   50.16  tears.   <- sentence ends
+ 201   50.64  She
+ 202   50.76  did
+ 203   50.88  not
+ 204   51.12  sneeze.   <- sentence ends
+ 205   51.62  I
+ 206   51.68  have
+ 207   51.88  never
+ 208   52.08  been
+ 209   52.22  so
+ 210   52.36  proud
+ 211   52.54  of
+ 212   52.70  anyone.   <- sentence ends
+ 213   53.26  Then
+ 214   53.46  Gus
+ 215   53.70  noticed.   <- sentence ends
+ 216   54.14  Gus
+ 217   54.36  is
+ 218   54.52  twelve.   <- sentence ends
+ 219   54.96  He
+ 220   55.02  is
+ 221   55.14  the
+ 222   55.24  biggest
+ 223   55.48  kid
+ 224   55.62  on
+ 225   55.72  our
+ 226   55.88  street.   <- sentence ends
+ 227   56.16  He
+ 228   56.24  has
+ 229   56.38  never
+ 230   56.60  lost
+ 231   56.84  a
+ 232   56.96  Sunday.   <- sentence ends
+ 233   57.46  And
+ 234   57.62  Bea
+ 235   57.80  was
+ 236   58.00  beating
+ 237   58.34  him.   <- sentence ends
+ 238   58.68  On
+ 239   58.78  the
+ 240   58.88  next
+ 241   59.06  red
+ 242   59.24  light,
+ 243   59.50  Gus
+ 244   59.74  pushed
+ 245   59.98  her.   <- sentence ends
+ 246   60.24  Bea
+ 247   60.44  fell
+ 248   60.66  flat
+ 249   60.90  on
+ 250   61.00  the
+ 251   61.10  sidewalk.   <- sentence ends
+ 252   61.62  The
+ 253   61.76  whole
+ 254   61.98  street
+ 255   62.24  gasped.   <- sentence ends
+ 256   62.80  Well,
+ 257   63.04  not
+ 258   63.20  out
+ 259   63.36  loud.   <- sentence ends
+ 260   63.78  That
+ 261   63.94  would
+ 262   64.08  be
+ 263   64.22  moving.   <- sentence ends
+ 264   64.62  The
+ 265   64.72  giant
+ 266   64.98  turned
+ 267   65.18  around.   <- sentence ends
+ 268   65.56  He
+ 269   65.66  saw
+ 270   65.86  Bea
+ 271   66.02  on
+ 272   66.10  the
+ 273   66.20  ground.   <- sentence ends
+ 274   66.60  He
+ 275   66.70  reached
+ 276   66.94  down
+ 277   67.14  for
+ 278   67.26  her.   <- sentence ends
+ 279   67.46  So
+ 280   67.68  I
+ 281   67.76  did
+ 282   67.88  the
+ 283   68.02  dumbest
+ 284   68.30  thing
+ 285   68.52  I
+ 286   68.58  have
+ 287   68.78  ever
+ 288   69.02  done.   <- sentence ends
+ 289   69.38  I
+ 290   69.54  jumped
+ 291   69.74  in
+ 292   69.86  front
+ 293   70.02  of
+ 294   70.12  her.   <- sentence ends
+ 295   70.30  I
+ 296   70.42  waved
+ 297   70.64  my
+ 298   70.84  arms.   <- sentence ends
+ 299   71.26  I
+ 300   71.44  danced.   <- sentence ends
+ 301   71.96  I
+ 302   72.08  yelled,
+ 303   72.46  "Take
+ 304   72.64  me
+ 305   72.74  instead!"   <- sentence ends
+ 306   73.44  The
+ 307   73.58  giant
+ 308   73.94  stopped.   <- sentence ends
+ 309   74.38  He
+ 310   74.50  picked
+ 311   74.68  me
+ 312   74.84  up.   <- sentence ends
+ 313   75.14  Higher.   <- sentence ends
+ 314   75.56  Past
+ 315   75.80  his
+ 316   75.98  belt.   <- sentence ends
+ 317   76.32  Past
+ 318   76.60  his
+ 319   76.76  pocket.   <- sentence ends
+ 320   77.24  All
+ 321   77.34  the
+ 322   77.42  way
+ 323   77.56  up
+ 324   77.68  to
+ 325   77.76  his
+ 326   77.92  face.   <- sentence ends
+ 327   78.36  And
+ 328   78.46  he
+ 329   78.64  smiled.   <- sentence ends
+ 330   79.22  "Finally,"
+ 331   79.76  he
+ 332   79.92  said.   <- sentence ends
+ 333   80.28  "Thirty
+ 334   80.54  years
+ 335   80.76  I've
+ 336   80.90  waited
+ 337   81.12  for
+ 338   81.28  someone
+ 339   81.54  to
+ 340   81.68  move
+ 341   81.92  for
+ 342   82.06  someone
+ 343   82.38  else."   <- sentence ends
+ 344   82.84  Then
+ 345   82.94  he
+ 346   83.06  started
+ 347   83.32  to
+ 348   83.46  shrink.   <- sentence ends
+ 349   83.84  And
+ 350   83.94  I
+ 351   84.02  started
+ 352   84.26  to
+ 353   84.40  grow.   <- sentence ends
+ 354   84.80  When
+ 355   84.90  his
+ 356   85.08  feet
+ 357   85.28  touched
+ 358   85.50  the
+ 359   85.62  sidewalk,
+ 360   86.00  he
+ 361   86.10  was
+ 362   86.24  just
+ 363   86.38  an
+ 364   86.54  old
+ 365   86.74  man.   <- sentence ends
+ 366   87.08  In
+ 367   87.16  a
+ 368   87.24  very
+ 369   87.46  big
+ 370   87.64  shirt.   <- sentence ends
+ 371   87.92  He
+ 372   88.04  opened
+ 373   88.24  his
+ 374   88.40  pocket.   <- sentence ends
+ 375   88.88  Out
+ 376   89.08  jumped
+ 377   89.26  Mr.   <- sentence ends
+ 378   89.50  Dale.   <- sentence ends
+ 379   89.90  Out
+ 380   90.10  jumped
+ 381   90.28  Mrs.   <- sentence ends
+ 382   90.56  Price.   <- sentence ends
+ 383   91.04  They
+ 384   91.14  had
+ 385   91.26  been
+ 386   91.40  asleep
+ 387   91.68  in
+ 388   91.78  there
+ 389   91.94  the
+ 390   92.06  whole
+ 391   92.30  time.   <- sentence ends
+ 392   92.80  "Your
+ 393   93.00  turn,"
+ 394   93.42  the
+ 395   93.50  old
+ 396   93.64  man
+ 397   93.84  said.   <- sentence ends
+ 398   94.16  So
+ 399   94.28  now,
+ 400   94.50  every
+ 401   94.72  Sunday,
+ 402   95.08  I
+ 403   95.14  play
+ 404   95.36  Red
+ 405   95.60  Light,
+ 406   95.88  Green
+ 407   96.14  Light
+ 408   96.38  with
+ 409   96.54  the
+ 410   96.68  whole
+ 411   96.98  street.   <- sentence ends
+ 412   97.32  Gus
+ 413   97.52  is
+ 414   97.64  always
+ 415   97.86  the
+ 416   97.96  first
+ 417   98.14  one
+ 418   98.28  I
+ 419   98.40  catch.   <- sentence ends
+ 420   98.86  He
+ 421   99.04  sneezes
+ 422   99.42  a
+ 423   99.50  lot
+ 424   99.70  now.   <- sentence ends
+ 425  100.02  And
+ 426  100.16  Bea?   <- sentence ends
+ 427  100.52  Bea
+ 428  100.86  still
+ 429  101.12  can't
+ 430  101.36  stand
+ 431  101.68  still.   <- sentence ends
+ 432  102.04  I
+ 433  102.12  just
+ 434  102.26  never
+ 435  102.44  see
+ 436  102.56  her
+ 437  102.72  move.   <- sentence ends

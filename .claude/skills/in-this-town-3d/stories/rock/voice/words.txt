@@ -1,0 +1,212 @@
+   0    0.08  In
+   1    0.08  this
+   2    0.27  town,
+   3    0.54  when
+   4    0.78  you
+   5    0.88  hold
+   6    1.07  a
+   7    1.12  grudge,
+   8    1.71  you
+   9    1.72  carry
+  10    2.00  a
+  11    2.04  rock.   <- sentence ends
+  12    2.44  Dad
+  13    2.52  has
+  14    2.56  carried
+  15    2.88  a
+  16    2.92  rock
+  17    3.22  since
+  18    3.33  2009.   <- sentence ends
+  19    4.34  Uncle
+  20    4.42  Joe
+  21    4.44  borrowed
+  22    4.82  his
+  23    5.12  lawnmower.   <- sentence ends
+  24    5.84  Officer
+  25    5.92  Dan's
+  26    6.19  rock
+  27    6.40  has
+  28    6.60  a
+  29    6.63  name.   <- sentence ends
+  30    7.20  It's
+  31    7.28  Gary.   <- sentence ends
+  32    7.82  Mom
+  33    7.90  carries
+  34    8.10  a
+  35    8.17  tiny
+  36    8.37  pebble.   <- sentence ends
+  37    9.12  She
+  38    9.20  won't
+  39    9.30  say
+  40    9.47  who.   <- sentence ends
+  41   10.04  It's
+  42   10.12  Dad.   <- sentence ends
+  43   10.72  Me?   <- sentence ends
+  44   10.80  I
+  45   10.85  carry
+  46   11.20  the
+  47   11.50  biggest
+  48   11.90  rock
+  49   12.17  in
+  50   12.44  fifth
+  51   12.67  grade.   <- sentence ends
+  52   13.24  Because
+  53   13.36  of
+  54   13.45  Theo.   <- sentence ends
+  55   14.04  My
+  56   14.11  best
+  57   14.12  friend.   <- sentence ends
+  58   14.86  Ex
+  59   14.94  best
+  60   15.01  friend.   <- sentence ends
+  61   15.76  Theo
+  62   15.84  took
+  63   15.86  my
+  64   15.94  bike
+  65   16.11  without
+  66   16.54  asking.   <- sentence ends
+  67   17.10  He
+  68   17.18  crashed
+  69   17.22  it
+  70   17.31  into
+  71   17.49  a
+  72   17.53  mailbox.   <- sentence ends
+  73   18.44  Then
+  74   18.52  he
+  75   18.52  ran.   <- sentence ends
+  76   19.30  Every
+  77   19.38  day
+  78   19.57  my
+  79   19.67  rock
+  80   19.88  got
+  81   20.08  bigger.   <- sentence ends
+  82   20.82  I
+  83   20.90  couldn't
+  84   21.00  run.   <- sentence ends
+  85   21.56  I
+  86   21.64  couldn't
+  87   21.74  play
+  88   21.93  tag.   <- sentence ends
+  89   22.46  I
+  90   22.51  quit
+  91   22.54  the
+  92   22.66  soccer
+  93   22.96  team.   <- sentence ends
+  94   23.58  And
+  95   23.66  every
+  96   23.80  day,
+  97   24.10  Theo
+  98   24.37  walked
+  99   24.70  past
+ 100   24.93  me.   <- sentence ends
+ 101   25.48  He
+ 102   25.49  was
+ 103   25.56  carrying
+ 104   25.83  a
+ 105   25.87  rock
+ 106   26.04  too.   <- sentence ends
+ 107   26.54  Bigger
+ 108   26.62  than
+ 109   26.75  mine.   <- sentence ends
+ 110   27.24  Good,
+ 111   27.36  I
+ 112   27.41  thought.   <- sentence ends
+ 113   28.10  He's
+ 114   28.18  mad
+ 115   28.19  at
+ 116   28.26  himself.   <- sentence ends
+ 117   28.80  Then
+ 118   28.89  his
+ 119   29.03  little
+ 120   29.28  sister
+ 121   29.54  told
+ 122   29.71  me
+ 123   29.79  the
+ 124   29.92  truth.   <- sentence ends
+ 125   30.56  That
+ 126   30.63  day,
+ 127   30.72  Theo
+ 128   30.91  was
+ 129   31.03  racing
+ 130   31.32  to
+ 131   31.39  the
+ 132   31.52  bus
+ 133   31.65  station.   <- sentence ends
+ 134   32.42  His
+ 135   32.46  dad
+ 136   32.50  was
+ 137   32.60  leaving
+ 138   32.94  town.   <- sentence ends
+ 139   33.58  For
+ 140   33.66  good.   <- sentence ends
+ 141   34.10  Theo
+ 142   34.18  wanted
+ 143   34.31  to
+ 144   34.41  say
+ 145   34.51  goodbye.   <- sentence ends
+ 146   35.20  He
+ 147   35.28  crashed.   <- sentence ends
+ 148   35.84  He
+ 149   35.92  never
+ 150   35.92  made
+ 151   36.11  it.   <- sentence ends
+ 152   36.52  His
+ 153   36.60  rock
+ 154   36.67  wasn't
+ 155   36.94  for
+ 156   37.07  me.   <- sentence ends
+ 157   37.54  It
+ 158   37.56  wasn't
+ 159   37.64  even
+ 160   37.80  for
+ 161   37.92  himself.   <- sentence ends
+ 162   38.58  It
+ 163   38.61  was
+ 164   38.66  for
+ 165   38.75  his
+ 166   38.89  dad.   <- sentence ends
+ 167   39.44  And
+ 168   39.47  he'd
+ 169   39.57  been
+ 170   39.79  carrying
+ 171   40.20  it
+ 172   40.27  alone.   <- sentence ends
+ 173   40.94  So
+ 174   40.94  I
+ 175   41.02  dropped
+ 176   41.47  mine.   <- sentence ends
+ 177   42.30  I
+ 178   42.33  walked
+ 179   42.38  over
+ 180   42.50  and
+ 181   42.62  grabbed
+ 182   43.04  one
+ 183   43.08  side
+ 184   43.21  of
+ 185   43.29  his
+ 186   43.41  rock.   <- sentence ends
+ 187   43.92  It
+ 188   43.98  was
+ 189   44.00  heavy.   <- sentence ends
+ 190   44.60  But
+ 191   44.68  not
+ 192   44.68  that
+ 193   44.91  heavy.   <- sentence ends
+ 194   45.52  Not
+ 195   45.60  with
+ 196   45.65  two.   <- sentence ends
+ 197   46.18  In
+ 198   46.23  this
+ 199   46.26  town,
+ 200   46.49  you
+ 201   46.63  can
+ 202   46.76  carry
+ 203   46.99  a
+ 204   47.03  grudge
+ 205   47.30  alone.   <- sentence ends
+ 206   47.94  You
+ 207   47.96  can't
+ 208   48.04  carry
+ 209   48.25  a
+ 210   48.29  friend
+ 211   48.52  alone.   <- sentence ends

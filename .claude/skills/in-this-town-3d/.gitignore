@@ -1,0 +1,17 @@
+# downloaded by install.sh
+assets/
+# renders and working files of a story
+stories/*/frames/
+stories/*/check/
+stories/*/out/
+stories/*/*.mp4
+stories/*/*.log
+stories/*/voice/*.wav
+stories/*/voice/*.mp3
+stories/*/voice/whisper.json
+stories/*/READY*
+examples/*/check/
+examples/*/voice/*.wav
+examples/*/voice/*.mp3
+.DS_Store
+__pycache__/
