@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>The office</title>
+<meta name="claude:search" content="A colourful 3D office for a team of AI workers who make YouTube Shorts for three channels. Seven bright rooms sit in a ring around a rainbow brain, joined by glowing paths. Tap a room to meet its workers and message them, tap the brain to read and add notes, and open the board to see what is booked and what needs a yes or no. Similar to an agent HQ or virtual office.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:wght@400;700&display=swap">
+<style>
+:root{--bg:#1d1650;--panel:#fff;--ink:#1b1440;--soft:#5d5880;--line:#e4e0f3;--c:#ffc61a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:#fff;color-scheme:light;font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,button{font-family:Fredoka,"Nunito Sans",sans-serif;font-weight:600}
+button{font-size:16px;border:0;cursor:pointer;min-height:44px;border-radius:14px;padding:8px 16px;color:var(--ink);background:#fff}
+button:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #ff4fa3;outline-offset:2px}
+#stage{position:fixed;inset:0;touch-action:none}canvas{display:block}
+header{position:fixed;top:0;left:0;padding:14px 18px;pointer-events:none}
+h1{margin:0;font-size:34px;line-height:1.05}
+header p{margin:4px 0 0;font-size:15px;color:#d9d3ff}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#labels button{position:absolute;left:0;top:0;pointer-events:auto;min-height:44px;padding:0 4px;background:none;white-space:nowrap;will-change:transform}
+#labels span{display:block;padding:3px 12px;border-radius:99px;background:var(--k);color:#1b1440;font-size:15px;box-shadow:0 3px 0 #0004}
+#labels .w span{background:#fff;font-size:14px}
+#labels .busy span{background:#fff;outline:4px solid var(--k)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;padding:12px 14px 16px}
+nav b{display:inline-block;min-width:22px;margin-left:6px;border-radius:99px;background:#ff4fa3;color:#1b1440;font-size:14px;text-align:center}
+#say{position:fixed;left:50%;top:12px;transform:translateX(-50%);width:min(520px,calc(100% - 32px));background:#fff;color:var(--ink);border-radius:18px;padding:12px 16px;text-align:center;box-shadow:0 6px 0 #0003}
+#say small{display:block;color:var(--soft);font-size:14px}
+aside{position:fixed;background:var(--panel);color:var(--ink);right:12px;top:12px;bottom:84px;width:390px;border-radius:24px;display:flex;flex-direction:column;overflow:hidden}
+aside>div:first-child{background:var(--c);padding:14px 12px 14px 18px;display:flex;gap:8px;align-items:center}
+aside h2{margin:0;flex:1;font-size:25px;line-height:1.1}
+aside>div:first-child button{background:#fff9}
+#body{overflow-y:auto;padding:14px 18px 22px;flex:1;overscroll-behavior:contain}
+#body h3{margin:20px 0 6px;font-size:19px}#body h3:first-child{margin-top:0}
+#body p{margin:0 0 10px}.s{color:var(--soft);font-size:14.5px}
+.i{border-top:1px solid var(--line);padding:12px 0}.i p{margin:0 0 4px!important;overflow-wrap:anywhere}
+.i b.t{display:inline-block;border-radius:99px;padding:1px 10px;font-size:13.5px;background:var(--k,#e9e5fa);margin-right:6px}
+.i .r{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.i button,.chips button,form button{background:#ece8fb}.i button.y{background:#3ccb5a}.i button.n{background:#ff8f8f}
+.i button.x{min-height:44px;padding:4px 10px;font-size:14px;background:none;color:var(--soft);text-decoration:underline}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.chips button{padding:6px 14px}.chips [aria-pressed=true]{background:var(--ink);color:#fff}
+form{display:grid;gap:8px;margin:10px 0}label{font-weight:700}
+textarea,select{width:100%;font:16px/1.4 "Nunito Sans",sans-serif;padding:10px 12px;border:2px solid #b9b2dc;border-radius:12px;color:var(--ink);background:#fff}textarea{min-height:76px;resize:vertical}
+form button{background:var(--c)}
+[hidden]{display:none!important}
+@media(max-width:1300px){body:has(#say:not([hidden])) header{visibility:hidden}}
+@media(max-width:699px){aside{left:0;right:0;top:auto;bottom:0;width:auto;height:58%;border-radius:24px 24px 0 0}h1{font-size:32px}nav{gap:6px;padding-inline:8px}nav button{padding:8px 12px;font-size:15px}#labels span{font-size:14px;padding:2px 10px}}
+</style></head><body>
+<div id="stage"></div><div id="labels"></div>
+<header><h1>The office</h1><p id="state">Opening the doors…</p></header>
+<div id="say" role="status" hidden></div>
+<nav><button id="goBoard">Board<b id="n" hidden></b></button><button id="goBrain">Brain</button><button id="demo">Practice run</button></nav>
+<aside id="panel" hidden aria-labelledby="pt"><div><h2 id="pt"></h2><button id="close">Close</button></div><div id="body"></div></aside>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const CH={WWHI:'#25d0f0',HTG:'#ffc61a',HTH:'#ff7a5c'};
+// Rooms in working order, clockwise from the top. p = position in portrait, l = in landscape.
+const ROOMS=[
+ {id:'ideas',name:'Ideas',c:'#ffc61a',p:[0,-15.5],l:[0,-13.5],does:'Finds what to make next for all three channels.',w:[['scout','Scout','Finds topics and studies Shorts that are doing well.']]},
+ {id:'writing',name:'Writing',c:'#ff7a3d',p:[6.6,-7.6],l:[11,-7.6],does:'Turns ideas you like into scripts.',w:[['writer','Writer','Writes the script in that channel’s style.'],['hooks','Hook and fact checker','Fixes the first 2 seconds and checks every fact.']]},
+ {id:'art',name:'Art',c:'#ff5cab',p:[6.8,5.6],l:[14,3.4],does:'Makes every picture, and reuses good ones to save time.',w:[['artist','Artist','Draws Max, the fighters and the backgrounds.']]},
+ {id:'studio',name:'Studio',c:'#9a6bff',p:[4.9,15],l:[5.6,10],does:'Voice, captions, animation and the final video.',w:[['wwhi','WWHI maker','Makes the What Would Happen If videos.'],['htg','HTG maker','Makes The How To Guide videos.'],['hth','HTH maker','Makes the Head To Head videos.']]},
+ {id:'quality',name:'Quality',c:'#4a9bff',p:[-4.9,15],l:[-5.6,10],does:'Stops bad videos before they reach you.',w:[['checker','Checker','Checks rough pictures first, then the finished video.']]},
+ {id:'posting',name:'Posting',c:'#19d3c5',p:[-6.8,5.6],l:[-14,3.4],does:'Gets approved videos ready to go out. Nothing is booked without your yes.',w:[['publisher','Publisher','Titles, descriptions, pins and booking times.']]},
+ {id:'results',name:'Results',c:'#4fd766',p:[-6.6,-7.6],l:[-11,-7.6],does:'Works out why videos did well or badly.',w:[['analyst','Analyst','Tells Scout and Writer what to do more of.']]}];
+const WK=Object.fromEntries(ROOMS.flatMap(r=>r.w.map(w=>[w[0],{id:w[0],name:w[1],job:w[2],room:r}])));
+let db=null,dbMsg='Loading…',brain=[],board=[],reports={},view=null,ch='All',drafts={},practice=null,saying=0,noFor=null,msg='';
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- panel ---------- */
+const when=t=>new Date(t).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/London'});
+const chips=()=>`<div class="chips" role="group" aria-label="Channel">${['All',...Object.keys(CH)].map(c=>`<button data-ch="${c}" aria-pressed="${c===ch}">${c}</button>`).join('')}</div>`;
+const mine=x=>ch==='All'||x.channel===ch||!x.channel||x.channel==='All';
+const tag=x=>CH[x.channel]?`<b class="t" style="--k:${CH[x.channel]}">${esc(x.channel)}</b>`:'';
+const rtag=x=>{const r=ROOMS.find(r=>r.id===x.room);return r?`<b class="t" style="--k:${r.c}">${r.name}</b>`:''};
+const entry=x=>`<div class="i"><p>${tag(x)}${rtag(x)}${x.by==='you'?'<b class="t">You</b>':''}</p><p>${esc(x.text)}</p>${x.source?`<p class="s">${esc(x.source)}</p>`:''}${x.by==='you'?`<button class="x" data-del="${esc(x.id)}">Delete</button>`:''}</div>`;
+const form=(key,label)=>`<form data-key="${key}"><label for="note">${label}</label><textarea id="note" maxlength="1000">${esc(drafts[key]||'')}</textarea><button>Save to the brain</button><p class="s" role="status">${esc(msg)}</p></form>`;
+const list=(a,none)=>a.length?a.map(entry).join(''):`<p class="s">${db?none:dbMsg}</p>`;
+function open(v){view=v;msg='';noFor=null;draw();$('panel').hidden=false;$('body').scrollTop=0;layout();$('close').focus({preventScroll:true})}
+function shut(){view=null;$('panel').hidden=true;layout()}
+function draw(){
+ const need=board.filter(b=>b.state==='ok').length+(practice==='ok'?1:0);$('n').hidden=!need;$('n').textContent=need;
+ if(!view)return;const had=document.activeElement?.id==='note',at=had?$('note').selectionStart:0;let h='',t='',c='#fff';
+ if(view==='brain'){t='The brain';c='#ffb3d9';const a=brain.filter(mine);
+  h=`<p>Everything the office knows. Once they’re switched on, every worker reads this before starting a job.</p>${chips()}${form('brain:'+ch,ch==='All'?'Tell every worker something':'Tell the '+ch+' workers something')}<h3>In the brain</h3>${list(a,'Nothing here yet.')}`}
+ else if(view==='board'){t='The board';c='#cfc4ff';const now=Date.now(),B=board.filter(mine),ok=B.filter(b=>b.state==='ok'),run=B.filter(b=>b.state==='running'),bk=B.filter(b=>b.state==='booked'&&b.at>now).sort((a,b)=>a.at-b.at),dn=B.filter(b=>b.state==='approved'||b.state==='rejected'||(b.state==='booked'&&b.at<=now)).sort((a,b)=>b.at-a.at);
+  const okCard=b=>`<div class="i"><p>${tag(b)}<b>${esc(b.title)}</b></p>${b.detail?`<p class="s">${esc(b.detail)}</p>`:''}${/^https:\/\//.test(b.url||'')?`<p><a href="${esc(b.url)}">Watch it</a></p>`:''}${noFor===b.id?`<form data-no="${esc(b.id)}"><label for="note">What’s wrong with it?</label><textarea id="note" maxlength="1000">${esc(drafts['no:'+b.id]||'')}</textarea><button>Send it back</button></form>`:`<div class="r"><button class="y" data-yes="${esc(b.id)}">Yes, post it</button><button class="n" data-nope="${esc(b.id)}">No, fix it</button></div>`}</div>`;
+  const row=b=>`<div class="i"><p>${tag(b)}${esc(b.title)}</p><p class="s">${b.state==='approved'?'You said yes':b.state==='rejected'?'You sent it back':when(b.at)}</p></div>`;
+  h=`${chips()}<p class="s" role="status">${esc(msg)}</p><h3>Needs your yes</h3>${(practice==='ok'?okCard({id:'practice',channel:'HTH',title:'Practice: crocodile vs hippo',detail:'Pretend video from the practice run. Nothing was made and nothing will be posted.'}):'')+ok.map(okCard).join('')||'<p class="s">Nothing yet. Finished videos will land here once the workers are switched on.</p>'}
+  <h3>Being made</h3>${run.map(b=>`<div class="i"><p>${tag(b)}${esc(b.title)}</p></div>`).join('')||'<p class="s">Nothing in the office yet. Your three channel chats are still making the videos.</p>'}
+  <h3>Booked</h3>${bk.length?'<p class="s">Copied from your channel chats on 31 Dec. Later changes there won’t show here yet.</p>'+bk.map(row).join(''):`<p class="s">${db?'Nothing booked.':dbMsg}</p>`}${dn.length?'<h3>Done</h3>'+dn.map(row).join(''):''}`}
+ else{const w=WK[view],r=w?w.room:ROOMS.find(r=>r.id===view);c=r.c;t=w?w.name:r.name;
+  const st=i=>reports[i]?.summary?esc(reports[i].summary):'Not switched on yet.';
+  h=w?`<p>${w.job}</p><p class="s">${st(w.id)}</p>${form('w:'+w.id,'Message '+w.name)}<h3>Messages and work</h3>${list(brain.filter(b=>b.worker===w.id),'Nothing yet.')}<p><button data-go="${r.id}">Back to ${r.name}</button></p>`
+  :`<p>${r.does}</p><h3>${r.w.length>1?'Workers':'Worker'}</h3>${r.w.map(w=>`<div class="i"><p><b>${w[1]}</b></p><p>${w[2]}</p><p class="s">${st(w[0])}</p><button data-go="${w[0]}">Open ${w[1]}</button></div>`).join('')}<h3>What this room knows</h3>${list(brain.filter(b=>b.room===r.id),'Nothing yet.')}`}
+ $('pt').textContent=t;$('panel').style.setProperty('--c',c);$('body').innerHTML=h;
+ if(had&&$('note')){$('note').focus({preventScroll:true});$('note').setSelectionRange(at,at)}
+}
+$('body').addEventListener('input',e=>{const f=e.target.closest('form');if(f)drafts[f.dataset.key||'no:'+f.dataset.no]=e.target.value});
+async function note(o){if(!db)throw 0;await db.collection('brain').doc().set({by:'you',at:Date.now(),...o})}
+$('body').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button'),key=f.dataset.key||'no:'+f.dataset.no,text=(drafts[key]||'').trim();if(!text||b.disabled)return;b.disabled=true;
+ try{if(f.dataset.no==='practice'){practice=null;msg='Practice over. A real one would go back to be fixed, with your reason saved in the brain.'}
+  else if(f.dataset.no){const x=board.find(b=>b.id===f.dataset.no);await note({text:'Sent back “'+x.title+'”: '+text,channel:x.channel,room:'quality'});await db.doc('board/'+x.id).update({state:'rejected',reason:text});msg='Sent back, and your reason is in the brain.'}
+  else{const w=WK[key.slice(2)];await note(w?{text,worker:w.id,room:w.room.id,channel:CH[w.id.toUpperCase()]?w.id.toUpperCase():'All'}:{text,channel:key.slice(6)});msg='Saved.'}
+  delete drafts[key];noFor=null}catch(err){msg='That didn’t save. Your words are still here, so try again.'}
+ draw()});
+$('body').addEventListener('click',async e=>{const d=e.target.closest('button')?.dataset;if(!d)return;
+ if(d.ch){ch=d.ch;msg='';draw()}else if(d.go)open(d.go);
+ else if(d.nope){noFor=d.nope;draw();$('note')?.focus()}
+ else if(d.yes==='practice'){practice=null;msg='Practice over. A real one would now go to Posting to be booked.';draw()}
+ else if(d.yes||d.del)try{if(d.yes){await db.doc('board/'+d.yes).update({state:'approved'});msg='Yes saved.'}else{await db.doc('brain/'+d.del).delete();msg='Deleted.'}draw()}catch(err){msg='That didn’t save. Try again.';draw()}});
+$('close').onclick=shut;$('goBoard').onclick=()=>open('board');$('goBrain').onclick=()=>open('brain');
+addEventListener('keydown',e=>{if(e.key==='Escape'&&view)shut()});
+
+/* ---------- 3D office ---------- */
+let layout=()=>{},busy=null,ball=null,send=()=>{};
+function build(){
+ const T=THREE,R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+ R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;$('stage').append(R.domElement);
+ const S=new T.Scene();S.background=new T.Color('#1d1650');const cam=new T.PerspectiveCamera(26,1,1,400);
+ S.add(new T.HemisphereLight('#ffffff','#b9a6ff',.74));const sun=new T.DirectionalLight('#fff3df',.5);sun.position.set(-14,30,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.radius=3;sun.shadow.normalBias=.04;
+ Object.assign(sun.shadow.camera,{left:-26,right:26,top:26,bottom:-26,near:1,far:80});S.add(sun);
+ const mats={},M=(c,e)=>mats[c+(e||'')]??=e?new T.MeshBasicMaterial({color:c}):new T.MeshLambertMaterial({color:c});
+ const mix=(a,b,t)=>'#'+new T.Color(a).lerp(new T.Color(b),t).getHexString();
+ const geo={},G=(k,f)=>geo[k]??=f();
+ const add=(p,g,m,x=0,y=0,z=0,s)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);if(s)o.scale.set(...s);o.castShadow=o.receiveShadow=!m.isMeshBasicMaterial;p.add(o);return o};
+ const box=(p,c,w,h,d,x,y,z,e)=>add(p,G('b',()=>new T.BoxGeometry(1,1,1)),M(c,e),x,y,z,[w,h,d]);
+ const ball_=(p,c,r,x,y,z,s=[1,1,1],e)=>add(p,G('s',()=>new T.SphereGeometry(1,24,16)),M(c,e),x,y,z,s.map(v=>v*r));
+ const cyl=(p,c,r1,r2,h,x,y,z,e)=>add(p,G(['c',r1,r2,h]+'',()=>new T.CylinderGeometry(r1,r2,h,28)),M(c,e),x,y,z);
+ const slab=(w,d,h,r)=>{const s=new T.Shape(),a=w/2,b=d/2;s.moveTo(-a+r,-b);s.lineTo(a-r,-b);s.quadraticCurveTo(a,-b,a,-b+r);s.lineTo(a,b-r);s.quadraticCurveTo(a,b,a-r,b);s.lineTo(-a+r,b);s.quadraticCurveTo(-a,b,-a,b-r);s.lineTo(-a,-b+r);s.quadraticCurveTo(-a,-b,-a+r,-b);const g=new T.ExtrudeGeometry(s,{depth:h,bevelEnabled:true,bevelSize:.08,bevelThickness:.08,bevelSegments:2});g.rotateX(-Math.PI/2);return g};
+ const ground=new T.Mesh(new T.PlaneGeometry(200,200),new T.ShadowMaterial({opacity:.28}));ground.rotation.x=-Math.PI/2;ground.position.y=-.02;ground.receiveShadow=true;S.add(ground);
+
+ const people=[],skins=['#ffd2ad','#b97a4e','#f3bb8d','#7d4b31','#e8a877'],hairs=['#3a2316','#17120f','#8a4b1f','#e0a526','#2b1a4a'];let pn=0;
+ function person(p,x,z,shirt,id){
+  const g=new T.Group();g.position.set(x,.45,z);p.add(g);const k=pn++,sk=skins[k%5],hr=hairs[(k*2+1)%5];
+  box(g,'#fff',1.9,.1,.95,0,.95,.75);for(const s of[-.8,.8])box(g,'#d9d3f5',.12,.95,.75,s,.47,.75);           // desk
+  const lap=new T.Group();lap.position.set(.12,1,.72);g.add(lap);box(lap,'#4a4470',.72,.05,.46,0,.03,0);const lid=box(lap,'#4a4470',.72,.46,.04,0,.25,.27);lid.rotation.x=.25;const lg=box(lap,shirt,.2,.2,.02,0,.27,.305,1);lg.rotation.x=.25;
+  cyl(g,shirt,.1,.09,.2,-.68,1.1,.8);                                                                          // mug
+  cyl(g,'#4a4470',.36,.4,.1,0,.42,-.25);cyl(g,'#4a4470',.06,.06,.42,0,.2,-.25);box(g,'#4a4470',.7,.75,.1,0,.95,-.62); // chair
+  const b=new T.Group();b.position.set(0,.5,-.2);g.add(b);
+  add(b,G('body',()=>new T.CapsuleGeometry(.3,.42,6,16)),M(shirt),0,.42,0);
+  const h=new T.Group();h.position.y=1.14;b.add(h);ball_(h,sk,.4,0,0,0);
+  add(h,G('hair',()=>new T.SphereGeometry(.44,24,14,0,Math.PI*2,0,1.45)),M(hr),0,.03,-.05).rotation.x=-.42;if(k%3===1)ball_(h,hr,.2,0,.42,-.25);if(k%3===2)ball_(h,hr,.3,0,-.12,-.26,[1.1,1.3,.6]);
+  for(const s of[-.14,.14]){ball_(h,'#1b1440',.05,s,-.03,.385);ball_(h,'#ff9a8c',.06,s*1.75,-.13,.33,[1,.6,.5])}
+  const arms=[-1,1].map(s=>{const a=new T.Group();a.position.set(s*.33,.6,0);a.rotation.x=-1.15;b.add(a);add(a,G('arm',()=>new T.CapsuleGeometry(.09,.42,4,10)),M(shirt),0,-.26,0);ball_(a,sk,.11,0,-.56,0);return a});
+  people.push({id,b,h,arms,k,g});return g}
+ const plant=(p,x,z)=>{cyl(p,'#fff',.26,.2,.42,x,.65,z);[[0,1.25,0,.36],[-.22,1.02,.1,.26],[.2,1.05,-.1,.28]].forEach(a=>ball_(p,'#2fbf71',a[3],x+a[0],a[1],z+a[2],[1,1.25,1]))};
+ const PROP={
+  ideas(p){const g=new T.Group();g.position.set(1.35,.45,-1.2);p.add(g);cyl(g,'#fff',.75,.85,.3,0,.15,0);cyl(g,'#8d86b8',.32,.26,.5,0,.6,0);const b=ball_(g,'#fff6a8',.85,0,1.6,0,[1,1.08,1],1);for(let i=0;i<8;i++){const a=i*Math.PI/4;const r=box(g,'#fff',.1,.42,.1,Math.sin(a)*1.3,1.65+Math.cos(a)*1.3,0,1);r.rotation.z=-a}for(let i=0;i<5;i++)box(p,['#fff','#ff5cab','#19d3c5','#fff','#9a6bff'][i],.05,.5,.5,-2.62,1.5+(i%2)*.68,.1+i*.52-.9)},
+  writing(p){const g=new T.Group();g.position.set(-1.9,.5,1.5);g.rotation.z=-.22;p.add(g);cyl(g,'#ffd84a',.24,.24,1.9,0,1.55,0);cyl(g,'#ff8fc0',.24,.24,.3,0,2.65,0);cyl(g,'#ffe2c0',.24,.05,.45,0,.38,0);for(let i=0;i<4;i++)box(p,'#fff',2.2-i*.35,.12,.05,-.2-i*.17,2.35-i*.3,-2.62)},
+  art(p){const g=new T.Group();g.position.set(1.2,.45,-.9);g.rotation.y=.55;p.add(g);for(const s of[-.6,.6]){const l=box(g,'#c98a4b',.1,2.6,.1,s,1.25,-.1);l.rotation.z=s*.18}box(g,'#fff',1.9,1.5,.1,0,1.7,.05);[['#19d3c5',-.45,1.45,.42],['#ffc61a',.35,2.05,.27],['#9a6bff',.4,1.42,.34],['#ff7a3d',-.4,2.1,.2]].forEach(a=>ball_(g,a[0],a[3],a[1],a[2],.1,[1,1,.15]));['#19d3c5','#ffc61a','#9a6bff'].forEach((c,i)=>{cyl(p,'#fff',.24,.22,.4,-1.9+i*.6,.65,2);cyl(p,c,.21,.21,.03,-1.9+i*.6,.87,2)})},
+  studio(p){const g=new T.Group();g.position.set(-1.75,.45,1.65);g.rotation.y=.9;p.add(g);[0,2.1,4.2].forEach(a=>{const l=cyl(g,'#4a4470',.05,.05,1.3,Math.sin(a)*.3,.6,Math.cos(a)*.3);l.rotation.set(-Math.cos(a)*.4,0,Math.sin(a)*.4)});box(g,'#2c2558',.65,.55,1,0,1.5,0);cyl(g,'#4a4470',.2,.24,.4,0,1.5,.65).rotation.x=Math.PI/2;for(const z of[-.28,.28])cyl(g,'#ff5cab',.27,.27,.14,0,2.02,z).rotation.z=Math.PI/2},
+  quality(p){const g=new T.Group();g.position.set(1.25,.45,-1);g.rotation.y=.6;p.add(g);const t=add(g,G('mag',()=>new T.TorusGeometry(.85,.15,14,40)),M('#fff'),0,2,0);add(g,G('gl',()=>new T.CircleGeometry(.8,36)),M('#c9ecff',1),0,2,0);const h=cyl(g,'#ffc61a',.16,.16,1.3,-.95,.75,0);h.rotation.z=-.65;const a=box(g,'#1fae5b',.18,.5,.1,-.27,1.86,.1);a.rotation.z=.75;const b=box(g,'#1fae5b',.18,.98,.1,.17,2.04,.1);b.rotation.z=-.6},
+  posting(p){const g=new T.Group();g.position.set(1.3,.6,-1);p.add(g);cyl(g,'#d9f7f4',1,1.1,.2,0,0,0);cyl(g,'#fff',.45,.5,1.5,0,1.4,0);add(g,G('nose',()=>new T.ConeGeometry(.45,.8,28)),M('#ff5cab'),0,2.55,0);ball_(g,'#4a9bff',.22,0,1.65,.4,[1,1,.5]);for(let i=0;i<3;i++){const a=i*2.09+.5,f=box(g,'#ff5cab',.1,.7,.5,Math.sin(a)*.58,.85,Math.cos(a)*.58);f.rotation.y=a}add(g,G('fire',()=>new T.ConeGeometry(.3,.6,20)),M('#ffc61a',1),0,.4,0).rotation.x=Math.PI},
+  results(p){['#ffc61a','#ff7a3d','#ff5cab','#9a6bff'].forEach((c,i)=>box(p,c,.5,.7+i*.55,.5,.25+i*.62,.8+i*.275,-1.6));const a=box(p,'#fff',2.3,.12,.08,-.0+1.2,2.75,-2.6);a.rotation.z=.38}};
+ const hits=[],W=6;
+ for(const r of ROOMS){const g=r.g=new T.Group();g.rotation.y=-Math.PI/4;S.add(g);
+  add(g,G('slab',()=>slab(W,W,.36,.55)),M(r.c));add(g,G('rug',()=>slab(4.3,4.3,.02,.5)),M(mix(r.c,'#ffffff',.38)),.25,.4,.25);
+  const wl=M(mix(r.c,'#1d1650',.14)),bw=G('wall',()=>slab(W-.5,.22,2.7,.1));add(g,bw,wl,.05,.4,-2.78);add(g,bw,wl,-2.78,.4,.05).rotation.y=Math.PI/2;
+  box(g,'#fff',W-.45,.1,.3,.05,3.22,-2.78);box(g,'#fff',.3,.1,W-.45,-2.78,3.22,.05);
+  const n=r.w.length,pos=n===1?[[-1.2,-.55]]:n===2?[[-1.45,-1.3],[1.25,-.9]]:[[-1.5,-1.6],[1.15,-1.6],[1.05,1.1]];
+  r.w.forEach((w,i)=>{const o=person(g,...pos[i],n===3?Object.values(CH)[i]:mix(r.c,'#ffffff',.55),w[0]);WK[w[0]].o=o});
+  PROP[r.id](g);if(r.id!=='studio')plant(g,2.3,r.id==='writing'?2.2:2.35);
+  hits.push(g);g.userData.id=r.id;
+  // path to the brain
+  r.path=new T.Group();S.add(r.path);r.road=add(r.path,G('b',()=>0),M(r.c),0,.03,0);r.road.castShadow=false;r.line=add(r.path,G('b',()=>0),M('#fff',1),0,.1,0);
+  r.dots=[0,1,2].map(()=>ball_(r.path,mix(r.c,'#ffffff',.6),.2,0,.32,0,[1,1,1],1))}
+
+ // brain: each lobe is the colour of the room it faces
+ const hub=new T.Group();S.add(hub);hub.userData.id='brain';hits.push(hub);
+ cyl(hub,'#fff',3,3.2,.3,0,.15,0);cyl(hub,'#3a2f8f',2.7,2.7,.08,0,.33,0);cyl(hub,'#fff',1.25,1.7,.7,0,.7,0);
+ const ring=new T.Group();hub.add(ring);ROOMS.forEach((r,i)=>{const t=new T.Mesh(new T.TorusGeometry(2.25,.11,10,20,.68),M(r.c,1));t.rotation.set(Math.PI/2,0,i*Math.PI*2/7);t.position.y=.42;ring.add(t)});
+ const bg=new T.SphereGeometry(1,220,150),bp=bg.attributes.position,col=new Float32Array(bp.count*3),brainM=new T.Mesh(bg,new T.MeshStandardMaterial({vertexColors:true,roughness:.38,metalness:0}));
+ const base=bp.array.slice(),v=new T.Vector3(),cc=new T.Color(),c2=new T.Color();
+ function shape(){const ang=ROOMS.map(r=>Math.atan2(r.xz[0],r.xz[1]));
+  for(let i=0;i<bp.count;i++){v.fromArray(base,i*3);const x=v.x,y=v.y,z=v.z,wx=x*3.4+1.3*Math.sin(z*4.1+y*2)+.6*Math.sin(y*7),wy=y*3.6+1.2*Math.sin(x*4.3+1)+.6*Math.sin(z*6.2),wz=z*3.6+1.2*Math.sin(y*3.9+2)+.5*Math.sin(x*7.1);
+   let f=Math.sin(wx*1.7)*Math.cos(wy*1.6)+Math.sin(wy*1.7)*Math.cos(wz*1.6)+Math.sin(wz*1.7)*Math.cos(wx*1.6);f=1-Math.exp(-Math.abs(f)*3.2);
+   const cut=Math.exp(-(x*x)/.0035)*Math.max(0,y*.9+.35),r=1+.13*f-.42*cut;let py=y*r*1.02;if(py<-.55)py=-.55+(py+.55)*.35;
+   bp.setXYZ(i,x*r*1.2,py,z*r*1.34);
+   const a=Math.atan2(x,z)+.22*Math.sin(y*5+x*4);let w=0;cc.setRGB(0,0,0);ROOMS.forEach((q,j)=>{let d=Math.abs(a-ang[j]);d=Math.min(d,Math.PI*2-d);const k=Math.exp(-d*d*9);w+=k;c2.set(q.c);cc.r+=c2.r*k;cc.g+=c2.g*k;cc.b+=c2.b*k});
+   const s=(.32+.75*f)*(1-.55*cut)/w;col[i*3]=cc.r*s;col[i*3+1]=cc.g*s;col[i*3+2]=cc.b*s}
+  bp.needsUpdate=true;bg.setAttribute('color',new T.BufferAttribute(col,3));bg.computeVertexNormals()}
+ brainM.scale.setScalar(1.95);brainM.position.y=3.15;brainM.castShadow=true;hub.add(brainM);
+ const gc=document.createElement('canvas');gc.width=gc.height=128;const gx=gc.getContext('2d'),gr=gx.createRadialGradient(64,64,8,64,64,64);gr.addColorStop(0,'rgba(255,190,240,.75)');gr.addColorStop(1,'rgba(255,190,240,0)');gx.fillStyle=gr;gx.fillRect(0,0,128,128);
+ const glow=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(gc),depthWrite:false,blending:T.AdditiveBlending}));glow.scale.setScalar(10);glow.position.set(0,3,-1.5);hub.add(glow);
+ const sparks=ROOMS.map((r,i)=>ball_(hub,r.c,.15,0,0,0,[1,1,1],1));
+ ball=ball_(S,'#ffffff',.42,0,0,0,[1,1,1],1);ball.visible=false;
+
+ // labels
+ const L=[...ROOMS.map(r=>({id:r.id,t:r.name,c:r.c,o:r.g,at:[2.9,.2,2.9]})),{id:'brain',t:'Brain',c:'#ffb3d9',o:hub,at:[0,.2,3.6]},...Object.values(WK).map(w=>({id:w.id,t:w.name,c:w.room.c,o:w.o,at:[0,2.75,-.2],w:w.room.id}))];
+ $('labels').innerHTML=L.map(l=>`<button data-id="${l.id}" class="${l.w?'w':''}" style="--k:${l.c}"><span>${l.t}</span></button>`).join('');[...$('labels').children].forEach((e,i)=>L[i].e=e);
+ $('labels').onclick=e=>{const b=e.target.closest('button');if(b)open(b.dataset.id)};
+
+ // camera
+ let w=0,h=0,yaw=0,zoom=1,cur=null,goal={x:0,y:0,z:0,d:60,el:.8,ox:0,oy:0},dirty=9,tall=null;
+ layout=()=>{w=innerWidth;h=innerHeight;const phone=w<700,pan=!!view;R.setSize(w,h);
+  const fx=0,fw=pan&&!phone?w-402:w,top=pan&&phone?8:84,bot=pan&&phone?h*.58:74,fh=Math.max(120,h-top-bot),t=fw/fh<1.05&&!(pan&&phone);
+  if(t!==tall){tall=t;for(const r of ROOMS){r.xz=t?r.p:r.l;r.g.position.set(r.xz[0],0,r.xz[1]);const D=Math.hypot(...r.xz),a=Math.atan2(r.xz[0],r.xz[1]);r.len=D;r.path.rotation.y=a;for(const[o,q]of[[r.road,1.5],[r.line,.16]]){o.scale.set(q,.08,D);o.position.z=D/2}}shape();R.shadowMap.needsUpdate=true}
+  const room=ROOMS.find(r=>r.id===view)||WK[view]?.room;const el=tall&&!room?.95:.78;let P;
+  if(room)P=[-4.2,4.2].flatMap(x=>[[room.xz[0]+x,0,room.xz[1]],[room.xz[0],x>0?0:3.4,room.xz[1]+x]]);
+  else if(view==='brain')P=[[-4.5,0,0],[4.5,0,0],[0,0,4.6],[0,5.6,0]];
+  else P=ROOMS.flatMap(r=>[[r.xz[0]-4.3,0,r.xz[1]],[r.xz[0]+4.3,0,r.xz[1]],[r.xz[0],0,r.xz[1]+4.9],[r.xz[0],3.4,r.xz[1]-4]]);
+  // fit the points in the free part of the screen (flat approximation, then perspective pass)
+  const s=Math.sin(el),c=Math.cos(el),u=P.map(p=>[p[0],p[1]*c-p[2]*s,p[2]*c+p[1]*s]);const tan=Math.tan(13*Math.PI/180);let cx=0,cy=0,d=60;
+  for(let k=0;k<12;k++){let a=1e9,b=-1e9,e=1e9,f=-1e9;for(const q of u){const z=d-q[2],X=(q[0]-cx)/z,Y=(q[1]-cy)/z;a=Math.min(a,X);b=Math.max(b,X);e=Math.min(e,Y);f=Math.max(f,Y)}cx+=(a+b)/2*d;cy+=(e+f)/2*d;const need=Math.max((b-a)/(2*tan*fw/h*.97),(f-e)/(2*tan*fh/h*.97));d*=need}
+  goal={x:cx,y:cy*c,z:-cy*s,d,el,ox:(w-fw)/2,oy:(bot-top)/2};if(!cur||still)cur={...goal};yaw=view?0:yaw;zoom=1;dirty=9;
+  for(const l of L)l.e.hidden=l.w?l.w!==room?.id:!!room||(view==='brain'&&l.id!=='brain');document.querySelector('nav').hidden=pan&&phone;document.querySelector('header').hidden=pan&&(phone||!!room||view==='brain');};
+ const ptr=new Map();let moved=0,pinch=0;const el=R.domElement;
+ el.onpointerdown=e=>{ptr.set(e.pointerId,[e.clientX,e.clientY]);el.setPointerCapture(e.pointerId);if(ptr.size===1)moved=0;pinch=0};
+ el.onpointermove=e=>{const p=ptr.get(e.pointerId);if(!p)return;if(ptr.size===1){const dx=e.clientX-p[0];moved+=Math.abs(dx)+Math.abs(e.clientY-p[1]);if(moved>6)yaw=Math.max(-.7,Math.min(.7,yaw-dx*.005))}p[0]=e.clientX;p[1]=e.clientY;
+  if(ptr.size===2){const[a,b]=[...ptr.values()],D=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom=Math.max(.35,Math.min(1.3,zoom*pinch/D));pinch=D;moved=99}dirty=9};
+ const ray=new T.Raycaster();
+ el.onpointerup=el.onpointercancel=e=>{const one=ptr.size===1;ptr.delete(e.pointerId);if(!one||moved>6||e.type!=='pointerup')return;
+  ray.setFromCamera(new T.Vector2(e.clientX/w*2-1,1-e.clientY/h*2),cam);let o=ray.intersectObjects(hits,true)[0]?.object;while(o&&!o.userData.id)o=o.parent;if(o)open(o.userData.id);else if(view)shut()};
+ el.onwheel=e=>{e.preventDefault();zoom=Math.max(.35,Math.min(1.3,zoom*Math.exp(e.deltaY*.001)));dirty=9};
+ send=(from,to,ms)=>new Promise(done=>{if(still)return done();const t0=performance.now(),[a,b]=[from,to].map(i=>i==='brain'?[0,3.1,0]:(r=>[r.xz[0],1.6,r.xz[1]])(ROOMS.find(r=>r.id===i)));ball.userData.f=t=>{const k=Math.min(1,(t-t0)/ms),q=k*k*(3-2*k);ball.position.set(a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q+Math.sin(k*Math.PI)*2.4,a[2]+(b[2]-a[2])*q);ball.visible=k<1;if(k===1){ball.userData.f=null;done()}}});
+ let last=0,mark=null;
+ function frame(t){requestAnimationFrame(frame);if(document.hidden||(still&&!dirty)||t-last<(devicePixelRatio>2?22:14))return;const dt=Math.min(.1,(t-last)/1000);last=t;if(dirty)dirty--;const s=still?0:t/1000;
+  for(const k in goal)cur[k]+=(goal[k]-cur[k])*(still?1:1-Math.exp(-dt*5));
+  const D=cur.d*zoom,ce=Math.cos(cur.el);cam.aspect=w/h;cam.position.set(cur.x+Math.sin(yaw)*ce*D,cur.y+Math.sin(cur.el)*D,cur.z+Math.cos(yaw)*ce*D);cam.lookAt(cur.x,cur.y,cur.z);cam.setViewOffset(w,h,cur.ox,cur.oy,w,h);cam.updateMatrixWorld();
+  for(const p of people){const on=busy===p.id,q=s*(on?13:5)+p.k*2;p.b.position.y=.5+(on?Math.abs(Math.sin(s*6))*.16:Math.sin(s*1.6+p.k)*.015);p.h.rotation.y=Math.sin(s*.6+p.k*1.7)*.25;p.h.rotation.x=-.2;p.arms[0].rotation.x=-1.15+Math.sin(q)*.1;p.arms[1].rotation.x=-1.15-Math.sin(q)*.1}
+  for(const r of ROOMS){const on=r.w.some(x=>x[0]===busy);r.dots.forEach((d,i)=>{const k=(s*(on?.6:.22)+i/3+.05)%1;d.position.z=r.len-3.4-(r.len-6.2)*k})}
+  brainM.rotation.y=Math.sin(s*.5)*.16;const B=1.95*(1+Math.sin(s*2)*.018);brainM.scale.setScalar(B);ring.rotation.y=s*.35;glow.material.opacity=.8+Math.sin(s*2)*.2;
+  sparks.forEach((o,i)=>{const a=s*.7+i*.898;o.position.set(Math.sin(a)*3,3.1+Math.sin(a*2+i)*.8,Math.cos(a)*3)});
+  ball.userData.f?.(t);R.render(S,cam);
+  const vv=new T.Vector3();for(const l of L){if(l.e.hidden)continue;vv.set(...l.at);l.o.localToWorld(vv).project(cam);const bw=l.bw||(l.bw=l.e.offsetWidth),X=Math.max(bw/2+2,Math.min(w-bw/2-2,(vv.x+1)/2*w));l.e.style.transform=`translate(${X}px,${(1-vv.y)/2*h}px) translate(-50%,-50%)`;const on=busy===l.id||ROOMS.find(r=>r.id===l.id)?.w.some(x=>x[0]===busy);if(on!==l.on){l.on=on;l.e.classList.toggle('busy',!!on)}}
+ }
+ document.fonts?.ready.then(()=>{for(const l of L)l.bw=0;dirty=9});
+ addEventListener('resize',layout);layout();requestAnimationFrame(frame);
+}
+
+/* ---------- practice run ---------- */
+const STEPS=[['scout','Scout finds an idea: crocodile vs hippo'],['writer','Writer writes a 25-second script'],['hooks','Hook and fact checker sharpens the opening and checks every fact'],['artist','Artist draws both animals'],['hth','HTH maker puts the video together'],['checker','Checker looks for mistakes before you see it']];
+$('demo').onclick=async()=>{const me=++saying;if($('demo').textContent==='Stop'){end();return}shut();practice=null;draw();$('demo').textContent='Stop';const wait=m=>new Promise(r=>setTimeout(r,m));
+ for(const[i,[id,t]]of STEPS.entries()){if(me!==saying)return;busy=id;$('say').hidden=false;$('say').innerHTML=esc(t)+'<small>Practice run, nothing real is being made</small>';await wait(2300);if(me!==saying)return;const nx=STEPS[i+1];if(nx&&WK[nx[0]].room===WK[id].room)continue;await send(WK[id].room.id,'brain',900);if(me!==saying)return;if(nx)await send('brain',WK[nx[0]].room.id,900)}
+ if(me!==saying)return;end();practice='ok';ch='All';open('board')};
+function end(){saying++;busy=null;$('say').hidden=true;$('demo').textContent='Practice run'}
+
+/* ---------- start ---------- */
+try{build();$('state').textContent='Tap a room. Workers aren’t switched on yet.'}catch(e){console.error(e);$('state').textContent='The 3D view can’t load here, but every room still works.';$('labels').style.cssText='padding:90px 16px;display:flex;flex-wrap:wrap;gap:6px;align-content:start';$('labels').innerHTML=ROOMS.map(r=>`<button style="--k:${r.c};position:static" data-id="${r.id}"><span>${r.name}</span></button>`).join('');$('labels').onclick=e=>{const b=e.target.closest('button');if(b)open(b.dataset.id)}}
+const boot=d=>{drafts=d.drafts||{};if(d.view&&(d.view==='board'||d.view==='brain'||WK[d.view]||ROOMS.some(r=>r.id===d.view)))open(d.view);draw()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({drafts,view}));hot?.ready?hot.ready(boot):boot(hot?.data??{});
+(async()=>{const off='Saved notes can’t be reached here. Open the page on claude.ai while signed in.';const timer=setTimeout(()=>{if(!db){dbMsg=off;draw()}},10000);
+ const d=window.claude?.use?await window.claude.use('db').catch(()=>null):null;clearTimeout(timer);if(!d){dbMsg=off;draw();return}
+ const bad=()=>{dbMsg='Saved notes didn’t load. Reload the page to try again.';db=null;draw()},docs=s=>s.docs.map(x=>({...x.data(),id:x.id}));
+ d.collection('brain').onSnapshot(s=>{db=d;brain=docs(s).sort((a,b)=>b.at-a.at);draw()},bad);
+ d.collection('board').onSnapshot(s=>{db=d;board=docs(s);draw()},bad);
+ d.collection('workers').onSnapshot(s=>{reports=Object.fromEntries(docs(s).map(x=>[x.id,x]));draw()},()=>{})})();
+}
+</script></body></html>
