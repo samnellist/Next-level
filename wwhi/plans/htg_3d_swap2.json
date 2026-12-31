@@ -1,0 +1,24 @@
+{
+ "channel": "The how to guide",
+ "token_env": "HTG_REFRESH_TOKEN",
+ "category": "26",
+ "tags": [
+  "how to",
+  "tips",
+  "shorts"
+ ],
+ "videos": [
+  [
+   "h12_keepy_uppies_3d",
+   "2026-12-31T18:00:00Z"
+  ],
+  [
+   "h13_throw_further_3d",
+   "2027-01-01T12:00:00Z"
+  ],
+  [
+   "h11_sprint_start_3d",
+   "2027-01-01T18:00:00Z"
+  ]
+ ]
+}
