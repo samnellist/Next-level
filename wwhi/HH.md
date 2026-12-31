@@ -8,20 +8,18 @@ anything is uploaded or scheduled.
 - **Format is decided: stats battle cards** (`cartoon/statcard.py`; see the head-to-head skill, "DEFAULT FORMAT").
   Sam approved the test `videos/k10_gorilla_stats` → `out/HH_10_Gorilla_vs_100_Men_STATS.mp4` and said "make the rest like this".
   Rejected along the way: drawn 2D cartoons (cheap), cut-out fight cards and fight sequences (looked cheap / too slow).
-- **Batch of 8 (`k10`-`k17`) is UPLOADED AND SCHEDULED (done 29 Dec). Do NOT run `plans/hh_batch1.json` again: it would upload duplicates.**
-  - 2026-12-30 12:00 UK · `k10_gorilla_stats` · qL197lKG4Qg
-  - 2026-12-30 18:00 UK · `k11_lion_tiger_stats` · pDHvFvlcemU
-  - 2026-12-31 12:00 UK · `k12_header_dunk_stats` · yqGbrZ-vPj0
-  - 2026-12-31 18:00 UK · `k13_shark_croc_stats` · tnjpxY4oyac
-  - 2027-01-01 12:00 UK · `k14_swimmer_sprinter_stats` · cacAX2jccEM
-  - 2027-01-01 18:00 UK · `k15_football_rugby_stats` · 5w8otde60qs
-  - 2027-01-02 12:00 UK · `k16_serve_pitch_stats` · d1HdL8MelVU
-  - 2027-01-02 18:00 UK · `k17_tour_marathon_stats` · BByGOxE_aX8
-- **New Year two-parter made 31 Dec, WAITING FOR SAM'S OK** (`k18` Part 1, `k19` Part 2; `out/HH_18_*`, `HH_19_*`). Once he says yes:
-  upload Part 1 for Fri 1 Jan 12:00 and Part 2 for 18:00, and move the other four on by one day (`videos.update` publishAt, don't re-upload):
-  `k14` Sat 2 Jan 12:00, `k15` Sat 18:00, `k16` Sun 3 Jan 12:00, `k17` Sun 18:00. Leave Monday empty: Sam wants to plan Monday on Sunday.
-  Story videos: `statcard.make` takes a list of pictures per side; json `part`, `start_score`, winner `P`. Render with `--jobs 4` for speed.
-- **Thumbnails still to do**: YouTube refused all 8 (403, no permission for custom thumbnails) because the new channel needs phone
+- **EVERYTHING BELOW IS UPLOADED AND SCHEDULED (checked 31 Dec). Do NOT run `plans/hh_batch1.json` or `plans/hh_newyear.json` again: it would upload duplicates.**
+  - Live: `k10` qL197lKG4Qg · `k11` pDHvFvlcemU · `k12` yqGbrZ-vPj0
+  - Thu 31 Dec 18:00 UK · `k13_shark_croc_stats` · tnjpxY4oyac
+  - Fri 1 Jan 12:00 · `k18_resolution_part1` (New Year PART 1) · MkCH3iuG_r8
+  - Fri 1 Jan 18:00 · `k19_resolution_part2` (PART 2) · uHUUnSfGgiE
+  - Sat 2 Jan 12:00 · `k14_swimmer_sprinter_stats` · cacAX2jccEM
+  - Sat 2 Jan 18:00 · `k15_football_rugby_stats` · 5w8otde60qs
+  - Sun 3 Jan 12:00 · `k16_serve_pitch_stats` · d1HdL8MelVU
+  - Sun 3 Jan 18:00 · `k17_tour_marathon_stats` · BByGOxE_aX8
+- **NOTHING from Monday 4 Jan on.** Sam wants to discuss new tactics on Sunday 3 Jan first: do the weekly check, then propose. Don't schedule before that.
+- Story videos (`k18`, `k19`): `statcard.make` takes a list of pictures per side; json `part`, `start_score`, winner `P`. Render with `--jobs 4` for speed.
+- **Thumbnails still to do**: YouTube refused all 10 (403, no permission for custom thumbnails) because the new channel needs phone
   verification (Sam does it at youtube.com/verify on the Head to Head account). Then set `out/*_thumb.png` on the IDs above
   with `thumbnails/set` (see the end of `yt_schedule.py`).
 - Pins by hand as each goes live (`pinned` in each `videos/k*.json`).

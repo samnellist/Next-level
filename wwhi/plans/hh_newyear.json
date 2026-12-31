@@ -1,0 +1,10 @@
+{
+ "channel": "Head to Head",
+ "token_env": "HH_REFRESH_TOKEN",
+ "category": "27",
+ "tags": ["versus", "who would win", "head to head", "new year resolution", "shorts"],
+ "videos": [
+  ["k18_resolution_part1", "2027-01-01T12:00:00Z"],
+  ["k19_resolution_part2", "2027-01-01T18:00:00Z"]
+ ]
+}
