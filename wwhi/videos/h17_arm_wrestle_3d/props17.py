@@ -12,7 +12,7 @@ WR_ = .088                                       # wrist is this far back from t
 def grip_f(p):
     """right hand of the person standing at +Y, wrapped round the other person's hand"""
     P = lambda x, u, w: tuple(np.array([x, 0, 0]) + UA * u + WA * w)
-    d = cap(p, P(-.020, -.120, .0), P(-.022, -.070, .0), .0290, .0275)                             # wrist and end of the forearm
+    d = cap(p, P(-.020, -WR_, .0), P(-.022, -.060, .0), .0290, .0275)                             # wrist: a ball on the joint, so no stub shows when it bends
     for o in (-.027, -.009, .010, .027): d = smin(d, cap(p, P(-.022, -.050, o * .75), P(-.021, .038, o), .0165, .0140), .016)
     d = smin(d, ell(p, P(-.018, -.035, .026), (.017, .026, .026)), .016)                         # thumb pad
     for o, l, r in ((-.029, .88, .0085), (-.0095, .98, .0098), (.0100, 1.0, .0100), (.0290, .95, .0095)):
@@ -36,6 +36,24 @@ def chop_hand(h):
     """remove the right hand past the wrist: the sculpted grip takes its place"""
     import bmesh
     me = h.parts['hands'].data; w, f = np.array(J['wri']), np.array(J['fin']); u = (f - w) / np.linalg.norm(f - w); bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.x < 0 and ((-v.co.x - w[0]) * u[0] + (v.co.y - w[1]) * u[1] + (v.co.z - w[2]) * u[2]) > .004], context='VERTS'); bm.to_mesh(me); bm.free()
+
+def smooth_skin(h):
+    """a hard-bent elbow flips tiny sliver triangles (they rendered as dark specks): average them with their neighbours, elbows only, so the hand keeps its detail"""
+    o = h.parts['hands']; g = o.vertex_groups.new(name='elbow_smooth'); e, w = np.array(J['elb']), np.array(J['wri']); L_ = np.linalg.norm(w - e); u = (w - e) / L_
+    for v in o.data.vertices:
+        c = np.array([abs(v.co.x), v.co.y, v.co.z]); a = float((c - e) @ u) / L_; k = min(1, max(0, (.92 - a) / .15))
+        if k > 0: g.add([v.index], k, 'REPLACE')
+    m = o.modifiers.new('sm', 'SMOOTH'); m.factor = .5; m.iterations = 10; m.vertex_group = 'elbow_smooth'
+
+class Band:
+    """towelling sweatband over the join between arm and sculpted hand"""
+    def __init__(s, r, col, hl=.030):
+        q = .009
+        def f(p): d = np.sqrt(p[0] ** 2 + p[1] ** 2) - (r - q) - .0012 * np.cos(p[2] * 520); e = np.abs(p[2]) - (hl - q); return np.minimum(np.maximum(d, e), 0) + np.sqrt(np.maximum(d, 0) ** 2 + np.maximum(e, 0) ** 2) - q
+        s.o = S.sculpt('band', f, ((-r - .01, r + .01), (-r - .01, r + .01), (-hl - .01, hl + .01)), .0022, S.mat('band%d' % int(r * 1e4), col, rough=.95, bump=.5, bscale=260))
+    def at(s, f, elb, wri):
+        u = (V(elb) - V(wri)).normalized(); s.o.rotation_mode = 'QUATERNION'; q = u.to_track_quat('Z', 'Y'); q.make_compatible(s.o.rotation_quaternion); s.o.rotation_quaternion = q; s.o.location = V(wri) + u * .020
+        if f is not None: s.o.keyframe_insert('location', frame=f); s.o.keyframe_insert('rotation_quaternion', frame=f)
 
 class Arm:
     """puts the right wrist exactly on the grip and the elbow on its pad: turns shoulder and elbow and lets the body step and lean a little. Keeps the last answer so the motion stays smooth"""

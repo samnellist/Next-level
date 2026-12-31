@@ -8,8 +8,8 @@ t_even, t_grip, t_pull, t_bend, t_weak, t_arm, t_lean, t_never, t_twist, t_snap,
 S.new(); S.sky((.012, .008, .035), (.030, .016, .06), .7); S.scene.view_settings.exposure = .35; AR_ = arena() + table()
 SA, SB = (.60, .30, .185), (.32, .16, .095)
 A = Human('kit', name='hero', shirt=(.02, .42, .78), shorts=(.02, .025, .04), socks=(.85, .85, .85), skin=SA, hair=(.09, .04, .018), shoes=(.95, .32, .02), height=1.74); B = Human('kit', name='giant', shirt=(.55, .02, .02), shorts=(.02, .02, .025), socks=(.1, .1, .1), skin=SB, hair=(.012, .009, .007), shoes=(.80, .80, .82), height=2.02)
-for h in (A, B): tidy_shorts(h); pronate(h); chop_hand(h)
-B.root.scale = (B.k * 1.20, B.k * 1.16, B.k); G = Grip(SA, SB); aa, ab = Arm(A), Arm(B, (40, 5, -10, 100)); ra, rb = Rest(A, (45, 20, 10, 70, -20, 70)), Rest(B, (45, 20, 10, 70, -20, 70)); MISS = {}
+for h in (A, B): tidy_shorts(h); pronate(h); chop_hand(h); smooth_skin(h)
+B.root.scale = (B.k * 1.20, B.k * 1.16, B.k); G = Grip(SA, SB); aa, ab = Arm(A), Arm(B, (40, 5, -10, 100)); ra, rb = Rest(A, (45, 20, 10, 70, -20, 70)), Rest(B, (45, 20, 10, 70, -20, 70)); MISS = {}; WB = Band(.0365, (.95, .32, .02)), Band(.0500, (.80, .80, .82))
 EZ = TOP + .062; FA = (V(J['wri']) - V(J['elb'])).length * A.k; FB = (V(J['wri']) - V(J['elb'])).length * B.k * 1.08; HG = .245
 BA_ = dict(lean=24, twist=0, head=(-8, 0), thighL=(26, 9), thighR=(-14, 9), kneeL=30, kneeR=12, footL=4, footR=-10, armL=(52, 26, 0), elbowL=62, jaw=.15)
 BB_ = dict(lean=30, twist=0, head=(-4, 0), thighL=(30, 10), thighR=(-10, 10), kneeL=46, kneeR=36, footL=12, footR=0, armL=(50, 26, 0), elbowL=60, jaw=.1)
@@ -22,6 +22,7 @@ def put(f, pin=0, pull=0, slide=0, tilt=0, hero={}, giant={}, hx=0, hyaw=0, hy=0
     atA, atB = (.12 + hx, ea.y + .33 + hy), (-.16 + gx, eb.y - .43)
     H_, atA = aa.solve(H_, atA, hyaw, ea, wa); H_ = ra.add(H_, (.385, .275, TOP + .092), (.350, .110, TOP + .066)); A.pose(H_, at=atA, yaw=hyaw, frame=f)
     I_, atB = ab.solve(I_, atB, 180 + gyaw, eb, wb); I_ = rb.add(I_, (-.390, -.300, TOP + .098), (-.350, -.110, TOP + .070)); B.pose(I_, at=atB, yaw=180 + gyaw, frame=f)
+    for w_, h_ in zip(WB, (A, B)): w_.at(f, h_.world('elbowR', 0), h_.world('elbowR', 1))
     return dict(A=aa.miss, B=ab.miss, Ae=aa.elb, Be=ab.elb, Al=ra.miss, Bl=rb.miss)
 STR = dict(jaw=.55, head=(4, 0)); tr = lambda t, k=1: k * (.9 * math.sin(t * 47) + .7 * math.sin(t * 31 + 1))
 def state(t):
@@ -60,7 +61,7 @@ for f in range(F(t_twist) - 1, F(t_face) + 2):
 # ---- who is on screen when
 def vis(L_, sp):
     for o in L_: S.visible(o, sp, DUR)
-AL = [(0, t_weak), (t_arm, t_twist), (t_face, DUR + 1)]; vis([*AR_, A.root, B.root, G.e], AL); vis([AW], [(t_pull, t_weak)]); vis([*E_['x'], X.e], [(t_weak, t_arm)]); vis([*E_['b'], *RG, *bn.sh], [(t_twist, t_face)])
+AL = [(0, t_weak), (t_arm, t_twist), (t_face, DUR + 1)]; vis([*AR_, A.root, B.root, G.e, *[w.o for w in WB]], AL); vis([AW], [(t_pull, t_weak)]); vis([*E_['x'], X.e], [(t_weak, t_arm)]); vis([*E_['b'], *RG, *bn.sh], [(t_twist, t_face)])
 for o in (bn.up, bn.lo, bn.whole):
     for f in (0, F(t_twist) - 2, F(t_face)): o.hide_render = True; o.keyframe_insert('hide_render', frame=f)
 # ---- cameras
