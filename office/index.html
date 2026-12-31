@@ -37,6 +37,7 @@ aside>div:first-child button{background:#fff9}
 .i .r{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 .i button,.chips button,form button{background:#ece8fb}.i button.y{background:#3ccb5a}.i button.n{background:#ff8f8f}
 .i button.x{min-height:44px;padding:4px 10px;font-size:14px;background:none;color:var(--soft);text-decoration:underline}
+video{display:block;width:100%;max-height:60vh;border-radius:14px;background:#1b1440;margin:8px 0}summary{min-height:44px;padding:10px 0;cursor:pointer;font-weight:700}.i a{color:#5a2fd0;font-weight:700}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.chips button{padding:6px 14px}.chips [aria-pressed=true]{background:var(--ink);color:#fff}
 form{display:grid;gap:8px;margin:10px 0}label{font-weight:700}
 textarea,select{width:100%;font:16px/1.4 "Nunito Sans",sans-serif;padding:10px 12px;border:2px solid #b9b2dc;border-radius:12px;color:var(--ink);background:#fff}textarea{min-height:76px;resize:vertical}
@@ -65,7 +66,8 @@ const ROOMS=[
  {id:'posting',name:'Posting',c:'#19d3c5',p:[-6.8,5.6],l:[-14,3.4],does:'Gets approved videos ready to go out. Nothing is booked without your yes.',w:[['publisher','Publisher','Titles, descriptions, pins and booking times.']]},
  {id:'results',name:'Results',c:'#4fd766',p:[-6.6,-7.6],l:[-11,-7.6],does:'Works out why videos did well or badly.',w:[['analyst','Analyst','Tells Scout and Writer what to do more of.']]}];
 const WK=Object.fromEntries(ROOMS.flatMap(r=>r.w.map(w=>[w[0],{id:w[0],name:w[1],job:w[2],room:r}])));
-let db=null,dbMsg='Loading…',brain=[],board=[],reports={},view=null,ch='All',drafts={},practice=null,saying=0,noFor=null,msg='';
+let db=null,dbMsg='Loading…',brain=[],board=[],reports={},view=null,ch='All',drafts={},practice=null,saying=0,noFor=null,msg='',force=0;
+const DAY=864e5,shift=()=>{const d=new Date();do d.setTime(+d+DAY);while(!['Sun','Wed'].includes(d.toLocaleDateString('en-GB',{weekday:'short',timeZone:'Europe/London'})));return d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'Europe/London'})};
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- panel ---------- */
@@ -77,21 +79,24 @@ const rtag=x=>{const r=ROOMS.find(r=>r.id===x.room);return r?`<b class="t" style
 const entry=x=>`<div class="i"><p>${tag(x)}${rtag(x)}${x.by==='you'?'<b class="t">You</b>':''}</p><p>${esc(x.text)}</p>${x.source?`<p class="s">${esc(x.source)}</p>`:''}${x.by==='you'?`<button class="x" data-del="${esc(x.id)}">Delete</button>`:''}</div>`;
 const form=(key,label)=>`<form data-key="${key}"><label for="note">${label}</label><textarea id="note" maxlength="1000">${esc(drafts[key]||'')}</textarea><button>Save to the brain</button><p class="s" role="status">${esc(msg)}</p></form>`;
 const list=(a,none)=>a.length?a.map(entry).join(''):`<p class="s">${db?none:dbMsg}</p>`;
-function open(v){view=v;msg='';noFor=null;draw();$('panel').hidden=false;$('body').scrollTop=0;layout();$('close').focus({preventScroll:true})}
-function shut(){view=null;$('panel').hidden=true;layout()}
+function open(v){force=1;view=v;msg='';noFor=null;draw();$('panel').hidden=false;$('body').scrollTop=0;layout();$('close').focus({preventScroll:true})}
+function shut(){document.querySelector('#body video')?.pause();view=null;$('panel').hidden=true;layout()}
+let later=0;
 function draw(){
+ const pv=document.querySelector('#body video');if(pv&&!pv.paused&&!pv.ended){if(!later){later=1;pv.addEventListener('pause',()=>{later=0;setTimeout(draw,300)},{once:true})}if(!force)return}
+ force=0;later=0;
  const need=board.filter(b=>b.state==='ok').length+(practice==='ok'?1:0);$('n').hidden=!need;$('n').textContent=need;
  if(!view)return;const had=document.activeElement?.id==='note',at=had?$('note').selectionStart:0;let h='',t='',c='#fff';
  if(view==='brain'){t='The brain';c='#ffb3d9';const a=brain.filter(mine);
-  h=`<p>Everything the office knows. Once they’re switched on, every worker reads this before starting a job.</p>${chips()}${form('brain:'+ch,ch==='All'?'Tell every worker something':'Tell the '+ch+' workers something')}<h3>In the brain</h3>${list(a,'Nothing here yet.')}`}
- else if(view==='board'){t='The board';c='#cfc4ff';const now=Date.now(),B=board.filter(mine),ok=B.filter(b=>b.state==='ok'),run=B.filter(b=>b.state==='running'),bk=B.filter(b=>b.state==='booked'&&b.at>now).sort((a,b)=>a.at-b.at),dn=B.filter(b=>b.state==='approved'||b.state==='rejected'||(b.state==='booked'&&b.at<=now)).sort((a,b)=>b.at-a.at);
-  const okCard=b=>`<div class="i"><p>${tag(b)}<b>${esc(b.title)}</b></p>${b.detail?`<p class="s">${esc(b.detail)}</p>`:''}${/^https:\/\//.test(b.url||'')?`<p><a href="${esc(b.url)}">Watch it</a></p>`:''}${noFor===b.id?`<form data-no="${esc(b.id)}"><label for="note">What’s wrong with it?</label><textarea id="note" maxlength="1000">${esc(drafts['no:'+b.id]||'')}</textarea><button>Send it back</button></form>`:`<div class="r"><button class="y" data-yes="${esc(b.id)}">Yes, post it</button><button class="n" data-nope="${esc(b.id)}">No, fix it</button></div>`}</div>`;
-  const row=b=>`<div class="i"><p>${tag(b)}${esc(b.title)}</p><p class="s">${b.state==='approved'?'You said yes':b.state==='rejected'?'You sent it back':when(b.at)}</p></div>`;
-  h=`${chips()}<p class="s" role="status">${esc(msg)}</p><h3>Needs your yes</h3>${(practice==='ok'?okCard({id:'practice',channel:'HTH',title:'Practice: crocodile vs hippo',detail:'Pretend video from the practice run. Nothing was made and nothing will be posted.'}):'')+ok.map(okCard).join('')||'<p class="s">Nothing yet. Finished videos will land here once the workers are switched on.</p>'}
-  <h3>Being made</h3>${run.map(b=>`<div class="i"><p>${tag(b)}${esc(b.title)}</p></div>`).join('')||'<p class="s">Nothing in the office yet. Your three channel chats are still making the videos.</p>'}
-  <h3>Booked</h3>${bk.length?'<p class="s">Copied from your channel chats on 31 Dec. Later changes there won’t show here yet.</p>'+bk.map(row).join(''):`<p class="s">${db?'Nothing booked.':dbMsg}</p>`}${dn.length?'<h3>Done</h3>'+dn.map(row).join(''):''}`}
+  h=`<p>Everything the office knows. Every worker reads this before starting a job.</p>${chips()}${form('brain:'+ch,ch==='All'?'Tell every worker something':'Tell the '+ch+' workers something')}<h3>In the brain</h3>${list(a,'Nothing here yet.')}`}
+ else if(view==='board'){t='The board';c='#cfc4ff';const now=Date.now(),B=board.filter(mine),ok=B.filter(b=>b.state==='ok'),run=B.filter(b=>b.state==='running'),bk=B.filter(b=>b.state==='booked'&&b.at>now).sort((a,b)=>a.at-b.at),go=B.filter(b=>b.state==='approved'||b.state==='rejected').sort((a,b)=>a.at-b.at),dn=B.filter(b=>b.state==='booked'&&b.at<=now).sort((a,b)=>b.at-a.at).slice(0,30);ok.sort((a,b)=>a.at-b.at);
+  const okCard=b=>`<div class="i"><p>${tag(b)}<b>${esc(b.title)}</b></p>${b.detail?`<p class="s">${esc(b.detail)}</p>`:''}${b.at?`<p class="s">Goes out ${when(b.at)} if you say yes</p>`:''}${/^[\w-]+$/.test(b.video||'')?`<video controls playsinline preload="metadata" src="/_blob/${esc(b.video)}"></video>`:''}${b.description?`<details><summary>Description and pin</summary><p>${esc(b.description)}</p><p><b>Pin:</b> ${esc(b.pin||'none')}</p></details>`:''}${b.problem?`<p class="s">${esc(b.problem)}</p>`:''}${noFor===b.id?`<form data-no="${esc(b.id)}"><label for="note">What’s wrong with it?</label><textarea id="note" maxlength="1000">${esc(drafts['no:'+b.id]||'')}</textarea><button>Send it back</button></form>`:`<div class="r"><button class="y" data-yes="${esc(b.id)}">Yes, book it</button><button class="n" data-nope="${esc(b.id)}">No, fix it</button></div>`}</div>`;
+  const row=b=>`<div class="i"><p>${tag(b)}${esc(b.title)}</p><p class="s">${b.state==='approved'?'You said yes. Booking it on the next check, for '+when(b.at):b.state==='rejected'?'You sent it back: '+esc(b.reason||''):when(b.at)}</p>${b.problem?`<p class="s">${esc(b.problem)}</p>`:''}${/^https:\/\//.test(b.url||'')?`<p><a href="${esc(b.url)}">Open on YouTube</a></p>`:''}${b.state==='approved'?`<button class="x" data-undo="${esc(b.id)}">Undo yes</button>`:''}</div>`;
+  h=`${chips()}<p class="s" role="status">${esc(msg)}</p><h3>Needs your yes</h3>${(practice==='ok'?okCard({id:'practice',channel:'HTH',title:'Practice: crocodile vs hippo',detail:'Pretend video from the practice run. Nothing was made and nothing will be posted.'}):'')+ok.map(okCard).join('')||'<p class="s">Nothing waiting. Finished videos land here on Sundays and Wednesdays.</p>'}
+  ${go.length?'<h3>You’ve decided</h3>'+go.map(row).join(''):''}<h3>Being made</h3>${run.map(b=>`<div class="i"><p>${tag(b)}${esc(b.title)}</p></div>`).join('')||'<p class="s">'+'Nothing right now. The next making shift is '+shift()+'.'+'</p>'}
+  <h3>Booked</h3>${bk.length?'<p class="s">Checked with YouTube at the start of every shift.</p>'+bk.map(row).join(''):`<p class="s">${db?'Nothing booked.':dbMsg}</p>`}${dn.length?'<h3>Done</h3>'+dn.map(row).join(''):''}`}
  else{const w=WK[view],r=w?w.room:ROOMS.find(r=>r.id===view);c=r.c;t=w?w.name:r.name;
-  const st=i=>reports[i]?.summary?esc(reports[i].summary):'Not switched on yet.';
+  const st=i=>reports[i]?.summary?esc(reports[i].summary):'Waiting for the first shift.';
   h=w?`<p>${w.job}</p><p class="s">${st(w.id)}</p>${form('w:'+w.id,'Message '+w.name)}<h3>Messages and work</h3>${list(brain.filter(b=>b.worker===w.id),'Nothing yet.')}<p><button data-go="${r.id}">Back to ${r.name}</button></p>`
   :`<p>${r.does}</p><h3>${r.w.length>1?'Workers':'Worker'}</h3>${r.w.map(w=>`<div class="i"><p><b>${w[1]}</b></p><p>${w[2]}</p><p class="s">${st(w[0])}</p><button data-go="${w[0]}">Open ${w[1]}</button></div>`).join('')}<h3>What this room knows</h3>${list(brain.filter(b=>b.room===r.id),'Nothing yet.')}`}
  $('pt').textContent=t;$('panel').style.setProperty('--c',c);$('body').innerHTML=h;
@@ -101,15 +106,15 @@ $('body').addEventListener('input',e=>{const f=e.target.closest('form');if(f)dra
 async function note(o){if(!db)throw 0;await db.collection('brain').doc().set({by:'you',at:Date.now(),...o})}
 $('body').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button'),key=f.dataset.key||'no:'+f.dataset.no,text=(drafts[key]||'').trim();if(!text||b.disabled)return;b.disabled=true;
  try{if(f.dataset.no==='practice'){practice=null;msg='Practice over. A real one would go back to be fixed, with your reason saved in the brain.'}
-  else if(f.dataset.no){const x=board.find(b=>b.id===f.dataset.no);await note({text:'Sent back “'+x.title+'”: '+text,channel:x.channel,room:'quality'});await db.doc('board/'+x.id).update({state:'rejected',reason:text});msg='Sent back, and your reason is in the brain.'}
+  else if(f.dataset.no){const x=board.find(b=>b.id===f.dataset.no);await note({text:'Sent back “'+x.title+'”: '+text,channel:x.channel,room:'quality'});await db.doc('board/'+x.id).update({state:'rejected',reason:text,decidedAt:Date.now()});msg='Sent back, and your reason is in the brain.'}
   else{const w=WK[key.slice(2)];await note(w?{text,worker:w.id,room:w.room.id,channel:CH[w.id.toUpperCase()]?w.id.toUpperCase():'All'}:{text,channel:key.slice(6)});msg='Saved.'}
   delete drafts[key];noFor=null}catch(err){msg='That didn’t save. Your words are still here, so try again.'}
  draw()});
-$('body').addEventListener('click',async e=>{const d=e.target.closest('button')?.dataset;if(!d)return;
+$('body').addEventListener('click',async e=>{const d=e.target.closest('button')?.dataset;if(!d)return;force=1;
  if(d.ch){ch=d.ch;msg='';draw()}else if(d.go)open(d.go);
  else if(d.nope){noFor=d.nope;draw();$('note')?.focus()}
  else if(d.yes==='practice'){practice=null;msg='Practice over. A real one would now go to Posting to be booked.';draw()}
- else if(d.yes||d.del)try{if(d.yes){await db.doc('board/'+d.yes).update({state:'approved'});msg='Yes saved.'}else{await db.doc('brain/'+d.del).delete();msg='Deleted.'}draw()}catch(err){msg='That didn’t save. Try again.';draw()}});
+ else if(d.yes||d.del||d.undo)try{if(d.yes){await db.doc('board/'+d.yes).update({state:'approved',decidedAt:Date.now()});msg='Yes saved. It gets booked on the next check.'}else if(d.undo){await db.doc('board/'+d.undo).update({state:'ok',decidedAt:null});msg='Undone. It’s waiting for you again.'}else{await db.doc('brain/'+d.del).delete();msg='Deleted.'}draw()}catch(err){msg='That didn’t save. Try again.';draw()}});
 $('close').onclick=shut;$('goBoard').onclick=()=>open('board');$('goBrain').onclick=()=>open('brain');
 addEventListener('keydown',e=>{if(e.key==='Escape'&&view)shut()});
 
@@ -238,7 +243,7 @@ $('demo').onclick=async()=>{const me=++saying;if($('demo').textContent==='Stop')
 function end(){saying++;busy=null;$('say').hidden=true;$('demo').textContent='Practice run'}
 
 /* ---------- start ---------- */
-try{build();$('state').textContent='Tap a room. Workers aren’t switched on yet.'}catch(e){console.error(e);$('state').textContent='The 3D view can’t load here, but every room still works.';$('labels').style.cssText='padding:90px 16px;display:flex;flex-wrap:wrap;gap:6px;align-content:start';$('labels').innerHTML=ROOMS.map(r=>`<button style="--k:${r.c};position:static" data-id="${r.id}"><span>${r.name}</span></button>`).join('');$('labels').onclick=e=>{const b=e.target.closest('button');if(b)open(b.dataset.id)}}
+try{build();$('state').textContent='Next making shift: '+shift()}catch(e){console.error(e);$('state').textContent='The 3D view can’t load here, but every room still works.';$('labels').style.cssText='padding:90px 16px;display:flex;flex-wrap:wrap;gap:6px;align-content:start';$('labels').innerHTML=ROOMS.map(r=>`<button style="--k:${r.c};position:static" data-id="${r.id}"><span>${r.name}</span></button>`).join('');$('labels').onclick=e=>{const b=e.target.closest('button');if(b)open(b.dataset.id)}}
 const boot=d=>{drafts=d.drafts||{};if(d.view&&(d.view==='board'||d.view==='brain'||WK[d.view]||ROOMS.some(r=>r.id===d.view)))open(d.view);draw()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({drafts,view}));hot?.ready?hot.ready(boot):boot(hot?.data??{});
 (async()=>{const off='Saved notes can’t be reached here. Open the page on claude.ai while signed in.';const timer=setTimeout(()=>{if(!db){dbMsg=off;draw()}},10000);
