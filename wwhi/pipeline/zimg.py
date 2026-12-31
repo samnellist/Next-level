@@ -35,13 +35,13 @@ tk1 = CLIPTokenizer.from_pretrained(M, subfolder='tokenizer'); tk2 = CLIPTokeniz
 te1 = CLIPTextModel.from_pretrained(M, subfolder='text_encoder', torch_dtype=torch.float32)
 te2 = CLIPTextModelWithProjection.from_pretrained(M, subfolder='text_encoder_2', torch_dtype=torch.float32)
 cp = Compel(tokenizer=[tk1, tk2], text_encoder=[te1, te2], returned_embeddings_type=ReturnedEmbeddingsType.PENULTIMATE_HIDDEN_STATES_NON_NORMALIZED,
-            requires_pooled=[False, True], truncate_long_prompts=False)
+            requires_pooled=[False, True], truncate_long_prompts=True)   # 77-token CLIP limit (padding long prompts crashes compel)
 EMB = {}
 with torch.no_grad():
     n, pn = cp(NEG)
     for k, v in todo.items():
         c, pc = cp(v['p'].replace('{MAN}', MAN) + ', ' + STYLE)
-        c, nn = cp.pad_conditioning_tensors_to_same_length([c, n]); EMB[k] = (c, pc, nn, pn)
+        EMB[k] = (c, pc, n, pn)
 del cp, te1, te2; gc.collect()
 need_pose = any('pose' in v for v in todo.values())
 if need_pose:   # slow on CPU (~25 min a picture) and needs a lot of memory: one good pose picture, then vary it with "init"
