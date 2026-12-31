@@ -15,5 +15,13 @@
  "s08c": {
   "p": "{MAN} sitting at a table leaning back away from an open pizza box, one hand up, (disgusted face, nose wrinkled)1.3, waist up",
   "cfg": 1.5
+ },
+ "s05d": {
+  "p": "close up of {MAN} slumped on a sofa clutching his stomach, (wincing in discomfort, eyes squeezed shut, groaning)1.5, pizza boxes behind",
+  "cfg": 1.8
+ },
+ "s08d": {
+  "p": "close up of {MAN}, (disgusted grimace, tongue out, recoiling)1.5, leaning away from a slice of pizza, kitchen behind",
+  "cfg": 1.8
  }
 }
