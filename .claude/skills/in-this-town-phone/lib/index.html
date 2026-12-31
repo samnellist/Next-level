@@ -1,7 +1,7 @@
 <!doctype html><meta charset="utf-8"><style>@font-face{font-family:Anton;src:url(/nm/@fontsource/anton/files/anton-latin-400-normal.woff2)}body{margin:0;font-family:Anton}</style><span>A</span>
 <script type="importmap">{"imports":{"three":"/nm/three/build/three.module.js","three/addons/":"/nm/three/examples/jsm/","town":"/lib/town.js"}}</script>
 <script type="module">
-import { THREE, W, H, buildWorld, caption, ease } from 'town';
+import { THREE, W, H, buildWorld, caption, ease, hook, endcard, speedlines } from 'town';
 const story = await import('/story/shots.js'); const timing = await (await fetch('/story/out/timing.json')).json();
 await document.fonts.load('150px Anton');
 const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setSize(W, H); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
@@ -16,9 +16,11 @@ window.frame = (t, q = .93) => {
   const { s, a, b } = S.find(x => t >= x.a && t < x.b) || S.at(-1); const lt = t - a, k = lt / (b - a);
   for (const o of actors) (o.root || o).visible = false; s.play?.(ctx, lt, k);
   const e = s.linear ? k : ease(k); const p = v(s.cam[0]).lerp(v(s.cam[1] || s.cam[0]), e), l = v(s.look[0]).lerp(v(s.look[1] || s.look[0]), e);
+  const pop = Math.exp(-lt * 16), hit = s.boom === undefined ? 0 : lt >= s.boom ? Math.exp(-(lt - s.boom) * 9) : 0; // every cut lands with a small zoom; boom = seconds into the shot of an impact
+  p.x += Math.sin(t * 2.3) * .05 + Math.sin(t * 71) * hit * .3; p.y += Math.sin(t * 3.1) * .04 + Math.sin(t * 83) * hit * .3;
   if (s.shake) { p.x += Math.sin(t * 61) * s.shake; p.y += Math.sin(t * 47) * s.shake; }
-  cam.position.copy(p); cam.fov = s.fov || 45; cam.updateProjectionMatrix(); cam.lookAt(l); sun.target.position.copy(l); sun.position.copy(l).add(v(l.x > 350 ? [9, 22, 20] : [16, 32, 20])); sun.target.updateMatrixWorld();
-  R.render(scene, cam); g.drawImage(R.domElement, 0, 0); s.over?.(g, lt, k); caption(g, timing, t); return out.toDataURL('image/jpeg', q).slice(23);
+  cam.position.copy(p); cam.fov = (s.fov || 45) * (1 + .1 * pop - .13 * hit); cam.updateProjectionMatrix(); cam.lookAt(l); sun.target.position.copy(l); sun.position.copy(l).add(v(l.x > 350 ? [9, 22, 20] : [16, 32, 20])); sun.target.updateMatrixWorld();
+  R.render(scene, cam); g.drawImage(R.domElement, 0, 0); if (s.lines) speedlines(g, t); if (hit > .5) { g.fillStyle = `rgba(255,255,255,${(hit - .5) * .9})`; g.fillRect(0, 0, W, H); } s.over?.(g, lt, k); if (story.hook) hook(g, story.hook, t); const vo = timing.lines.at(-1).end + .1; if (story.ask && t > vo) endcard(g, story.ask, t - vo); caption(g, timing, t); return out.toDataURL('image/jpeg', q).slice(23);
 };
 window.ready = true;
 </script>

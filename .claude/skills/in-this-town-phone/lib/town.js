@@ -14,30 +14,30 @@ export const ease = sm, lerp = (a, b, k) => a + (b - a) * k;
 
 // ---------- faces ----------
 const faces = {};
-function face(name) {
-  if (faces[name]) return faces[name];
+function face(name, blink) {
+  const id = name + (blink ? '_' : ''); if (faces[id]) return faces[id];
   const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
   g.lineCap = 'round'; g.lineWidth = 11; g.strokeStyle = g.fillStyle = '#16110f';
-  const eye = (x, y, w, h) => { g.beginPath(); g.ellipse(x, y, w, h, 0, 0, 7); g.fill(); g.save(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x + 4, y - h * .4, w * .35, 0, 7); g.fill(); g.restore(); };
+  const eye = (x, y, w, h) => { if (blink) return line(x - 17, y + 4, x + 17, y + 4); g.beginPath(); g.ellipse(x, y, w, h, 0, 0, 7); g.fill(); g.save(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x + 4, y - h * .4, w * .35, 0, 7); g.fill(); g.restore(); };
   const line = (...p) => { g.beginPath(); g.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.stroke(); };
   const arc = (x, y, r, a, b) => { g.beginPath(); g.arc(x, y, r, a, b); g.stroke(); };
   const mouth = (y, w, h) => { g.beginPath(); g.moveTo(128 - w, y); g.quadraticCurveTo(128, y + h * 2, 128 + w, y); g.closePath(); g.fill(); g.save(); g.clip(); g.fillStyle = '#e8505b'; g.beginPath(); g.arc(128, y + h * 1.25, w * .5, 0, 7); g.fill(); g.restore(); };
   if (name === 'smile') { eye(84, 100, 13, 21); eye(172, 100, 13, 21); arc(128, 140, 38, .35, Math.PI - .35); }
   if (name === 'happy') { arc(84, 112, 19, Math.PI + .2, -.2); arc(172, 112, 19, Math.PI + .2, -.2); mouth(146, 46, 32); }
   if (name === 'sad') { eye(84, 108, 13, 19); eye(172, 108, 13, 19); arc(128, 204, 34, Math.PI + .5, -.5); line(62, 76, 98, 62); line(194, 76, 158, 62); g.fillStyle = '#58b7f0'; g.beginPath(); g.ellipse(68, 146, 9, 15, 0, 0, 7); g.fill(); }
-  if (name === 'shock') { for (const x of [82, 174]) { g.fillStyle = '#fff'; g.beginPath(); g.arc(x, 98, 29, 0, 7); g.fill(); g.lineWidth = 7; g.stroke(); g.fillStyle = '#16110f'; g.beginPath(); g.arc(x, 98, 9, 0, 7); g.fill(); } g.beginPath(); g.ellipse(128, 184, 20, 28, 0, 0, 7); g.fill(); }
+  if (name === 'shock') { if (blink) return faces[id] = face(name); for (const x of [82, 174]) { g.fillStyle = '#fff'; g.beginPath(); g.arc(x, 98, 29, 0, 7); g.fill(); g.lineWidth = 7; g.stroke(); g.fillStyle = '#16110f'; g.beginPath(); g.arc(x, 98, 9, 0, 7); g.fill(); } g.beginPath(); g.ellipse(128, 184, 20, 28, 0, 0, 7); g.fill(); }
   if (name === 'flat') { eye(84, 104, 13, 17); eye(172, 104, 13, 17); line(96, 172, 160, 172); line(64, 80, 100, 80); line(156, 80, 192, 80); }
   if (name === 'angry') { eye(84, 112, 13, 16); eye(172, 112, 13, 16); line(58, 72, 102, 92); line(198, 72, 154, 92); arc(128, 206, 34, Math.PI + .5, -.5); }
   if (name === 'smug') { line(66, 102, 102, 102); line(154, 102, 190, 102); eye(86, 112, 10, 10); eye(174, 112, 10, 10); line(102, 170, 146, 172, 168, 156); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-  return faces[name] = new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: .8, polygonOffset: true, polygonOffsetFactor: -2 });
+  return faces[id] = new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: .8, polygonOffset: true, polygonOffsetFactor: -2 });
 }
 
 // ---------- people (about 5 units tall, facing +z) ----------
 export class Person {
   constructor(o = {}) {
     const { skin = '#f0b98a', shirt = '#d8322f', trim = '#fff', pants = '#26447a', shoes = '#f2f2f2', hair = '#5a321c', style = 'spiky', size = 1 } = o;
-    this.root = new THREE.Group(); this.body = new THREE.Group(); this.root.add(this.body); this.size = size; this.root.scale.setScalar(size);
+    this.root = new THREE.Group(); this.body = new THREE.Group(); this.root.add(this.body); this.size = size; this.seed = size * 7 + shirt.charCodeAt(2) * .37; this.root.scale.setScalar(size);
     this.torso = new THREE.Group(); this.torso.position.y = 2; this.body.add(this.torso);
     this.torso.add(box(2, 2, 1, shirt, 0, 1, 0, .1), box(2.03, .28, 1.03, trim, 0, 1.15, 0, .05));
     const limb = (x, y, parent, parts) => { const p = new THREE.Group(); p.position.set(x, y, 0); parts.forEach(m => p.add(m)); parent.add(p); return p; };
@@ -57,10 +57,10 @@ export class Person {
     if (style === 'curly') for (let i = 0; i < 26; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(.27, 10, 8), mat(hair)); const a = i * 2.4, q = Math.sqrt(i / 26) * .72; s.position.set(Math.cos(a) * q, 1.55 - q * .4, Math.sin(a) * q); s.castShadow = true; this.head.add(s); }
   }
   at(x, y, z, turn = 0) { this.root.visible = true; this.root.position.set(x, y, z); this.root.rotation.y = turn; return this; }
-  face(n) { this.f.material = face(n); return this; }
+  face(n) { this.f.material = face(n, ((this.t || 0) + this.seed) % 1.7 < .11); return this; }
   // poses: stand walk run cheer sad shock point press hold crouch wave
   pose(n, t = 0) {
-    const { aL, aR, lL, lR, torso, head, body } = this; const s = Math.sin, b = s(t * 3) * .04;
+    this.t = t; const { aL, aR, lL, lR, torso, head, body } = this; const s = Math.sin, b = s(t * 3) * .04;
     for (const p of [aL, aR, lL, lR, torso, head, body]) p.rotation.set(0, 0, 0); body.position.y = 0; torso.scale.y = 1 + b * .25;
     aL.rotation.z = .07 + b; aR.rotation.z = -.07 - b; head.rotation.z = s(t * 1.7) * .035; head.rotation.y = s(t * 1.1) * .08;
     const go = (sp, am, arm) => { const w = s(t * sp) * am; lL.rotation.x = w; lR.rotation.x = -w; aL.rotation.x = -w * arm; aR.rotation.x = w * arm; body.position.y = Math.abs(Math.cos(t * sp)) * .16; };
@@ -126,6 +126,13 @@ export function buildWorld(scene) {
   for (let i = 0; i < 30; i++) { const m = box(rnd(9, 18), rnd(2.5, 4), rnd(5, 9), mat('#fff', { emissive: '#fff', emissiveIntensity: .35 }), rnd(-100, 300), rnd(34, 50), rnd(-95, -60) * (i % 2 ? 1 : -1), 1.2); m.castShadow = false; scene.add(m); }
   scene.fog = new THREE.Fog('#d5edfb', 60, 170);
 }
+// ---------- excitement: emotes over heads, confetti, dust, speed lines, flash ----------
+export function emote(txt, col = '#ffd400') { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.font = '210px Anton'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 30; g.strokeStyle = '#000'; g.strokeText(txt, 128, 136); g.fillStyle = col; g.fillText(txt, 128, 136); const m = new THREE.CanvasTexture(c); m.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: m, depthTest: false })); s.renderOrder = 9; s.at = (x, y, z, t = 9, size = 1.5) => { const k = t < .1 ? t * 13 : 1 + .3 * Math.exp(-(t - .1) * 12); s.visible = true; s.position.set(x, y + Math.sin(t * 9) * .07, z); s.scale.setScalar(size * Math.max(.01, k)); return s; }; return s; }
+export function burst(n = 70, cols = ['#ff4d4d', '#ffd400', '#36c5f0', '#5ad469', '#ff8ae2'], size = .2) { const g = new THREE.Group(), P = []; for (let i = 0; i < n; i++) { const a = i * 2.399, u = ((i * 73) % 97) / 97; const m = box(size, size, size * .3, mat(cols[i % cols.length], { emissive: cols[i % cols.length], emissiveIntensity: .3 }), 0, 0, 0, 0); m.castShadow = false; g.add(m); P.push([Math.cos(a) * (1 + u * 4), 5 + u * 7, Math.sin(a) * (1 + u * 4)]); } g.at = (x, y, z, t, grav = 9) => { g.visible = true; g.position.set(x, y, z); g.children.forEach((m, i) => { const p = P[i], d = 1 - Math.exp(-t * 2); m.position.set(p[0] * d, Math.max(-y + .1, p[1] * t - grav * t * t / 2), p[2] * d); m.rotation.set(t * 7 + i, t * 5 + i, 0); }); return g; }; return g; }
+export function speedlines(g, t, a = .55) { g.save(); g.translate(W / 2, H * .42); g.fillStyle = `rgba(255,255,255,${a})`; const s = Math.floor(t * 15); for (let i = 0; i < 44; i++) { const q = i / 44 * Math.PI * 2 + ((i * 37 + s * 13) % 10) * .012, r = 560 + ((i * 53 + s * 29) % 9) * 42, w = .008 + ((i * 17 + s * 7) % 5) * .004; g.beginPath(); g.moveTo(Math.cos(q) * r, Math.sin(q) * r); g.lineTo(Math.cos(q - w) * 1700, Math.sin(q - w) * 1700); g.lineTo(Math.cos(q + w) * 1700, Math.sin(q + w) * 1700); g.fill(); } g.restore(); }
+const pill = (g, txt, y, size, bg, fg, k = 1) => { g.save(); g.translate(W / 2, y); g.scale(k, k); g.font = size + 'px Anton'; const w = Math.min(980, g.measureText(txt).width + 90); g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.roundRect(-w / 2, -size * .78 + 10, w, size * 1.56, 40); g.fill(); g.fillStyle = bg; g.beginPath(); g.roundRect(-w / 2, -size * .78, w, size * 1.56, 40); g.fill(); g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, size * .04, w - 60); g.restore(); };
+export function hook(g, txt, t) { if (t < 2.4) pill(g, txt, 230, 92, '#ffd400', '#111', t < .12 ? .6 + t * 4 : 1 + Math.sin(t * 9) * .015); }
+export function endcard(g, txt, t) { const k = Math.min(1, t * 7); g.fillStyle = `rgba(0,0,0,${.3 * k})`; g.fillRect(0, 0, W, H); pill(g, txt, 300, 108, '#ffd400', '#111', k); if (t > .35) pill(g, 'COMMENT BELOW', 490, 66, '#fff', '#111', Math.min(1, (t - .35) * 7) + Math.sin(t * 8) * .03); }
 export function undoButton(s = 1) { const g = new THREE.Group(); const cap = new THREE.Mesh(new THREE.CylinderGeometry(.62, .68, .5, 28), mat('#ef2020', { roughness: .3, emissive: '#a00', emissiveIntensity: .35 })); cap.position.y = .72; cap.castShadow = true; g.add(box(1.9, .6, 1.9, '#30343c', 0, .3, 0, .14), box(1.6, .1, 1.6, '#f3c63a', 0, .6, 0, .04), cap); g.scale.setScalar(s); g.cap = cap; g.press = k => { cap.position.y = .72 - .22 * k; }; g.at = (x, y, z, r = 0) => { g.visible = true; g.position.set(x, y, z); g.rotation.y = r; return g; }; return g; }
 
 // ---------- captions and overlays ----------
