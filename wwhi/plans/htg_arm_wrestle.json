@@ -1,0 +1,16 @@
+{
+ "channel": "The how to guide",
+ "token_env": "HTG_REFRESH_TOKEN",
+ "category": "26",
+ "tags": [
+  "how to",
+  "tips",
+  "shorts"
+ ],
+ "videos": [
+  [
+   "HTG_17_Arm_Wrestle_3D",
+   "2027-01-03T18:00:00Z"
+  ]
+ ]
+}
