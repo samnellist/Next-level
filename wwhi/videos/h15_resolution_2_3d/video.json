@@ -1,0 +1,232 @@
+{
+ "channel": "htg",
+ "key": "HTG_15_Resolution_Part_2_3D",
+ "script": "How to not quit your New Year's resolution, part two. Motivation is like a firework. Huge on day one, then it burns out. So don't rely on it. Pick a show you love, and only watch it while you exercise. When scientists tried this, gym visits jumped 51% at first. Stop running, and the story stops too. So you come back to see what happens. And that's",
+ "title": "How to not quit your New Year's resolution 🎬",
+ "description": "Part 2: only watch your favourite show while you exercise 👇\n1. Pick a show or podcast you love\n2. Only have it while you exercise\n3. Stop on a cliffhanger\n#howto #newyear #resolution #motivation #shorts",
+ "pin": "Which show would get you to the gym? 👇",
+ "facts": [
+  {
+   "claim": "Temptation bundling: people who could only get tempting audiobooks at the gym visited 51% more often at first; the effect faded over time",
+   "source": "https://pubmed.ncbi.nlm.nih.gov/25843979/",
+   "checked": "2026-12-31"
+  }
+ ],
+ "yellow": [
+  "two",
+  "firework",
+  "huge",
+  "burns",
+  "out",
+  "show",
+  "only",
+  "51%",
+  "stop",
+  "stops",
+  "back",
+  "jumped"
+ ],
+ "labels": [
+  {
+   "text": "Motivation",
+   "t0": 2.77,
+   "t1": 4.48,
+   "y": 170
+  },
+  {
+   "text": "1. Pick a show",
+   "t0": 7.82,
+   "t1": 8.65,
+   "y": 170
+  },
+  {
+   "text": "2. Only at the gym",
+   "t0": 8.8,
+   "t1": 10.85,
+   "y": 170
+  },
+  {
+   "text": "3. Stop on a cliffhanger",
+   "t0": 15.43,
+   "t1": 16.82,
+   "y": 170
+  }
+ ],
+ "sfx": [
+  {
+   "kind": "step",
+   "t": 0.05,
+   "gain": 0.12
+  },
+  {
+   "kind": "step",
+   "t": 0.32,
+   "gain": 0.12
+  },
+  {
+   "kind": "step",
+   "t": 0.58,
+   "gain": 0.12
+  },
+  {
+   "kind": "whoosh",
+   "t": 1.25,
+   "gain": 0.18
+  },
+  {
+   "kind": "impact",
+   "t": 1.62,
+   "gain": 0.34
+  },
+  {
+   "kind": "fail",
+   "t": 2.0,
+   "gain": 0.1
+  },
+  {
+   "kind": "whoosh",
+   "t": 2.97,
+   "gain": 0.2
+  },
+  {
+   "kind": "riser",
+   "t": 3.57,
+   "gain": 0.1
+  },
+  {
+   "kind": "boom",
+   "t": 4.53,
+   "gain": 0.38
+  },
+  {
+   "kind": "cheer",
+   "t": 4.68,
+   "gain": 0.07
+  },
+  {
+   "kind": "impact",
+   "t": 6.87,
+   "gain": 0.16
+  },
+  {
+   "kind": "pop",
+   "t": 7.77,
+   "gain": 0.1
+  },
+  {
+   "kind": "step",
+   "t": 8.7,
+   "gain": 0.1
+  },
+  {
+   "kind": "step",
+   "t": 8.99,
+   "gain": 0.1
+  },
+  {
+   "kind": "step",
+   "t": 9.28,
+   "gain": 0.1
+  },
+  {
+   "kind": "step",
+   "t": 9.57,
+   "gain": 0.1
+  },
+  {
+   "kind": "step",
+   "t": 9.86,
+   "gain": 0.1
+  },
+  {
+   "kind": "step",
+   "t": 10.15,
+   "gain": 0.1
+  },
+  {
+   "kind": "step",
+   "t": 10.44,
+   "gain": 0.1
+  },
+  {
+   "kind": "step",
+   "t": 10.73,
+   "gain": 0.1
+  },
+  {
+   "kind": "impact",
+   "t": 11.0,
+   "gain": 0.08
+  },
+  {
+   "kind": "impact",
+   "t": 11.11,
+   "gain": 0.08
+  },
+  {
+   "kind": "impact",
+   "t": 11.22,
+   "gain": 0.08
+  },
+  {
+   "kind": "impact",
+   "t": 11.33,
+   "gain": 0.08
+  },
+  {
+   "kind": "impact",
+   "t": 11.44,
+   "gain": 0.08
+  },
+  {
+   "kind": "whoosh",
+   "t": 12.9,
+   "gain": 0.08
+  },
+  {
+   "kind": "step",
+   "t": 14.87,
+   "gain": 0.12
+  },
+  {
+   "kind": "step",
+   "t": 15.17,
+   "gain": 0.1
+  },
+  {
+   "kind": "fail",
+   "t": 15.38,
+   "gain": 0.14
+  },
+  {
+   "kind": "step",
+   "t": 17.07,
+   "gain": 0.12
+  },
+  {
+   "kind": "step",
+   "t": 17.35,
+   "gain": 0.12
+  },
+  {
+   "kind": "step",
+   "t": 17.63,
+   "gain": 0.12
+  },
+  {
+   "kind": "whoosh",
+   "t": 17.98,
+   "gain": 0.14
+  },
+  {
+   "kind": "step",
+   "t": 18.83,
+   "gain": 0.12
+  },
+  {
+   "kind": "step",
+   "t": 19.11,
+   "gain": 0.12
+  }
+ ]
+}

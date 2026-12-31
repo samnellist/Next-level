@@ -32,7 +32,8 @@ class Meadow:
         for x, y, r in ((-46, -90, 30), (30, -110, 42), (75, -80, 26), (-85, -70, 28), (0, -125, 34)): s.O.append(S.ball('hill', 1, S.mat('hill', (.045, .13, .035), rough=.95, bump=.6, bscale=.6), (x, y, -4), (r, r * .8, r * .26), 40))
         for i in range(26):
             x = rg.uniform(9, 45) * (1 if i % 2 else -1); y = rg.uniform(-62, -18); h = rg.uniform(3.6, 6.5); s.O.append(S.tube('trunk', [(x, y, 0), (x + .05, y, h * .3), (x, y, h * .6)], [.18, .15, .10], S.mat('bark', (.12, .07, .04), rough=.9)))
-            for j in range(4): s.O.append(S.ball('leaf', 1, S.mat('leaf', (.035, .15, .028), rough=.9, bump=1., bscale=3), (x + rg.normal(0, .7), y + rg.normal(0, .7), h * (.66 + .11 * j)), (h * .23, h * .23, h * .19), 16))
+            lf = S.mat('leaf', (.035, .15, .028), rough=.9, bump=1., bscale=3); s.O.append(S.ball('leaf', 1, lf, (x, y, h * .74), (h * .22, h * .22, h * .21), 20))
+            for j in range(13): z_ = 1 - 2 * (j + .5) / 13; a_ = j * 2.4 + i; w_ = math.sqrt(1 - z_ * z_); q_ = h * rg.uniform(.10, .145); s.O.append(S.ball('leaf', 1, lf, (x + h * .19 * w_ * math.cos(a_), y + h * .19 * w_ * math.sin(a_), h * (.74 + .17 * z_)), (q_, q_, q_ * .9), 12))
     def frame(s, f, fn):
         """fn(y) -> (bend 0..1, height 0..1)"""
         for o, k, y in s.C: b, h = fn(y); k.value = b; k.keyframe_insert('value', frame=f); o.scale.z = h; o.keyframe_insert('scale', index=2, frame=f)
@@ -53,6 +54,13 @@ class Barbell:
         for o in O: o.parent = s.e
     def at(s, p, f, rot=(0, 0, 0)): s.e.location = p; s.e.rotation_euler = [R(a) for a in rot]; s.e.keyframe_insert('location', frame=f); s.e.keyframe_insert('rotation_euler', frame=f)
 
+_tube = S.tube
+def _flat(name, path, rad, m, parent=None, k=14):
+    """same pipe, but the ends are square instead of tapering to a point along the whole last section"""
+    P = np.asarray(path, float); rr = np.array(np.broadcast_to(rad, len(P)), float); e = lambda a, b: a + (b - a) / (np.linalg.norm(b - a) + 1e-9) * 1e-3
+    return _tube(name, np.vstack([P[:1], e(P[0], P[1])[None], P[1:-1], e(P[-1], P[-2])[None], P[-1:]]), np.concatenate([rr[:1], rr[:1], rr[1:-1], rr[-1:], rr[-1:]]), m, parent, k)
+S.tube = _flat
+
 class Firework:
     def __init__(s, at, t0, col, r=5.5, n=80, seed=1):
         rg = np.random.default_rng(seed); s.m = bpy.data.materials.new('fw'); s.m.use_nodes = True; b = s.m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (0, 0, 0, 1); b.inputs['Emission Color'].default_value = (*col, 1); s.e = S.link(bpy.data.objects.new('fire', None)); s.e.location = at; Vv, Ff = [], []; k = 0
@@ -61,7 +69,7 @@ class Firework:
             for w in (p, q2): Vv += [a, c + w * .013, c + d * .03, c - w * .013]; Ff.append((k, k + 1, k + 2, k + 3)); k += 4
         o = S.obj('streaks', Vv, Ff, s.m, s.e, smooth=False); o.visible_shadow = False; s.L = bpy.data.lights.new('fl', 'POINT'); s.L.color = col; s.L.shadow_soft_size = 1; l = S.link(bpy.data.objects.new('fl', s.L), s.e); s.t0 = t0; s.at = V(at); s.r = r; s.b = b
     def frame(s, t, f):
-        u = t - s.t0; on = u > 0; k = 1 - math.exp(-max(0, u) * 4.2); g = max(0, 1 - max(0, u - .35) / 1.15) ** 1.5 if on else 0; s.e.scale = (max(.001, s.r * k),) * 3; s.e.location = s.at + V((0, 0, -.9 * max(0, u - .3) ** 2)); s.b.inputs['Emission Strength'].default_value = 9 * g; s.L.energy = 5200 * g
+        u = t - s.t0; on = u > 0; k = 1 - math.exp(-max(0, u) * 4.2); g = max(0, 1 - max(0, u - .35) / 1.15) ** 1.5 if on else 0; s.e.scale = (max(.001, s.r * k) if g > .05 else .001,) * 3; s.e.location = s.at + V((0, 0, -.9 * max(0, u - .3) ** 2)); s.b.inputs['Emission Strength'].default_value = 9 * g; s.L.energy = 5200 * g
         s.e.keyframe_insert('scale', frame=f); s.e.keyframe_insert('location', frame=f); s.b.inputs['Emission Strength'].keyframe_insert('default_value', frame=f); s.L.keyframe_insert('energy', frame=f)
 
 def rooftop(c):
