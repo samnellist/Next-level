@@ -1,0 +1,67 @@
+{
+ "channel": "Head To Head",
+ "end_q": "",
+ "speed": 1.2,
+ "style": "cartoon",
+ "endcard": 0.15,
+ "names": [
+  "DISCIPLINED",
+  "START TOMORROW"
+ ],
+ "name": "HH_18_Disciplined_vs_Tomorrow_PART1",
+ "out_dir": "build/k18_resolution_part1",
+ "script": "The disciplined guy versus the start tomorrow guy. Pick a side now. Same goal: get fit. Hype. Disciplined, 2 out of 10. Tomorrow guy, 10 out of 10. Day 1. Disciplined does 20 minutes. Tomorrow guy does 2 hours. Day 2. Another 20 minutes. Tomorrow guy is too sore. I'll start again tomorrow. Day 8. They call it Quitter's Day. Still 20 minutes. And the other guy? Tomorrow. Two all. Who wins by December? Part two decides it.",
+ "spoken": "The disciplined guy versus the start tomorrow guy. Pick a side now. Same goal: get fit. Hype. Disciplined, 2 out of 10. Tomorrow guy, 10 out of 10. Day 1. Disciplined does 20 minutes. Tomorrow guy does 2 hours. Day 2. Another 20 minutes. Tomorrow guy is too sore. I'll start again tomorrow. Day 8. They call it Quitter's Day. Still 20 minutes. And the other guy? Tomorrow. Two all. Who wins by December? Part two decides it.",
+ "hook": "WHO LASTS LONGER?",
+ "part": "PART 1",
+ "keywords": [
+  "2",
+  "10.",
+  "20",
+  "sore.",
+  "tomorrow.",
+  "Tomorrow.",
+  "Quitter's",
+  "December?"
+ ],
+ "stats": [
+  [
+   "HYPE",
+   "2/10",
+   "10/10",
+   2,
+   10,
+   "R"
+  ],
+  [
+   "DAY 1",
+   "20 MIN",
+   "2 HOURS",
+   20,
+   120,
+   "R"
+  ],
+  [
+   "DAY 2",
+   "20 MIN",
+   "TOO SORE",
+   null,
+   null,
+   "L"
+  ],
+  [
+   "DAY 8",
+   "20 MIN",
+   "TOMORROW",
+   null,
+   null,
+   "L"
+  ]
+ ],
+ "winner": "P",
+ "final_phrase": "two all",
+ "final_stamp": "PART 2 DECIDES IT",
+ "title": "Disciplined guy vs 'start tomorrow' guy: PART 1 🎆",
+ "description": "Same New Year's resolution. Who lasts? Part 2 decides it 👇 #headtohead #newyear #discipline #motivation #shorts",
+ "pinned": "Be honest: are you the disciplined guy or the 'start tomorrow' guy? 😅"
+}

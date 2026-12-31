@@ -151,9 +151,18 @@ def main():
                             '-i', wav, '-c:v', 'libx264', '-crf', '23', '-preset', 'slow', '-pix_fmt', 'yuv420p',
                             '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out], stdin=subprocess.PIPE)
     t0 = time.time()
-    for k in range(nfr):
+    jobs = int(sys.argv[sys.argv.index('--jobs') + 1]) if '--jobs' in sys.argv else 1   # --jobs 3 = draw on 3 cores, same frames
+    global _one
+    def _one(k):
         t = k / FPS
-        enc.stdin.write(ov.frame(draw(shots, t, v2), t).tobytes())
+        return ov.frame(draw(shots, t, v2), t).tobytes()
+    if jobs > 1:
+        import multiprocessing as mp
+        with mp.get_context('fork').Pool(jobs) as pool:
+            for i in range(0, nfr, jobs * 8):   # small batches keep memory low
+                for fr in pool.map(_one, range(i, min(nfr, i + jobs * 8)), chunksize=1): enc.stdin.write(fr)
+    else:
+        for k in range(nfr): enc.stdin.write(_one(k))
     enc.stdin.close(); enc.wait()
     print(f'wrote {out}  ({nfr} frames, {time.time() - t0:.0f}s)')
 

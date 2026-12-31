@@ -1,0 +1,72 @@
+{
+ "channel": "Head To Head",
+ "end_q": "",
+ "speed": 1.2,
+ "style": "cartoon",
+ "endcard": 0.15,
+ "names": [
+  "DISCIPLINED",
+  "START TOMORROW"
+ ],
+ "name": "HH_19_Disciplined_vs_Tomorrow_PART2",
+ "out_dir": "build/k19_resolution_part2",
+ "script": "Disciplined guy versus start tomorrow guy, part two. It's two all. Pick a side now. February. Still 20 minutes a day. Tomorrow guy just bought new trainers. March. 66 days in, on average, it's a habit. Tomorrow guy starts again on Monday. June. One gym video, and tomorrow guy trains for 3 hours. December. Disciplined has done 121 hours. Tomorrow guy, 5. Final score, five, three. Discipline wins. Which one are you?",
+ "spoken": "Disciplined guy versus start tomorrow guy, part two. It's two all. Pick a side now. February. Still 20 minutes a day. Tomorrow guy just bought new trainers. March. 66 days in, on average, it's a habit. Tomorrow guy starts again on Monday. June. One gym video, and tomorrow guy trains for 3 hours. December. Disciplined has done 121 hours. Tomorrow guy, 5. Final score, five, three. Discipline wins. Which one are you?",
+ "hook": "WHO WINS THE YEAR?",
+ "part": "PART 2",
+ "start_score": [
+  2,
+  2
+ ],
+ "keywords": [
+  "two.",
+  "20",
+  "trainers.",
+  "66",
+  "habit.",
+  "Monday.",
+  "3",
+  "121",
+  "5.",
+  "Discipline"
+ ],
+ "stats": [
+  [
+   "FEBRUARY",
+   "20 MIN/DAY",
+   "NEW SHOES",
+   null,
+   null,
+   "L"
+  ],
+  [
+   "MARCH",
+   "A HABIT",
+   "MONDAY",
+   null,
+   null,
+   "L"
+  ],
+  [
+   "JUNE",
+   "20 MIN",
+   "3 HOURS",
+   20,
+   180,
+   "R"
+  ],
+  [
+   "DECEMBER",
+   "121 HOURS",
+   "5 HOURS",
+   121,
+   5,
+   "L"
+  ]
+ ],
+ "winner": "L",
+ "final_phrase": "Final score",
+ "title": "Disciplined guy vs 'start tomorrow' guy: PART 2 🏆",
+ "description": "121 hours vs 5. Which one are you? 👇 #headtohead #newyear #discipline #motivation #shorts",
+ "pinned": "Tag the friend who always starts tomorrow 😂"
+}

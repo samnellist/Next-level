@@ -60,6 +60,17 @@ SETS = {
   '02_cyclist': 'a male road cyclist in a plain yellow jersey and helmet riding a racing bike up a mountain road, front view, alps, hero shot',
   '03_runner': 'a slim male marathon runner in a plain orange running vest running on a city street lined with crowds, front view, waist up, hero shot',
  },
+ 'resolution': {
+  '02_disc_portrait': 'portrait of an athletic man with short black hair, short beard and a plain grey hoodie, calm determined face, arms folded, city street at dawn in the rain, hero shot',
+  '03_disc_run': 'an athletic man with short black hair, short beard and a plain grey hoodie running towards the camera on a wet city street at dawn, front view, waist up, rain, determined',
+  '04_disc_gym': 'portrait of an athletic man with short black hair, short beard and a plain grey hoodie, sweating, focused face, dark gym with barbells behind, dramatic rim light',
+  '05_disc_win': 'portrait of an athletic man with short black hair, short beard and a plain grey hoodie, proud smile, on a hilltop at golden sunrise, fireworks in the sky, hero shot',
+  '06_tom_hype': 'portrait of a young man with messy curly ginger hair, an orange headband and a plain bright orange t-shirt, extremely excited, shouting with mouth wide open, bright colourful gym behind, waist up',
+  '07_tom_sofa': 'a young man with messy curly ginger hair, an orange headband and a plain bright orange t-shirt slumped on a sofa, exhausted face in pain, messy living room, front view, waist up',
+  '08_tom_sleep': 'a young man with messy curly ginger hair, an orange headband and a plain bright orange t-shirt asleep in bed with mouth open, head on the pillow, blanket, morning light, close up',
+  '09_tom_shoes': 'a young man with messy curly ginger hair, an orange headband and a plain bright orange t-shirt grinning at a shiny new white running shoe in a shoe box, living room, waist up',
+  '10_tom_shock': 'close up portrait of a young man with messy curly ginger hair, an orange headband and a plain bright orange t-shirt, shocked regretful face, christmas tree and fireworks through the window behind',
+ },
 }
 HQ = '--hq' in sys.argv   # full-quality mode, ~7 min per image: use for people holding kit (rackets, bats, hoops)
 if HQ: sys.argv.remove('--hq')

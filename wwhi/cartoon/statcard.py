@@ -5,6 +5,9 @@ one by one under the cards, each lighting up its winner, with a running score an
 
 json needs: names [L, R], stats [[LABEL, L_text, R_text, L_num|null, R_num|null, 'L'|'R'|'B'], ...],
             winner 'L'|'R'|'D', final_phrase (words that start the result line, e.g. "Final score").
+Story videos (parts 1 and 2): left_img / right_img can be a list of [image, focus] steps, one for the opening, one per stat and
+one for the final (a short list holds its last picture). Optional json: "start_score" [L, R] carries a score over,
+"part" shows a badge ("PART 1"), and winner "P" ends on a "PART 2 DECIDES IT" stamp ("final_stamp") instead of a result.
 Each stat row appears when the voice says its LABEL (first word must be spoken as written)."""
 import math, random, os
 import skia
@@ -74,11 +77,18 @@ def make(left_img, right_img, focus=((0.5, 0.35), (0.5, 0.35)), hook_bg=None):
             tt = find(s[0].split()[0], last) or (last + 2.5); t_stat.append(tt); last = tt + 0.1
         t_final = find(cfg.get('final_phrase', 'final score'), last) or (END - 3)
         t_win = [ (t_stat[i + 1] - 0.45 if i + 1 < len(stats) else t_final - 0.3) for i in range(len(stats))]
-        LIM, RIM = load(left_img), load(right_img)
+        steps = [0.0] + t_stat + [t_final]
+
+        def picture(src, fc, t):
+            """current (image, focus, seconds since it changed); src is one path or a list of [path, focus] steps"""
+            if isinstance(src, str): return load(src), fc, 9.0
+            n = max(i for i, a in enumerate(steps) if t >= a); n = min(n, len(src) - 1)
+            changed = n > 0 and src[n][0] != src[n - 1][0]
+            return load(src[n][0]), src[n][1], (t - steps[n]) if changed else 9.0
         HB = load(hook_bg) if hook_bg else None
 
         def score(t):
-            l = r = 0
+            l, r = cfg.get('start_score', (0, 0))
             for i, s in enumerate(stats):
                 if t >= t_win[i]:
                     if s[5] in ('L', 'B'): l += 1
@@ -114,7 +124,8 @@ def make(left_img, right_img, focus=((0.5, 0.35), (0.5, 0.35)), hook_bg=None):
             CW, CH, CY = 476, 570, 515
             kin = ease_out(clamp(t / 0.18))
             in_final = t >= t_final; kf = ease(clamp((t - t_final) / 0.5))
-            for side, im, nm, colr, fc in (('L', LIM, names[0], BLUE, focus[0]), ('R', RIM, names[1], RED, focus[1])):
+            for side, src, nm, colr, fc in (('L', left_img, names[0], BLUE, focus[0]), ('R', right_img, names[1], RED, focus[1])):
+                im, fc, fresh = picture(src, fc, t)
                 sgn = -1 if side == 'L' else 1
                 x = W / 2 + sgn * 262 + sgn * (1 - kin) * 260
                 y = CY + 7 * math.sin(t * 1.8 + (0 if side == 'L' else 1.4))
@@ -123,11 +134,15 @@ def make(left_img, right_img, focus=((0.5, 0.35), (0.5, 0.35)), hook_bg=None):
                 for i, tw_ in enumerate(t_win):
                     d = t - tw_
                     if 0 <= d < 0.6 and stats[i][5] in (side, 'B'): s_ *= 1 + 0.06 * math.sin(d / 0.6 * math.pi); ga = 1.0
+                if fresh < 0.3: s_ *= 1 + 0.08 * (1 - fresh / 0.3)
                 if in_final:
-                    if final == 'D': cc = GOLD; ga = 0.9
+                    if final == 'P': ga = 0.9
+                    elif final == 'D': cc = GOLD; ga = 0.9
                     elif final == side: s_ *= 1 + 0.07 * kf; cc = GOLD; ga = 1.0
                     else: grey = kf; rot = sgn * 6 * kf; s_ *= 1 - 0.06 * kf
                 card(c, im, x, y, CW, CH, cc, nm, t, fc, grey, ga, rot, s_)
+                if fresh < 0.22:   # white flash when the picture changes
+                    with at(c, x, y, rot=rot, s=s_): rrect(c, -CW / 2, -CH / 2, CW, CH, 30, '#ffffff', lw=0, cel=False, a=0.8 * (1 - fresh / 0.22))
                 if in_final and final not in ('D', side) and kf > 0.3 and False:
                     with at(c, x, y, rot=rot):
                         for (a0, a1) in (((-120, -200), (30, 40)), ((30, 40), (-60, 250)), ((30, 40), (160, 120))):
@@ -179,14 +194,20 @@ def make(left_img, right_img, focus=((0.5, 0.35), (0.5, 0.35)), hook_bg=None):
             # ---- final stamp
             if in_final:
                 d = t - t_final; k = back(clamp(d / 0.3)) if d < 0.3 else 1.0
-                if final == 'D':
+                if final == 'P':
+                    with at(c, W / 2, CY, s=k * (1 + 0.03 * math.sin(t * 8)), rot=-6): label_pill(c, cfg.get('final_stamp', 'PART 2 DECIDES IT'), 0, 0, 100, GOLD)
+                elif final == 'D':
                     with at(c, W / 2, CY, s=k, rot=-8): label_pill(c, "IT'S A DRAW", 0, 0, 110, GOLD)
                 else:
                     sgn = -1 if final == 'L' else 1; x = W / 2 + sgn * 262
                     with at(c, x, CY - 345, s=k):
                         poly(c, [(-90, 40), (-110, -55), (-48, -8), (0, -80), (48, -8), (110, -55), (90, 40)], GOLD, lw=7)
                     with at(c, x, CY + 40, s=k, rot=-10): label_pill(c, 'WINNER', 0, 0, 90, GOLD)
-                from vs2 import confetti; confetti(c, t, d)
+                if final != 'P':
+                    from vs2 import confetti; confetti(c, t, d)
+            # ---- part badge (once the hook pill has gone)
+            if cfg.get('part') and t > 2.6 and not (in_final and final != 'P'):
+                with at(c, W / 2, 150, s=back(clamp((t - 2.6) / 0.3)) if t < 2.9 else 1.0): label_pill(c, cfg['part'], 0, 0, 72, GOLD)
             c.restore()
         return [(0.0, END, draw)]
 
@@ -203,7 +224,7 @@ def make(left_img, right_img, focus=((0.5, 0.35), (0.5, 0.35)), hook_bg=None):
             tt = find(s[0].split()[0], last)
             if tt: out.append({"kind": "pop", "t": tt}); last = tt + 0.1
         tf = find(cfg.get('final_phrase', 'final score').split()[0], last)
-        if tf: out += [{"kind": "boom", "t": tf}, {"kind": "cheer", "t": tf + 0.2}]
+        if tf: out += [{"kind": "boom", "t": tf}, {"kind": "cheer", "t": tf + 0.2}][:1 if cfg['winner'] == 'P' else 2]
         return out
 
     return build, SFX
