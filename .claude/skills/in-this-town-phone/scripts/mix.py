@@ -1,6 +1,6 @@
 """mix.py <story_dir>: picture + voice + music + sounds -> out/<name>.mp4. sounds.json: {"music": "playful", "cues": [[line, offset, "boing", dB], ...]}"""
 import json, os, subprocess, sys
-S = os.path.abspath(sys.argv[1]); O = S + '/out'; L = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../in-this-town-3d')
+S = os.path.abspath(sys.argv[1]); O = S + '/out'; L = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 T = json.load(open(O + '/timing.json')); C = json.load(open(O + '/cuts.json')); J = json.load(open(S + '/sounds.json')); end = T['end']
 cues = [(T['lines'][l]['start'] + o, n, g) for l, o, n, g in J['cues']]
 cues += [(max(0, c - .12), 'whoosh', -17) for c in C['cuts'][1:] if all(abs(c - q[0]) > .25 for q in cues)]
