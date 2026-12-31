@@ -48,5 +48,17 @@
   "init": "assets/zack/35_100_pushups/pu_base.png",
   "strength": 0.62,
   "cfg": 1.6
+ },
+ "s05e": {
+  "p": "{MAN} doing a push-up on a wooden living room floor, (plain pure white t-shirt)1.6, (big happy smile)1.4",
+  "init": "assets/zack/35_100_pushups/s01.png",
+  "strength": 0.58,
+  "cfg": 1.6
+ },
+ "s07e": {
+  "p": "{MAN} doing a push-up on a wooden living room floor, (plain pure white t-shirt)1.6, (determined face, sweat dripping)1.4",
+  "init": "assets/zack/35_100_pushups/s01.png",
+  "strength": 0.58,
+  "cfg": 1.6
  }
 }

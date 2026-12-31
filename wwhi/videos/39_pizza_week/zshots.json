@@ -7,5 +7,13 @@
  "s06": "a bowl of fresh broccoli and green vegetables on a table, untouched, plain bright sky blue studio wall behind",
  "s07": "close up of {MAN} touching a small red spot on his chin, (worried face)1.4, bathroom",
  "s08": "{MAN} at a table pushing away an open pizza box, (disgusted face)1.5, waist up",
- "s09": "{MAN} (grinning)1.4 holding up a slice of pizza happily, cosy living room at night, waist up"
+ "s09": "{MAN} (grinning)1.4 holding up a slice of pizza happily, cosy living room at night, waist up",
+ "s05c": {
+  "p": "{MAN} slumped low on a sofa with both hands on his round full stomach, (puffed cheeks, groaning, eyes half closed, miserable)1.6, empty pizza boxes on the floor, medium shot",
+  "cfg": 2.0
+ },
+ "s08c": {
+  "p": "{MAN} sitting at a table leaning back away from an open pizza box, one hand raised, (disgusted face, nose wrinkled, tongue out)1.6, waist up",
+  "cfg": 2.0
+ }
 }
