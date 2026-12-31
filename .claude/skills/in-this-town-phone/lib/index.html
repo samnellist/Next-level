@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><style>@font-face{font-family:Anton;src:url(/nm/@fontsource/anton/files/anton-latin-400-normal.woff2)}body{margin:0;font-family:Anton}</style><span>A</span>
+<script type="importmap">{"imports":{"three":"/nm/three/build/three.module.js","three/addons/":"/nm/three/examples/jsm/","town":"/lib/town.js"}}</script>
+<script type="module">
+import { THREE, W, H, buildWorld, caption, ease } from 'town';
+const story = await import('/story/shots.js'); const timing = await (await fetch('/story/out/timing.json')).json();
+await document.fonts.load('150px Anton');
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setSize(W, H); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
+const scene = new THREE.Scene(); buildWorld(scene);
+scene.add(new THREE.HemisphereLight('#dff1ff', '#8aa06a', 1.9)); const sun = new THREE.DirectionalLight('#fff0d2', 3.4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .04; Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, far: 120 }); scene.add(sun, sun.target);
+const cam = new THREE.PerspectiveCamera(45, W / H, .1, 400); const ctx = story.setup(scene); const actors = Object.values(ctx); globalThis.KEYWORDS = story.keywords || [];
+// shots.js gives one array of shots per story line; the shots of a line share its time equally
+const S = []; timing.lines.forEach((l, i) => { const a = i ? l.start : 0, b = i + 1 < timing.lines.length ? timing.lines[i + 1].start : timing.end; const q = story.shots[i]; if (!q) throw new Error('no shots for line ' + i); q.forEach((s, j) => S.push({ s, a: a + (b - a) * j / q.length, b: a + (b - a) * (j + 1) / q.length })); });
+const out = document.createElement('canvas'); out.width = W; out.height = H; const g = out.getContext('2d'); const v = a => new THREE.Vector3(...a);
+window.info = { end: timing.end, cuts: S.map(x => x.a) };
+window.frame = (t, q = .93) => {
+  const { s, a, b } = S.find(x => t >= x.a && t < x.b) || S.at(-1); const lt = t - a, k = lt / (b - a);
+  for (const o of actors) (o.root || o).visible = false; s.play?.(ctx, lt, k);
+  const e = s.linear ? k : ease(k); const p = v(s.cam[0]).lerp(v(s.cam[1] || s.cam[0]), e), l = v(s.look[0]).lerp(v(s.look[1] || s.look[0]), e);
+  if (s.shake) { p.x += Math.sin(t * 61) * s.shake; p.y += Math.sin(t * 47) * s.shake; }
+  cam.position.copy(p); cam.fov = s.fov || 45; cam.updateProjectionMatrix(); cam.lookAt(l); sun.target.position.copy(l); sun.position.copy(l).add(v(l.x > 350 ? [9, 22, 20] : [16, 32, 20])); sun.target.updateMatrixWorld();
+  R.render(scene, cam); g.drawImage(R.domElement, 0, 0); s.over?.(g, lt, k); caption(g, timing, t); return out.toDataURL('image/jpeg', q).slice(23);
+};
+window.ready = true;
+</script>
