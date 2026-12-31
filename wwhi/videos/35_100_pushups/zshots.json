@@ -11,5 +11,42 @@
  "s03b": "close up of {MAN} grimacing in pain with his eyes squeezed shut and teeth gritted, one hand pressed on his sore chest, kitchen behind him",
  "s04b": "clean 3d anatomy illustration of a red chest muscle made of long fibres, medical diagram style, plain light blue background",
  "s05b": "side view of {MAN} smiling while holding a push-up plank position on a living room floor, body in one straight line from head to heels, hands flat under his shoulders, wide shot",
- "s07b": "close up of {MAN} with a determined frown, sweat dripping down his forehead, gritting his teeth, living room behind him"
+ "s07b": "close up of {MAN} with a determined frown, sweat dripping down his forehead, gritting his teeth, living room behind him",
+ "s01c": {
+  "p": "side view of {MAN} (doing a push-up)1.3 on a wooden living room floor, chest lowered near the floor, (straining face)1.3, sofa behind, wide shot",
+  "pose": "pushup_down",
+  "cfg": 1.6
+ },
+ "s05c": {
+  "p": "side view of {MAN} (doing a push-up)1.3 on a wooden living room floor, arms straight, smiling, sofa behind, wide shot",
+  "pose": "pushup_top",
+  "cfg": 1.6
+ },
+ "s07c": {
+  "p": "side view of {MAN} (doing a push-up)1.3 on a wooden living room floor, arms straight, (determined face, sweat on forehead)1.4, sofa behind, wide shot",
+  "pose": "pushup_top",
+  "cfg": 1.6
+ },
+ "s03c": {
+  "p": "close up of {MAN}, (grimacing in pain, eyes squeezed shut, teeth gritted)1.6, one hand pressed on his sore chest, kitchen behind",
+  "cfg": 2.0
+ },
+ "s01d": {
+  "p": "{MAN} doing a push-up on a wooden living room floor, (plain pure white t-shirt)1.6, (straining face, gritted teeth)1.3",
+  "init": "assets/zack/35_100_pushups/pu_base.png",
+  "strength": 0.62,
+  "cfg": 1.6
+ },
+ "s05d": {
+  "p": "{MAN} doing a push-up on a wooden living room floor, (plain pure white t-shirt)1.6, (big happy smile)1.4",
+  "init": "assets/zack/35_100_pushups/pu_base.png",
+  "strength": 0.62,
+  "cfg": 1.6
+ },
+ "s07d": {
+  "p": "{MAN} doing a push-up on a wooden living room floor, (plain pure white t-shirt)1.6, (determined face, sweat dripping)1.4",
+  "init": "assets/zack/35_100_pushups/pu_base.png",
+  "strength": 0.62,
+  "cfg": 1.6
+ }
 }

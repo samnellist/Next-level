@@ -20,11 +20,15 @@ P = 'assets/zack/32_keep_resolution/'
 
 def build(ctx):
     T = ctx.T; END = ctx.total
-    a = T('Theres even'); b = T('But what if'); c_ = T('Around day'); d = T('it stops'); e = T('Thats how'); f = T('to become'); g = T('Ten minutes'); h = T('Thats about'); i = T('Ten thousand'); j = T('Thats like'); k = T('So')
+    a = T('Theres even'); b = T('But what if'); c_ = T('Around day'); d = T('it stops'); e = T('Thats how'); f = T('to become'); g = T('Ten minutes'); h = T('Thats about'); i = T('Ten thousand'); j = T('Thats like'); k = T('But one simple')
     return seq(P, [(0.0, 's01'), (1.9, 's02'), (a, 's03'), (b, 's04'), (c_, 's05'), (d, 's06'), (e, 's07'), (f, 's08'), (g, 's09'), (h, 's10'), (i, 's11'), (j, 's12'), (k, 's13')], END)
 
 
 def SFX(ctx):
     T = ctx.T
-    return [{"kind": "boom", "t": 0.1}, {"kind": "cheer", "t": 0.2}, {"kind": "fail", "t": 1.9}, {"kind": "whoosh", "t": T('But what if')},
-            {"kind": "reveal", "t": T('Around day')}, {"kind": "pop", "t": T('Ten minutes') + 1.0}, {"kind": "flyby", "t": T('Ten thousand')}]
+    return [{"kind": "boom", "t": 0.1}, {"kind": "cheer", "t": 0.2}, {"kind": "whoosh", "t": T('But what if')}]
+
+
+def EXTRAS(ctx):
+    # Part 1 cliffhanger: "FOLLOW FOR PART 2" pill from the last line to the end
+    return [{"kind": "label", "a": ctx.T('Follow for'), "b": ctx.total, "text": "FOLLOW FOR PART 2", "size": 64, "y": 520}]

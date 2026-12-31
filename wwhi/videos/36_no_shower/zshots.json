@@ -10,5 +10,21 @@
  "s09": "cute 3d rendered bacteria with happy smiling faces partying on a skin surface, colourful, fun",
  "s01b": "a man in his early 30s with very greasy oily flat hair stuck to his forehead, unshaven, wearing a dirty stained white t-shirt, standing in an office while two coworkers behind him pinch their noses and pull disgusted faces, medium shot",
  "s02b": "a man in his early 30s with very greasy oily flat hair stuck to his forehead, unshaven, wearing a dirty stained white t-shirt, lifting one arm and sniffing his own armpit, grimacing in disgust, bathroom, waist up",
- "s04b": "close up portrait of a man in his early 30s with very greasy oily flat hair stuck to his forehead, unshaven, wearing a dirty stained white t-shirt, hair so greasy it looks wet and shiny, unimpressed face"
+ "s04b": "close up portrait of a man in his early 30s with very greasy oily flat hair stuck to his forehead, unshaven, wearing a dirty stained white t-shirt, hair so greasy it looks wet and shiny, unimpressed face",
+ "s01c": {
+  "p": "close up portrait of a man in his early 30s with a short brown beard, (very greasy matted oily hair)1.5, (dirty grimy face with smudges)1.3, wearing a (dirty white t-shirt with big yellow sweat stains)1.4, unimpressed face, bathroom behind",
+  "cfg": 2.0
+ },
+ "s02c": {
+  "p": "a man in his early 30s with a short brown beard, (very greasy matted oily hair)1.5, (dirty grimy face with smudges)1.3, wearing a (dirty white t-shirt with big yellow sweat stains)1.4, (lifting his arm and sniffing his own armpit)1.5, (disgusted grimace)1.4, bathroom, waist up",
+  "cfg": 2.0
+ },
+ "s04c": {
+  "p": "close up of a man in his early 30s with a short brown beard, (very greasy matted oily hair)1.5, (dirty grimy face with smudges)1.3, wearing a (dirty white t-shirt with big yellow sweat stains)1.4, (hair slick and shiny with grease, looks wet)1.6, flat greasy fringe on his forehead",
+  "cfg": 2.0
+ },
+ "s05c": {
+  "p": "a man in his early 30s with a short brown beard, (very greasy matted oily hair)1.5, (dirty grimy face with smudges)1.3, wearing a (dirty white t-shirt with big yellow sweat stains)1.4 sitting alone at one end of a long sofa, (two friends squeezed at the far end holding their noses, disgusted)1.5, living room, wide shot",
+  "cfg": 2.0
+ }
 }
