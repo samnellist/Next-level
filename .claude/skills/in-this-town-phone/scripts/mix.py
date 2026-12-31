@@ -11,7 +11,7 @@ def go(name, music):
     for i, (l, m) in enumerate(M):
         if not m: continue
         a, b = at(l), at(M[i + 1][0]) if i + 1 < len(M) else end; inp += ['-stream_loop', '-1', '-i', f'{L}/music/{m}.mp3']
-        f.append(f'[{n}:a]aresample=48000,loudnorm=I=-23:TP=-6,aresample=48000,atrim=0:{b - a:.3f},afade=t=out:st={max(0, b - a - .25):.3f}:d=.25,adelay={int(a * 1000)}:all=1[m{n}]'); mix += f'[m{n}]'; n += 1
+        f.append(f'[{n}:a]aresample=48000,loudnorm=I=-23:TP=-6,aresample=48000,atrim=0:{b - a:.3f},afade=t=out:st={max(0, b - a - .25):.3f}:d=0.25,adelay={int(a * 1000)}:all=1[m{n}]'); mix += f'[m{n}]'; n += 1
     for t, s, g in cues: inp += ['-i', f'{L}/sfx/{s}.mp3']; f.append(f'[{n}:a]aresample=48000,volume={g}dB,adelay={int(max(0, t) * 1000)}:all=1[m{n}]'); mix += f'[m{n}]'; n += 1
     f.append(f'{mix}amix=inputs={n - 1}:normalize=0:duration=longest,atrim=0:{end},alimiter=limit=0.8:level=0[a]'); out = f'{O}/{name}.mp4'
     subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', *inp, '-filter_complex', ';'.join(f), '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-t', str(end), '-movflags', '+faststart', out], check=True); print(out, os.path.getsize(out) // 1024, 'KB')
