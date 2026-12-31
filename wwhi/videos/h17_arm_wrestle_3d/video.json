@@ -1,0 +1,202 @@
+{
+ "channel": "htg",
+ "key": "HTG_17_Arm_Wrestle_3D",
+ "script": "How to win an arm wrestle. Even against someone stronger. Grip high, near their fingers. Then pull towards you, so their wrist bends back. A bent wrist is weak. Now keep your arm close, and lean in with your whole body. But never turn your shoulder away from your hand. That twist can snap your arm in a spiral. So face your hand. And that's",
+ "title": "How to win an arm wrestle against anyone stronger 💪",
+ "description": "Beat someone stronger 👇\n1. Grip high, near their fingers\n2. Pull towards you to bend their wrist back\n3. Arm close, lean in with your body\nKeep facing your hand so you don't hurt your arm.\n#howto #armwrestling #strength #gym #shorts",
+ "pin": "Who have you never beaten at arm wrestling? 👇",
+ "facts": [
+  {
+   "claim": "Bending the opponent's wrist back sharply reduces their leverage; gripping higher on the hand gives more leverage",
+   "source": "https://en.wikipedia.com/wiki/Arm_wrestle",
+   "checked": "2026-12-31"
+  },
+  {
+   "claim": "Keep the upper arm close to the body",
+   "source": "https://www.artofmanliness.com/skills/just-for-fun/how-to-win-an-arm-wrestling-match/",
+   "checked": "2026-12-31"
+  },
+  {
+   "claim": "Arm wrestling breaks of the upper arm bone are spiral, from twisting and bending",
+   "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10426487",
+   "checked": "2026-12-31"
+  },
+  {
+   "claim": "Risky position: arm rotated behind the shoulder. Keep the hand in view",
+   "source": "https://effectiviology.com/?p=208",
+   "checked": "2026-12-31"
+  }
+ ],
+ "yellow": [
+  "win",
+  "stronger",
+  "high",
+  "fingers",
+  "pull",
+  "bends",
+  "back",
+  "weak",
+  "close",
+  "lean",
+  "whole",
+  "never",
+  "away",
+  "snap",
+  "spiral",
+  "face"
+ ],
+ "labels": [
+  {
+   "text": "1. Grip high",
+   "t0": 2.83,
+   "t1": 4.15,
+   "y": 170
+  },
+  {
+   "text": "2. Pull to you",
+   "t0": 4.3,
+   "t1": 6.82,
+   "y": 170
+  },
+  {
+   "text": "Bent wrist = weak",
+   "t0": 6.97,
+   "t1": 8.08,
+   "y": 170
+  },
+  {
+   "text": "3. Lean in",
+   "t0": 8.23,
+   "t1": 11.02,
+   "y": 170
+  },
+  {
+   "text": "Don't turn away",
+   "t0": 11.17,
+   "t1": 13.22,
+   "y": 170
+  },
+  {
+   "text": "Upper arm bone",
+   "t0": 13.37,
+   "t1": 15.32,
+   "y": 170
+  }
+ ],
+ "sfx": [
+  {
+   "kind": "riser",
+   "t": 0.02,
+   "gain": 0.08
+  },
+  {
+   "kind": "whoosh",
+   "t": 0.45,
+   "gain": 0.2
+  },
+  {
+   "kind": "impact",
+   "t": 0.72,
+   "gain": 0.55
+  },
+  {
+   "kind": "cheer",
+   "t": 0.8,
+   "gain": 0.1
+  },
+  {
+   "kind": "rumble",
+   "t": 1.17,
+   "gain": 0.12,
+   "d": 1.4
+  },
+  {
+   "kind": "heartbeat",
+   "t": 1.37,
+   "gain": 0.22,
+   "d": 0.6
+  },
+  {
+   "kind": "step",
+   "t": 3.08,
+   "gain": 0.16
+  },
+  {
+   "kind": "pop",
+   "t": 3.38,
+   "gain": 0.1
+  },
+  {
+   "kind": "whoosh",
+   "t": 4.55,
+   "gain": 0.16
+  },
+  {
+   "kind": "ooh",
+   "t": 5.67,
+   "gain": 0.08
+  },
+  {
+   "kind": "whoosh",
+   "t": 7.07,
+   "gain": 0.12
+  },
+  {
+   "kind": "fail",
+   "t": 7.32,
+   "gain": 0.12
+  },
+  {
+   "kind": "step",
+   "t": 8.23,
+   "gain": 0.1
+  },
+  {
+   "kind": "whoosh",
+   "t": 9.77,
+   "gain": 0.18
+  },
+  {
+   "kind": "impact",
+   "t": 10.67,
+   "gain": 0.42
+  },
+  {
+   "kind": "cheer",
+   "t": 10.72,
+   "gain": 0.08
+  },
+  {
+   "kind": "riser",
+   "t": 11.37,
+   "gain": 0.12
+  },
+  {
+   "kind": "rumble",
+   "t": 13.27,
+   "gain": 0.22,
+   "d": 1.2
+  },
+  {
+   "kind": "impact",
+   "t": 14.15,
+   "gain": 0.55
+  },
+  {
+   "kind": "groan",
+   "t": 14.33,
+   "gain": 0.1
+  },
+  {
+   "kind": "whoosh",
+   "t": 15.67,
+   "gain": 0.12
+  },
+  {
+   "kind": "heartbeat",
+   "t": 16.58,
+   "gain": 0.2,
+   "d": 0.6
+  }
+ ]
+}
