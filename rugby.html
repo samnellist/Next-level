@@ -2325,6 +2325,29 @@ async function nlFamOwnerScores(f) {
   nlFamNotify();
 }
 
+// Anyone can sign up as a coach, so players check who it is before they ask to join.
+function NLCoachBadge({ ok }) {
+  return <span className={"nl-chk" + (ok ? " ok" : "")}><NLIcon name={ok ? "check" : "info"} size={14} />{ok ? "Checked by Next Level" : "Not checked yet"}</span>;
+}
+function NLCheckCoach({ team, busy, onYes, onNo }) {
+  return (
+    <div role="group" aria-label="Check your coach">
+      <h3 style={{ margin: "0 0 10px" }}>Is this your coach?</h3>
+      <div className="nl-who">
+        <b>{team.coach || "No name given"}</b>
+        <span>{team.name}</span>
+        <NLCoachBadge ok={!!team.verified} />
+      </div>
+      <p className="hint" style={{ margin: "12px 0" }}>
+        {team.verified ? "We've checked this team. " : "We haven't checked this coach yet. "}Only join if you know them in real life. They'll see the logs you share with your team.
+        {nlIsTeen() && !team.verified && <b style={{ display: "block", marginTop: 6, color: "#F2F4F7" }}>Under 18? Show this to a parent or guardian first.</b>}
+      </p>
+      <button type="button" className="save-btn" style={{ width: "100%" }} disabled={busy} onClick={onYes}>Yes, ask to join</button>
+      <button type="button" className="nl-btn-ghost" style={{ width: "100%", marginTop: 8 }} disabled={busy} onClick={onNo}>No, go back</button>
+    </div>
+  );
+}
+
 // Replaces the old two-button picker: only shows the choices you can use.
 function LogForPicker({ value, onChange, team, onJoinTeam, title, noFamily }) {
   const fam = useMyFamily();
@@ -2370,6 +2393,7 @@ function JoinPage({ profile, onFamily, onTeam }) {
   const fam = useMyFamily();
   const team = useMyTeam();
   const [teamNow, setTeamNow] = useState(null);
+  const [check, setCheck] = useState(null);
   const [code, setCode] = useState("");
   const [fcode, setFcode] = useState("");
   const [fname, setFname] = useState("");
@@ -2389,10 +2413,14 @@ function JoinPage({ profile, onFamily, onTeam }) {
       const found = await cloudFindTeamByCode(c);
       if (!found) setMsg("We couldn't find that code. Check it with your coach.");
       else if (found.wrongSport) setMsg(found.wrongSport === "family" ? "That's a family code. Use it in the family box below." : `That code is for a ${found.wrongSport} team. Open Next Level ${found.wrongSport} to join it.`);
-      else {
+      else if (!check) {
+        setMsg("");
+        setCheck(found);
+      } else {
         await cloudRequestJoin(found, (profile && profile.mainPosition) || "");
         setTeamNow({ id: found.id, name: found.name, status: "pending" });
         setMsg("");
+        setCheck(null);
         nlSaved(`Request sent to ${found.name}`);
       }
     } catch (e) {
@@ -2438,7 +2466,13 @@ function JoinPage({ profile, onFamily, onTeam }) {
           </>
         )}
         {t && t.status === "pending" && <p className="hint" style={{ fontSize: 14 }}>Waiting for <b>{t.name}</b>'s coach to accept you.</p>}
-        {(!t || t.status === "declined") && (
+        {(!t || t.status === "declined") && check && (
+          <>
+            <NLCheckCoach team={check} busy={busy} onYes={askTeam} onNo={() => (setCheck(null), setMsg(""))} />
+            {msg && <p className="hint" style={{ color: "#F87171" }}>{msg}</p>}
+          </>
+        )}
+        {(!t || t.status === "declined") && !check && (
           <>
             <p className="hint" style={{ fontSize: 14, color: "#C5CDD8" }}>Ask your coach for your team's 6-character code.</p>
             <label className="field">
@@ -4291,7 +4325,7 @@ function botNutrition(q, profile) {
   const parts = [];
   if (/\b(drink\w*|water|hydrat\w*)\b/.test(n)) parts.push("Hydration: drink regularly through the day (pale-yellow pee is the target), have 400–600ml in the 2 hours before playing, sip during breaks, and replace what you've sweated out afterwards — water is fine for most sessions; add electrolytes in heat or long sessions.");
   if (/\bbefore\b/.test(n)) parts.push(`Before: ${meals.Lunch || meals.Breakfast || ""} Keep your last proper meal 3–4 hours before, and a light snack (e.g. a banana) 30–60 minutes before if you're hungry.`);
-  if (/\b(after|recover\w*)\b/.test(n)) parts.push(`After: within an hour, have carbs plus protein — e.g. ${meals.Snack ? meals.Snack.charAt(0).toLowerCase() + meals.Snack.slice(1) : "a protein shake or yoghurt and fruit"} Then a proper meal: ${meals.Dinner || ""}`);
+  if (/\b(after|recover\w*)\b/.test(n)) parts.push(`After: within an hour, have carbs plus protein — e.g. ${meals.Snack ? nlKidFood(meals.Snack.charAt(0).toLowerCase() + meals.Snack.slice(1)) : nlKidFood("a protein shake or yoghurt and fruit")} Then a proper meal: ${meals.Dinner || ""}`);
   if (/\bprotein\b/.test(n)) parts.push("Protein: aim for a palm-sized portion at every meal (meat, fish, eggs, dairy, beans or tofu) — roughly 1.4–2g per kg of bodyweight a day for active athletes. Spreading it across the day works better than one big serving.");
   if (/\bcarb\w*\b/.test(n)) parts.push("Carbs are your main fuel for training and games — rice, pasta, potatoes, oats, bread and fruit. Eat more on heavy days and the day before a game, a bit less on rest days.");
   if (!parts.length) {
@@ -6588,7 +6622,7 @@ function MyTeamCard({ profile }) {
       ) : (
         <>
           <p style={{ margin: "0 0 4px", color: "#F2F4F7", fontWeight: 700, fontSize: 16 }}>
-            {team.name} {team.verified && <span style={{ fontSize: 13, color: "#8FD9A0" }}>Verified</span>}
+            {team.name} <NLCoachBadge ok={!!team.verified} />
           </p>
           <p className="hint" style={{ marginTop: 0 }}>
             Coach: {team.coach || "—"} · {team.status === "member" ? "You're in this team" : team.status === "pending" ? "Waiting for the coach to accept you" : "Your request was declined"}
@@ -7780,6 +7814,25 @@ const EXERCISES_BY_MUSCLE = {
 };
 
 const GYM_GOALS = ["Cut", "Bulk", "Maintain"];
+// Under-18s are still growing, so they're never offered "Cut". If one was saved
+// before, it's treated as Maintain (what they saved isn't touched).
+const nlIsTeen = () => NL.age > 0 && NL.age < 18;
+const nlGymGoals = () => (nlIsTeen() ? GYM_GOALS.filter((g) => g !== "Cut") : GYM_GOALS);
+const nlSafeGoal = (g) => (g === "Cut" && nlIsTeen() ? "Maintain" : g);
+// UK daily energy needs by age (SACN). The lowest calorie number an under-18 ever sees.
+function nlTeenCalories(age, sex) {
+  const row = { 13: [2414, 2223], 14: [2629, 2342], 15: [2820, 2390], 16: [2964, 2414], 17: [3083, 2462] }[Math.max(13, Math.min(17, age))];
+  const n = sex === "male" ? row[0] : sex === "female" ? row[1] : (row[0] + row[1]) / 2;
+  return Math.round(n / 50) * 50;
+}
+// Everyday food instead of shakes and powders for under-18s.
+function nlKidFood(x) {
+  if (!x || !nlIsTeen()) return x;
+  return String(x)
+    .replace(/,? (and|plus|with) a scoop of (protein powder|whey)/gi, "")
+    .replace(/a (whey |protein )(protein )?shake( with milk)?/gi, "a glass of milk")
+    .replace(/protein shake( with milk)?/gi, "glass of milk");
+}
 
 function emptyWorkoutExercise() {
   const muscleGroup = MUSCLE_GROUPS[0];
@@ -8005,7 +8058,8 @@ function estimateEnergy({ weight, height, age, sex }) {
   if (!weight || !height || !age) return null;
   const base = 10 * weight + 6.25 * height - 5 * age;
   const bmr = sex === "male" ? base + 5 : sex === "female" ? base - 161 : base - 78;
-  return Math.round((bmr * 1.65) / 50) * 50; // active athlete training most days
+  const need = Math.round((bmr * 1.65) / 50) * 50; // active athlete training most days
+  return age < 18 ? Math.max(need, nlTeenCalories(age, sex)) : need;
 }
 function gymSuggestions({ weight, height, targetWeight, age, sex, goal, workouts, mainPosition }) {
   const cards = [];
@@ -8156,7 +8210,7 @@ function GymApp() {
     async function loadAll() {
       try {
         const g = await safeGet("gym:goal");
-        if (g) setGoal(g.value);
+        if (g) setGoal(nlSafeGoal(g.value));
         const w = await safeGet("gym:workouts");
         if (w) setWorkouts(JSON.parse(w.value));
         const bw = await safeGet("gym:bodyweight");
@@ -8451,7 +8505,7 @@ function GymApp() {
               <label className="field">
                 <span>What are you trying to do right now?</span>
                 <select value={goal} onChange={(e) => updateGoal(e.target.value)}>
-                  {GYM_GOALS.map((g) => (
+                  {nlGymGoals().map((g) => (
                     <option key={g} value={g}>
                       {g}
                     </option>
@@ -9550,12 +9604,13 @@ function CoachDashboard({ onExit, profile, gymView }) {
             <div key={t.id} style={{ borderTop: "1px solid #1E2A3D", padding: "12px 0" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
                 <strong style={{ color: "#F2F4F7", fontSize: 16 }}>
-                  {t.name} {t.verified && <span style={{ fontSize: 13, color: "#8FD9A0" }}>Verified</span>}
+                  {t.name} <NLCoachBadge ok={!!t.verified} />
                 </strong>
                 <span className="hint" style={{ margin: 0 }}>
                   {(t.members || []).length} player{(t.members || []).length === 1 ? "" : "s"}
                 </span>
               </div>
+              {!t.verified && <p className="hint" style={{ margin: "6px 0 0" }}>Players see "Not checked yet" when they join. Message us in Settings, Help with your club's name and we'll check you.</p>}
               {t.code && (
                 <div style={{ marginTop: 8, display: "flex", alignItems: "center", gap: 10, background: "#0A0F18", border: "1px dashed #2C3B55", borderRadius: 10, padding: "8px 12px", flexWrap: "wrap" }}>
                   <span style={{ fontSize: 13, color: "#A9B4C2" }}>Join code</span>
@@ -10312,6 +10367,7 @@ function RugbyApp({ onBack, profile, onProfileChange, startMode }) {
   const [joiningTeam, setJoiningTeam] = useState(false);
   const [teamNameDraft, setTeamNameDraft] = useState("");
   const [teamJoinError, setTeamJoinError] = useState("");
+  const [checkTeam, setCheckTeam] = useState(null);
   const [teamChoice, setTeamChoice] = useState(null); // null | "team" — shows the team name box
   const [pickingOtherPosition, setPickingOtherPosition] = useState(false);
   const [logFor, setLogFor] = useState(null); // null | "me" | "team" — asked on every log
@@ -10939,6 +10995,7 @@ function RugbyApp({ onBack, profile, onProfileChange, startMode }) {
   }
 
   async function requestToJoin() {
+    const sure = checkTeam;
     const code = cleanTeamCode(teamNameDraft);
     if (code.length !== 6) {
       setTeamJoinError("Team codes have 6 letters and numbers, like HQ7-4KD — ask your coach for yours.");
@@ -10965,6 +11022,11 @@ function RugbyApp({ onBack, profile, onProfileChange, startMode }) {
         setTeamJoinError("That's your own team's code — give it to your players.");
         return;
       }
+      if (!sure) {
+        setTeamJoinError("");
+        setCheckTeam(team);
+        return;
+      }
       try {
         await cloudRequestJoin(team, profile.mainPosition);
       } catch (e) {
@@ -10981,6 +11043,11 @@ function RugbyApp({ onBack, profile, onProfileChange, startMode }) {
         return;
       }
       const me = profile.username;
+      if (!sure) {
+        setTeamJoinError("");
+        setCheckTeam(team);
+        return;
+      }
       const next = teams.map((t) => {
         const clean = { ...t, pending: (t.pending || []).filter((p) => p !== me), declined: (t.declined || []).filter((p) => p !== me) };
         return t.id === team.id ? { ...clean, pending: [...clean.pending, me] } : clean;
@@ -10990,6 +11057,7 @@ function RugbyApp({ onBack, profile, onProfileChange, startMode }) {
     }
     setTeamJoinError("");
     setTeamNameDraft("");
+    setCheckTeam(null);
     setJoiningTeam(false);
   }
 
@@ -11070,7 +11138,13 @@ function RugbyApp({ onBack, profile, onProfileChange, startMode }) {
           {choice("me", "user", "Just for me", "Track your own stats.", skipTeam)}
           {choice("team", "users", "With a team", "Share logs with your coach.", () => setTeamChoice("team"))}
         </div>
-        {showTeamForm && (
+        {showTeamForm && checkTeam && (
+          <div className="card">
+            <NLCheckCoach team={checkTeam} onYes={requestToJoin} onNo={() => (setCheckTeam(null), setTeamJoinError(""))} />
+            {teamJoinError && <p className="hint" style={{ color: "#F87171" }}>{teamJoinError}</p>}
+          </div>
+        )}
+        {showTeamForm && !checkTeam && (
           <div className="card">
             <p className="hint" style={{ marginTop: 0 }}>
               Enter the 6-character join code your coach gives you. Your coach accepts you before anything is shared.
@@ -13125,6 +13199,12 @@ function emptyMealEntry() {
 }
 
 function suggestedNutritionTarget(goal, weight) {
+  if (nlIsTeen()) {
+    const calories = nlTeenCalories(NL.age, NL.sex) + (goal === "Bulk" ? 300 : 0);
+    const protein = weight ? Math.round(weight * 1.6) : Math.round((calories * 0.15) / 4);
+    const fat = Math.round((calories * 0.3) / 9);
+    return { calories, protein, carbs: Math.round((calories - protein * 4 - fat * 9) / 4), fat };
+  }
   const caloriesPerKg = goal === "Cut" ? 28 : goal === "Bulk" ? 38 : 33;
   const proteinPerKg = goal === "Cut" ? 2.2 : goal === "Bulk" ? 2.0 : 1.8;
   const calories = weight ? Math.round(weight * caloriesPerKg) : goal === "Cut" ? 1800 : goal === "Bulk" ? 2800 : 2200;
@@ -14376,7 +14456,7 @@ function NutritionApp() {
         }
 
         const g = await safeGet("gym:goal");
-        const goalValue = g ? g.value : "Maintain";
+        const goalValue = nlSafeGoal(g ? g.value : "Maintain");
         setGoal(goalValue);
         setGymGoalChosen(Boolean(g));
 
@@ -14481,7 +14561,11 @@ function NutritionApp() {
     { calories: 0, protein: 0, carbs: 0, fat: 0 }
   );
 
-  const analysis = useMemo(() => analyseNutrition(meals, target, goal), [meals, target, goal]);
+  // Under-18s are always measured against enough food, even if a lower number was typed in.
+  const teenMin = nlIsTeen() ? nlTeenCalories(NL.age, NL.sex) : 0;
+  const tooLow = teenMin > 0 && Number(target.calories) < teenMin;
+  const safeTarget = tooLow ? suggestedNutritionTarget("Maintain", body.weight) : target;
+  const analysis = useMemo(() => analyseNutrition(meals, safeTarget, goal), [meals, target, goal, tooLow]);
   const activeTips = analysis ? NUTRITION_TIPS.filter((t) => t.match(analysis)) : [];
   const suggestions =
     context === "rugby-match" || context === "rugby-training"
@@ -14522,7 +14606,7 @@ function NutritionApp() {
         <p>What's your current gym goal? This decides your targets and meal suggestions.</p>
         <div className="card">
           <div className="sport-grid">
-            {GYM_GOALS.map((g) => (
+            {nlGymGoals().map((g) => (
               <button key={g} type="button" className="sport-tile" onClick={() => chooseGymGoal(g)}>
                 <span className="sport-name">{g}</span>
               </button>
@@ -14571,7 +14655,7 @@ function NutritionApp() {
         <>
           <div className="card">
             <h2>Today so far</h2>
-            <NLMacros have={todaysTotals} target={target} />
+            <NLMacros have={todaysTotals} target={safeTarget} />
           </div>
 
           <div className="card">
@@ -14647,7 +14731,7 @@ function NutritionApp() {
                     </p>
                     <ul className="drills">
                       {g.tips.map((t, i) => (
-                        <li key={i}>{t}</li>
+                        <li key={i}>{nlKidFood(t)}</li>
                       ))}
                     </ul>
                   </>
@@ -14660,7 +14744,7 @@ function NutritionApp() {
             <h2>What do you want from your food?</h2>
             <p className="hint">Tap anything that fits, or type it in your own words — your tips and suggested day change to match.</p>
             <div>
-              {FOOD_WANTS.map((w) => (
+              {FOOD_WANTS.filter((w) => w.key !== "fat" || !nlIsTeen()).map((w) => (
                 <PlanChip key={w.key} label={w.label} active={wants.includes(w.key)} onClick={() => toggleWant(w.key)} />
               ))}
             </div>
@@ -14723,7 +14807,12 @@ function NutritionApp() {
               <NumberField label="Carbs (g)" value={target.carbs} onChange={(v) => updateTarget("carbs", v)} />
               <NumberField label="Fat (g)" value={target.fat} onChange={(v) => updateTarget("fat", v)} />
             </div>
-            {Number(target.calories) < 1200 && (
+            {tooLow && (
+              <p className="hint" role="status" style={{ marginTop: 8, color: "#F2F4F7" }}>
+                You're still growing, so we use at least {teenMin} calories for your age. Want to change how you eat? Talk to a parent or GP first.
+              </p>
+            )}
+            {!teenMin && Number(target.calories) < 1200 && (
               <p className="hint" style={{ marginTop: 8 }}>
                 That's a pretty low calorie target — worth checking in with a nutrition professional before going this low.
               </p>
@@ -14777,14 +14866,14 @@ function NutritionApp() {
               {MEAL_TYPES.map((mt) => (
                 <div className="entry-row" key={mt}>
                   <span>
-                    <strong>{mt}:</strong> {suggestions[mt]}
+                    <strong>{mt}:</strong> {nlKidFood(suggestions[mt])}
                   </span>
                 </div>
               ))}
             </div>
             {(() => {
               const all = [...new Set([...wants, ...wantsFromText(wantsText)])];
-              const tweaks = FOOD_WANTS.filter((w) => all.includes(w.key)).map((w) => w.tweak);
+              const tweaks = FOOD_WANTS.filter((w) => all.includes(w.key)).map((w) => (w.key === "fat" && nlIsTeen() ? w.teen : nlKidFood(w.tweak)));
               if (!tweaks.length && !wantsText.trim()) return null;
               return (
                 <>
@@ -14808,10 +14897,10 @@ function NutritionApp() {
         <>
           {FOOD_WANTS.filter((w) => [...wants, ...wantsFromText(wantsText)].includes(w.key)).map((w) => (
             <div className="card" key={w.key}>
-              <h2>{w.label}</h2>
+              <h2>{w.key === "fat" && nlIsTeen() ? "Your body" : w.label}</h2>
               <ul className="drills">
-                {w.tips.map((d, j) => (
-                  <li key={j}>{d}</li>
+                {(w.key === "fat" && nlIsTeen() ? [] : w.tips).map((d, j) => (
+                  <li key={j}>{nlKidFood(d)}</li>
                 ))}
                 {w.teen && body.age && body.age < 18 && <li>{w.teen}</li>}
               </ul>
@@ -14826,7 +14915,7 @@ function NutritionApp() {
               <h2>{tip.title}</h2>
               <ul className="drills">
                 {tip.drills.map((d, j) => (
-                  <li key={j}>{d}</li>
+                  <li key={j}>{nlKidFood(d)}</li>
                 ))}
               </ul>
             </div>
@@ -16391,6 +16480,40 @@ function NLCantLoad() {
   );
 }
 
+// Under-18s confirm a parent or guardian is happy. Saved as the time they ticked it.
+const NL_PARENT_KEY = "nlx:parentOk";
+function NLParentForm({ busy, onDone }) {
+  const [ok, setOk] = useState(false);
+  const [err, setErr] = useState("");
+  return (
+    <form onSubmit={(e) => (e.preventDefault(), ok ? onDone() : setErr("Tick the box once they've said yes."))} noValidate>
+      <ul className="nl-parent">
+        <li>Your logs are private. A coach only sees what you share with your team.</li>
+        <li>There are no messages between players and coaches.</li>
+        <li>You can delete your account any time in Settings.</li>
+      </ul>
+      <p className="nl-fine">They can read our <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a> and <a href="terms.html" target="_blank" rel="noopener">Terms</a>.</p>
+      <label className="nl-tickrow"><input type="checkbox" checked={ok} onChange={(e) => (setOk(e.target.checked), setErr(""))} /><span>My parent or guardian knows I'm using Next Level and is happy with it.</span></label>
+      {err && <p className="nl-err" role="alert">{err}</p>}
+      <button className="nl-btn" disabled={busy}>Continue</button>
+    </form>
+  );
+}
+const NL_PARENT_T = ["Show this to a parent", "You're under 18, so check with a parent or guardian first."];
+// For under-18s who signed up before we asked.
+function NLParentPage({ onDone }) {
+  return (
+    <div className="nl-gate">
+      <style>{css}</style>
+      <div className="nl-gate-body" style={{ paddingTop: 48 }}>
+        <h1>{NL_PARENT_T[0]}</h1>
+        <p className="nl-gate-sub">{NL_PARENT_T[1]}</p>
+        <NLParentForm onDone={onDone} />
+      </div>
+    </div>
+  );
+}
+
 function NLCarousel() {
   const [i, setI] = useState(0);
   return (
@@ -16566,7 +16689,7 @@ function LoginGate({ onComplete, existing }) {
     e.preventDefault();
     const n = Number(f.age);
     if (!n || n < 1 || n > 110) return setError("Enter your age.");
-    if (n >= 13) return !raw.sex && !f.sex ? setError("Pick one for sex. We only use it for your calorie targets.") : go(raw.username ? "who" : "name");
+    if (n >= 13) return !raw.sex && !f.sex ? setError("Pick one for sex. We only use it for your calorie targets.") : go(n < 18 ? "parent" : raw.username ? "who" : "name");
     // Too young: don't keep the login they just made.
     if (acct && acct.fresh && cloudAuth && cloudAuth.currentUser) await cloudAuth.currentUser.delete().catch(() => {});
     leave();
@@ -16642,6 +16765,7 @@ function LoginGate({ onComplete, existing }) {
       }
     }
     await window.storage.set("profile:data", JSON.stringify(next));
+    if (f.parentOk && next.age < 18) await window.storage.set(NL_PARENT_KEY, String(f.parentOk)).catch(() => {});
     // They've told us how they'll use it, so the sport doesn't ask again.
     if (role === "player") await window.storage.set(rugbyUserPrefix(username) + "rugby:teamSkipped", "1").catch(() => {});
     return withActiveRole(profileView(next));
@@ -16656,12 +16780,13 @@ function LoginGate({ onComplete, existing }) {
     }
   }
 
+  const under = Number(f.age) >= 13 && Number(f.age) < 18 ? ["parent"] : [];
   const flow =
     step === "login" || step === "loginpw"
       ? ["login", "loginpw"]
       : raw.username
-      ? [...(Number(raw.age) ? [] : ["about"]), "who"]
-      : ["email", "password", "about", "name"];
+      ? [...(Number(raw.age) ? [] : ["about", ...under]), "who"]
+      : ["email", "password", "about", ...under, "name"];
   const at = flow.length > 1 ? flow.indexOf(step) : -1;
   const back = {
     email: () => go("start"),
@@ -16670,8 +16795,9 @@ function LoginGate({ onComplete, existing }) {
     loginpw: () => go("login"),
     role: leave,
     about: leave,
-    name: () => go("about"),
-    who: () => (Number(raw.age) ? leave() : go("about")),
+    parent: () => go("about"),
+    name: () => go(under.length ? "parent" : "about"),
+    who: () => (Number(raw.age) ? leave() : go(under.length ? "parent" : "about")),
     young: () => go("start"),
   }[step];
   const shell = (title, sub, body) => (
@@ -16793,6 +16919,7 @@ function LoginGate({ onComplete, existing }) {
         <button className="nl-btn" disabled={busy}>Continue</button>
       </form>
     ));
+  if (step === "parent") return shell(NL_PARENT_T[0], NL_PARENT_T[1], <NLParentForm busy={busy} onDone={() => (setF((x) => ({ ...x, parentOk: Date.now() })), go(raw.username ? "who" : "name"))} />);
   if (step === "name")
     return shell("Pick a username", "Your team, coach and family will see this.", (
       <form onSubmit={submitName} noValidate>
@@ -16821,6 +16948,16 @@ function App() {
   const [profileLoaded, setProfileLoaded] = useState(false);
   const [blocked, setBlocked] = useState(null);
   const [cantLoad, setCantLoad] = useState(false);
+  // null while we look, then whether an under-18 has confirmed with a parent.
+  const [parentOk, setParentOk] = useState(null);
+  NL.age = profile ? Number(profile.age) || 0 : 0;
+  NL.sex = profile ? profile.sex || "" : "";
+  const askParent = !!profile && NL.age > 0 && NL.age < 18;
+  useEffect(() => {
+    if (!askParent) return;
+    setParentOk(null);
+    safeGet(NL_PARENT_KEY).then((r) => setParentOk(!!(r && r.value)), () => setParentOk(false));
+  }, [profile && profile.username, askParent]);
   const [subs, setSubs] = useState(null);
   const subsKey = profile ? `${profile.username}|${profile.role}` : "";
   useEffect(() => {
@@ -16909,6 +17046,13 @@ function App() {
       />
     );
   }
+
+  if (askParent && !parentOk)
+    return parentOk === null ? (
+      <div style={{ minHeight: "100vh", background: "#0A0F18" }}><style>{css}</style></div>
+    ) : (
+      <NLParentPage onDone={() => (window.storage.set(NL_PARENT_KEY, String(Date.now())).catch(() => {}), setParentOk(true))} />
+    );
 
   if (PAYWALL_ON && subs === null) {
     return (
@@ -18200,6 +18344,15 @@ button.nl-next { cursor: pointer; }
 .nl-pw button { position: absolute; right: 6px; top: 5px; padding: 0 12px; border: none; background: transparent; color: var(--nl-accent-text); font-size: 15px; font-weight: 600; cursor: pointer; }
 .nl-fine { margin: 0 0 18px; font-size: 13px; line-height: 1.5; color: #9AA4B2; }
 .nl-fine a { color: var(--nl-accent-text); }
+.nl-parent { margin: 0 0 18px; padding: 0 0 0 20px; font-size: 16px; line-height: 1.5; color: #C5CDD8; }
+.nl-parent li { margin-bottom: 8px; }
+.nl-tickrow { display: flex; align-items: flex-start; gap: 14px; min-height: 48px; margin: 0 0 18px; padding: 16px; border: 1px solid #1E2A3D; border-radius: 14px; background: #0E1420; font-size: 16px; line-height: 1.4; color: #F2F4F7; cursor: pointer; }
+.nl-tickrow input { flex: none; width: 24px; height: 24px; margin: 0; }
+.nl-who { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px 16px; border: 1px solid #1E2A3D; border-radius: 12px; background: #0A0F18; }
+.nl-who b { font-size: 18px; color: #F2F4F7; overflow-wrap: anywhere; }
+.nl-who > span:not(.nl-chk) { font-size: 15px; color: #9AA4B2; overflow-wrap: anywhere; }
+.nl-chk { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 13px; font-weight: 600; color: #C5CDD8; vertical-align: middle; }
+.nl-chk.ok { color: var(--nl-accent-text); }
 .nl-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
 .nl-chips button { padding: 0 18px; border: 1px solid #2C3B55; border-radius: 999px; background: transparent; color: #EEF1F5; font-size: 15px; font-weight: 600; cursor: pointer; }
 .nl-chips button.on { background: var(--nl-accent); border-color: var(--nl-accent); color: var(--nl-on-accent); }
