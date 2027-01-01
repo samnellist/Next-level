@@ -79,15 +79,9 @@ export const shots = [
   [{ mood: 'sunset', cam: [[2, 5.4, -4], [1.2, 5.2, -2.2]], look: [[-.2, 4.4, 3]], play: (c, t) => me(c, 0, .05, 3, Math.PI, 1).pose('aim', 0).face(t < .5 ? 'nervous' : 'closed'), over: g => vignette(g, .85) }],
   // took the shot
   [{ mood: 'sunset', cam: [[-7, 5, 3.6], [-8, 5, 3.6]], look: [[-.4, 4.2, .6]], boom: .45, shake: .1, play: (c, t) => { me(c, 0, .05, 3, Math.PI, 1).pose('aim', 0).face('closed'); if (t > .45) { c.me.aR.rotation.x -= .5 * Math.exp(-(t - .45) * 5); c.fog.at(0, .4, -6, t - .45, 1.15); } }, over: (g, t) => { if (t > .45) tint(g, `rgba(190,255,245,${Math.max(0, 1 - (t - .45) * 2.2)})`); } }],
-  // smoke everywhere
-  [{ mood: 'sunset', cam: [[0, 5.4, 10], [0, 5.2, 7]], look: [[0, 4, -4]], play: (c, t) => { c.fog.at(-1.5, .2, -5, t + 1, 1); c.fog2.at(1.5, 1.6, -7.5, t + 1, 1.25); }, over: V },
-   { mood: 'sunset', cam: [[1.4, 5, -2.4], [1, 5, -1.6]], look: [[0, 4.6, 3]], play: (c, t) => { me(c, 0, .05, 3, Math.PI).pose('stand', t).face('nervous'); c.fog.at(0, .6, 9, t + 1, 1.2); }, over: (g, t) => { tint(g, 'rgba(215,218,226,.22)'); V(g); } }],
-  // a little hand held mine
-  [{ mood: 'sunset', cam: [[-.2, 2.9, 7.2], [-.4, 2.7, 5.9]], look: [[-1.9, 1.85, 0]], play: (c, t) => { me(c, 0, .05, 0, 0).pose('stand', 0).face('flat'); c.a.at(-3.1 - Math.max(0, .6 - t), .05, .1, 0).pose('stand', 0); c.a.aL.rotation.z = .35; c.a.head.visible = false; c.fog.at(-3.3, 2.9, 1.3, t + .6, .55); }, over: (g, t) => { tint(g, 'rgba(215,218,226,.15)'); V(g); } }],
-  // Good choice, Beans
-  [{ mood: 'sunset', cam: [[.6, 5.2, 6], [.2, 5.1, 4]], look: [[0, 4.4, 0]], play: (c, t) => { me(c, 0, .05, 0, 0).pose('stand', 0).face(t < .5 ? 'flat' : 'shock'); c.fog.at(0, .6, -7, t + 1, 1.2); }, over: V }],
-  // Follow for part two
-  [{ mood: 'sunset', cam: [[1.4, 5.4, 8.4], [1, 5.2, 7]], look: [[0, 3.8, -.6]], play: (c, t) => { me(c, 0, .05, -1.2, 0).pose('stand', 0).face('shock'); c.a.at(-.2, .05, 2.2, Math.PI).pose('stand', 0); for (const w of c.a.head.children) if (w.isGroup) w.visible = false; c.fog.at(0, .2, -8, t + 1, 1.2); }, over: (g, t) => { vignette(g, .6); followCard(g, t); } }],
+  // follow to see if I got the right one
+  [{ mood: 'sunset', cam: [[0, 5.4, 10], [0, 5.2, 7.4]], look: [[0, 4, -4]], play: (c, t) => { c.fog.at(-1.5, .2, -5, t + .8, 1); c.fog2.at(1.5, 1.6, -7.5, t + .8, 1.25); }, over: (g, t) => { V(g); followCard(g, t); } },
+   { mood: 'sunset', cam: [[1.4, 5, -3], [1, 5, -1.6]], look: [[0, 4.2, 3]], play: (c, t) => { me(c, 0, .05, 3, Math.PI).pose('stand', t).face(t < .5 ? 'closed' : 'nervous'); c.fog.at(0, .6, 9, t + 1, 1.2); }, over: (g, t) => { tint(g, 'rgba(215,218,226,.2)'); V(g); followCard(g, t + 2); } }],
 ];
 // the last two pictures of her hide the bow (and her head): put both back for every other shot
 shots.forEach((l, i) => l.forEach(s => { const p = s.play; s.play = (c, t, k) => { c.me.gun.visible = false; c.a.head.visible = true; for (const w of c.a.head.children) w.visible = true; p(c, t, k); }; }));

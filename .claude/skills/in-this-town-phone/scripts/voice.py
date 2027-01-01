@@ -2,7 +2,7 @@
 The narrator is Chatterbox (free, MIT), an expressive voice, then pitched up a little and sped up like the trend's voice.
 Lines are spoken in groups, so the reading flows; every group is listened back to and spoken again if a word is missing.
 ENGINE=chatter (default) | eleven (ElevenLabs "Chris" through the session's network secret for api.elevenlabs.io) ; HZ, WPM, LIVELY, SEED tune it.
-The same word four or more times on one line is a chant, said very fast.
+The same word three or more times on one line is a chant, said very fast.
 A line ending in ... is followed by a beat of silence (the dots are not shown).
 Takes are kept in out/takes: changing HZ or WPM is quick, and only changed lines are spoken again."""
 import difflib, hashlib, json, os, re, subprocess, sys, urllib.request
@@ -46,11 +46,11 @@ def take(txt):
         if best is None or m > best[0]: best = (m, a)
         if m > .93: break
     sf.write(f, best[1], SR); print(f'{best[0]:.2f} {txt[:70]}', flush=True); return f
-STEP = float(os.environ.get('STEP', .17))
-def chant(l): w = norm(l); return len(w) > 3 and len(set(w)) == 1   # "Huss. Huss. Huss. Huss." is said in one fast breath, a word every STEP seconds
+STEP = float(os.environ.get('STEP', .2))
+def chant(l): w = norm(l); return len(w) > 2 and len(set(w)) == 1   # "Huss. Huss. Huss." is said in one fast breath, a word every STEP seconds
 def band(x, lo, hi): F = np.fft.rfft(x); k = np.fft.rfftfreq(len(x), 1 / SR); F[(k < lo) | (k > hi)] = 0; return np.fft.irfft(F, len(x)).astype(np.float32)
 def rapid(x, n):
-    """Each word is its first .085 s (breath and vowel) joined to the loudest .095 s of hiss after it, so the "ss" is still heard at this speed."""
+    """Each word is its first half (breath and vowel) joined to the loudest hiss after it, so the "ss" is still heard at this speed."""
     h = SR // 100; rms = lambda y: np.array([np.sqrt((y[i:i + h] ** 2).mean()) for i in range(0, len(y) - h, h)]); hiss = band(x, 4200, SR / 2); v, s = rms(band(x, 150, 3000)), rms(hiss); on = v > .3 * v.max(); cut = []; i = 0
     fade = lambda c, a, b: c * np.minimum(1, np.minimum(np.arange(len(c)) / a, np.arange(len(c))[::-1] / b))
     while i < len(on):
@@ -58,7 +58,7 @@ def rapid(x, n):
             j = i
             while j < len(on) and on[j:j + 4].any(): j += 1
             if j - i >= 5:
-                p = max(0, i - 3); voc = x[p * h:p * h + int(.085 * SR)]; e = min(len(s) - 8, j + 16); q = max(range(i + 4, max(i + 5, e)), key=lambda q: s[q:q + 7].sum()); ss = hiss[q * h:q * h + int(.095 * SR)]
+                p = max(0, i - 3); voc = x[p * h:p * h + int(.5 * STEP * SR)]; e = min(len(s) - 8, j + 16); q = max(range(i + 4, max(i + 5, e)), key=lambda q: s[q:q + 7].sum()); ss = hiss[q * h:q * h + int(.55 * STEP * SR)]
                 voc = fade(voc / np.abs(voc).max(), 700, 300); ss = fade(ss / np.sqrt((ss ** 2).mean()) * .26, 250, 400); m = 250; c = np.zeros(len(voc) + len(ss) - m, np.float32); c[:len(voc)] += voc; c[len(voc) - m:] += ss; cut.append(c)
             i = j
         i += 1
@@ -71,7 +71,7 @@ if __name__ == '__main__':
         q = chant(l)
         if new or q or len(' '.join(G[-1] + [l])) > 170: G.append([]); rest.append(.06)
         G[-1].append(l.rstrip('.') + '.' if l.endswith('...') else l); new = q or l.endswith('...')
-        if l.endswith('...'): rest[-1] = .5
+        if l.endswith('...'): rest[-1] = 1.14 - 2 * STEP if q else .5   # a full second between two chants
     lines = [l.rstrip('.') + '.' if l.endswith('...') else l for l in lines]; fast = [len(g) == 1 and chant(g[0]) for g in G]
     with get_context('spawn').Pool(2) as P: files = P.map(take, [' '.join((g[0].split() * 3)[:3]) if q else ' '.join(g) for g, q in zip(G, fast)], chunksize=1)
     raw = [ff(sf.read(f, dtype='float32')[0], 'silenceremove=start_periods=1:start_threshold=-40dB,silenceremove=stop_periods=-1:stop_duration=0.14:stop_threshold=-38dB:stop_silence=0.09:detection=rms') for f in files]

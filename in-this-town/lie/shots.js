@@ -1,13 +1,11 @@
-import { Person, Monster, box, emote, burst, smoke, put, people, crowd, bunch, tint, vignette, sign, banner, followCard, THREE, ease, lerp } from 'town';
+import { Person, box, emote, burst, smoke, put, people, crowd, bunch, tint, vignette, sign, banner, followCard, THREE, ease, lerp } from 'town';
 const N = -7.4, Y = .2, b0 = { button: 0 };
 const regalia = () => { const h = new THREE.Group(); h.add(box(1.75, .16, 1.75, '#15171f', 0, 1.5, 0, .05), box(1.2, 1.1, 1.2, '#15171f', 0, 2.05, 0, .08), box(1.24, .2, 1.24, '#b3202a', 0, 1.7, 0, .03)); const s = box(.34, 2.3, 1.08, '#b3202a', 0, 1, 0, .03); s.rotation.z = .6; return [h, s]; };
 export function setup(scene) {
-  const c = { ...people(15), me: new Person({ shirt: '#ff7a1a', trim: '#fff3df', pants: '#2b3f73', hair: '#5a321c', style: 'spiky', hoodie: 1, phones: '#2fd3c5', print: '#fff3df', ...b0 }), dad: new Person({ shirt: '#3b78c9', pants: '#6b5640', style: 'fringe', ...b0 }), mum: new Person({ shirt: '#e0554b', trim: '#ffe1d6', pants: '#3a3f55', style: 'long', hair: '#7a3b1e', ...b0 }), nb: new Person({ shirt: '#ffd257', trim: '#8c5a1e', pants: '#4c5a3c', style: 'bald', skin: '#ffd6b0', ...b0 }), teach: new Person({ shirt: '#7b52c9', trim: '#efe2ff', pants: '#2c2c3c', style: 'bun', hair: '#8a8a92', ...b0 }), mayor: new Person({ shirt: '#1d2233', trim: '#f4f4f0', pants: '#1d2233', shoes: '#111', style: 'fringe', hair: '#c9ccd2', size: 1.12, ...b0 }), old: new Person({ shirt: '#6b7a5a', pants: '#40454f', style: 'curly', hair: '#2b1a12', ...b0 }), mon: new Monster(),
-    lie: emote('LIE', '#ff4d3d'), q: emote('?', '#ffd400'), party: burst(90), dust: smoke(20, '#4a3178'), van: new THREE.Group(), miss: sign('MISSING|HE TOLD|A LIE', 7, '#3a2a1a', '#f3e2c0'), pole: box(.5, 9, .5, '#4a3220', 0, 4.5, 0, .05), box1: box(2, 2, 2, '#c69a63', 0, 1, 0, .05), box2: box(1.7, 1.5, 1.7, '#d3a871', 0, .75, 0, .05), bed: new THREE.Group() };
+  const c = { ...people(15), me: new Person({ shirt: '#ff7a1a', trim: '#fff3df', pants: '#2b3f73', hair: '#5a321c', style: 'spiky', hoodie: 1, phones: '#2fd3c5', print: '#fff3df', ...b0 }), dad: new Person({ shirt: '#3b78c9', pants: '#6b5640', style: 'fringe', ...b0 }), mum: new Person({ shirt: '#e0554b', trim: '#ffe1d6', pants: '#3a3f55', style: 'long', hair: '#7a3b1e', ...b0 }), nb: new Person({ shirt: '#ffd257', trim: '#8c5a1e', pants: '#4c5a3c', style: 'bald', skin: '#ffd6b0', ...b0 }), teach: new Person({ shirt: '#7b52c9', trim: '#efe2ff', pants: '#2c2c3c', style: 'bun', hair: '#8a8a92', ...b0 }), mayor: new Person({ shirt: '#1d2233', trim: '#f4f4f0', pants: '#1d2233', shoes: '#111', style: 'fringe', hair: '#c9ccd2', size: 1.12, ...b0 }), old: new Person({ shirt: '#6b7a5a', pants: '#40454f', style: 'curly', hair: '#2b1a12', ...b0 }), 
+    lie: emote('LIE', '#ff4d3d'), q: emote('?', '#ffd400'), party: burst(90), dust: smoke(20, '#cfd3e2'), van: new THREE.Group(), miss: sign('MISSING|HE TOLD|A LIE', 7, '#3a2a1a', '#f3e2c0'), pole: box(.5, 9, .5, '#4a3220', 0, 4.5, 0, .05), box1: box(2, 2, 2, '#c69a63', 0, 1, 0, .05), box2: box(1.7, 1.5, 1.7, '#d3a871', 0, .75, 0, .05) };
   for (const p of [c.mayor, c.me]) { const [h, s] = regalia(); p.head.add(h); p.torso.add(s); p.reg = [h, s]; } c.me.reg[0].position.y = -.5; c.me.reg[0].scale.setScalar(1.3);
   c.van.add(box(8, 4.6, 3.4, '#f4f4f0', -1, 3.2, 0, .2), box(2.6, 3, 3.3, '#e33d35', 4.2, 2.3, 0, .3), box(.2, 1.2, 2.8, '#233044', 5.45, 2.9, 0, .05)); for (const x of [-3.4, 3.8]) for (const z of [-1.6, 1.6]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(.85, .85, .5, 16), new THREE.MeshStandardMaterial({ color: '#1d1f24' })); w.rotation.x = Math.PI / 2; w.position.set(x, .85, z); c.van.add(w); }
-  // a bed with a gap under it, for the last two lines
-  c.bed.add(box(13, 1.1, 7, '#8c5a34', 0, 5, 0, .1), box(12.8, 1.3, 6.8, '#fff', 0, 6, 0, .3), box(13.1, 1.5, 7.1, '#e0554b', 1.6, 6.2, 0, .2), box(13, 4.6, .3, '#0c0916', 0, 2.3, -3.2, 0)); for (const x of [-6.1, 6.1]) c.bed.add(box(.8, 4.6, .8, '#7a4b29', x, 2.3, 3, .1));
   for (const o of Object.values(c)) scene.add(o.root || o); return c;
 }
 const V = g => vignette(g, .7), old = (g) => { tint(g, 'rgba(150,105,40,.28)'); vignette(g, .75); }, bed = p => p.at(392, 2.95, -2.4);
@@ -59,17 +57,8 @@ export const shots = [
   [{ mood: 'dark', cam: [[402, 5.6, 5.6], [400, 5.6, 3.6]], look: [[394.6, 4.4, -5]], boom: .1, play: (c, t) => { bed(c.me).pose('lie', t).face('shock'); c.mayor.at(396.6, .05, -5.6, -.7).pose('stand', 0).face('flat'); }, over: V }],
   // not the only one who can lie
   [{ mood: 'dark', cam: [[394, 4.8, 1.4], [394.6, 5, -.4]], look: [[396.6, 5, -5.6]], play: (c, t) => c.mayor.at(396.6, .05, -5.6, -.45).pose('stand', t * .3).face(t < 1 ? 'flat' : 'smug'), over: V }],
-  // there is no curse, I made it up
-  [{ cam: [[-2, 5, 8], [-1, 5, 6]], look: [[0, 5, N]], play: (c, t) => { c.mayor.at(0, Y, N, 0).pose('shrug', t).face('smug'); crowd(c, 6, i => [(i < 3 ? -1 : 1) * (3.2 + i % 3 * 2.4), N - 1, 0], t, 'stand', 'nervous'); c.lie.at(0, 9, N, t - .5, 2.4); }, over: old }],
-  // it was always my monster
-  [{ mood: 'night', fov: 66, cam: [[1, 4.4, 10.6], [.2, 4.8, 9.4]], look: [[-.3, 5.4, -4]], boom: .2, play: (c, t) => { c.mon.at(1.5, .05, -5, -.1, .92).pose('roar', t); c.mayor.at(-2.7, .05, -2.6, .25).pose('proud', t).face('smug'); }, over: V }],
-  // my lie was true
-  [{ mood: 'dark', cam: [[397.6, 5.6, 1], [396.4, 5.6, -.6]], look: [[392, 4.3, -5]], play: (c, t) => c.me.at(392, 1.35, -5.4, .8).pose('sit', 0).face('shock'), over: (g, t) => { V(g); banner(g, 'TRUE', t - .5, '#ff4d3d', 330); } }],
-  // something growled
-  [{ mood: 'dark', cam: [[396.4, 5.4, -.4], [395.8, 5.3, -1.2]], look: [[392, 4.2, -5]], shake: .09, play: (c, t) => { c.me.at(392, 1.35, -5.4, .8).pose('sit', 0).face('nervous'); c.me.head.rotation.x = ease((t - .5) * 3) * .5; }, over: g => vignette(g, .9) }],
-  // under my bed
-  [{ mood: 'dark', cam: [[402, 3.4, 11], [402, 2.6, 7.4]], look: [[402, 3, -2]], play: (c, t) => { put(c.bed, 402, 0, -2); c.mon.at(402, -4.4 + ease(t * 1.5) * .5, -3.6, 0, .78).pose('sneak', t); }, over: V }],
   // follow for part two
-  [{ mood: 'dark', cam: [[402, 2.8, 6], [402, 2.6, 4.2]], look: [[402, 3.5, -2]], shake: .06, boom: .5, play: (c, t) => { put(c.bed, 402, 0, -2); c.mon.at(402, -4 + ease(t * 2) * .2, -3 + ease((t - .4) * 3) * 1.6, 0, .78).pose('reach', t); }, over: (g, t) => { V(g); followCard(g, t); } }],
+  [{ mood: 'dark', cam: [[396.6, 5.6, .8], [395.8, 5.4, -.4]], look: [[392, 5.5, -5.6]], boom: .05, play: (c, t) => c.me.at(392, 1.35, -5.4, .8).pose('sit', 0).face('shock'), over: (g, t) => { V(g); followCard(g, t); } },
+   { mood: 'dark', cam: [[392.6, 3.6, -1.2], [393.4, 3.8, -2.2]], look: [[396.6, 7, -5.6]], play: (c, t) => c.mayor.at(396.6, .05, -5.6, -.85).pose('stand', 0).face('smug'), over: (g, t) => { V(g); followCard(g, t + 2); } }],
 ];
 shots.forEach((l, i) => l.forEach(s => { const p = s.play; s.play = (c, t, k) => { c.me.reg.forEach(o => { o.visible = false; }); p(c, t, k); }; }));
