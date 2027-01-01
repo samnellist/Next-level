@@ -3,7 +3,7 @@ const N = -7.4, Y = .2, b0 = { button: 0 }, SIS = { shirt: '#ffd23f', trim: '#ff
 export function setup(scene) {
   const c = { ...people(15), me: new Person({ shirt: '#ff7a1a', trim: '#fff3df', pants: '#2b3f73', hair: '#5a321c', style: 'spiky', hoodie: 1, phones: '#2fd3c5', print: '#fff3df', ...b0 }), a: new Person(SIS), b: new Person(SIS), dad: new Person({ shirt: '#3b78c9', pants: '#6b5640', style: 'fringe', ...b0 }), mum: new Person({ shirt: '#e0554b', trim: '#ffe1d6', pants: '#3a3f55', style: 'long', hair: '#7a3b1e', ...b0 }), old: new Person({ shirt: '#7a6a52', trim: '#d9cdb4', pants: '#4b463f', style: 'bun', hair: '#e8e8ea', skin: '#e8c3a0', ...b0 }), x1: new Person({ shirt: '#6fa8ee', pants: '#40454f', hair: '#c4561f', style: 'curly', ...b0 }), x2: new Person({ shirt: '#6fa8ee', pants: '#40454f', hair: '#c4561f', style: 'curly', ...b0 }), mon: new Person({ shirt: '#14141d', trim: '#14141d', pants: '#101018', shoes: '#0a0a10', skin: '#23232f', hair: '#0a0a10', style: 'long', ...b0 }),
     q1: emote('?', '#ffd400'), q2: emote('?', '#ffd400'), beans: emote('BEANS', '#fff'), beans2: emote('BEANS', '#fff'), yes: emote('RIGHT', '#5ad469'), no: emote('WRONG', '#ff4d3d'), same: emote('SAME', '#ffd400'), same2: emote('SAME', '#ffd400'), knock: emote('KNOCK', '#fff'), party: burst(90), dust: burst(40, ['#14141d', '#3a3a55'], .45), rule: sign('FIND THE|MONSTER|BEFORE|SUNSET', 6.4, '#fff3df', '#5a3d28'), bear: new THREE.Group(), flowers: new THREE.Group(), pole: box(.5, 9, .5, '#4a3220', 0, 4.5, 0, .05) };
-  c.old.head.add(box(1, .8, .3, '#e8e8ea', 0, -.45, .58, .14)); c.old.torso.add(box(.2, 4.4, .2, '#5a3d28', -1.7, .1, 1.5, .05)); for (const s of [1, -1]) c.mon.aL.scale.y = c.mon.aR.scale.y = 1.55;
+  c.old.head.add(box(1, .8, .3, '#e8e8ea', 0, -.38, .58, .14)); c.old.torso.add(box(.2, 4.4, .2, '#5a3d28', -1.7, .1, 1.5, .05)); for (const s of [1, -1]) c.mon.aL.scale.y = c.mon.aR.scale.y = 1.55;
   for (const [r, x, y, z] of [[.5, 0, .5, 0], [.4, 0, 1.3, 0], [.16, .3, 1.65, 0], [.16, -.3, 1.65, 0], [.2, .5, .7, 0], [.2, -.5, .7, 0]]) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), new THREE.MeshStandardMaterial({ color: '#b07a48' })); m.position.set(x, y, z); m.castShadow = true; c.bear.add(m); }
   for (let i = 0; i < 7; i++) { const a = i * .9, x = Math.cos(a) * .5, z = Math.sin(a) * .4; c.flowers.add(box(.08, 1, .08, '#3f9e63', x, .5, z, 0)); const m = new THREE.Mesh(new THREE.SphereGeometry(.24, 10, 8), new THREE.MeshStandardMaterial({ color: ['#ff8fb8', '#fff', '#ffd23f'][i % 3] })); m.position.set(x, 1.1, z); c.flowers.add(m); }
   for (const o of Object.values(c)) scene.add(o.root || o); return c;
@@ -69,9 +69,9 @@ export const shots = [
   // died years ago
   [{ mood: 'sunset', cam: [[-7, 18.6, 108], [-5.4, 18, 105.6]], look: [[0, 15.6, 92]], play: (c, t) => { put(c.flowers, 0, 13.9, 91); c.me.at(-1.9, 13.8, 94.4, Math.PI).pose('sad', t).face('sad'); c.a.at(.6, 13.8, 94.4, Math.PI).pose('sad', t).face('sad'); c.mum.at(3, 13.8, 94.6, Math.PI).pose('sad', t).face('sad'); }, over: g => vignette(g, .4) }],
   // the wrong one starts to smile
-  [{ mood: 'sunset', cam: [[2.3, 4.2, 2.4], [2.3, 3.9, -.4]], look: [[2.3, 3.9, -3.4]], play: (c, t) => c.b.at(2.3, .05, -3.4, 0).pose('stand', 0).face(t < .5 ? 'sad' : t < 1.1 ? 'flat' : 'smile'), over: V }],
+  [{ mood: 'sunset', cam: [[2.3, 4.2, 2.4], [2.3, 3.8, .2]], look: [[2.3, 3.3, -3.4]], play: (c, t) => c.b.at(2.3, .05, -3.4, 0).pose('stand', 0).face(t < .5 ? 'sad' : t < 1.1 ? 'flat' : 'smile'), over: V }],
   // eyes black, grows
-  [{ mood: 'dark', cam: [[2.3, 4, 1.4], [2.3, 3.9, .6]], look: [[2.3, 3.9, -3.4]], boom: .25, play: (c, t) => c.b.at(2.3, .05, -3.4, 0).pose('stand', 0).face(t < .25 ? 'smile' : 'void'), over: V },
+  [{ mood: 'dark', cam: [[2.3, 4, 1.4], [2.3, 3.8, .6]], look: [[2.3, 3.3, -3.4]], boom: .25, play: (c, t) => c.b.at(2.3, .05, -3.4, 0).pose('stand', 0).face(t < .25 ? 'smile' : 'void'), over: V },
    { mood: 'dark', cam: [[1, 3, 9], [1, 3, 11]], look: [[0, 6, -3]], shake: .16, boom: .1, play: (c, t) => { c.mon.at(0, .05, -3, 0).pose('proud', t).face('glow'); c.mon.root.scale.setScalar(.74 + 1.5 * ease(t * 1.3)); c.dust.at(0, 2, -3, t, 4); crowd(c, 6, i => [(i % 2 ? 1 : -1) * (5 + Math.floor(i / 2) * 2.2), -1, 0, .05], t, 'shock', 'shock'); }, over: V }],
   // chased back into the woods
   [{ mood: 'night', cam: [[0, 9, -372], [0, 8, -378]], look: [[0, 4.6, -408]], shake: .05, play: (c, t) => { c.mon.at(0, .05, -402 - t * 9, Math.PI).pose('run', t).face('glow'); c.mon.root.scale.setScalar(2); crowd(c, 12, i => [(i % 4 - 1.5) * 2.6, -388 + Math.floor(i / 4) * 2.8 - t * 6, Math.PI, .05], t, 'run', 'angry'); } }],
@@ -90,5 +90,5 @@ export const shots = [
   // looking right at me...
   [{ mood: 'sunset', cam: [[0, 5, 5], [0, 5, 2.6]], look: [[0, 4.9, -4]], play: (c, t) => { crowd(c, 6, i => [(i % 2 ? 1 : -1) * (3 + Math.floor(i / 2) * 2.4), -5, 0, .05], t, 'cheer', 'happy'); c.old.at(0, .05, -4, 0).pose('stand', 0).face('flat'); }, over: V }],
   // smiling
-  [{ mood: 'dark', cam: [[0, 5, 1.6], [0, 4.95, -.6]], look: [[0, 4.9, -4]], play: (c, t) => c.old.at(0, .05, -4, 0).pose('stand', 0).face(t < .35 ? 'smile' : 'void'), over: V }],
+  [{ mood: 'dark', cam: [[0, 4.8, 1.6], [0, 4.7, .2]], look: [[0, 4.2, -4]], play: (c, t) => c.old.at(0, .05, -4, 0).pose('stand', 0).face(t < .35 ? 'smile' : 'void'), over: V }],
 ];
