@@ -15,7 +15,7 @@ const dance = (c, t, n = 15, x = 0, z = -4) => { crowd(c, n, bunch(x, z, 0, .05,
 const dribble = (c, x, y, z, t, r = .3) => { c.me.at(x, y, z, r).pose('pump', t).face('angry'); put(c.ball, x - 1.5 + Math.sin(r) * 1.6, y + .75 + Math.abs(Math.cos(t * 6.5)) * 2, z + 1.5, t * 6); };
 const push = (c, x, y, z, t, r = 1.57) => { c.me.at(x, y, z, r).pose('pushup', t).face('angry'); };
 const race = (c, t, a, b) => { c.big.at(a + DX, .05, -2.4, 1.57).pose('run', t).face('smug'); c.me.at(b + DX, .05, 2, 1.57).pose('run', t + .1).face('angry'); };
-const side = (c, t) => { crowd(c, 14, i => [DX - 22 + Math.floor(i / 2) * 7, (i % 2 ? 1 : -1) * 8.4, i % 2 ? Math.PI : 0], t, 'cheer', 'happy'); };
+const side = (c, t, far = 0) => { crowd(c, 14, i => far ? [DX - 22 + i * 3.5, -8.4, 0] : [DX - 22 + Math.floor(i / 2) * 7, (i % 2 ? 1 : -1) * 8.4, i % 2 ? Math.PI : 0], t, 'cheer', 'happy'); };
 const D = (g, t) => disco(g, t), R_ = (g, t) => { rain(g, t); vignette(g, .45); };
 export const shots = [
   // In this town, everyone is out partying.
@@ -72,7 +72,7 @@ export const shots = [
   // 3 2 1 Go
   [['n3', [10, 4, 0], 'angry'], ['n2', [8, 5.4, -2.4], 'smug'], ['n1', [4.6, 4.4, 2], 'angry'], ['go', [13, 4.4, 0], 'angry']].map(([e, p, f], i) => ({ cam: [p, [p[0] - .5, p[1], p[2]]], look: [[-1.5, i === 1 ? 5 : 4.4, i === 1 ? -2.4 : i === 2 ? 2 : 0]], boom: .03, lines: i === 3, play: (c, t) => { put(c.line, 0, 0, 0); if (i < 3) { c.big.at(-1.5, .05, -2.4, 1.57).pose('crouch', t).face('smug'); c.me.at(-1.5, .05, 2, 1.57).pose('crouch', t).face('angry'); } else race(c, t, -1 + t * 10, -2 + t * 8); }, over: (g, t) => banner(g, ['3', '2', '1', 'GO!'][i], t, i < 3 ? '#ffd400' : '#5ad469', 420) })),
   // He was fast. He was really fast.
-  ...[far(36, [{ cam: [[-4, 4.4, 12], [12, 4.4, 12]], linear: 1, lines: 1, look: [[-5, 4, 0], [11, 4, 0]], play: (c, t) => { side(c, t); race(c, t, -3 + t * 11, -7 + t * 10); } },
+  ...[far(36, [{ cam: [[-4, 4.4, 12], [12, 4.4, 12]], linear: 1, lines: 1, look: [[-5, 4, 0], [11, 4, 0]], play: (c, t) => { side(c, t, 1); race(c, t, -3 + t * 11, -7 + t * 10); } },
    { cam: [[14, 4, -1], [24, 4, -1]], linear: 1, look: [[0, 4.4, 0], [10, 4.4, 0]], play: (c, t) => race(c, t, 5 + t * 11, -4 + t * 10) }])],
   // legs burning
   ...[far(36, [{ cam: [[7, 4.6, 3.4], [6, 4.6, 3]], look: [[0, 4.3, 2]], shake: .08, play: (c, t) => { c.me.at(DX, .05, 2, 1.57).pose('run', t).face('sad'); c.sweat.at(DX, 5.4, 2, t % .5, 9); } },
