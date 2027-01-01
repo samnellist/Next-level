@@ -16,8 +16,22 @@ This guide and `yt.py` live on `claude/ecstatic-faraday-f79k7w` (or on `main` on
 ## Collections
 - `brain/<id>`: `{text, channel: "WWHI|HTG|HTH|All", room, worker?, by, at}`. `by:"you"` was typed by Sam: his notes win over the guides.
 - `board/<id>`: one video. `state`: `running` → `ok` (waiting for Sam) → `approved` or `rejected` (only Sam's tap) → `booked`.
-- `workers/<id>`: `{summary, updatedAt}`, one plain sentence on what that worker last did. Ids: scout, writer, hooks, artist, wwhi, htg, hth, checker, publisher, analyst.
+- `workers/<worker>-<CODE>` (one per worker per channel, since three shifts run at once): `{worker, channel, status: "working"|"idle", task, summary, updatedAt}`.
+  `task` is the speech bubble Sam sees over their head, under 60 characters. `summary` is one plain sentence on what they last did.
+  Ids: scout, writer, hooks, facts, artist, wwhi, htg, hth, checker, publisher, analyst, manager.
+- `ratings/<id>`: `{kind: "yes"|"no"|"you", workers: [ids], stars, card?, at}`. Written by Sam's taps on the page. The only one a worker may write is described in the booking shift.
+Names Sam uses: Ziggy scout, Inky writer, Dash hooks, Faye facts, Coco artist, Cosmo wwhi, Coach htg, Rocky hth, Hawk checker, Penny publisher, Nova analyst, Alfie manager.
 Rooms: ideas, writing, art, studio, quality, posting, results. `at` and `updatedAt` are milliseconds since 1970.
+
+## Showing who is working
+Sam watches the office live, so it must be true. When a worker starts a step, set its `workers/<worker>-<CODE>` to `status:"working"` with the real `task`; when the step ends,
+set `status:"idle"` and the `summary`. Only the worker whose step is under way is `working`. Refresh `updatedAt` at least every 2 hours on a long step: the page stops
+showing a worker as busy after 3. Before any shift ends, including one that stops early, set all its workers to `idle`.
+
+## Learning from the stars
+Before starting, read `ratings`, and read `brain` with `star:true` notes first, then notes whose `worker` is the one about to work. For a worker with 3 or more ratings averaging
+under 3.5, the analyst reads the reasons Sam gave (brain notes `by:"you"` for that worker) and saves one short training note: `{text, worker, room, channel, by:"analyst", at}` saying exactly
+what to do differently. That worker follows it from then on. Never invent, change or delete a rating of Sam's.
 
 ## Making shift (one channel per session)
 Sunday makes 8 (Mon to Thu, 12:00 and 18:00 UK). Wednesday makes 6 (Fri to Sun). **Never upload to YouTube in this shift.**
@@ -35,7 +49,7 @@ Sunday makes 8 (Mon to Thu, 12:00 and 18:00 UK). Wednesday makes 6 (Fri to Sun).
    (check the other channels too, so two channels don't run the same topic on one day). Save the unused good ones to `brain` (room `ideas`).
 5. For each video, in slot order, so the earliest slot is always finished first:
    a. Card `board/<code>-<slot date>-<12|18>`: `{title, channel, state:"running", at:<slot>}`.
-   b. **Writer:** three different opening lines. **Hook and fact checker:** keep the strongest, check every fact against a real source, and hedge or cut what can't be checked.
+   b. **Writer:** three different opening lines. **Hook writer:** keep and sharpen the strongest. **Fact checker:** check every fact against a real source, and hedge or cut what can't be checked.
    c. **Artist:** pictures. Look at every one. Reuse good ones already in `wwhi/assets` where it makes sense. Make the next video's pictures while this one renders if the machine copes.
    d. **Rough check before the render:** a sheet of stills with captions on. A separate agent that has not seen the work so far looks at it as a viewer with the sound
       off and scores hook, pictures, clarity and pace out of 10. Fix anything under 8 before rendering. Starting that one agent per video is part of this job.
@@ -65,7 +79,8 @@ Sunday makes 8 (Mon to Thu, 12:00 and 18:00 UK). Wednesday makes 6 (Fri to Sun).
    - "already on YouTube": set `booked` with that url if it is this same video. Never upload twice.
    - Slot passed or taken: book the channel's next free 12:00 or 18:00, set `at` to it and say so in `problem`.
    - Anything else: leave it `approved`, put the error in `problem`, and tell Sam in the notification.
-3. **Rejected:** his `reason` is on the card. Fix that video on its branch, check it as above, hand it over again on the same card as `state:"ok"` (move `reason` to
+3. **Rejected:** his `reason` is on the card, and `fixBy` is the worker he chose. If `fixBy` is empty, the office manager picks the worker whose job caused it, sets `fixBy`, and adds
+   `ratings/no-<card id>-<decidedAt>` as `{kind:"no", workers:[<that worker>], stars:2, card, at:<decidedAt>}`. Fix that video on its branch, check it as above, hand it over again on the same card as `state:"ok"` (move `reason` to
    `previousReason`), clearing `decidedAt`, keeping the slot if it is still at least 3 hours away. If the idea itself was the problem, make a different one.
 4. Update `publisher` in `workers`, and notify Sam of what was booked, with each pin comment to add by hand.
 
