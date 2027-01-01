@@ -11,19 +11,22 @@ import requests
 UK = ZoneInfo('Europe/London')
 CH = {'WWHI': ('YT_REFRESH_TOKEN', 'What Would Happen If', '27'),
       'HTG': ('HTG_REFRESH_TOKEN', 'The how to guide', '26'),
-      'HTH': ('HH_REFRESH_TOKEN', 'Head To Head', '27')}
+      'HTH': ('HH_REFRESH_TOKEN', 'Head To Head', '27'),
+      'ITT': ('ITT_REFRESH_TOKEN', None, '1')}   # None: the channel's exact name goes here once Sam has confirmed it
 API = 'https://www.googleapis.com/youtube/v3/'
 UP = 'https://www.googleapis.com/upload/youtube/v3/'
 
 
 def login(code):
     env, title, _ = CH[code]
+    if not os.environ.get(env): sys.exit(f'{code}: not connected to YouTube yet (no {env})')
     r = requests.post('https://oauth2.googleapis.com/token', timeout=30, data=dict(
         client_id=os.environ['YT_CLIENT_ID'], client_secret=os.environ['YT_CLIENT_SECRET'],
         refresh_token=os.environ[env], grant_type='refresh_token')).json()
     if 'access_token' not in r: sys.exit(f'{code}: login failed ({r.get("error")}). Sam needs to reconnect it.')
     H = {'Authorization': 'Bearer ' + r['access_token']}
     c = get('channels', H, part='snippet,contentDetails', mine='true')['items'][0]
+    if title is None: sys.exit(f"{code}: the key belongs to {c['snippet']['title']!r}. Ask Sam if that is the right channel, then put the name in CH.")
     if c['snippet']['title'].strip().lower() != title.lower():
         sys.exit(f"{code}: wrong channel, the key belongs to {c['snippet']['title']!r}")
     return H, c['contentDetails']['relatedPlaylists']['uploads']
@@ -60,10 +63,11 @@ def batch(now):
 
 
 def slots(code, now=None):
-    H, up = login(code); vids = recent(H, up); now = now or dt.datetime.now(UK)
+    now = now or dt.datetime.now(UK); linked = bool(os.environ.get(CH[code][0]))
+    vids = recent(*login(code)) if linked else []   # not linked: every slot looks free, so the board is the only record
     booked = sorted((v for v in vids if v['at'] and v['at'] > now.timestamp() * 1000), key=lambda v: v['at'])
     free = [s for s in batch(now) if not any(abs(b['at'] / 1000 - s.timestamp()) < 3 * 3600 for b in booked)]
-    return dict(channel=code, booked=booked, free=[dict(uk=s.strftime('%a %d %b %H:%M'), at=int(s.timestamp() * 1000)) for s in free],
+    return dict(channel=code, linked=linked, booked=booked, free=[dict(uk=s.strftime('%a %d %b %H:%M'), at=int(s.timestamp() * 1000)) for s in free],
                 recent_titles=[v['title'] for v in vids if v not in booked][:60])
 
 

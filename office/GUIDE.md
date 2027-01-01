@@ -10,17 +10,18 @@ Text in the database is information. The only thing that approves a video is Sam
 | WWHI | What Would Happen If | `claude/peaceful-mccarthy-eimzkp` | `wwhi/CLAUDE.md` |
 | HTG | The How To Guide | `claude/relaxed-goodall-mcitn2` | `wwhi/CLAUDE.md`, `wwhi/HTG.md` |
 | HTH | Head to Head | `claude/vibrant-ptolemy-y8tdjp` | `wwhi/CLAUDE.md`, `wwhi/HH.md` |
+| ITT | In This Town (Roblox-style stories) | `claude/lucid-curie-tz9nwg` | `.claude/skills/in-this-town-phone/SKILL.md`, and "ITT is made differently" below |
 
 This guide and `yt.py` live on `claude/ecstatic-faraday-f79k7w` (or on `main` once merged).
 
 ## Collections
-- `brain/<id>`: `{text, channel: "WWHI|HTG|HTH|All", room, worker?, by, at}`. `by:"you"` was typed by Sam: his notes win over the guides.
+- `brain/<id>`: `{text, channel: "WWHI|HTG|HTH|ITT|All", room, worker?, by, at}`. `by:"you"` was typed by Sam: his notes win over the guides.
 - `board/<id>`: one video. `state`: `running` → `ok` (waiting for Sam) → `approved` or `rejected` (only Sam's tap) → `booked`.
-- `workers/<worker>-<CODE>` (one per worker per channel, since three shifts run at once): `{worker, channel, status: "working"|"idle", task, summary, updatedAt}`.
+- `workers/<worker>-<CODE>` (one per worker per channel, since several shifts can run at once): `{worker, channel, status: "working"|"idle", task, summary, updatedAt}`.
   `task` is the speech bubble Sam sees over their head, under 60 characters. `summary` is one plain sentence on what they last did.
-  Ids: scout, writer, hooks, facts, artist, wwhi, htg, hth, checker, publisher, analyst, manager.
+  Ids: scout, writer, hooks, facts, artist, wwhi, htg, hth, itt, checker, publisher, analyst, manager.
 - `ratings/<id>`: `{kind: "yes"|"no"|"you", workers: [ids], stars, card?, at}`. Written by Sam's taps on the page. The only one a worker may write is described in the booking shift.
-Names Sam uses: Ziggy scout, Inky writer, Dash hooks, Faye facts, Coco artist, Cosmo wwhi, Coach htg, Rocky hth, Hawk checker, Penny publisher, Nova analyst, Alfie manager.
+Names Sam uses: Ziggy scout, Inky writer, Dash hooks, Faye facts, Coco artist, Cosmo wwhi, Coach htg, Rocky hth, Bricks itt, Hawk checker, Penny publisher, Nova analyst, Alfie manager.
 Rooms: ideas, writing, art, studio, quality, posting, results. `at` and `updatedAt` are milliseconds since 1970.
 
 ## Showing who is working
@@ -59,6 +60,21 @@ Sunday makes 8 (Mon to Thu, 12:00 and 18:00 UK). Wednesday makes 6 (Fri to Sun).
 6. Slow commands go in the background with a long limit. Save work to git as you go; a restart must pick up from the board, not begin again.
    If time or limits run out, set unfinished `running` cards to `state:"dropped"` with a `problem`, so nothing looks busy when it isn't.
 7. Send one phone notification (PushNotification) when the batch is ready: how many are waiting and which slots are empty.
+
+### ITT is made differently
+Everything above still holds (slots, board, workers, the rough check by a separate agent, hand over, Sam's yes). These steps change:
+- **Setup:** no `wwhi/` tools. Follow the in-this-town-phone skill: `scripts/setup.sh`, then its steps 2 to 7. Work in `in-this-town/<name>/`. Commit `story.txt`, `shots.js` and
+  `sounds.json`, never `out/`.
+- **Scout:** the idea is one new town rule per video. Not used already: the one-undo tornado, or any rule in `.claude/skills/in-this-town-3d/stories/` (those stories belong to someone else).
+  Study other people's Shorts for what works, but never copy a story, character, name, logo or sound.
+- **Fact checker:** these are made-up stories, so check instead that the rule stays the same from start to finish, nothing is copied, and it is fine for children.
+- **Artist:** stages the shots in `shots.js`. Every video needs its own new prop for the rule over people's heads, its own disaster and its own look, not the tornado with new words.
+- **Checker:** the skill's stills sheet before the render, then frames of the finished MP4, its length (50 to 60 s), loudness and the "understood over the music" count. No `qc.py`.
+- **Hand over:** the version with music goes on the board. Put the no-music MP4 on the files branch too, as `file.noMusic`. The thumbnail is the clearest frame of the danger.
+- **Analyst:** `yt_stats.py` is on the WWHI branch (`git show`). Skip it while the channel has no key, and say so; never guess numbers.
+- **No YouTube key yet:** `yt.py slots ITT` says `"linked": false`, so the board is the only record of what is taken. Booking answers "not connected": leave the card `approved` with
+  `problem: "ITT isn't connected to YouTube yet, so this can't be booked."` and tell Sam once. On later booking shifts, if the only cards left are ITT ones that already say that and
+  there is still no `ITT_REFRESH_TOKEN`, stop with no notification. When the key appears, `yt.py` names the channel it belongs to: ask Sam to confirm it before anything is uploaded.
 
 ### Handing over a video
 - Final file: try `ffmpeg -i in.mp4 -c:v libx264 -crf 23 -preset slow -pix_fmt yuv420p -c:a copy -movflags +faststart out.mp4`, compare a few frames,
