@@ -2,6 +2,7 @@
 The narrator is Chatterbox (free, MIT), an expressive voice, then pitched up a little and sped up like the trend's voice.
 Lines are spoken in groups, so the reading flows; every group is listened back to and spoken again if a word is missing.
 ENGINE=chatter (default) | eleven (ElevenLabs "Chris" through the session's network secret for api.elevenlabs.io) ; HZ, WPM, LIVELY, SEED tune it.
+The same word four or more times on one line is a chant, said very fast.
 A line ending in ... is followed by a beat of silence (the dots are not shown).
 Takes are kept in out/takes: changing HZ or WPM is quick, and only changed lines are spoken again."""
 import difflib, hashlib, json, os, re, subprocess, sys, urllib.request
@@ -45,20 +46,43 @@ def take(txt):
         if best is None or m > best[0]: best = (m, a)
         if m > .93: break
     sf.write(f, best[1], SR); print(f'{best[0]:.2f} {txt[:70]}', flush=True); return f
+STEP = float(os.environ.get('STEP', .17))
+def chant(l): w = norm(l); return len(w) > 3 and len(set(w)) == 1   # "Huss. Huss. Huss. Huss." is said in one fast breath, a word every STEP seconds
+def rapid(x, n):
+    h = SR // 100; e = np.array([np.sqrt((x[i:i + h] ** 2).mean()) for i in range(0, len(x) - h, h)]); on = e > .25 * e.max(); cut = []; i = 0
+    while i < len(on):
+        if on[i]:
+            j = i
+            while j < len(on) and on[j:j + 4].any(): j += 1
+            if j - i >= 6: cut.append(x[max(0, i * h - 120):j * h])
+            i = j
+        i += 1
+    L = int((STEP + .05) * SR); y = np.zeros(int(STEP * n * SR) + L, np.float32)
+    for k in range(n):
+        c = cut[k % len(cut)]; c = c if len(c) <= L else ff(c, f'atempo={min(1.7, len(c) / L):.3f}'); c = c[:L].copy(); m = min(900, len(c)); c[-m:] *= np.linspace(1, 0, m); c *= (.95 if k % 2 else .8) / np.abs(c).max(); q = int(k * STEP * SR); y[q:q + len(c)] += c
+    return y
 if __name__ == '__main__':
-    lines = [l.strip() for l in open(S + '/story.txt') if l.strip()]; os.makedirs(S + '/out/takes', exist_ok=True); G = [[]]; rest = []
+    lines = [l.strip() for l in open(S + '/story.txt') if l.strip()]; os.makedirs(S + '/out/takes', exist_ok=True); G = []; rest = []; new = True
     for l in lines:
-        if G[-1] and (len(' '.join(G[-1] + [l])) > 170 or len(rest) == len(G)): G.append([]); rest += [.06] * (len(G) - 1 - len(rest))
-        G[-1].append(l.rstrip('.') + '.' if l.endswith('...') else l)
-        if l.endswith('...'): rest.append(.5)
-    rest += [.06] * (len(G) - len(rest)); lines = [l.rstrip('.') + '.' if l.endswith('...') else l for l in lines]
-    with get_context('spawn').Pool(2) as P: files = P.map(take, [' '.join(g) for g in G], chunksize=1)
+        q = chant(l)
+        if new or q or len(' '.join(G[-1] + [l])) > 170: G.append([]); rest.append(.06)
+        G[-1].append(l.rstrip('.') + '.' if l.endswith('...') else l); new = q or l.endswith('...')
+        if l.endswith('...'): rest[-1] = .5
+    lines = [l.rstrip('.') + '.' if l.endswith('...') else l for l in lines]; fast = [len(g) == 1 and chant(g[0]) for g in G]
+    with get_context('spawn').Pool(2) as P: files = P.map(take, [' '.join((g[0].split() * 3)[:3]) if q else ' '.join(g) for g, q in zip(G, fast)], chunksize=1)
     raw = [ff(sf.read(f, dtype='float32')[0], 'silenceremove=start_periods=1:start_threshold=-40dB,silenceremove=stop_periods=-1:stop_duration=0.14:stop_threshold=-38dB:stop_silence=0.09:detection=rms') for f in files]
-    words = sum(len(l.split()) for l in lines); base = f0(np.concatenate(raw)); p = min(1.36, max(.95, HZ / base)); tot = max(p * .92, (sum(map(len, raw)) / SR) / (words / WPM * 60 - sum(rest))); tempo = tot / p
-    a = np.concatenate([np.concatenate([ff(x, f'asetrate={SR * p:.0f},aresample={SR},atempo={tempo:.4f},highpass=f=80,acompressor=threshold=-18dB:ratio=3:attack=5:release=80:makeup=4dB,treble=g=4:f=4000'), np.zeros(int(r * SR), np.float32)]) for x, r in zip(raw, rest)]); a = a / np.abs(a).max() * .9; sf.write(S + '/out/narration.wav', a, SR); end = len(a) / SR
+    slow = [x for x, q in zip(raw, fast) if not q]; words = sum(len(' '.join(g).split()) for g, q in zip(G, fast) if not q); base = f0(np.concatenate(slow)); p = min(1.36, max(.95, HZ / base)); tot = max(p * .92, (sum(map(len, slow)) / SR) / (words / WPM * 60 - sum(rest))); tempo = tot / p
+    out = []; at = []; n = 0; word = 0
+    for x, r, g, q in zip(raw, rest, G, fast):
+        k = len(' '.join(g).split()); x = ff(x, f'asetrate={SR * p:.0f},aresample={SR},atempo={tempo:.4f},highpass=f=80,acompressor=threshold=-18dB:ratio=3:attack=5:release=80:makeup=4dB,treble=g=4:f=4000')
+        if q: x = rapid(x, k); at.append((word, k, n / SR))
+        x = np.concatenate([x, np.zeros(int(r * SR), np.float32)]); out.append(x); n += len(x); word += k
+    a = np.concatenate(out); a = a / np.abs(a).max() * .9; sf.write(S + '/out/narration.wav', a, SR); end = len(a) / SR
     flat = [[x, None, None] for l in lines for x in l.split()]; hw = hear(a); n1 = lambda x: ''.join(norm(x)); hit = 0
     for m in difflib.SequenceMatcher(None, [n1(w[0]) for w in flat], [n1(w.word) for w in hw], autojunk=False).get_matching_blocks():
         for i in range(m.size): flat[m.a + i][1:] = [hw[m.b + i].start, hw[m.b + i].end]; hit += 1
+    for w0, k, t0 in at:
+        for i in range(k): flat[w0 + i][1:] = [t0 + STEP * i, t0 + STEP * (i + 1)]
     i = 0
     while i < len(flat):  # words the listener missed share the space between their neighbours
         if flat[i][1] is None:
@@ -68,7 +92,10 @@ if __name__ == '__main__':
             for k in range(i, j): flat[k][1:] = [a0 + q * (k - i), a0 + q * (k - i + 1)]
             i = j
         else: i += 1
-    for x, y in zip(flat, flat[1:]): y[1] = max(y[1], x[1] + .05); x[2] = y[1] if y[1] - x[2] < .3 else x[2]
+    locked = {w0 + i for w0, k, _ in at for i in range(k)}
+    for i, (x, y) in enumerate(zip(flat, flat[1:])):
+        if i + 1 not in locked: y[1] = max(y[1], x[1] + .05)
+        x[2] = y[1] if y[1] - x[2] < .3 else x[2]
     T = []; i = 0
     for l in lines: w = flat[i:i + len(l.split())]; i += len(w); T.append(dict(text=l, start=w[0][1], end=w[-1][2], words=w))
     json.dump(dict(lines=T, end=end + HOLD), open(S + '/out/timing.json', 'w')); print(f'{eng}: {len(lines)} lines, {end:.1f}s, {words / end * 60:.0f} words a minute, pitch x{p:.2f} ({base:.0f} -> {f0(a):.0f} Hz), speed x{tot:.2f}, captions matched {hit}/{len(flat)}')

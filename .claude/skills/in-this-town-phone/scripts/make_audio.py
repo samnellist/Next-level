@@ -33,4 +33,10 @@ save(lp(beat, 20), 'sfx/heartbeat.mp3')
 sp = np.zeros(int(1.2 * R))
 for i, m in enumerate((84, 88, 91, 96, 100)): x = key(m, .7, 2); j = int(i * .06 * R); sp[j:j + len(x)] += x
 save(verb(sp, 1, .3), 'sfx/sparkle.mp3')
-t = T(7); n = rng.standard_normal(len(t)); w = lp(n, 90) * 5 * (1 + .5 * np.sin(2 * np.pi * .7 * t)) + (lp(n, 9) - lp(n, 26)) * (.5 + .5 * np.sin(2 * np.pi * .33 * t)); save(w * np.minimum(1, t / .4) * np.minimum(1, (7 - t) / .8), 'sfx/wind.mp3'); print('ok')
+t = T(7); n = rng.standard_normal(len(t)); w = lp(n, 90) * 5 * (1 + .5 * np.sin(2 * np.pi * .7 * t)) + (lp(n, 9) - lp(n, 26)) * (.5 + .5 * np.sin(2 * np.pi * .33 * t)); save(w * np.minimum(1, t / .4) * np.minimum(1, (7 - t) / .8), 'sfx/wind.mp3')
+# growl, bounce, swish, blast
+t = T(1.9); f = 52 + 16 * np.sin(np.pi * t / 1.9) + 3 * np.sin(2 * np.pi * 5 * t); ph = np.cumsum(f) / R; g = (2 * (ph % 1) - 1) * (.55 + .45 * np.sin(2 * np.pi * 23 * t)) + lp(rng.standard_normal(len(t)), 30) * 3 * (.5 + .5 * np.sin(2 * np.pi * 27 * t)); save(verb(lp(g, 16) * np.sin(np.pi * t / 1.9) ** .6, 1, .3), 'sfx/growl.mp3')
+t = T(.16); save(np.sin(2 * np.pi * (95 * t + 3.2 * (1 - np.exp(-t * 60)))) * np.exp(-t * 26) + lp(rng.standard_normal(len(t)), 8) * np.exp(-t * 90) * .7, 'sfx/bounce.mp3')
+t = T(.5); n = rng.standard_normal(len(t)); save((lp(n, 3) - lp(n, 14)) * np.minimum(1, t / .05) * np.exp(-t * 9), 'sfx/swish.mp3')
+t = T(1.3); save(verb(np.sin(2 * np.pi * np.cumsum(70 + 1500 * np.exp(-t * 14)) / R) * np.exp(-t * 5) + lp(rng.standard_normal(len(t)), 7) * np.exp(-t * 8) * 1.3, 1.6, .5), 'sfx/blast.mp3')
+print('ok')
