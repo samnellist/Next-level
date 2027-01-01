@@ -389,6 +389,64 @@ async function removeAccountRecords(u, data) {
 }
 const REFUSED_MSG = "Firebase refused to delete some records, so they may still show here. Delete those from the publicProfiles and usernames collections in the Firebase console.";
 
+// Deleting a login in Firebase Authentication leaves its username saved here, so
+// nobody can use that name again. This lists every saved name so it can be freed.
+function FreeNames({ data, reload }) {
+  const [picked, setPicked] = useState([]);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const mine = auth.currentUser ? auth.currentUser.uid : "";
+  if (!data.names)
+    return (
+      <div className="card">
+        <h2>Free up usernames</h2>
+        <p className="hint" style={{ margin: 0 }}>This needs the newest security rules. Paste them into Firebase (Firestore Database, Rules, Publish), then tap ↻ at the top.</p>
+      </div>
+    );
+  const byId = {};
+  data.users.forEach((u) => (byId[u.id] = u));
+  const rows = data.names
+    .filter((n) => n.uid !== mine)
+    .map((n) => {
+      const u = byId[n.uid];
+      return { name: n.id, uid: n.uid, user: u && String(u.username || "").toLowerCase() === n.id ? u : null };
+    })
+    .sort((a, b) => (a.user ? 1 : 0) - (b.user ? 1 : 0) || a.name.localeCompare(b.name));
+  const unused = rows.filter((r) => !r.user).map((r) => r.name);
+  const toggle = (n) => setPicked((p) => (p.includes(n) ? p.filter((x) => x !== n) : [...p, n]));
+  async function free() {
+    const go = rows.filter((r) => picked.includes(r.name));
+    if (!window.confirm(`Free up ${go.length} username${go.length === 1 ? "" : "s"}: ${go.map((r) => r.name).join(", ")}? Only do this for people whose login you've already deleted in Firebase.`)) return;
+    setBusy(true);
+    let refused = 0;
+    for (const r of go) {
+      if (r.user) refused += await removeAccountRecords(r.user, data);
+      else await db.collection("usernames").doc(r.name).delete().catch(() => { refused++; });
+    }
+    setBusy(false);
+    setPicked([]);
+    setMsg(refused ? REFUSED_MSG : "Done. Those usernames can be used again.");
+    reload();
+  }
+  return (
+    <div className="card">
+      <h2>Free up usernames</h2>
+      <p className="hint">Deleted someone in Firebase but their username still says taken? Tick it here to free it. Don't tick anyone who still uses the app.</p>
+      {msg && <p className="hint" role="status">{msg}</p>}
+      {rows.length === 0 && <p className="hint" style={{ margin: 0 }}>No saved usernames.</p>}
+      {unused.length > 0 && <button disabled={busy} onClick={() => setPicked([...new Set([...picked, ...unused])])}>Tick all with no profile ({unused.length})</button>}
+      {rows.map((r) => (
+        <label key={r.name} style={{ display: "flex", alignItems: "center", gap: 12, minHeight: 44, margin: 0, borderTop: "1px solid var(--line)" }}>
+          <input type="checkbox" checked={picked.includes(r.name)} onChange={() => toggle(r.name)} style={{ width: 22, height: 22, margin: 0, flex: "none" }} />
+          <strong style={{ flex: 1, minWidth: 0, overflowWrap: "anywhere" }}>{r.name}</strong>
+          <span className="hint">{r.user ? "has a profile" : "no profile"}</span>
+        </label>
+      ))}
+      {rows.length > 0 && <button className="primary" style={{ marginTop: 12, width: "100%" }} disabled={busy || !picked.length} onClick={free}>{busy ? "Freeing up…" : picked.length ? `Free up ${picked.length}` : "Tick a username first"}</button>}
+    </div>
+  );
+}
+
 function Users({ data, reload }) {
   const [q, setQ] = useState("");
   const [sport, setSport] = useState("all");
@@ -447,6 +505,7 @@ function Users({ data, reload }) {
         </select>
       </div>
       <p className="hint">{shown.length} account{shown.length === 1 ? "" : "s"}. You only see usernames and what they've signed up for — never anyone's private logs.</p>
+      <FreeNames data={data} reload={reload} />
       {data.users.length > 0 && (
         <div className="card">
           <p className="hint" style={{ marginTop: 0 }}>Deleted people in Firebase Authentication but they still show here? Their profiles are still saved. Remove them below.</p>
@@ -620,7 +679,9 @@ function Admin({ user }) {
   async function reload() {
     try {
       const [tickets, reports, teams, users, blocked, subs] = await Promise.all(["helpTickets", "reports", "teams", "publicProfiles", "blocked", "subscriptions"].map(list));
-      setData({ tickets, reports, teams, users, blocked, subs });
+      // Every username ever claimed. Null if the newest security rules aren't in yet.
+      const names = await list("usernames").catch(() => null);
+      setData({ tickets, reports, teams, users, blocked, subs, names });
       setErr("");
     } catch (e) {
       setErr("Couldn't load — check your connection, and that the latest security rules are published.");

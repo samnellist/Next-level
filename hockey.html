@@ -15981,6 +15981,42 @@ function NLSlideArt({ i }) {
     </div>
   );
 }
+// True when this phone has an account but its stats can't be fetched right now.
+// "nlx:hasAccount" only remembers that someone is signed in on this phone.
+async function nlCantReachStats() {
+  const flag = (v) => {
+    try {
+      if (v === undefined) return localStorage.getItem("nlx:hasAccount") === "1";
+      if (v) localStorage.setItem("nlx:hasAccount", "1");
+      else localStorage.removeItem("nlx:hasAccount");
+    } catch (e) {}
+    return false;
+  };
+  if (!CLOUD.enabled) return flag();
+  if (!CLOUD.uid) return flag(false);
+  if (cloudMyProfile()) return flag(true);
+  try {
+    const doc = await cloudKvDoc(CLOUD.uid, "profile:data").get({ source: "server" });
+    if (!doc.exists) return false; // signed up but never finished: carry on with that
+    await cloudUseAccount(CLOUD.uid);
+    return cloudMyProfile() ? flag(true) : true;
+  } catch (e) {
+    return true;
+  }
+}
+function NLCantLoad() {
+  return (
+    <div style={{ minHeight: "100vh", background: "#0A0F18" }}>
+      <style>{css}</style>
+      <main className="about-page" style={{ padding: "64px 20px" }}>
+        <h1>Can't load your stats</h1>
+        <p className="hint" style={{ margin: "8px 0 20px" }}>Your stats are safe in your account. We just can't reach them right now. Check your internet, then try again.</p>
+        <button type="button" className="nl-btn" onClick={() => window.location.reload()}>Try again</button>
+      </main>
+    </div>
+  );
+}
+
 function NLCarousel() {
   const [i, setI] = useState(0);
   return (
@@ -16410,6 +16446,7 @@ function App() {
   const [profile, setProfile] = useState(null);
   const [profileLoaded, setProfileLoaded] = useState(false);
   const [blocked, setBlocked] = useState(null);
+  const [cantLoad, setCantLoad] = useState(false);
   const [subs, setSubs] = useState(null);
   const subsKey = profile ? `${profile.username}|${profile.role}` : "";
   useEffect(() => {
@@ -16424,6 +16461,12 @@ function App() {
   useEffect(() => {
     async function loadProfile() {
       await CLOUD.ready;
+      // Bad signal must never look like an empty, brand new account.
+      if (await nlCantReachStats()) {
+        setCantLoad(true);
+        setProfileLoaded(true);
+        return;
+      }
       if (CLOUD.enabled && !CLOUD.uid) {
         setProfileLoaded(true);
         return;
@@ -16469,6 +16512,8 @@ function App() {
       </div>
     );
   }
+
+  if (cantLoad && !profile) return <NLCantLoad />;
 
   if (blocked && profile) {
     return (

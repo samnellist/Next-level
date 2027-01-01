@@ -37,6 +37,7 @@ service cloud.firestore {
     match /usernames/{name} {
       allow get: if signedIn();
       allow create: if signedIn() && request.resource.data.uid == me();
+      allow list: if isAdmin(); // the admin app can see saved names and free them up
       allow delete: if signedIn() && (resource.data.uid == me() || isAdmin());
     }
 
