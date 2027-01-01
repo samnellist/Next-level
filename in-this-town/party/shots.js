@@ -72,7 +72,7 @@ export const shots = [
   // 3 2 1 Go
   [['n3', [10, 4, 0], 'angry'], ['n2', [8, 5.4, -2.4], 'smug'], ['n1', [4.6, 4.4, 2], 'angry'], ['go', [13, 4.4, 0], 'angry']].map(([e, p, f], i) => ({ cam: [p, [p[0] - .5, p[1], p[2]]], look: [[-1.5, i === 1 ? 5 : 4.4, i === 1 ? -2.4 : i === 2 ? 2 : 0]], boom: .03, lines: i === 3, play: (c, t) => { put(c.line, 0, 0, 0); if (i < 3) { c.big.at(-1.5, .05, -2.4, 1.57).pose('crouch', t).face('smug'); c.me.at(-1.5, .05, 2, 1.57).pose('crouch', t).face('angry'); } else race(c, t, -1 + t * 10, -2 + t * 8); }, over: (g, t) => banner(g, ['3', '2', '1', 'GO!'][i], t, i < 3 ? '#ffd400' : '#5ad469', 420) })),
   // He was fast. He was really fast.
-  ...[far(36, [{ cam: [[-4, 4.4, 12], [12, 4.4, 12]], linear: 1, lines: 1, look: [[-5, 4, 0], [11, 4, 0]], play: (c, t) => { side(c, t, 1); race(c, t, -3 + t * 11, -7 + t * 10); } },
+  ...[far(36, [{ cam: [[9, 4.6, 6.4], [18, 4.6, 6.4]], linear: 1, lines: 1, look: [[-4, 4.4, -.6], [6, 4.4, -.6]], play: (c, t) => { side(c, t, 1); race(c, t, -2 + t * 11, -6 + t * 10); } },
    { cam: [[14, 4, -1], [24, 4, -1]], linear: 1, look: [[0, 4.4, 0], [10, 4.4, 0]], play: (c, t) => race(c, t, 5 + t * 11, -4 + t * 10) }])],
   // legs burning
   ...[far(36, [{ cam: [[7, 4.6, 3.4], [6, 4.6, 3]], look: [[0, 4.3, 2]], shake: .08, play: (c, t) => { c.me.at(DX, .05, 2, 1.57).pose('run', t).face('sad'); c.sweat.at(DX, 5.4, 2, t % .5, 9); } },
