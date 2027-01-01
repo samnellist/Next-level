@@ -48,7 +48,7 @@ export const shots = [
   // everyone believed me
   [{ mood: 'sunset', cam: [[2, 4.8, 5.4], [1.4, 4.8, 4.4]], look: [[0, 4.2, -4]], play: (c, t) => crowd(c, 13, bunch(0, -3, 0, .05), t, 'pump', 'angry') }],
   // kicked him out
-  [{ mood: 'sunset', cam: [[41, 5, 9], [47, 5, 9]], look: [[40, 4, -1], [46, 4, -1]], play: (c, t) => { c.mayor.at(40 + t * 6, .05, -1, 1.57).pose('run', t).face('sad'); crowd(c, 9, i => [35 - (i % 3) * 2.6 + t * 6, -3 + Math.floor(i / 3) * 2.4, 1.57, .05], t, 'pump', 'angry'); } }],
+  [{ mood: 'sunset', cam: [[51.5, 5.4, -1], [57, 5.4, -1]], look: [[40, 4.2, -1], [46, 4.2, -1]], play: (c, t) => { c.mayor.at(40 + t * 6, .05, -1, 1.57).pose('run', t).face('sad'); crowd(c, 9, i => [35 - (i % 3) * 2.6 + t * 6, -3 + Math.floor(i / 3) * 2.4, 1.57, .05], t, 'pump', 'angry'); } }],
   // new mayor
   [{ cam: [[2, 4.6, 10], [.6, 5, 8]], look: [[0, 5, -1.4]], boom: .1, play: (c, t) => { mayorMe(c); c.me.at(0, .05, -1, 0).pose('proud', t).face('smug'); crowd(c, 12, i => [(i % 2 ? 1 : -1) * (2.8 + (i >> 1) % 3 * 2.3), -3.4 - Math.floor(i / 6) * 2.4, 0, .05], t, 'cheer', 'happy'); c.party.at(0, 8, -1, t, 6); } }],
   // bed smiling
