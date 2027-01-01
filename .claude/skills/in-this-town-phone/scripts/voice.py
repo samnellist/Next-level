@@ -50,7 +50,7 @@ STEP = float(os.environ.get('STEP', .17))
 def chant(l): w = norm(l); return len(w) > 3 and len(set(w)) == 1   # "Huss. Huss. Huss. Huss." is said in one fast breath, a word every STEP seconds
 def band(x, lo, hi): F = np.fft.rfft(x); k = np.fft.rfftfreq(len(x), 1 / SR); F[(k < lo) | (k > hi)] = 0; return np.fft.irfft(F, len(x)).astype(np.float32)
 def rapid(x, n):
-    """Each word is its first .1 s (breath and vowel) joined to the loudest .075 s of hiss after it, so the "ss" is still heard at this speed."""
+    """Each word is its first .085 s (breath and vowel) joined to the loudest .095 s of hiss after it, so the "ss" is still heard at this speed."""
     h = SR // 100; rms = lambda y: np.array([np.sqrt((y[i:i + h] ** 2).mean()) for i in range(0, len(y) - h, h)]); hiss = band(x, 4200, SR / 2); v, s = rms(band(x, 150, 3000)), rms(hiss); on = v > .3 * v.max(); cut = []; i = 0
     fade = lambda c, a, b: c * np.minimum(1, np.minimum(np.arange(len(c)) / a, np.arange(len(c))[::-1] / b))
     while i < len(on):
@@ -58,8 +58,8 @@ def rapid(x, n):
             j = i
             while j < len(on) and on[j:j + 4].any(): j += 1
             if j - i >= 5:
-                p = max(0, i - 4); voc = x[p * h:p * h + int(.1 * SR)]; e = min(len(s) - 8, j + 16); q = max(range(i + 4, max(i + 5, e)), key=lambda q: s[q:q + 7].sum()); ss = hiss[q * h:q * h + int(.075 * SR)]
-                voc = fade(voc / np.abs(voc).max(), 1000, 300); ss = fade(ss / np.sqrt((ss ** 2).mean()) * .17, 250, 500); m = 250; c = np.zeros(len(voc) + len(ss) - m, np.float32); c[:len(voc)] += voc; c[len(voc) - m:] += ss; cut.append(c)
+                p = max(0, i - 3); voc = x[p * h:p * h + int(.085 * SR)]; e = min(len(s) - 8, j + 16); q = max(range(i + 4, max(i + 5, e)), key=lambda q: s[q:q + 7].sum()); ss = hiss[q * h:q * h + int(.095 * SR)]
+                voc = fade(voc / np.abs(voc).max(), 700, 300); ss = fade(ss / np.sqrt((ss ** 2).mean()) * .26, 250, 400); m = 250; c = np.zeros(len(voc) + len(ss) - m, np.float32); c[:len(voc)] += voc; c[len(voc) - m:] += ss; cut.append(c)
             i = j
         i += 1
     y = np.zeros(int(STEP * n * SR) + int((STEP + .05) * SR), np.float32)  # and a short breath
