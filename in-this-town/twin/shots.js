@@ -1,10 +1,10 @@
-import { Person, Monster, box, emote, burst, smoke, blaster, bow, put, people, crowd, bunch, tint, vignette, sign, banner, followCard, THREE, ease, lerp } from 'town';
+import { Person, snap, chomp, box, emote, burst, smoke, blaster, bow, put, people, crowd, bunch, tint, vignette, sign, banner, followCard, THREE, ease, lerp } from 'town';
 // The clue for part 2: my real sister's pink bow is on HER LEFT side (right of the picture). The monster copies like a mirror, so its bow is on the other side.
 const N = -7.4, Y = .2, b0 = { button: 0 }, SIS = { shirt: '#ffd23f', trim: '#ff8fb8', pants: '#8e5bd6', hair: '#5a321c', style: 'long', size: .78, ...b0 };
 export function setup(scene) {
   const twin = { shirt: '#6fa8ee', pants: '#40454f', hair: '#c4561f', style: 'curly', ...b0 };
-  const c = { ...people(15), me: new Person({ shirt: '#ff7a1a', trim: '#fff3df', pants: '#2b3f73', hair: '#5a321c', style: 'spiky', hoodie: 1, phones: '#2fd3c5', print: '#fff3df', ...b0 }), a: new Person(SIS), b: new Person(SIS), x1: new Person(twin), x2: new Person(twin), mum: new Person({ shirt: '#e0554b', trim: '#ffe1d6', pants: '#3a3f55', style: 'long', hair: '#7a3b1e', ...b0 }), mon: new Monster(),
-    puff: smoke(30, '#8a6ac0'), fog: smoke(40), fog2: smoke(40), ba: emote('BEANS', '#fff'), bb: emote('BEANS', '#fff'), n1: emote('♪', '#ffd400'), n2: emote('♪', '#ffd400'), q: emote('?', '#ffd400'), q2: emote('?', '#ffd400'), rule: sign('CAME HOME|TWICE?|SHOOT|THEM BOTH', 6.4, '#fff3df', '#5a3d28'), pole: box(.5, 9, .5, '#4a3220', 0, 4.5, 0, .05), bear: new THREE.Group() };
+  const c = { ...people(15), me: new Person({ shirt: '#ff7a1a', trim: '#fff3df', pants: '#2b3f73', hair: '#5a321c', style: 'spiky', hoodie: 1, phones: '#2fd3c5', print: '#fff3df', ...b0 }), a: new Person(SIS), b: new Person(SIS), x1: new Person(twin), x2: new Person(twin), mum: new Person({ shirt: '#e0554b', trim: '#ffe1d6', pants: '#3a3f55', style: 'long', hair: '#7a3b1e', ...b0 }),
+    fog: smoke(40), fog2: smoke(40), ba: emote('BEANS', '#fff'), bb: emote('BEANS', '#fff'), n1: emote('♪', '#ffd400'), n2: emote('♪', '#ffd400'), q: emote('?', '#ffd400'), q2: emote('?', '#ffd400'), rule: sign('CAME HOME|TWICE?|SHOOT|THEM BOTH', 6.4, '#fff3df', '#5a3d28'), pole: box(.5, 9, .5, '#4a3220', 0, 4.5, 0, .05), bear: new THREE.Group() };
   for (const [p, s] of [[c.a, 1], [c.b, -1]]) { const w = bow(); w.scale.setScalar(1.35); w.position.set(s * .62, 1.42, .55); w.rotation.z = s * -.35; p.head.add(w); }
   const g = blaster(); g.visible = false; c.me.aR.add(g); c.me.gun = g;
   for (const [r, x, y, z] of [[.5, 0, .5, 0], [.4, 0, 1.3, 0], [.16, .3, 1.65, 0], [.16, -.3, 1.65, 0], [.2, .5, .7, 0], [.2, -.5, .7, 0]]) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), new THREE.MeshStandardMaterial({ color: '#b07a48' })); m.position.set(x, y, z); m.castShadow = true; c.bear.add(m); }
@@ -16,19 +16,19 @@ const mob = (c, t, pose = 'pump', face = 'angry', n = 14) => crowd(c, n, i => [(
 const room = (c, t) => pair(c, 401.9, -1.4, t, 'stand', 'sad', -.2, 0, 1.5);
 export const shots = [
   // a monster can turn into anyone you love
-  [{ mood: 'sunset', cam: [[-25, 5, 1], [-22, 5, 1]], look: [[0, 6, -.5]], shake: .06, play: (c, t) => { c.mon.at(1 - t * 4, .05, -1, -1.57).pose('walk', t); crowd(c, 8, i => [-7 - (i >> 1) * 2.6 - t * 5, (i % 2 ? 1 : -1) * (2.6 + i % 3), -1.57, .05], t, 'run', 'shock'); } },
-   { mood: 'sunset', cam: [[1, 5.6, 9.4], [.6, 5.2, 7.4]], look: [[0, 5.4, -4], [0, 4.6, -4]], boom: .75, play: (c, t) => { if (t < .75) c.mon.at(0, .05, -5, 0).pose('roar', t); else c.mum.at(0, .05, -4, 0).pose('wave', t).face('smile'); if (t > .55) c.puff.at(0, 1, -4.6, t - .55, t > .95 ? Math.max(.01, 1 - (t - .95) * 1.6) : 1); }, over: V }],
+  [{ mood: 'sunset', cam: [[-25, 5, 1], [-22, 5, 1]], look: [[0, 6, -.5]], shake: .06, play: (c, t) => { c.mum.at(1 - t * 4, .05, 0, -1.57).pose('walk', t).maw(chomp(t), 1.9); crowd(c, 8, i => [-7 - (i >> 1) * 2.6 - t * 5, (i % 2 ? 1 : -1) * (2.6 + i % 3), -1.57, .05], t, 'run', 'shock'); } },
+   { mood: 'sunset', cam: [[1, 5.6, 9.4], [.6, 5.2, 7.4]], look: [[0, 5.4, -4], [0, 4.6, -4]], boom: .75, play: (c, t) => { c.mum.at(0, .05, -4, 0).pose(t < .62 ? 'wave' : 'roar', t).face('smile').maw(snap(t, .55), 1.3); }, over: V }],
   // there is one rule
   [{ mood: 'sunset', cam: [[1.8, 6, 8.6], [1.4, 6.2, 7.2]], look: [[.8, 5.6, -4]], play: (c, t) => { put(c.pole, 0, 0, -4.4); put(c.rule, 0, 7, -4); me(c, 4, .05, -2.6, -.6).pose('stand', t).face('nervous'); } }],
   // home twice, shoot both
-  [{ cam: [[0, 5, 3.4], [0, 4.9, 2]], look: [[0, 4.2, N]], play: (c, t) => { c.x1.at(-1.7, Y, N, 0).pose('wave', t).face('happy'); c.x2.at(1.7, Y, N, 0).pose('wave', t).face('happy'); } },
+  [{ cam: [[.4, 5.4, 6.2], [.5, 5.3, 5]], look: [[.5, 4.6, N]], play: (c, t) => { c.x1.at(-1.7, Y, N, 0).pose('wave', t).face('happy'); c.x2.at(1.7, Y, N, 0).pose('wave', t).face('happy').maw(snap(t, .45, .85), 1.15); } },
    { cam: [[-3, 5, 8], [-2, 5, 6.6]], look: [[0, 4.4, -3]], play: (c, t) => { crowd(c, 8, bunch(0, -3, 0, .05, 4), t, 'aim', 'angry'); } }],
   // nobody risks it
   [{ cam: [[3, 5, 7], [2, 5, 6]], look: [[0, 4.4, -3]], play: (c, t) => crowd(c, 10, bunch(0, -3, 0, .05), t, i => i % 2 ? 'shrug' : 'stand', 'nervous') }],
   // it ate half the town
-  [{ mood: 'night', rubble: 1, cam: [[-3, 3, 13], [-1, 3, 11]], look: [[0, 6.6, -5]], shake: .16, boom: .25, play: (c, t) => { c.mon.at(0, .05, -5, 0, 1.5).pose('roar', t); crowd(c, 6, i => [(i % 2 ? 1 : -1) * (4 + t * 3 + (i >> 1) * 2), 1 + i % 3, (i % 2 ? 1 : -1) * 1.3, .05], t, 'run', 'shock'); } }],
+  [{ mood: 'night', rubble: 1, cam: [[-3, 3, 13], [-1, 3, 11]], look: [[0, 6.6, -5]], shake: .16, boom: .25, play: (c, t) => { c.mum.at(0, .05, -5, 0).pose('roar', t).maw(chomp(t, .6), 2.1); crowd(c, 6, i => [(i % 2 ? 1 : -1) * (4 + t * 3 + (i >> 1) * 2), 1 + i % 3, (i % 2 ? 1 : -1) * 1.3, .05], t, 'run', 'shock'); } }],
   // little sister disappeared in the night
-  [{ mood: 'dark', cam: [[397.4, 7.4, 9], [396.8, 7, 7.4]], look: [[394.4, 4.6, -5]], play: (c, t) => { c.a.at(392, 2.95, -3.2).pose('lie', t).face('closed'); c.mon.at(398.8, 0, -6, -.75, .88).pose('reach', t); }, over: V },
+  [{ mood: 'dark', cam: [[397, 7.4, 11], [396.6, 7.2, 9.6]], look: [[395, 5, -5]], play: (c, t) => { c.a.at(392, 2.95, -3.2).pose('lie', t).face('closed'); c.mum.at(397.4, 0, -5.6, -.7).pose('reach', t).maw(snap(t, .3), 1.35); }, over: V },
    { mood: 'dark', cam: [[399, 7, 4], [397.4, 6.4, 1.6]], look: [[392, 3.4, -4.6]], play: c => put(c.bear, 393.4, 2.5, -3, 0, .5), over: V }],
   // midday knock
   [{ cam: [[403, 5, 8], [402, 5, 6]], look: [[400, 4.6, 0]], boom: .7, play: (c, t) => { me(c, 400, 0, 0, t < .7 ? -.6 : .2).pose('stand', t).face(t < .7 ? 'sad' : 'shock'); }, over: (g, t) => banner(g, 'KNOCK KNOCK', t - .7) }],
@@ -84,4 +84,4 @@ export const shots = [
    { mood: 'sunset', cam: [[1.4, 5, -3], [1, 5, -1.6]], look: [[0, 4.2, 3]], play: (c, t) => { me(c, 0, .05, 3, Math.PI).pose('stand', t).face(t < .5 ? 'closed' : 'nervous'); c.fog.at(0, .6, 9, t + 1, 1.2); }, over: (g, t) => { tint(g, 'rgba(215,218,226,.2)'); V(g); followCard(g, t + 2); } }],
 ];
 // the last two pictures of her hide the bow (and her head): put both back for every other shot
-shots.forEach((l, i) => l.forEach(s => { const p = s.play; s.play = (c, t, k) => { c.me.gun.visible = false; c.a.head.visible = true; for (const w of c.a.head.children) w.visible = true; p(c, t, k); }; }));
+shots.forEach((l, i) => l.forEach(s => { const p = s.play; s.play = (c, t, k) => { c.me.gun.visible = false; c.a.head.visible = true; for (const q of [c.mum, c.x2]) q.maw(0); for (const w of c.a.head.children) w.visible = true; p(c, t, k); }; }));

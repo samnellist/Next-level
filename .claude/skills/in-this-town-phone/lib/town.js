@@ -80,6 +80,8 @@ export class Person {
     if (n === 'walk') go(8, .65, .8);
     if (n === 'run') { go(15, 1.05, 1.15); torso.rotation.x = .22; }
     if (n === 'cheer') { const j = Math.abs(s(t * 7)); body.position.y = j * .8; aL.rotation.z = 2.75 + s(t * 14) * .2; aR.rotation.z = -2.75 + s(t * 14) * .2; lL.rotation.x = -j * .4; lR.rotation.x = j * .3; }
+    if (n === 'roar') { const q = s(t * 30) * .04; aL.rotation.set(-.5, 0, 1.15 + q); aR.rotation.set(-.5, 0, -1.15 - q); torso.rotation.x = .1; }
+    if (n === 'reach') { aL.rotation.set(-1.5, 0, -.1 + s(t * 5) * .08); aR.rotation.set(-1.5, 0, .1 - s(t * 5) * .08); torso.rotation.x = .2; }
     if (n === 'sad') { torso.rotation.x = .16; head.rotation.x = .38; aL.rotation.x = aR.rotation.x = -.1; }
     if (n === 'shock') { const k = s(t * 34) * .05; aL.rotation.set(-2.7, 0, -.42 + k); aR.rotation.set(-2.7, 0, .42 - k); torso.rotation.x = -.09; }
     if (n === 'point') { aR.rotation.x = -1.5 + s(t * 5) * .06; head.rotation.y = 0; }
@@ -201,29 +203,26 @@ export function caption(g, timing, t) {
   }
 }
 export function rewind(g, t) { g.save(); g.fillStyle = 'rgba(40,90,190,.16)'; g.fillRect(0, 0, W, H); g.fillStyle = 'rgba(255,255,255,.10)'; for (let y = (t * 900) % 24; y < H; y += 24) g.fillRect(0, y, W, 5); g.fillStyle = 'rgba(255,255,255,.4)'; for (let i = 0; i < 4; i++) g.fillRect(0, H - ((t * 2300 + i * 517) % H), W, 16); g.fillStyle = '#fff'; g.globalAlpha = .65 + .35 * Math.sin(t * 20); for (const x of [420, 560]) { g.beginPath(); g.moveTo(x + 120, 330); g.lineTo(x, 410); g.lineTo(x + 120, 490); g.fill(); } g.restore(); }
-// ---------- the monster: one design, so it looks the same everywhere (about 9 units tall) ----------
-export class Monster {
-  constructor(o = {}) {
-    const { fur = '#4a3178', belly = '#7a5bb0', eye = '#fff04a', size = 1 } = o; this.size = size; const F = mat(fur, { emissive: fur, emissiveIntensity: .28, roughness: .95 }), F2 = mat('#' + new THREE.Color(fur).multiplyScalar(.72).getHexString(), { emissive: fur, emissiveIntensity: .16, roughness: .95 }), BL = mat(belly, { emissive: belly, emissiveIntensity: .2 }), HN = mat('#e9dcc0', { emissive: '#e9dcc0', emissiveIntensity: .2 }), EY = new THREE.MeshStandardMaterial({ color: eye, emissive: eye, emissiveIntensity: 1.3 }), IN = mat('#b3122c', { emissive: '#b3122c', emissiveIntensity: .45 }), T = mat('#fff', { emissive: '#fff', emissiveIntensity: .5 });
-    this.root = new THREE.Group(); this.root.rotation.order = 'YXZ'; const b = this.body = new THREE.Group(); this.root.add(b); const cone = (g, r, h, m, x, y, z, rx = 0, rz = 0) => { const c = new THREE.Mesh(new THREE.ConeGeometry(r, h, 6), m); c.position.set(x, y, z); c.rotation.set(rx, 0, rz); c.castShadow = true; g.add(c); return c; };
-    const limb = (x, y) => { const p = new THREE.Group(); p.position.set(x, y, 0); b.add(p); return p; };
-    b.add(box(4.6, 4.4, 3.2, F, 0, 4.4, 0, .9), box(3, 3, .5, BL, 0, 4.1, 1.5, .24)); for (let i = 0; i < 3; i++) b.add(box(2.5 - i * .3, .12, .1, F2, 0, 4.9 - i * .8, 1.78, .04));
-    for (let i = 0; i < 26; i++) { const s = i % 2 ? 1 : -1, k = Math.floor(i / 2); cone(b, .5, 1.3, i % 3 ? F : F2, s * (2.2 + (k % 3) * .12), 6.3 - (k % 7) * .62, -1.1 + (k * .55) % 2.4, 0, s * -2.2); } for (let i = 0; i < 12; i++) cone(b, .55, 1.4, i % 2 ? F : F2, -1.6 + (i % 4) * 1.07, 6.3 - Math.floor(i / 4) * 1.2, -1.6, -2, 0);
-    this.lL = limb(1.2, 2.6); this.lR = limb(-1.2, 2.6); for (const l of [this.lL, this.lR]) { l.add(box(1.6, 2.5, 1.7, F, 0, -1, 0, .4), box(1.9, .7, 2.4, F2, 0, -2.25, .35, .25)); for (const x of [-.55, 0, .55]) cone(l, .22, .8, HN, x, -2.35, 1.75, 1.5); }
-    this.aL = limb(2.6, 6); this.aR = limb(-2.6, 6); for (const a of [this.aL, this.aR]) { a.add(box(1.5, 2.9, 1.5, F, 0, -1.2, 0, .45), box(1.8, 2.5, 1.8, F2, 0, -3.5, .1, .5), box(1.9, .9, 1.9, F, 0, -4.8, .1, .35)); for (const x of [-.6, 0, .6]) cone(a, .26, 1.3, HN, x, -5.7, .5, Math.PI - .25); for (let i = 0; i < 5; i++) cone(a, .36, 1, F, (i % 2 ? .6 : -.6), -.6 - i * .75, -.6, -2.2); }
-    const h = this.head = new THREE.Group(); h.position.set(0, 6.6, .5); b.add(h); h.add(box(4, 2, 3, F, 0, 1.35, 0, .7), box(3.3, .5, 2.4, IN, 0, .32, .15, .1)); const j = this.jaw = new THREE.Group(); j.position.set(0, .3, -1); h.add(j); j.add(box(3.8, .9, 2.9, F2, 0, -.5, 1.1, .35), box(3.2, .2, 2.4, IN, 0, -.05, 1.15, .05));
-    for (let i = 0; i < 7; i++) { cone(h, .24, i % 2 ? .6 : .95, T, -1.5 + i * .5, .28, 1.35, Math.PI); if (i < 6) cone(j, .23, i % 2 ? .9 : .6, T, -1.25 + i * .5, .22, 2.3); }
-    for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(.52, 20, 14), EY); e.scale.set(1, .85, .5); e.position.set(s * .95, 1.55, 1.42); h.add(e); const p = box(.16, .7, .1, '#120a1c', s * .95, 1.55, 1.7, .04); h.add(p); const br = box(1.5, .42, .5, F2, s * 1, 2.12, 1.4, .15); br.rotation.z = s * .38; h.add(br); cone(h, .5, 1.3, HN, s * 1.7, 2.6, 0, 0, s * -.7); cone(h, .36, 1.3, HN, s * 2.35, 3.35, 0, 0, s * -.15); cone(h, .6, 1.5, F2, s * 2.2, 1.2, -.3, 0, s * -1.7); }
-    this.root.scale.setScalar(size);
+// how open a mouth is at time t: snaps open at a (.2 s, small overshoot), shuts at b (.14 s), and quivers while open
+export const snap = (t, a = 0, b = 1e9) => { const u = Math.min(1, Math.max(0, (t - a) / .2)), v = Math.min(1, Math.max(0, (t - b) / .14)); return Math.max(0, (1 - (1 - u) ** 3 + Math.sin(u * Math.PI) * .18) * (1 - v) + (u === 1 && !v ? Math.sin(t * 26) * .025 : 0)); };
+// chomping: opens and shuts again and again, every p seconds
+export const chomp = (t, p = .55) => .3 + .7 * snap(t % p, 0, p - .16);
+// a monster is any Person whose face splits down the middle: p.maw(0) normal person, p.maw(1, 1.7) wide open and 1.7 times as big
+Person.prototype.maw = function (k, big = this.size) {
+  const h = this.head; if (!this.mw) {
+    const skin = h.children[0].material, g = this.mw = new THREE.Group(), LIP = new THREE.MeshStandardMaterial({ color: '#5c0a18', roughness: .25, emissive: '#5c0a18', emissiveIntensity: .25 }), BLK = new THREE.MeshBasicMaterial({ color: '#070205' }), T = new THREE.MeshStandardMaterial({ color: '#fffdf4', roughness: .35, emissive: '#fff', emissiveIntensity: .22 }), INK = new THREE.MeshStandardMaterial({ color: '#0d0a0c', roughness: .2 }), W = new THREE.MeshBasicMaterial({ color: '#fff' });
+    g.hair = h.children.filter((m, i) => i && m !== this.f).map(m => [m, m.position.x, m.scale.x]); h.add(g); g.half = [-1, 1].map(s => { const q = new THREE.Group(); q.add(box(.7, 1.28, 1.25, skin, 0, 0, 0, .24)); const e = new THREE.Mesh(new THREE.SphereGeometry(.15, 18, 14), INK); e.scale.set(.85, 1.35, .35); e.position.set(s * .06, .2, .62); const w = new THREE.Mesh(new THREE.SphereGeometry(.03, 10, 8), W); w.position.set(s * .06, .2, .68); const b = box(.36, .085, .08, '#0d0a0c', s * .06, .47, .63, .03); b.rotation.z = s * .5; q.add(e, w, b); g.add(q); return q; });
+    g.hole = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), BLK); g.top = box(1, .2, 1.1, skin, 0, 0, 0, .08); g.low = box(1, .2, 1.2, skin, 0, 0, 0, .08); g.add(g.hole, g.top, g.low);
+    g.lip = [...Array(64)].map(() => { const m = new THREE.Mesh(new THREE.SphereGeometry(.075, 10, 8), LIP); g.add(m); return m; }); g.teeth = [...Array(14)].map(() => { const m = new THREE.Mesh(new THREE.ConeGeometry(.115, 1, 7), T); m.castShadow = true; g.add(m); return m; });
   }
-  at(x, y, z, turn = 0, size = this.size) { this.root.visible = true; this.root.position.set(x, y, z); this.root.rotation.set(0, turn, 0); this.root.scale.setScalar(size); return this; }
-  // stand, walk, roar (arms up, mouth wide), reach (arms at you), sneak
-  pose(n, t = 0) { const s = Math.sin, { aL, aR, lL, lR, head, body, jaw } = this; for (const p of [aL, aR, lL, lR, head, body, jaw]) p.rotation.set(0, 0, 0); body.position.y = s(t * 2.4) * .08; aL.rotation.z = .2 + s(t * 2) * .04; aR.rotation.z = -.2 - s(t * 2) * .04; aL.rotation.x = aR.rotation.x = -.25; jaw.rotation.x = .18 + .06 * s(t * 3); head.rotation.z = s(t * 1.6) * .06;
-    if (n === 'walk') { const w = s(t * 7) * .55; lL.rotation.x = w; lR.rotation.x = -w; aL.rotation.x = -.5 - w; aR.rotation.x = -.5 + w; body.position.y = Math.abs(Math.cos(t * 7)) * .25; body.rotation.x = .12; }
-    if (n === 'roar') { const k = s(t * 30) * .04; aL.rotation.set(-1.9, 0, .7 + k); aR.rotation.set(-1.9, 0, -.7 - k); jaw.rotation.x = .75 + k; head.rotation.x = -.25; }
-    if (n === 'reach') { aL.rotation.set(-1.5, 0, -.1 + s(t * 5) * .08); aR.rotation.set(-1.5, 0, .1 - s(t * 5) * .08); jaw.rotation.x = .5; body.rotation.x = .2; }
-    return this; }
-}
+  const g = this.mw, on = k > .01, w = .03 + .66 * k, H = .53; g.visible = on; h.children[0].visible = this.f.visible = !on; for (const [m, x, sx] of g.hair) { m.position.x = x * (1 + .98 * k); m.scale.x = sx * (1 + .8 * k); }
+  const tall = Math.min(1, k * 3.2), z = (big / this.size - 1) * tall + 1; this.root.scale.set(this.size * z, this.size * z * (1 + .16 * tall), this.size * z); h.scale.set(1 + .3 * k, 1 + .42 * k, 1 + .2 * k); h.rotation.x = on ? -.1 * k : h.rotation.x; if (!on) return this;
+  g.position.set(0, .64, 0); g.half.forEach((q, i) => { q.position.x = (i ? 1 : -1) * (w + .33); }); g.hole.scale.set(w * 2, H * 2, .9); g.hole.position.z = .02; g.top.scale.x = g.low.scale.x = w * 2 + .1; g.top.position.y = .56; g.low.position.y = -.56;
+  const R = Math.min(.2, w), sx = 2 * (w - R), sy = 2 * (H - R), q4 = Math.PI * R / 2, all = 2 * sx + 2 * sy + 4 * q4, edge = d => { for (const [n, L, x, y, a] of [[0, sx, -w + R, H, 0], [1, q4, w - R, H - R, Math.PI / 2], [0, sy, w, H - R, -Math.PI / 2], [1, q4, w - R, -H + R, 0], [0, sx, w - R, -H, Math.PI], [1, q4, -w + R, -H + R, -Math.PI / 2], [0, sy, -w, -H + R, Math.PI / 2], [1, q4, -w + R, H - R, Math.PI]]) { if (d <= L) return n ? [x + Math.cos(a - d / R) * R, y + Math.sin(a - d / R) * R] : [x + Math.cos(a) * d, y + Math.sin(a) * d]; d -= L; } return [-w + R, H]; };
+  g.lip.forEach((m, i) => { const [x, y] = edge(i / g.lip.length * all); m.position.set(x, y, .6); });
+  g.teeth.forEach((m, i) => { const s = i % 2 ? 1 : -1, n = i >> 1, e = (n - 3) / 3, y = e * H * .84, L = (.46 - .12 * Math.abs(e) + [.06, -.05, .09, 0, -.08, .07, .02][(n + (s > 0 ? 3 : 0)) % 7]) * Math.min(1, k * 1.15) + .02, a = s * (Math.PI / 2 + e * .55); m.scale.set(1, L, .8); m.rotation.set(0, 0, a); m.position.set(s * w - Math.sin(a) * L / 2, y * .9 + Math.cos(a) * L / 2, .6 + (n % 2) * .05); });
+  return this;
+};
 // ---------- props ----------
 export function basketball(r = .72) { const g = new THREE.Group(), m = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 16), mat('#f07a22')); m.castShadow = true; g.add(m); for (const q of [[0, 0, 0], [0, Math.PI / 2, 0], [Math.PI / 2, 0, 0]]) { const t = new THREE.Mesh(new THREE.TorusGeometry(r * 1.005, r * .035, 6, 30), mat('#1d1512')); t.rotation.set(...q); g.add(t); } return g; }
 // a toy-looking blaster; add it to a Person's right arm (p.aR.add(b)) and pose 'aim'
