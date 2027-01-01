@@ -7818,6 +7818,7 @@ const GYM_GOALS = ["Cut", "Bulk", "Maintain"];
 // before, it's treated as Maintain (what they saved isn't touched).
 const nlIsTeen = () => NL.age > 0 && NL.age < 18;
 const nlGymGoals = () => (nlIsTeen() ? GYM_GOALS.filter((g) => g !== "Cut") : GYM_GOALS);
+const NL_CUT_WHY = "You have to be 18 or over to use Cut. It's for your safety, because you're still growing.";
 const nlSafeGoal = (g) => (g === "Cut" && nlIsTeen() ? "Maintain" : g);
 // UK daily energy needs by age (SACN). The lowest calorie number an under-18 ever sees.
 function nlTeenCalories(age, sex) {
@@ -8510,8 +8511,10 @@ function GymApp() {
                       {g}
                     </option>
                   ))}
+                  {nlIsTeen() && <option disabled>Cut (18 and over)</option>}
                 </select>
               </label>
+              {nlIsTeen() && <p className="hint" style={{ margin: "10px 0 0" }}>{NL_CUT_WHY}</p>}
             </div>
 
             <div className="card">
@@ -12461,6 +12464,24 @@ function AchievementsPage({ onLog }) {
 // Lets a signed-in user update the details they gave at signup — nationality,
 // age, and their main position for this sport — without having to log out
 // and make a new account.
+// Under-18s can only move up a year at a time, about once a year, so nobody can jump
+// to 18. For a real mistake they ask us, and the admin app allows that one age.
+const NL_AGE_KEY = "nlx:ageUp";
+async function nlAgeLocked(from, to) {
+  if (!(from >= 13 && from < 18) || to <= from) return false;
+  const r = await safeGet(NL_AGE_KEY).catch(() => null);
+  const last = Number(r && r.value) || 0;
+  if (to === from + 1 && Date.now() - last > 300 * 864e5) return false;
+  if (!CLOUD.enabled || !CLOUD.uid) return true;
+  const mine = await cloudMyTickets().catch(() => []);
+  return !mine.some((t) => (t.replies || []).some((x) => x.from === "admin" && Number(x.ageOk) === to && x.at > last));
+}
+async function nlAskAge(from, to) {
+  const now = Date.now();
+  const me = cloudMyProfile();
+  await cloudDb.collection("helpTickets").add({ uid: CLOUD.uid, username: me ? me.username : "", sport: "rugby", message: `Please change my age from ${from} to ${to}.`, ageFrom: from, ageTo: to, status: "open", replies: [], createdAt: now, updatedAt: now });
+}
+
 function AccountSettingsPage({ onProfileChange }) {
   const [profile, setProfile] = useState(null);
   const [nationality, setNationality] = useState("");
@@ -12471,6 +12492,7 @@ function AccountSettingsPage({ onProfileChange }) {
   const [roleError, setRoleError] = useState("");
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState("");
+  const [ageAsk, setAgeAsk] = useState(""); // "", "locked", "sending", "sent" or "failed"
   const [mainPosition, setMainPosition] = useState("");
   const [position, setPosition] = useState(null);
   const [pickingPosition, setPickingPosition] = useState(false);
@@ -12527,7 +12549,15 @@ function AccountSettingsPage({ onProfileChange }) {
       return;
     }
     setEmailError("");
-    const next = { ...profile, email: email.trim(), nationality, age: Number(age), sex, mainPosition: nextMainPosition !== undefined ? nextMainPosition : mainPosition };
+    const was = Number(profile.age) || 0;
+    let newAge = Number(age);
+    if (await nlAgeLocked(was, newAge)) {
+      if (nextMainPosition === undefined) return setAgeAsk("locked");
+      newAge = was;
+    }
+    setAgeAsk("");
+    if (was >= 13 && was < 18 && newAge > was) window.storage.set(NL_AGE_KEY, String(Date.now())).catch(() => {});
+    const next = { ...profile, email: email.trim(), nationality, age: newAge, sex, mainPosition: nextMainPosition !== undefined ? nextMainPosition : mainPosition };
     setProfile(next);
     if (nextMainPosition !== undefined) setMainPosition(nextMainPosition);
     window.storage.set("profile:data", JSON.stringify(next)).catch(() => {});
@@ -12631,8 +12661,30 @@ function AccountSettingsPage({ onProfileChange }) {
           </select>
         </label>
         <div style={{ marginTop: 12, maxWidth: 160 }}>
-          <NumberField label="Age" value={age} onChange={setAge} min={1} />
+          <NumberField label="Age" value={age} onChange={(v) => (setAge(v), setAgeAsk(""))} min={1} />
         </div>
+        {ageAsk && (
+          <div className="nl-agebox" role="status">
+            {ageAsk === "sent" ? (
+              <p>Sent. We'll reply in Settings, Help. Once we say yes, change your age here and save.</p>
+            ) : (
+              <>
+                <p><b>You can't change your age to {Number(age)}.</b> Under-18s can only go up one year at a time, to keep you safe.</p>
+                {CLOUD.enabled && CLOUD.uid ? (
+                  <button
+                    type="button"
+                    className="nl-btn-ghost"
+                    disabled={ageAsk === "sending"}
+                    onClick={() => (setAgeAsk("sending"), nlAskAge(Number(profile.age), Number(age)).then(() => setAgeAsk("sent"), () => setAgeAsk("failed")))}
+                  >
+                    Was your age wrong? Ask us to fix it
+                  </button>
+                ) : <p>If your age was wrong, message us in Settings, Help.</p>}
+                {ageAsk === "failed" && <p style={{ color: "#F87171" }}>Couldn't send that. Check your connection and try again.</p>}
+              </>
+            )}
+          </div>
+        )}
         <div style={{ marginTop: 12 }}>
               <span style={{ display: "block", fontSize: 13, color: "#A9B4C2", marginBottom: 6 }}>Sex</span>
               <div style={{ display: "flex", gap: 6, background: "#0A0F18", borderRadius: 10, padding: 4 }}>
@@ -14611,7 +14663,14 @@ function NutritionApp() {
                 <span className="sport-name">{g}</span>
               </button>
             ))}
+            {nlIsTeen() && (
+              <button type="button" className="sport-tile nl-locked" disabled>
+                <span className="sport-name"><NLIcon name="lock" size={16} />Cut</span>
+                <small>18 and over</small>
+              </button>
+            )}
           </div>
+          {nlIsTeen() && <p className="hint" style={{ margin: "12px 0 0" }}>{NL_CUT_WHY}</p>}
           <button
             type="button"
             onClick={() => chooseContext(null)}
@@ -18353,6 +18412,13 @@ button.nl-next { cursor: pointer; }
 .nl-who > span:not(.nl-chk) { font-size: 15px; color: #9AA4B2; overflow-wrap: anywhere; }
 .nl-chk { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 13px; font-weight: 600; color: #C5CDD8; vertical-align: middle; }
 .nl-chk.ok { color: var(--nl-accent-text); }
+.sport-tile.nl-locked { opacity: 1; background: #0A0F18; border: 1px dashed #2C3B55; cursor: default; }
+.sport-tile.nl-locked .sport-name { display: inline-flex; align-items: center; gap: 6px; color: #9AA4B2; }
+.sport-tile.nl-locked small { display: block; margin-top: 2px; font-size: 13px; color: #9AA4B2; }
+.nl-agebox { margin-top: 10px; padding: 14px 16px; border: 1px solid #1E2A3D; border-radius: 12px; background: #0A0F18; }
+.nl-agebox p { margin: 0; font-size: 15px; line-height: 1.45; color: #C5CDD8; }
+.nl-agebox b { color: #F2F4F7; }
+.nl-agebox .nl-btn-ghost { width: 100%; margin-top: 12px; }
 .nl-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
 .nl-chips button { padding: 0 18px; border: 1px solid #2C3B55; border-radius: 999px; background: transparent; color: #EEF1F5; font-size: 15px; font-weight: 600; cursor: pointer; }
 .nl-chips button.on { background: var(--nl-accent); border-color: var(--nl-accent); color: var(--nl-on-accent); }

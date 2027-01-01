@@ -229,6 +229,16 @@ function Help({ data, reload }) {
       setErr("Couldn't send the reply.");
     }
   }
+  // Under-18s can't raise their own age. This lets them set the one age they asked for.
+  async function allowAge(t) {
+    if (!window.confirm(`Let ${t.username} change their age from ${t.ageFrom} to ${t.ageTo}? Only do this if you're sure it's true.`)) return;
+    try {
+      await db.collection("helpTickets").doc(t.id).update({ replies: FV().arrayUnion({ from: "admin", ageOk: t.ageTo, text: `That's fine. Go to Settings, Account settings, set your age to ${t.ageTo} and save.`, at: Date.now() }), status: "answered", updatedAt: Date.now() });
+      reload();
+    } catch (e) {
+      setErr("Couldn't send the reply.");
+    }
+  }
   async function close(t) {
     await db.collection("helpTickets").doc(t.id).update({ status: "closed", updatedAt: Date.now() }).catch(() => setErr("Couldn't close it."));
     reload();
@@ -261,6 +271,7 @@ function Help({ data, reload }) {
               <textarea rows={3} placeholder="Write a reply…" value={drafts[t.id] || ""} onChange={(e) => setDrafts({ ...drafts, [t.id]: e.target.value })} />
               <div className="row" style={{ marginTop: 8 }}>
                 <button className="primary" onClick={() => reply(t)}>Send Reply</button>
+                {Number(t.ageTo) > 0 && !(t.replies || []).some((r) => r.ageOk) && <button onClick={() => allowAge(t)}>Allow age {t.ageTo}</button>}
                 <button onClick={() => close(t)}>Close</button>
               </div>
             </>
