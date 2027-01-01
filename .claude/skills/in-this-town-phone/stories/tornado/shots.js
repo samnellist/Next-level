@@ -40,7 +40,7 @@ export const shots = [
   [{ cam: [[602, 6, 11], [601, 5.6, 9]], look: [[600, 4.6, -2]], play: (c, t) => { c.mom.at(600, 0, -2.4).pose('shock', t).face('shock').on(true); put(c.pizza, 600, 3.45, 1.4); c.smoke.at(600, 3.6, 1.2, .1 + t * .7, 2); } },
    { cam: [[601, 5.6, 9], [600.4, 5.4, 8.2]], look: [[600, 4.6, -2]], play: (c, t) => { c.mom.at(600, 0, -2.4).pose('cheer', t).face('happy').on(false, t); put(c.pizza2, 600, 3.45, 1.4); } }],
   // Mr. Dale waved at someone who wasn't waving at him
-  [{ cam: [[34.6, 5.8, -11.3], [34.9, 5.6, -11]], look: [[36.6, 3.6, 4]], play: (c, t) => { c.dale.at(32, Y, N, .75).pose('wave', t).face('happy').on(true); c.p1.at(39.4, Y, 7, Math.PI + .5).pose('wave', t).face('happy').on(false); } },
+  [{ cam: [[27, 5.4, 4.5], [27.6, 5.2, 3.4]], look: [[34, 4, -6.5]], play: (c, t) => { c.dale.at(32, Y, N, .75).pose('wave', t).face('happy').on(true); c.p1.at(36.4, .05, -5.2, -.5).pose('wave', t).face('happy').on(false); } },
    { cam: [[36, 4.2, 3], [35, 4.4, 1]], look: [[32, 3.8, N]], play: (c, t) => { c.dale.at(32, Y, N, .5).pose('wave', t).face('happy').on(true); c.p2.at(29.4, Y, N - 3, .5).pose('wave', t).face('happy').on(false); } },
    { cam: [[34, 4.6, -.5], [33.4, 4.8, -2]], look: [[32, 4.6, N]], play: (c, t) => { c.dale.at(32, Y, N, .3).pose(t < .3 ? 'stand' : 'slap', t).face(t < .3 ? 'nervous' : 'closed').on(t < .45, Math.max(0, t - .45)); c.p2.at(29.4, Y, N - 3, .5).pose('wave', t).face('happy').on(false); } }],
   // Gus: rock paper scissors. Then he lost again.
@@ -68,15 +68,28 @@ export const shots = [
   [{ mood: 'storm', cam: [[-26, 5, 3], [-24, 5, 3]], look: [[8, 13, 0]], lines: 1, shake: .14, play: (c, t) => { c.t.at(24 - t * 3, 0, 0, t); const a = t * 3.4; put(c.car1, 24 + Math.cos(a) * -19, 2 + t * 13, Math.sin(a) * 11, t * 4, a, t * 3); put(c.car2, 24 + Math.cos(a + 2.4) * -17, 5 + t * 11, Math.sin(a + 2.4) * 12, t * 3, a, t * 5); } },
    { mood: 'storm', cam: [[-34, 8, 5], [-31, 8, 5]], look: [[4, 15, -3]], shake: .14, boom: .05, play: (c, t) => { c.t.at(12 - t * 4, 0, 0, t, 1.05); put(c.hs, 16 - t * 4, 1 + t * 15, -22 + t * 8, t * .7, .6 + t * 1.6, t * .6); c.dust.at(10, .5, -12, t, 5); } }],
   // Everyone slapped their buttons. Nothing happened. They'd all used theirs.
-  [{ mood: 'storm', cam: [[-3, 5.4, 10], [2, 5.2, 8]], look: [[0, 4.6, -2]], shake: .05, play: (c, t) => crowd(c, 13, bunch(0, 0), t, 'slap', i => i % 2 ? 'shock' : 'angry') }],
+  [{ mood: 'storm', cam: [[-2, 5, 8.6], [1.4, 5, 7]], look: [[0, 4.6, -2]], shake: .05, play: (c, t) => crowd(c, 13, bunch(0, 0), t, 'slap', i => i % 2 ? 'shock' : 'angry') }],
   [{ mood: 'storm', cam: [[0, 9, 7], [0, 8.4, 5.6]], look: [[0, 5.9, -2]], play: (c, t) => crowd(c, 13, bunch(0, 0), t, 'sad', 'shock') }],
-  [{ mood: 'storm', cam: [[7, 13, 12], [5, 12, 11]], look: [[0, 3.4, -2]], play: (c, t) => { crowd(c, 15, bunch(0, 0), t, 'sad', 'sad'); } }],
-  // Then the whole town looked at me. My button was still red.
-  [{ mood: 'storm', fov: 66, cam: [[0, 7, 10.8], [0, 6.2, 8]], look: [[0, 4.6, -4]], play: (c, t, k) => { c.me.at(0, Y, -4, 0).pose('stand', t).face('nervous').on(true); crowd(c, 14, i => { const s = i % 2 ? 1 : -1, j = Math.floor(i / 2); return [s * (3 + j % 3 * 2.4), 2.5 - j * 1.9, lerp(0, s > 0 ? -1.9 : 1.9, ease(k * 2.5))]; }, t, 'stand', 'shock'); } }],
-  [{ mood: 'storm', cam: [[1, 5.6, 5], [.5, 6, 2]], look: [[0, 5.9, -4]], boom: .05, play: (c, t) => c.me.at(0, Y, -4, 0).pose('stand', t).face('flat').on(true, t) }],
-  // I closed my eyes, and I pressed it.
-  [{ mood: 'storm', cam: [[2.4, 4.6, 5.6], [1.6, 4.8, 3.6]], look: [[0, 4.7, -4]], shake: .05, play: (c, t) => { c.me.at(0, Y, -4, .1).pose('stand', t).face('closed').on(true); c.t.at(26, 0, -62, t); } },
-   { mood: 'storm', cam: [[2, 5.6, 4.4], [1.4, 5.8, 3]], look: [[0, 5, -4]], boom: .34, play: (c, t) => { c.me.at(0, Y, -4, .1).pose('press', t).face('closed').on(t < .34, Math.max(0, t - .34)); c.t.at(26, 0, -62, t); } }],
+  [{ mood: 'storm', cam: [[3.6, 5.2, 8], [2.4, 5, 6.8]], look: [[0, 4.6, -2]], play: (c, t) => { crowd(c, 15, bunch(0, 0), t, 'sad', 'sad'); } }],
+  // We ran, but there was nowhere left to go.
+  [{ mood: 'storm', cam: [[13, 4.4, 2], [15, 4.4, 1.6]], look: [[0, 7.5, 0]], shake: .12, play: (c, t) => { c.t.at(-34 + t * 5, 0, 0, t, 1.1); flee(c, t, 1.57); } },
+   { mood: 'storm', cam: [[9, 4, 3.4], [8.4, 4.2, 2.6]], look: [[2, 5.2, 0]], boom: .05, shake: .1, play: (c, t) => { c.t.at(-25 + t * 3, 0, 0, t, 1.1); huddle(c, t, 'shock', 'shock'); } }],
+  // Mom grabbed my hand, and said, "Close your eyes."
+  [{ mood: 'storm', cam: [[9.4, 4.6, 1.6], [8.6, 4.6, 1.2]], look: [[2, 4.6, 0]], shake: .05, play: (c, t) => { c.t.at(-24, 0, 0, t, 1.1); huddle(c, t, 'stand', 'nervous'); c.me.face('shock'); c.mom.face('nervous'); } },
+   { mood: 'storm', cam: [[7.4, 4.8, -2.2], [6.6, 4.8, -2]], look: [[2, 4.5, .5]], shake: .05, play: (c, t) => { huddle(c, t, 'stand', 'nervous'); c.me.face(t < .7 ? 'sad' : 'closed'); c.mom.face('sad'); c.t.at(-22, 0, 2, t, 1.1); } }],
+  // So everyone closed their eyes, and waited for it to hit...
+  [{ mood: 'storm', cam: [[7.6, 4.8, -6], [7.6, 4.8, 5]], look: [[-1, 4.3, -5], [-1, 4.3, 4]], linear: 1, shake: .06, play: (c, t) => huddle(c, t, 'stand', 'closed') },
+   { mood: 'storm', cam: [[15, 3.2, 1], [13.6, 3.2, .8]], look: [[0, 9, 0]], shake: .16, play: (c, t) => { c.t.at(-22 + t * 4, 0, 0, t, 1.2); huddle(c, t, 'stand', 'closed'); } }],
+  // Three. Two. One.  (the tornado is closer each time)
+  [{ mood: 'storm', cam: [[13, 3.4, 1], [12.6, 3.4, 1]], look: [[0, 8, 0]], boom: .03, shake: .18, play: (c, t) => { c.t.at(-17, 0, 0, t, 1.2); huddle(c, t, 'stand', 'closed'); } },
+   { mood: 'storm', cam: [[10.5, 3.8, .8], [10, 3.8, .8]], look: [[0, 6.8, 0]], boom: .03, shake: .26, play: (c, t) => { c.t.at(-13, 0, 0, t + 1, 1.2); huddle(c, t, 'stand', 'closed'); c.dust.at(-3, 1, 0, t + .1, 6); } },
+   { mood: 'storm', cam: [[9, 4.2, .4], [8.6, 4.2, .4]], look: [[2, 5.6, .1]], boom: .03, shake: .36, lines: 1, play: (c, t) => { c.t.at(-9, 0, 0, t + 2, 1.2); huddle(c, t, 'stand', 'closed'); c.dust.at(-2, 1, 0, t + .15, 7); } }],
+  // But just before it hit us, I opened mine.
+  [{ mood: 'storm', cam: [[8.6, 4.9, -.5], [7.2, 4.9, -.7]], look: [[2, 4.9, -.7]], shake: .16, play: (c, t, k) => { c.t.at(-8, 0, 0, t, 1.2); huddle(c, t, 'stand', 'closed'); c.me.pose('stand', t).face(k < .62 ? 'closed' : 'shock'); } }],
+  // My button was still red.
+  [{ mood: 'storm', cam: [[8.2, 5.4, .6], [6.8, 5.8, 0]], look: [[2, 5.6, -.95]], boom: .05, shake: .1, play: (c, t) => { c.t.at(-7.5, 0, 0, t, 1.2); huddle(c, t, 'stand', 'closed'); c.me.pose('stand', t).face('flat').on(true, t); } }],
+  // And I slammed it!
+  [{ mood: 'storm', cam: [[10, 3.4, .4], [8.8, 3.6, 0]], look: [[2, 5.4, -.95]], boom: .42, shake: .25, lines: 1, play: (c, t) => { c.t.at(-7, 0, 0, t, 1.2); huddle(c, t, 'stand', 'closed'); c.me.pose('press', t).face('angry').on(t < .42, Math.max(0, t - .42)); } }],
   // Ten minutes earlier. Blue sky. Birds singing.
   [{ mood: 'storm', cam: [[-26, 6, 3], [-40, 12, 3]], look: [[10, 13, 0]], linear: 1, play: (c, t) => { c.t.at(6 + t * 30, 0, 0, 9 - t * 2); put(c.car1, -6 + t * 6, Math.max(.1, 12 - t * 11), 5, 3 - t * 2, 1, 2 - t * 2); }, over: (g, t) => rewind(g, t) }],
   [{ cam: [[-52, 14, 0], [-46, 16, 0]], look: [[0, 11, 0]], play: (c, t) => { birds(c, -22 + t * 8, 17, 0, t); crowd(c, 12, i => [-32 + Math.floor(i / 2) * 6, (i % 2 ? 1 : -1) * 7.4, i % 2 ? Math.PI : 0], t, i => i % 3 ? 'walk' : 'wave', 'happy'); } }],
@@ -105,3 +118,7 @@ function klass(c, t, stare) { // a class of 8 facing the board; me at the front,
   c.me.root.rotation.y = Math.PI;
 }
 function hill(c, t, pose, face, turn, back = 0, front = 0) { c.me.at(0, 13.7, 90 + back, turn).pose(typeof pose === 'function' ? pose(1) : pose, t).face(face).on(false); c.gus.at(3.4, 13.75, (front ? 88.6 : 91.5) + back, turn).pose(typeof pose === 'function' ? pose(2) : pose, t + .4).face(face).on(false); crowd(c, 14, i => { const s = i % 2 ? 1 : -1, j = Math.floor(i / 2); return [s * (i % 2 ? 6 : 3.2) + s * (j % 3) * 2.8, (front ? 87 - j * .9 : 93.5 + j * .9) + back, turn, 13.7]; }, t, pose, face); }
+// the town in the road facing the camera (+x), me and mom in front; the tornado comes from behind them
+function town(c, t, pose, face, spread) { crowd(c, 13, i => [-2.2 - Math.floor(i / 5) * 2.8, (i % 5 - 2) * spread + (Math.floor(i / 5) % 2) * 1.1, 1.57, .05], t, pose, face); }
+function huddle(c, t, pose, face) { c.me.at(2, .05, -.95, 1.57).pose(pose, t).face(face).on(true); c.mom.at(1.8, .05, 1.35, 1.57).pose(pose, t + .3).face(face).on(false); c.gus.at(.6, .05, -3.6, 1.57).pose(pose, t + .6).face(face).on(false); c.dad.at(.4, .05, 4, 1.57).pose(pose, t + .9).face(face).on(false); town(c, t, pose, face, 2.5); }
+function flee(c, t, r) { const d = Math.min(0, -7 + t * 7); c.me.at(3 + d, .05, -1.2, r).pose('run', t).face('shock').on(true); c.mom.at(2 + d, .05, 1.6, r).pose('run', t + .2).face('shock').on(false); c.gus.at(1 + d, .05, -3.8, r).pose('run', t + .4).face('shock').on(false); crowd(c, 13, i => [-2 + d - Math.floor(i / 5) * 2.8, (i % 5 - 2) * 2.5, r, .05], t, 'run', 'shock'); }

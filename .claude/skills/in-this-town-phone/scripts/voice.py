@@ -2,13 +2,14 @@
 The narrator is Chatterbox (free, MIT), an expressive voice, then pitched up a little and sped up like the trend's voice.
 Lines are spoken in groups, so the reading flows; every group is listened back to and spoken again if a word is missing.
 ENGINE=chatter (default) | eleven (ElevenLabs "Chris" through the session's network secret for api.elevenlabs.io) ; HZ, WPM, LIVELY, SEED tune it.
+A line ending in ... is followed by a beat of silence (the dots are not shown).
 Takes are kept in out/takes: changing HZ or WPM is quick, and only changed lines are spoken again."""
 import difflib, hashlib, json, os, re, subprocess, sys, urllib.request
 from multiprocessing import get_context
 import numpy as np, soundfile as sf
 S = sys.argv[1]; eng = os.environ.get('ENGINE', 'chatter'); SR = 24000; HOLD = 1.0
-WPM, HZ, LIVELY, SEED = (float(os.environ.get(k, d)) for k, d in (('WPM', 250), ('HZ', 200), ('LIVELY', .75), ('SEED', 4)))
-norm = lambda x: re.sub(r'[^a-z0-9 ]', '', x.lower().replace('\n', ' ')).split()
+WPM, HZ, LIVELY, SEED = (float(os.environ.get(k, d)) for k, d in (('WPM', 255), ('HZ', 236), ('LIVELY', .95), ('SEED', 4)))
+NUM = dict(zip('0123456789', 'zero one two three four five six seven eight nine'.split())); norm = lambda x: [NUM.get(w, w) for w in re.sub(r'[^a-z0-9 ]', '', x.lower().replace('\n', ' ')).split()]
 def hear(a):
     from faster_whisper import WhisperModel
     global W
@@ -45,14 +46,16 @@ def take(txt):
         if m > .93: break
     sf.write(f, best[1], SR); print(f'{best[0]:.2f} {txt[:70]}', flush=True); return f
 if __name__ == '__main__':
-    lines = [l.strip() for l in open(S + '/story.txt') if l.strip()]; os.makedirs(S + '/out/takes', exist_ok=True); G = [[]]
+    lines = [l.strip() for l in open(S + '/story.txt') if l.strip()]; os.makedirs(S + '/out/takes', exist_ok=True); G = [[]]; rest = []
     for l in lines:
-        if G[-1] and len(' '.join(G[-1] + [l])) > 170: G.append([])
-        G[-1].append(l)
+        if G[-1] and (len(' '.join(G[-1] + [l])) > 170 or len(rest) == len(G)): G.append([]); rest += [.06] * (len(G) - 1 - len(rest))
+        G[-1].append(l.rstrip('.') + '.' if l.endswith('...') else l)
+        if l.endswith('...'): rest.append(.5)
+    rest += [.06] * (len(G) - len(rest)); lines = [l.rstrip('.') + '.' if l.endswith('...') else l for l in lines]
     with get_context('spawn').Pool(2) as P: files = P.map(take, [' '.join(g) for g in G], chunksize=1)
-    raw = [ff(sf.read(f, dtype='float32')[0], 'silenceremove=start_periods=1:start_threshold=-40dB,silenceremove=stop_periods=-1:stop_duration=0.2:stop_threshold=-38dB:stop_silence=0.14:detection=rms') for f in files]
-    words = sum(len(l.split()) for l in lines); base = f0(np.concatenate(raw)); p = min(1.3, max(.95, HZ / base)); tot = max(p * .92, (sum(map(len, raw)) / SR) / (words / WPM * 60 - .12 * len(raw))); tempo = tot / p
-    a = np.concatenate([np.concatenate([ff(x, f'asetrate={SR * p:.0f},aresample={SR},atempo={tempo:.4f},highpass=f=80,acompressor=threshold=-18dB:ratio=3:attack=5:release=80:makeup=4dB,treble=g=2:f=5500'), np.zeros(int(.12 * SR), np.float32)]) for x in raw]); a = a / np.abs(a).max() * .9; sf.write(S + '/out/narration.wav', a, SR); end = len(a) / SR
+    raw = [ff(sf.read(f, dtype='float32')[0], 'silenceremove=start_periods=1:start_threshold=-40dB,silenceremove=stop_periods=-1:stop_duration=0.14:stop_threshold=-38dB:stop_silence=0.09:detection=rms') for f in files]
+    words = sum(len(l.split()) for l in lines); base = f0(np.concatenate(raw)); p = min(1.36, max(.95, HZ / base)); tot = max(p * .92, (sum(map(len, raw)) / SR) / (words / WPM * 60 - sum(rest))); tempo = tot / p
+    a = np.concatenate([np.concatenate([ff(x, f'asetrate={SR * p:.0f},aresample={SR},atempo={tempo:.4f},highpass=f=80,acompressor=threshold=-18dB:ratio=3:attack=5:release=80:makeup=4dB,treble=g=4:f=4000'), np.zeros(int(r * SR), np.float32)]) for x, r in zip(raw, rest)]); a = a / np.abs(a).max() * .9; sf.write(S + '/out/narration.wav', a, SR); end = len(a) / SR
     flat = [[x, None, None] for l in lines for x in l.split()]; hw = hear(a); n1 = lambda x: ''.join(norm(x)); hit = 0
     for m in difflib.SequenceMatcher(None, [n1(w[0]) for w in flat], [n1(w.word) for w in hw], autojunk=False).get_matching_blocks():
         for i in range(m.size): flat[m.a + i][1:] = [hw[m.b + i].start, hw[m.b + i].end]; hit += 1
