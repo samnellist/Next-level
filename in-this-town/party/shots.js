@@ -13,9 +13,9 @@ const dance = (c, t, n = 15, x = 0, z = -4) => { crowd(c, n, bunch(x, z, 0, .05,
 const street = (c, t) => { crowd(c, 15, i => [-4 + Math.floor(i / 5) * 3.4, (i % 5 - 2) * 2.5, -1.57, .05], t, 'dance', i => i % 3 ? 'happy' : 'smug'); put(c.lamp, 1, 13 + Math.sin(t) * .2, 0, 0, t * 2, 0); };
 // p bounces ball b; beat = seconds a bounce (STEP = flat out)
 const drib = (p, b, x, y, z, t, r = .3, beat = .28, face = 'angry', low = 0) => { const s = p.size; p.beat = beat; p.at(x, y, z, r).pose('dribble', t).face(face); const q = Math.abs(Math.cos(t * Math.PI / beat)), fx = -1.5 * s, fz = 1.7 * s; put(b, x + fx * Math.cos(r) + fz * Math.sin(r), y + .72 * s + q * (low || 1.9) * s, z - fx * Math.sin(r) + fz * Math.cos(r), t * 14); b.scale.setScalar(s); };
-// "Huss Huss Huss", a second of staring while the ball slows down, then "Huss Huss Huss" again from closer
-const HC = ['#fff', '#ffd400', '#ff7a1a'], END = 3 * STEP, slow = t => t < END ? t : END + (t - END) * STEP / .34;
-const pile = (hide = 1) => (g, t) => { if (hide && t > END + .3) return; const k = Math.min(2, Math.floor(t / STEP)); for (let i = Math.max(0, k - 1); i <= k; i++) { const age = i === k ? t - i * STEP : 1; g.save(); g.globalAlpha = i === k ? 1 : .55; banner(g, 'HUSS', Math.max(.05, age), HC[i], 440 - (k - i) * 210); g.restore(); } };
+// "Huss Huss Huss", half a second of staring, then "Huss Huss Huss" again from closer
+const HC = ['#fff', '#ffd400', '#ff7a1a'], END = 3 * STEP, slow = t => t < END ? t : END + (t - END) * STEP / .25;
+const pile = (hide = 1) => (g, t) => { if (hide && t > END + .2) return; const k = Math.min(2, Math.floor(t / STEP)); for (let i = Math.max(0, k - 1); i <= k; i++) { const age = i === k ? t - i * STEP : 1; g.save(); g.globalAlpha = i === k ? 1 : .55; banner(g, 'HUSS', Math.max(.05, age), HC[i], 440 - (k - i) * 210); g.restore(); } };
 const HUSS = (y, x, z, mood) => [[{ mood, cam: [[x + 1.8, y + 4.6, z + 8.4], [x + 1.4, y + 4.5, z + 7]], look: [[x - .5, y + 3.4, z]], boom: 0, play: (c, t) => drib(c.me, c.ball, x, y, z, slow(t), .1, STEP), over: pile() }],
   [{ mood, cam: [[x + .4, y + 4.9, z + 6.2], [x + .2, y + 4.9, z + 5.4]], look: [[x - .3, y + 3.9, z]], boom: 0, shake: .05, play: (c, t) => drib(c.me, c.ball, x, y, z, slow(t), 0, STEP), over: pile() }]];
 const fans = (c, t, pose = 'cheer', face = 'happy', n = 22, from = 0) => crowd(c, n, i => [X - 15 + (i % 11) * 3, -21 - Math.floor(i / 11) * 2.6, 0, 1.35 + Math.floor(i / 11) * 1.3], t, pose, face);
@@ -78,11 +78,12 @@ export const shots = [
   [{ cam: [[X + 3, 5, 9], [X, 5.4, 7]], look: [[X, 5.6, -5]], boom: .05, play: (c, t) => { fans(c, t); put(c.s2, X, 11, -6); c.me.at(X, .05, -2, 0).pose('cheer', t).face('happy'); [c.gus, c.mum, c.dad, c.dale].forEach((p, i) => p.at(X + [-2.8, 2.8, 5.4, -5.4][i], .05, -3.4, 0).pose('cheer', t + i * .2).face('happy')); c.party.at(X, 6, -4, t, 7); } }],
   // next day
   [{ cam: [[2.4, 5, -2], [2, 5, -3]], look: [[1.6, 4, -11]], play: (c, t) => { c.me.at(2.4, .5 - Math.min(.45, t * .4), -13 + t * 2.4, 0).pose('walk', t).face('smile'); put(c.ball, 1, 2.6, -12.2 + t * 2.4); } }],
-  // nobody partying
-  [{ cam: [[2, 5, -1], [1.6, 5, -2.4]], look: [[1.6, 4.3, N]], boom: .5, play: (c, t) => { c.me.at(1.6, Y, N, 0).pose('stand', t).face(t < .5 ? 'smile' : 'shock'); } }],
-  // whole town outside with a ball
+  // no music, no one dancing on the cars
+  [{ cam: [[-12, 6.4, 1.4], [-10, 6, 1]], look: [[10, 4.6, 0]], play: (c, t) => c.me.at(-1, .05, 0, 1.57 + Math.sin(t * 3) * .5).pose('stand', t).face('nervous') },
+   { cam: [[3, 4.8, 12], [2.4, 4.7, 10.6]], look: [[.9, 4, -2]], play: (c, t) => { put(c.car, -1.4, .05, -3); c.me.at(3.4, .05, -1, -.5).pose('shrug', t).face('shock'); } }],
+  // everyone was out training with me
   [{ cam: [[-22, 9, 0], [-17, 7, 0]], look: [[4, 3.4, 0]], play: (c, t) => everyone(c, t) },
-   { cam: [[-13, 11, 4], [-9, 11, 3]], look: [[3, 1, 0]], play: (c, t) => everyone(c, t) }],
+   { cam: [[-18, 8, 3], [-16, 7.4, 2]], look: [[-1, 3, 0]], play: (c, t) => { everyone(c, t); drib(c.me, c.ball, -9, .05, 0, t, -1.57, .28, 'happy'); } }],
   // town chant
   [{ cam: [[-17, 6.4, 0], [-15.4, 6.2, 0]], look: [[2, 3.6, 0]], boom: 0, play: (c, t) => { everyone(c, slow(t), STEP); drib(c.me, c.ball, -8.6, .05, 0, slow(t), -1.57, STEP); }, over: pile() }],
   [{ cam: [[-15, 4.8, 0], [-13.8, 4.8, 0]], look: [[-6, 3.8, 0]], boom: 0, play: (c, t) => { everyone(c, slow(t), STEP); drib(c.me, c.ball, -8, .05, 0, slow(t), -1.57, STEP, t > END ? 'smug' : 'angry'); }, over: pile(0) }],

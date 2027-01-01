@@ -46,7 +46,7 @@ def take(txt):
         if best is None or m > best[0]: best = (m, a)
         if m > .93: break
     sf.write(f, best[1], SR); print(f'{best[0]:.2f} {txt[:70]}', flush=True); return f
-STEP = float(os.environ.get('STEP', .2))
+STEP = float(os.environ.get('STEP', .2)); GAP = float(os.environ.get('GAP', .5))
 def chant(l): w = norm(l); return len(w) > 2 and len(set(w)) == 1   # "Huss. Huss. Huss." is said in one fast breath, a word every STEP seconds
 def band(x, lo, hi): F = np.fft.rfft(x); k = np.fft.rfftfreq(len(x), 1 / SR); F[(k < lo) | (k > hi)] = 0; return np.fft.irfft(F, len(x)).astype(np.float32)
 def rapid(x, n):
@@ -71,7 +71,7 @@ if __name__ == '__main__':
         q = chant(l)
         if new or q or len(' '.join(G[-1] + [l])) > 170: G.append([]); rest.append(.06)
         G[-1].append(l.rstrip('.') + '.' if l.endswith('...') else l); new = q or l.endswith('...')
-        if l.endswith('...'): rest[-1] = 1.14 - 2 * STEP if q else .5   # a full second between two chants
+        if l.endswith('...'): rest[-1] = GAP + .14 - 2 * STEP if q else .5   # GAP seconds between two chants
     lines = [l.rstrip('.') + '.' if l.endswith('...') else l for l in lines]; fast = [len(g) == 1 and chant(g[0]) for g in G]
     with get_context('spawn').Pool(2) as P: files = P.map(take, [' '.join((g[0].split() * 3)[:3]) if q else ' '.join(g) for g, q in zip(G, fast)], chunksize=1)
     raw = [ff(sf.read(f, dtype='float32')[0], 'silenceremove=start_periods=1:start_threshold=-40dB,silenceremove=stop_periods=-1:stop_duration=0.14:stop_threshold=-38dB:stop_silence=0.09:detection=rms') for f in files]
