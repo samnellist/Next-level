@@ -46,12 +46,12 @@ export const shots = [
   // handshake
   [{ cam: [[399.8, 5, 11.4], [399.8, 4.9, 10.6]], look: [[399.8, 3.9, 0]], play: (c, t) => { me(c, 397.4, 0, 0, 1.57).pose('pump', t).face('nervous'); c.a.at(400, 0, 0, -1.57).pose('pump', t).face('smile'); c.b.at(402.6, 0, 0, -1.57).pose('pump', t).face('smile'); } }],
   // three blinks
-  [{ cam: [[400, 4.6, 5.4], [400, 4.5, 4.4]], look: [[400, 3.6, -1.4]], play: (c, t) => { const u = Math.max(0, t - .7), f = u % .5 < .25 && u > 0 && u < 1.5 ? 'closed' : 'flat'; pair(c, 400, -1.4, 1, 'stand', f, 0, 0, 1.45); }, over: (g, t) => { const u = t - .7; if (u > 0) { const n = Math.min(3, 1 + Math.floor(u / .5)); banner(g, String(n), n < 3 ? u % .5 : u - 1, '#ffd400', 380); } } }],
+  [{ cam: [[400, 4.6, 5.4], [400, 4.5, 4.4]], look: [[400, 3.6, -1.4]], play: (c, t) => { const u = Math.max(0, t - .7), f = u % .5 < .25 && u > 0 && u < 1.5 ? 'closed' : 'nervous'; pair(c, 400, -1.4, t, 'stand', f, 0, 0, 1.45); for (const p of [c.a, c.b]) { p.t = .8 - p.seed; p.face(f); } }, over: (g, t) => { const u = t - .7; if (u > 0) { const n = Math.min(3, 1 + Math.floor(u / .5)); banner(g, String(n), n < 3 ? u % .5 : u - 1, '#ffd400', 380); } } }],
   // song
   [{ cam: [[398, 5.2, 6], [398.4, 5, 5]], look: [[398, 4.4, -1]], play: (c, t) => { me(c, 398, 0, -1, .2).pose('wave', t).face('closed'); c.n1.at(399.6, 6.8, -1, t, 1.8); } },
    { cam: [[400, 4.6, 5.6], [400, 4.5, 4.6]], look: [[400, 3.8, -1.4]], play: (c, t) => { pair(c, 400, -1.4, t, 'dance', 'happy', 0, 0, 1.55); c.n1.at(399.1, 6.1, -1.4, t, 1.3); c.n2.at(400.9, 6.1, -1.4, t, 1.3); } }],
   // where she hides her sweets
-  [{ cam: [[403.4, 5.4, 9], [402.8, 5.2, 8]], look: [[400, 4, -.6]], play: (c, t) => { room(c, t); me(c, 396.8, 0, .2, 1.2).pose('hold', t).face('flat'); c.q.at(396.8, 6.9, .2, t, 1.7); } }],
+  [{ cam: [[402, 5.4, 11.4], [401.6, 5.2, 10.4]], look: [[400, 4, -.6]], play: (c, t) => { room(c, t); me(c, 396.8, 0, .2, 1.2).pose('hold', t).face('flat'); c.q.at(396.8, 6.9, .2, t, 1.7); } }],
   // Under your bed
   [{ cam: [[400, 4.6, 5.6], [400, 4.5, 4.4]], look: [[400, 3.8, -1.4]], boom: .05, play: (c, t) => pair(c, 400, -1.4, t, 'point', 'happy', -.5, 0, 1.55) }],
   // I didn't even know that one
