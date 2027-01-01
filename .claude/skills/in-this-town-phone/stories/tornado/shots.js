@@ -74,10 +74,7 @@ export const shots = [
   // We ran, but there was nowhere left to go.
   [{ mood: 'storm', cam: [[13, 4.4, 2], [15, 4.4, 1.6]], look: [[0, 7.5, 0]], shake: .12, play: (c, t) => { c.t.at(-34 + t * 5, 0, 0, t, 1.1); flee(c, t, 1.57); } },
    { mood: 'storm', cam: [[9, 4, 3.4], [8.4, 4.2, 2.6]], look: [[2, 5.2, 0]], boom: .05, shake: .1, play: (c, t) => { c.t.at(-25 + t * 3, 0, 0, t, 1.1); huddle(c, t, 'shock', 'shock'); } }],
-  // Mom grabbed my hand, and said, "Close your eyes."
-  [{ mood: 'storm', cam: [[9.4, 4.6, 1.6], [8.6, 4.6, 1.2]], look: [[2, 4.6, 0]], shake: .05, play: (c, t) => { c.t.at(-24, 0, 0, t, 1.1); huddle(c, t, 'stand', 'nervous'); c.me.face('shock'); c.mom.face('nervous'); } },
-   { mood: 'storm', cam: [[7.4, 4.8, -2.2], [6.6, 4.8, -2]], look: [[2, 4.5, .5]], shake: .05, play: (c, t) => { huddle(c, t, 'stand', 'nervous'); c.me.face(t < .7 ? 'sad' : 'closed'); c.mom.face('sad'); c.t.at(-22, 0, 2, t, 1.1); } }],
-  // So everyone closed their eyes, and waited for it to hit...
+  // Everyone closed their eyes, and waited for it to hit...
   [{ mood: 'storm', cam: [[7.6, 4.8, -6], [7.6, 4.8, 5]], look: [[-1, 4.3, -5], [-1, 4.3, 4]], linear: 1, shake: .06, play: (c, t) => huddle(c, t, 'stand', 'closed') },
    { mood: 'storm', cam: [[15, 3.2, 1], [13.6, 3.2, .8]], look: [[0, 9, 0]], shake: .16, play: (c, t) => { c.t.at(-22 + t * 4, 0, 0, t, 1.2); huddle(c, t, 'stand', 'closed'); } }],
   // Three. Two. One.  (the tornado is closer each time)
