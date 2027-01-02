@@ -1,7 +1,7 @@
 """voice.py <story_dir>: story.txt (one line = one beat) -> out/narration.wav + out/timing.json.
 The narrator is Chatterbox (free, MIT), an expressive voice, then pitched up a little and sped up like the trend's voice.
 Lines are spoken in groups, so the reading flows; every group is listened back to and spoken again if a word is missing.
-ENGINE=chatter (default) | eleven (ElevenLabs "Chris" through the session's network secret for api.elevenlabs.io) ; HZ, WPM, LIVELY, SEED tune it.
+ENGINE=chatter (default) | eleven (ElevenLabs "Chris" through the session's network secret for api.elevenlabs.io) ; HZ, WPM, LIVELY, SEED tune it. For a funny story: WPM=215 BREATH=.2 SLOW=.88 and a pauses.json.
 The same word three or more times on one line is a chant, said very fast.
 A line ending in ... is followed by a beat of silence (the dots are not shown).
 Takes are kept in out/takes: changing HZ or WPM is quick, and only changed lines are spoken again."""
@@ -46,6 +46,7 @@ def take(txt):
         if best is None or m > best[0]: best = (m, a)
         if m > .93: break
     sf.write(f, best[1], SR); print(f'{best[0]:.2f} {txt[:70]}', flush=True); return f
+BREATH = float(os.environ.get('BREATH', .09)); SLOW = float(os.environ.get('SLOW', .92))   # longest pause kept inside a sentence; how far it may slow down
 STEP = float(os.environ.get('STEP', .2)); GAP = float(os.environ.get('GAP', .5))
 def chant(l): w = norm(l); return len(w) > 2 and len(set(w)) == 1   # "Huss. Huss. Huss." is said in one fast breath, a word every STEP seconds
 def band(x, lo, hi): F = np.fft.rfft(x); k = np.fft.rfftfreq(len(x), 1 / SR); F[(k < lo) | (k > hi)] = 0; return np.fft.irfft(F, len(x)).astype(np.float32)
@@ -74,8 +75,8 @@ if __name__ == '__main__':
         if l.endswith('...'): rest[-1] = GAP + .14 - 2 * STEP if q else .5   # GAP seconds between two chants
     lines = [l.rstrip('.') + '.' if l.endswith('...') else l for l in lines]; fast = [len(g) == 1 and chant(g[0]) for g in G]
     with get_context('spawn').Pool(2) as P: files = P.map(take, [' '.join((g[0].split() * 3)[:3]) if q else ' '.join(g) for g, q in zip(G, fast)], chunksize=1)
-    raw = [ff(sf.read(f, dtype='float32')[0], 'silenceremove=start_periods=1:start_threshold=-40dB,silenceremove=stop_periods=-1:stop_duration=0.14:stop_threshold=-38dB:stop_silence=0.09:detection=rms') for f in files]
-    slow = [x for x, q in zip(raw, fast) if not q]; words = sum(len(' '.join(g).split()) for g, q in zip(G, fast) if not q); base = f0(np.concatenate(slow)); p = min(1.36, max(.95, HZ / base)); tot = max(p * .92, (sum(map(len, slow)) / SR) / (words / WPM * 60 - sum(rest))); tempo = tot / p
+    raw = [ff(sf.read(f, dtype='float32')[0], 'silenceremove=start_periods=1:start_threshold=-40dB,silenceremove=stop_periods=-1:stop_duration=' + str(max(.14, BREATH)) + ':stop_threshold=-38dB:stop_silence=' + str(BREATH) + ':detection=rms') for f in files]
+    slow = [x for x, q in zip(raw, fast) if not q]; words = sum(len(' '.join(g).split()) for g, q in zip(G, fast) if not q); base = f0(np.concatenate(slow)); p = min(1.36, max(.95, HZ / base)); tot = max(p * SLOW, (sum(map(len, slow)) / SR) / (words / WPM * 60 - sum(rest))); tempo = tot / p
     out = []; at = []; n = 0; word = 0
     for x, r, g, q in zip(raw, rest, G, fast):
         k = len(' '.join(g).split()); x = ff(x, f'asetrate={SR * p:.0f},aresample={SR},atempo={tempo:.4f},highpass=f=80,acompressor=threshold=-18dB:ratio=3:attack=5:release=80:makeup=4dB,treble=g=4:f=4000')
@@ -102,4 +103,14 @@ if __name__ == '__main__':
         x[2] = y[1] if y[1] - x[2] < .3 else x[2]
     T = []; i = 0
     for l in lines: w = flat[i:i + len(l.split())]; i += len(w); T.append(dict(text=l, start=w[0][1], end=w[-1][2], words=w))
+    # pauses.json {"all": .1, "16": .6}: extra silence after every line, and after line 16 (counted from 0), so a joke can land
+    if os.path.exists(S + '/pauses.json'):
+        Q = json.load(open(S + '/pauses.json')); parts = []; last = 0; add = 0; old = [(t['start'], t['end']) for t in T]
+        for i, t in enumerate(T):
+            for w in t['words']: w[1] += add; w[2] += add
+            t['start'], t['end'] = t['words'][0][1], t['words'][-1][2]
+            if i + 1 == len(T): break
+            x = Q.get(str(i), Q.get('all', 0)); lo = max(last, int((old[i][1] - .12) * SR)); hi = int((old[i + 1][0] + .08) * SR); h = SR // 100
+            c = min(range(lo, max(lo + 1, hi), h // 2), key=lambda q: float((a[q:q + h] ** 2).mean())) + h // 2; parts += [a[last:c], np.zeros(int(x * SR), np.float32)]; last = c; add += int(x * SR) / SR
+        a = np.concatenate(parts + [a[last:]]); sf.write(S + '/out/narration.wav', a, SR); end = len(a) / SR
     json.dump(dict(lines=T, end=end + HOLD), open(S + '/out/timing.json', 'w')); print(f'{eng}: {len(lines)} lines, {end:.1f}s, {words / end * 60:.0f} words a minute, pitch x{p:.2f} ({base:.0f} -> {f0(a):.0f} Hz), speed x{tot:.2f}, captions matched {hit}/{len(flat)}')
