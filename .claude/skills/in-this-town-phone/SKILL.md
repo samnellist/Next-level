@@ -9,12 +9,22 @@ The user gives one rule ("In this town, everyone gets one undo button"). You wri
 
 `P=<this skill's base directory>`, `C=~/.cache/in-this-town-phone`, `PY=$C/v/bin/python`, `ST=in-this-town/<name>` in the working folder (make it; never write new stories inside the skill).
 
-## What makes these good (measured on a hit with 333K likes)
+## What the biggest ones do (studied from four the user sent; 534K to 1.2M likes on three)
+- **One impossible idea you can SEE in two seconds**, with the sound off: houses stacked to the moon, towns inside towns. If the idea needs explaining, pick another. The first shot shows it happening, never a street of people standing.
+- **A short, flat joke nearly every line.** Say the mad thing as if it were normal, then stop: "Like the WiFi." "He's been up there since March."
+- **A running gag and a hidden answer.** One line comes back (Grandma's "Great view"), and the ending was in plain sight in shot one, so people watch again. Say so: "Go back to the start, and look up."
+- **Huge against tiny**: wide lens (`fov` 70-80), camera low, swooping or pulling back, something enormous in the sky.
+- **A rule with money or unfairness in it** (rich people buy extra, poor people improvise) gives free jokes.
+- They run 165-208 words a minute, with a beat of silence after punchlines. Use `WPM=215 BREATH=.2 SLOW=.88` and `$ST/pauses.json` (`{"all": .1, "16": .6}`: extra silence after every line, and after line 16, counted from 0).
+- Take the techniques only. Write a new story every time.
+Use **look 2** for every new story (`export const look = 2;` in shots.js): painted skies, glossy toy people, surface grain, glow, big yellow popping captions. `$P/stories/gravity/` is the worked example; copy its shape.
+
+## Also good (measured on a hit with 333K likes)
 - **Wide camera.** Whole bodies, whole houses, sky and street. Close-ups are rare and short.
-- **The rule is always on screen**: something floats over every head and changes when it is used. Here it is a red or grey button; make a new object for a new rule.
+- **The rule is always on screen**, as an object or something in the sky. The tornado story used a button over every head (`button: 0` hides it).
 - **Big stakes.** Quick jokes first, then something threatens the whole town, only the hero can help, and it costs them.
 - **The world changes**: street, kitchen, classroom, bedroom, then a storm or night sky. Crowds, not one person.
-- About 250 words a minute, a cut every 1-1.5 s, small rounded white captions in the middle.
+- A cut every 1-1.5 s, small rounded white captions in the middle.
 - Learn from other people's videos, but never copy their story, characters, names, logos or sounds.
 
 ## Steps
@@ -27,10 +37,12 @@ The user gives one rule ("In this town, everyone gets one undo button"). You wri
    - A line that is one word three or more times ("Huss. Huss. Huss.") is fired off very fast, one every .2 s. End it with ... for half a second (`GAP`) before the next one. Cut and bounce to that beat.
    - Stay on the one idea the user gave. No extra twists, monsters or scenes after the cliffhanger: stop on the strongest line, then the follow line.
 3. **Voice**: `$C/voice $P/scripts/voice.py $ST` in the background (about 5 minutes). It is Chatterbox, an expressive free voice, lifted to about 236 Hz at 255+ words a minute with tiny gaps, to match a hit's measured style (242 Hz, lively, no pauses). Never clone a real creator's voice. End a line with ... for half a second of silence before a big moment. `LIVELY`, `SEED`, `HZ`, `WPM` tune it; only changed lines are spoken again.
+   For a chant or panic story keep 255 words a minute; for a funny one use the slower settings above.
    Nobody has confirmed the trend's own narrator; the likeliest is ElevenLabs "Chris", sped up (named by one creator guide). If the user has an ElevenLabs key, use the request_credential tool (host `api.elevenlabs.io`, header `xi-api-key`), never chat, then `ENGINE=eleven`. That path is untested. Tell them to check their plan allows videos that earn money.
-4. **Shots**: write `$ST/shots.js`. Read `$P/stories/tornado/shots.js` first and copy its shape:
+4. **Shots**: write `$ST/shots.js`. Read `$P/stories/gravity/shots.js` first (`tornado` is the older look) and copy its shape:
    - `setup(scene)` returns every actor and prop (all hidden, then shown each frame by `at()`/`put()`).
-   - `shots[i]` lists the shots for story line i; they share that line's time.
+   - `shots[i]` lists the shots for story line i; they share that line's time. Give a shot `on: n` to start it exactly as word n (from 0) is said, so a fridge lands on "fridge"; always do this when a line names several things. `play` and `over` get a last argument `w`, the seconds at which each word is said.
+   - Look 2 extras: `glow` per shot (.26), `motes(n, colours, radius, up)` floating bits, poses float flail up. Set `world.houses.visible = false` to fly your own houses.
    - A shot has `cam: [from, to]`, `look: [from, to]`, `play(c, t, k)`, and optional `fov` (60), `mood` (`day`, `storm`, `night`, `sunset`, `dark`), `rubble: 1`, `linear`, `shake`, `boom: seconds` (impact), `lines: 1` (speed lines), `over(g, t, k)`.
    - Places (`lib/town.js`): the street along x (pavements at z=+-7.5, y=.2; porches start at z=+-11.5, so keep cameras between them), the hill at (0, 14, 95) looking down on the town, the woods at (0, 0, -420) with a path toward +z, bedroom x=400 (bed at x=392: `at(392, 2.95, -2.4).pose('lie')`), kitchen x=600, classroom x=800 (back walls at z=-9). `house()`, `car()` and `tornado()` can be moved as props. Lamp posts stand at x=-112+20n (z=-9) and x=-103+20n (z=9).
    - People face +z when turn is 0. Poses: stand walk run cheer sad shock point press slap hold crouch wave sit hand pump knock proud pushup lie hug dance dribble (set `p.beat`, seconds a bounce) shoot aim shrug. Faces: smile happy sad shock flat angry smug nervous closed void (black eyes, smiling) glow (monster). `button: 0` on a Person hides the button. `.on(true/false, secondsSinceChange)` sets the button.

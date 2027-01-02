@@ -48,33 +48,33 @@ const W = { fov: 72 };
 const hookShot = (c, t) => { far(c); crowd(c, 7, i => [[-3.4, -2, .4], [5.4, -3, -.4], [-6, -7.6, .2], [8.6, -7.6, -.3], [-8.5, 1, .8], [1, -8.2, 0], [11, -2, -.8]][i].concat(.05), t, i => i < 2 ? 'up' : 'stand', i => i < 2 ? 'flat' : 'smile'); };
 export const shots = [
   // 0 gravity isn't free
-  [{ ...W, fov: 78, cam: [[-1, 1.8, 11], [-.4, 2.4, 8.6]], look: [[1.4, 6, -8], [1.6, 11, -12]], play: (c, t) => { hookShot(c, t); const k = t * t * 2.1; c.p9.at(1.3, .05 + k, -3, t * .8).pose('flail', t).face('shock'); c.mo.at(0, 5, 0, t); } }],
+  [{ ...W, fov: 78, cam: [[-1.6, 1.8, 11], [-.9, 2.4, 8.6]], look: [[1.4, 6, -8], [1.6, 11, -12]], play: (c, t) => { hookShot(c, t); const k = t * 1.5 + t * t * 2.9; c.p9.at(.6, .05 + k, -1.5, t * .8).pose('flail', t).face('shock'); c.mo.at(0, 5, 0, t); } }],
   // 1 pay every month / like the wifi
   [{ ...W, cam: [[5.4, 4.2, 3.2], [4, 4.4, 1.6]], look: [[.6, 3.9, -6.6]], play: (c, t) => { put(c.meter, 1.8, .2, -7); c.p5.at(-.6, .2, -6.6, 1.2).pose('pump', t).face('flat'); put(c.coin, .9, 4 + Math.abs(Math.sin(t * 7)) * .7, -6, Math.PI / 2, 0, t * 9); } },
-   { ...W, cam: [[-7, 3, 1], [-5, 3.4, 0]], look: [[4, 3.4, -6]], play: (c, t) => { put(c.meter, 9, .2, -7, 0, -.9); crowd(c, 6, i => [6.6 - i * 2.6, -6.7, 1.57], t, 'stand', i => ['flat', 'sad', 'flat', 'angry'][i % 4]); } }],
+   { ...W, on: 6, cam: [[-7, 3, 1], [-5, 3.4, 0]], look: [[4, 3.4, -6]], play: (c, t) => { put(c.meter, 9, .2, -7, 0, -.9); crowd(c, 6, i => [6.6 - i * 2.6, -6.7, 1.57], t, 'stand', i => ['flat', 'sad', 'flat', 'angry'][i % 4]); } }],
   // 2 miss one... up you go
   [{ ...W, cam: [[2.4, 4, 2], [1.8, 4, .6]], look: [[.2, 3.6, -6.6]], play: (c, t) => { put(c.meter, 2.8, .2, -7.4, 0, -.3); c.p7.at(0, .2, -6.6, .2).pose('shrug', t).face('nervous'); } },
-   { ...W, fov: 80, cam: [[2, 1.4, .8], [1.6, 1.2, .6]], look: [[.2, 4, -6.6], [.2, 26, -8]], play: (c, t) => { put(c.meter, 2.8, .2, -7.4, 0, -.3); const u = Math.max(0, t - .18); c.p7.at(0, .2 + u * u * 20, -6.6, t * 2.4).pose('flail', t).face('shock'); c.dust.at(0, .1, -6.6, t, .2); } }],
+   { ...W, fov: 80, on: 3, cam: [[2, 1.4, .8], [1.6, 1.2, .6]], look: [[.2, 4, -6.6], [.2, 26, -8]], play: (c, t) => { put(c.meter, 2.8, .2, -7.4, 0, -.3); const u = Math.max(0, t - .18); c.p7.at(0, .2 + u * u * 20, -6.6, t * 2.4).pose('flail', t).face('shock'); c.dust.at(0, .1, -6.6, t, .2); } }],
   // 3 see that dot?
   [{ ...W, cam: [[-2, 4.6, 8], [-2, 5, 7]], look: [[-1, 24, -30], [-.6, 34, -36]], play: (c, t) => { c.dale.sh.visible = c.dale.nest.visible = false; c.dale.at(0, 46, -44, 0).pose('float', t).face('sad'); c.me.at(-4, .05, 1, Math.PI - .3).pose('up', t).face('flat'); } },
-   { ...W, cam: [[1, 45, -26], [.5, 47, -35]], look: [[0, 49.5, -44]], play: (c, t) => { c.dale.sh.visible = c.dale.nest.visible = false; c.dale.at(0, 46 + bob(t), -44, 0).pose('wave', t).face('smile'); } }],
+   { ...W, on: 3, cam: [[1, 45, -26], [.5, 47, -35]], look: [[0, 49.5, -44]], play: (c, t) => { c.dale.sh.visible = c.dale.nest.visible = false; c.dale.at(0, 46 + bob(t), -44, 0).pose('wave', t).face('smile'); } }],
   // 4 since March
   [{ ...W, cam: [[3, 50, -35], [2, 50, -37]], look: [[0, 49.6, -44]], play: (c, t) => { c.dale.sh.visible = false; c.dale.nest.visible = true; c.dale.at(0, 46 + bob(t), -44, .2).pose('sit', t).face('flat'); put(c.birds, 1, 52, -49); c.birds.fly(t); } }],
   // 5 extra gravity
   [{ ...W, cam: [[-2.6, 1.3, 2.6], [-2, 1.2, 1.4]], look: [[0, 3.6, -3]], boom: .5, shake: .03, play: (c, t) => { const u = t % .8, y = u < .35 ? Math.sin(u / .35 * Math.PI) * .7 : 0; c.rich.at(0, y - .1, -3, t * .1).pose('proud', t).face('smug'); put(c.cracks, 0, .07, -3); if (t > .45) c.dust.at(0, -.1, -3.6, t - .45, .22); } }],
   // 6 can't jump / telling people
   [{ ...W, cam: [[0, 2.2, 4.4], [0, 2.2, 3.4]], look: [[0, 3.6, -3]], play: (c, t) => { const u = (t * 2.2) % 1; c.rich.at(0, u < .2 ? .12 : 0, -3, 0).pose(u < .5 ? 'crouch' : 'cheer', .05).face('angry'); put(c.cracks, 0, .07, -3); } },
-   { ...W, cam: [[7, 4.6, 5], [6, 4.6, 3.6]], look: [[0, 3.6, -3]], play: (c, t) => { c.rich.at(-1.6, .05, -3, 1.3).pose('point', t).face('smug'); crowd(c, 4, i => [2 + (i % 2) * 2.4, -4.6 + Math.floor(i / 2) * 2.8, -1.4, .05], t, 'stand', i => i % 2 ? 'closed' : 'flat'); } }],
+   { ...W, on: 4, cam: [[7, 4.6, 5], [6, 4.6, 3.6]], look: [[0, 3.6, -3]], play: (c, t) => { c.rich.at(-1.6, .05, -3, 1.3).pose('point', t).face('smug'); crowd(c, 4, i => [2 + (i % 2) * 2.4, -4.6 + Math.floor(i / 2) * 2.8, -1.4, .05], t, 'stand', i => i % 2 ? 'closed' : 'flat'); } }],
   // 7 rocks
   [{ ...W, cam: [[3, 2.4, 3.4], [1.6, 2.6, 2.4]], look: [[-.4, 3, -4]], play: (c, t) => { c.poor.at(-2.6 + t * .9, .05, -4, .7).pose('walk', t * .55).face('nervous'); c.p2.at(4, .2, -7.5, -.4).pose('stand', t).face('flat'); } }],
   // 8 Beans and the family
   [{ ...W, cam: [[0, 4, 1.6], [0, 4, .2]], look: [[0, 4, -7]], play: (c, t) => c.me.at(0, .2, -7, 0).pose('wave', t).face('happy') },
-   { ...W, fov: 76, cam: [[0, 2.6, 5.4], [0, 3, 6.6]], look: [[0, 4, -7], [0, 6.6, -7]], play: (c, t) => { fam(c, 0, .2, -7, t, 'stand', 'smile'); const u = Math.max(0, t - .5); nanUp(c, 0, 2.4 + 4.6 * ease(u * 1.1), -8.6, t); } }],
+   { ...W, fov: 76, on: 2, cam: [[0, 2.6, 5.4], [0, 3, 6.6]], look: [[0, 4, -7], [0, 6.6, -7]], play: (c, t) => { fam(c, 0, .2, -7, t, 'stand', 'smile'); const u = Math.max(0, t - .5); nanUp(c, 0, 2.4 + 4.6 * ease(u * 1.1), -8.6, t); } }],
   // 9 tie Grandma to the letterbox
   [{ ...W, fov: 78, cam: [[-5, 1.6, 6], [-3.6, 2, 5]], look: [[1, 4, -7], [1, 8, -7]], play: (c, t) => { far(c, 22, 64, -96, .55); put(c.box, 1.5, .2, -7.4); const x = 2.6 + Math.sin(t) * .6, y = 11 + bob(t); nanUp(c, x, 11, -7.6, t); ropeTo(c.rope, [1.5, 5.3, -7.4], [x, y + 2.3, -7.6]); c.me.at(-1.6, .2, -6.8, .9).pose('hold', t).face('smile'); } }],
   // 10 great view
   [{ ...W, cam: [[.4, 12, 1.2], [.6, 12.4, -.6]], look: [[1, 14.4, -7.6]], play: (c, t) => { far(c, -14, 66, -110, .55); nanUp(c, 1, 11, -7.6, t, 'happy'); ropeTo(c.rope, [1.4, 0, -7.4], [1, 13.2 + bob(t), -7.6]); } },
-   { ...W, cam: [[1.4, 4.6, -2], [1.2, 4.6, -3]], look: [[0, 4.3, -8]], play: (c, t) => { put(c.box, 3, .2, -9); ropeTo(c.rope, [3, 5.3, -9], [2.4, 16, -9]); c.me.at(0, .2, -8, .1).pose('stand', t).face('flat'); } }],
+   { ...W, on: 4, cam: [[1.4, 4.6, -2], [1.2, 4.6, -3]], look: [[0, 4.3, -8]], play: (c, t) => { put(c.box, 3, .2, -9); ropeTo(c.rope, [3, 5.3, -9], [2.4, 16, -9]); c.me.at(0, .2, -8, .1).pose('stand', t).face('flat'); } }],
   // 11 a red letter
   [{ ...W, cam: [[-1, 5, 0], [-.4, 4.6, -2]], look: [[0, 4, -9]], boom: .95, play: (c, t) => { c.dad.at(-2.6, .2, -8.6, .5).pose('hold', t).face(t > .95 ? 'shock' : 'smile'); const u = Math.min(1, t / .95); put(c.letter, 1.2, lerp(13, 3, u * u), -7.6, 0, (1 - u) * 5, .06); c.letter.scale.setScalar(.72); } }],
   // 12 final warning
@@ -83,10 +83,10 @@ export const shots = [
   [{ ...W, fov: 76, mood: 'sunset', cam: [[406, 3.4, 11], [404, 3.4, 10]], look: [[400, 3.6, -1]], play: (c, t) => { room(c, t); c.me.at(395 + t * 4, 0, 4, 1.57).pose('run', t).face('nervous'); c.mum.at(406 - t * 4, 0, 1.6, -1.57).pose('run', t).face('shock'); c.dad.at(399 + t * 2, 0, 6, 1.3).pose('run', t + .2).face('shock'); } }],
   // 14 fridge, sofa, Gus
   [{ ...W, mood: 'sunset', cam: [[401, 3, 9], [400.6, 3, 8]], look: [[400, 3.8, 0]], boom: .22, play: (c, t) => { const u = Math.min(1, t / .22); put(c.fridge, 400, 8 * (1 - u * u), 0); if (t > .22) c.dust.at(400, 0, -.5, t - .22, .28); } },
-   { ...W, mood: 'sunset', cam: [[399, 3, 9], [399.4, 3, 8]], look: [[400, 2.8, 0]], boom: .22, play: (c, t) => { const u = Math.min(1, t / .22); put(c.sofa, 400, 8 * (1 - u * u), 0); if (t > .22) c.dust.at(400, 0, -.5, t - .22, .28); } },
-   { ...W, mood: 'sunset', cam: [[400, 3.2, 7.4], [400, 3.4, 6]], look: [[400, 3.3, 0]], boom: .22, play: (c, t) => { const u = Math.min(1, t / .22); c.gus.at(400.7, 6 * (1 - u * u), 0, -.1).pose('stand', t).face(t > .22 ? 'flat' : 'shock'); c.me.at(398.9, 0, .5, .9).pose('hug', t).face('happy'); } }],
+   { ...W, mood: 'sunset', on: 2, cam: [[399, 3, 9], [399.4, 3, 8]], look: [[400, 2.8, 0]], boom: .22, play: (c, t) => { const u = Math.min(1, t / .22); put(c.sofa, 400, 8 * (1 - u * u), 0); if (t > .22) c.dust.at(400, 0, -.5, t - .22, .28); } },
+   { ...W, mood: 'sunset', on: 4, cam: [[400, 3.2, 7.4], [400, 3.4, 6]], look: [[400, 3.3, 0]], boom: .22, play: (c, t) => { const u = Math.min(1, t / .22); c.gus.at(400.7, 6 * (1 - u * u), 0, -.1).pose('stand', t).face(t > .22 ? 'flat' : 'shock'); c.me.at(398.9, 0, .5, .9).pose('hug', t).face('happy'); } }],
   // 15 midnight
-  [{ ...W, mood: 'dark', cam: [[400, 4.4, 9.4], [400, 4.2, 6]], look: [[400, 3.4, -1.4]], linear: 1, play: (c, t) => { put(c.sofa, 400, 0, -3); for (const [p, x] of [[c.mum, 397.6], [c.me, 399.2], [c.gus, 400.9], [c.dad, 402.6]]) p.at(x, .75, -1.9, 0).pose('sit', t).face('closed'); put(c.fridge, 406.4, 0, -4, 0, -.4); }, over: (g, t, k) => { V(g, .7); const n = Math.floor((k - .32) / .2); banner(g, k < .32 ? '12:00' : String(3 - Math.min(2, n)), k < .32 ? t : 9, '#ffd400', 380); } }],
+  [{ ...W, mood: 'dark', cam: [[400, 4.4, 9.4], [400, 4.2, 6]], look: [[400, 3.4, -1.4]], linear: 1, play: (c, t) => { put(c.sofa, 400, 0, -3); for (const [p, x] of [[c.mum, 397.6], [c.me, 399.2], [c.gus, 400.9], [c.dad, 402.6]]) p.at(x, .75, -1.9, 0).pose('sit', t).face('closed'); put(c.fridge, 406.4, 0, -4, 0, -.4); }, over: (g, t, k, w) => { V(g, .7); const n = t < w[1] ? 0 : t < w[2] ? 1 : t < w[3] ? 2 : 3; banner(g, ['12:00', '3', '2', '1'][n], n ? t - w[n] : t, '#ffd400', 380); } }],
   // 16 nothing
   [{ ...W, mood: 'dark', cam: [[400, 4, 4.6], [400, 4, 4]], look: [[400, 3.7, -1.9]], play: (c, t) => { put(c.sofa, 400, 0, -3); for (const [p, x, i] of [[c.mum, 397.6, 0], [c.me, 399.2, 1], [c.gus, 400.9, 2], [c.dad, 402.6, 3]]) p.at(x, .75, -1.9, 0).pose('sit', t).face(t > .25 + i * .07 ? 'nervous' : 'closed'); }, over: g => V(g, .5) }],
   // 17 still on the floor
@@ -100,10 +100,10 @@ export const shots = [
   [{ ...W, fov: 76, mood: 'night', glow: .45, cam: [[-40, 7, 0], [-36, 13, 0]], look: [[0, 19, 0], [0, 27, 0]], play: (c, t) => { world.houses.visible = false; fly(c, t, [[-6, 12, -17, -.5], [-2, 7, 17, 3.6], [14, 25, -16, -.5], [18, 18, 17, 3.6], [34, 36, -12, -.6], [38, 31, 15, 3.7], [56, 50, -7, -.6], [60, 44, 16, 3.8], [80, 62, 2, -1]], 3); crowd(c, 8, i => [-14 + i * 6, (i % 2 ? 1 : -1) * (4 + i % 3 * 2), i, 9 + i * 3 + t * 4], t, 'flail', 'shock'); } }],
   // 21 the gravity company
   [{ ...W, mood: 'night', glow: .45, cam: [[-9, 32, 33], [-7, 33, 29]], look: [[0, 46, -6], [0, 47.5, -6]], play: (c, t) => { world.houses.visible = false; put(c.co, 0, 30 + t * 2, -10, 0, 0, Math.sin(t) * .05); } },
-   { ...W, mood: 'night', cam: [[3, 34.6, 8], [2, 34.6, 6]], look: [[-.4, 34.2, -3]], play: (c, t) => { world.houses.visible = false; put(c.co, 0, 30, -10, 0, 0, Math.sin(t) * .02); c.boss.at(-3.2, 30, -2, .3).pose('shrug', t).face('nervous'); } }],
+   { ...W, mood: 'night', on: 5, cam: [[1, 34.6, 10], [.2, 34.6, 8]], look: [[-1.6, 34.2, -3]], play: (c, t) => { world.houses.visible = false; put(c.co, 0, 30, -10, 0, 0, Math.sin(t) * .02); c.boss.at(-4.9, 30, -2.4, .35).pose('shrug', t).face('nervous'); } }],
   // 22 past the birds, past the clouds
   [{ ...W, mood: 'sunset', cam: [[-6, 52, 26], [-4, 62, 22]], look: [[0, 60, -14], [0, 68, -14]], play: (c, t) => { world.houses.visible = false; put(c.h0, 0, 54 + t * 6, -16, 0, .1, Math.sin(t) * .05); put(c.birds, -12 + t * 7, 73 + t * 4, -22, 0, 1.3); c.birds.fly(t); c.me.at(-3, 54.4 + t * 6, -8.2, 0).pose('wave', t).face('happy'); } },
-   { ...W, cam: [[S - 8, 6, 32], [S - 6, 8, 28]], look: [[S, 0, -8], [S, 8, -8]], play: (c, t) => { put(c.cl, S, 0, 20); const y = -34 + 36 * ease(t * 1.1); put(c.h0, S, y, -12, 0, .1, Math.sin(t) * .05); c.me.at(S - 3, y + .4, -4.2, 0).pose('cheer', t).face('happy'); if (t > .35) c.fog.at(S, -12, -12, t - .35, 1.5); } }],
+   { ...W, on: 5, cam: [[S - 8, 6, 32], [S - 6, 8, 28]], look: [[S, 0, -8], [S, 8, -8]], play: (c, t) => { put(c.cl, S, 0, 20); const y = -34 + 36 * ease(t * 1.1); put(c.h0, S, y, -12, 0, .1, Math.sin(t) * .05); c.me.at(S - 3, y + .4, -4.2, 0).pose('cheer', t).face('happy'); if (t > .35) c.fog.at(S, -12, -12, t - .35, 1.5); } }],
   // 23 Mr Dale in a hot tub
   [{ ...W, cam: [[S + 5, 7, 13], [S + 3.4, 6.4, 10.6]], look: [[S, 4, 1]], play: (c, t) => { skyT(c, t); c.sky.visible = true; put(c.tub, S, 0, 1); c.dale.sh.visible = true; c.dale.nest.visible = false; c.dale.at(S - .6, 1, .6, .25).pose('proud', t).face('smile'); c.steam.at(S, 2.6, -1, t + 2, .4); c.mo.at(S, 6, 3, t); } }],
   // 24 a whole other town
@@ -118,5 +118,5 @@ export const shots = [
   [{ ...W, fov: 74, cam: [[S - 2, 5, 16], [S - 1, 30, 40]], look: [[S, 4, 0], [S, -16, -10]], play: (c, t) => { skyT(c, t); fam(c, S, 0, 6, t, 'stand', 'smile'); c.gus.at(S + 5.4, 0, 5, -.2).pose('wave', t).face('happy'); crowd(c, 8, bunch(S, -2, 0, 0, 5), t, 'wave', 'happy'); } }],
   // 29 go back to the start, and look up
   [{ ...W, cam: [[0, 4.4, 2.2], [0, 4.2, .6]], look: [[0, 4.4, -6]], play: (c, t) => c.me.at(0, .05, -6, 0).pose('up', t).face('smug') },
-   { ...W, fov: 78, cam: [[-1, 1.8, 11.6], [-1, 1.8, 11]], look: [[1.4, 5.4, -8], [1.4, 6, -8]], play: hookShot }],
+   { ...W, fov: 78, on: 6, cam: [[-1.6, 1.8, 11.4], [-1.4, 1.8, 11]], look: [[1.4, 5.4, -8], [1.4, 6, -8]], play: hookShot }],
 ];
