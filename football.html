@@ -1411,7 +1411,7 @@ function NLIcon({ name, size = 22 }) {
   );
 }
 const NL_TAB_ICON = { gym: "dumbbell", streak: "flame", trophies: "trophy", nutrition: "utensils", recovery: "recovery", speed: "bolt", cardio: "pulse", plan: "calendar", planbuilder: "sliders" };
-const NL_SETTINGS_ICON = { guide: "bulb", join: "users", allsports: "home", profile: "user", account: "sliders", about: "info", help: "message", privacy: "lock", terms: "file" };
+const NL_SETTINGS_ICON = { guide: "bulb", join: "users", allsports: "home", dashboard: "chart", profile: "user", account: "sliders", about: "info", help: "message", privacy: "lock", terms: "file" };
 
 // ---------- My Week planner (Plan tab) ----------
 // Activities repeat every day or on chosen days. Each day: tick it, cross it
@@ -1419,6 +1419,7 @@ const NL_SETTINGS_ICON = { guide: "bulb", join: "users", allsports: "home", prof
 const NL_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const NL_DAYS_LONG = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const NL_WEEK_KEY = "myweek:data";
+const NL_WEEK_OLD = "myweek:scores"; // { day: [done, planned] } for days older than we keep in full
 function nlWeekday(ymd) {
   return (skParse(ymd).getDay() + 6) % 7;
 }
@@ -1453,8 +1454,20 @@ async function nlLoadWeek() {
   } catch (e) {}
   return { acts: [], log: {} };
 }
-function nlSaveWeek(data) {
+async function nlSaveWeek(data) {
   const cutoff = skAddDays(skYmd(new Date()), -180);
+  const gone = Object.keys(data.log || {}).filter((d) => d < cutoff);
+  if (gone.length) {
+    try {
+      const r = await safeGet(NL_WEEK_OLD);
+      const old = (r && JSON.parse(r.value)) || {};
+      gone.forEach((d) => {
+        const s = nlDayScore(data, d);
+        if (!old[d]) old[d] = [s.done, s.total];
+      });
+      await window.storage.set(NL_WEEK_OLD, JSON.stringify(old));
+    } catch (e) {}
+  }
   const log = {};
   Object.keys(data.log || {}).forEach((d) => {
     if (d >= cutoff) log[d] = data.log[d];
@@ -1501,7 +1514,7 @@ function MyWeek({ onBuilder }) {
   const [why, setWhy] = useState("");
   const [manage, setManage] = useState(false);
   useEffect(() => {
-    nlLoadWeek().then(setData);
+    nlwLoad().then(setData);
   }, []);
   if (!data) return <div className="about-page"><LoadingSkeleton label="Loading your week" /></div>;
 
@@ -1689,6 +1702,8 @@ function MyWeek({ onBuilder }) {
           <button type="button" className="nl-btn-ghost" style={{ width: "100%", marginTop: 8 }} onClick={() => (setAdding(false), setErr(""))}>Cancel</button>
         </div>
       )}
+
+      <NLWeekScore data={data} title="How your week is going" sel={sel} onPick={(d) => (setSel(d), setMissFor(null))} />
 
       {active.length > 0 && (
         <div className="card">
@@ -2809,6 +2824,7 @@ function GuidePage({ isCoach, onNavigate }) {
       </S>
       <S id="gym" title="Gym">
         <p>Fitness, then <b>Gym</b>. Pick a split, add exercises with sets, reps and weight, then <b>Save workout</b>. Lift heavier than before and you'll see a new personal best.</p>
+        <p>Tap <b>YouTube</b> next to an exercise to see how it's done. Got a workout wrong? Open <b>Workouts</b> and tap <b>Alter workout</b>. Tap the star to keep it in Favourites.</p>
       </S>
       <S id="fitness" title="Fitness: nutrition, recovery, speed and cardio">
         <ul>
@@ -2826,6 +2842,7 @@ function GuidePage({ isCoach, onNavigate }) {
           <li>On the day, tap ✓ when it's done, ✕ if you didn't do it (add a short reason), or to pause it if you're injured or away.</li>
           <li>Turn on <b>Reminders</b> to get a morning list and a nudge at each activity's time.</li>
         </ol>
+        <p>Each day gets a colour: green when you did everything, then lime, yellow and orange, down to red for barely any. Tap <b>See every week</b> to look back.</p>
         <p>Want ideas? <b>Plan builder</b> sets out a training week around your free days.</p>
       </S>
       <S id="streak" title="Streaks, trophies and points">
@@ -3394,7 +3411,15 @@ const FOOTBALL_POSITION_DRILLS = {"fgk": ["Footwork and set-position drills — 
 const COACH_KB = [
   {
     keywords: ["profile", "my stats", "diagram", "chart", "graph", "spider", "compare matches", "compare training", "trend"],
-    answer: "Tap the round button with your letter at the top of Home to open your profile. Matches and Training each have a trend chart, a line for every stat, and a Compare part where you pick two logs and see them side by side.",
+    answer: "Tap the round button with your letter at the top of Home to open your profile. Public has your matches. Private has your training and fitness. Each has a trend chart, a line for every stat, and a Compare part where you pick two logs and see them side by side.",
+  },
+  {
+    keywords: ["dashboard", "week colours", "week colors", "green", "red day", "every week", "all weeks"],
+    answer: "Your dashboard is on Home, in your profile and in Settings. Each day and week gets a colour from My Week: green means you did everything, then lime, yellow and orange, down to red for barely any. Tap See every week for all your weeks.",
+  },
+  {
+    keywords: ["alter workout", "change workout", "edit workout", "favourite workout", "youtube"],
+    answer: "Open Fitness, Gym, Workouts. Tap Alter workout to fix one, or the star to keep it in Favourites. When you pick an exercise, tap YouTube next to it to see how it's done.",
   },
   {
     keywords: ["points", "leaderboard", "team points", "family points", "how do i get points", "score points"],
@@ -7894,6 +7919,9 @@ function GymApp() {
   const [ratings, setRatings] = useState(emptyRatings());
   const [workoutSplit, setWorkoutSplit] = useState(null);
   const [workoutFor, setWorkoutFor] = useState("me");
+  const [editId, setEditId] = useState(null); // the saved workout being altered
+  const [onlyFav, setOnlyFav] = useState(false);
+  const parked = useRef(null); // a half-built workout, put back after altering another
   const gymTeam = useMyTeam();
   const [focusGoals, setFocusGoals] = useState([]);
   const [newSelfGoal, setNewSelfGoal] = useState("");
@@ -7910,7 +7938,14 @@ function GymApp() {
         const g = await safeGet("gym:goal");
         if (g) setGoal(nlSafeGoal(g.value));
         const w = await safeGet("gym:workouts");
-        if (w) setWorkouts(JSON.parse(w.value));
+        if (w) {
+          const list = JSON.parse(w.value);
+          setWorkouts(list);
+          const ask = NL.gymOpen;
+          NL.gymOpen = null;
+          const hit = ask && list.find((x) => x.id === ask.id);
+          if (hit) ask.act === "alter" ? alterWorkout(hit) : repeatWorkout(hit);
+        }
         const bw = await safeGet("gym:bodyweight");
         if (bw) setBodyweightLogs(JSON.parse(bw.value));
         const hc = await safeGet("gym:height");
@@ -8063,7 +8098,55 @@ function GymApp() {
     setTimeout(() => nlStreakCheck(), 300);
   }
 
+  function alterWorkout(w) {
+    if (!editId) parked.current = { currentExercises, workoutSplit, workoutName, workoutMins, workoutFor };
+    setEditId(w.id);
+    setCurrentExercises((w.exercises || []).map((e) => ({ ...e, id: e.id || nlNewId() })));
+    setWorkoutSplit(w.split || null);
+    setWorkoutName(w.name);
+    setWorkoutMins(w.mins ? String(w.mins) : "");
+    setWorkoutFor(w.forTeam && w.forFamily ? "both" : w.forTeam ? "team" : w.forFamily ? "family" : "me");
+    setTab("track");
+    window.scrollTo(0, 0);
+  }
+  function stopAltering() {
+    const p = parked.current || { currentExercises: [], workoutSplit: null, workoutName: "", workoutMins: "", workoutFor: "me" };
+    parked.current = null;
+    setEditId(null);
+    setCurrentExercises(p.currentExercises);
+    setWorkoutSplit(p.workoutSplit);
+    setWorkoutName(p.workoutName);
+    setWorkoutMins(p.workoutMins);
+    setWorkoutFor(p.workoutFor);
+    setTab("workouts");
+    window.scrollTo(0, 0);
+  }
+  function saveAltered() {
+    const was = workouts.find((w) => w.id === editId);
+    if (!was || !currentExercises.length) return;
+    const next = workouts.map((w) =>
+      w.id === editId
+        ? { ...w, name: workoutName.trim() || "Untitled Workout", exercises: currentExercises, mins: Math.max(0, Math.min(600, Math.round(Number(workoutMins) || 0))), forTeam: nlForTeam(workoutFor), forFamily: nlForFam(workoutFor) }
+        : w
+    );
+    setWorkouts(next);
+    persist("gym:workouts", next);
+    if (was.forTeam || nlForTeam(workoutFor)) shareWithCoach("gym", next.filter((w) => w.forTeam).slice(-40).map(({ ratings: r, ...w }) => w));
+    nlSaved("Workout changed ✓");
+    stopAltering();
+  }
+  function setRow(id, k, v) {
+    setCurrentExercises(currentExercises.map((e) => (e.id === id ? { ...e, [k]: v } : e)));
+  }
+  function toggleFav(id) {
+    const next = workouts.map((w) => (w.id === id ? { ...w, fav: !w.fav } : w));
+    setWorkouts(next);
+    persist("gym:workouts", next);
+  }
+
   function repeatWorkout(w) {
+    setEditId(null);
+    parked.current = null;
     setCurrentExercises(w.exercises.map((e) => ({ ...e, id: Date.now() + Math.random() })));
     setWorkoutSplit(w.split || null);
     setWorkoutName(w.name);
@@ -8073,6 +8156,7 @@ function GymApp() {
   function removeWorkout(id) {
     const gone = workouts.find((w) => w.id === id);
     const next = workouts.filter((w) => w.id !== id);
+    if (id === editId) stopAltering();
     setWorkouts(next);
     persist("gym:workouts", next);
     if (gone && gone.forTeam) shareWithCoach("gym", next.filter((w) => w.forTeam).slice(-40).map(({ ratings: r, ...w }) => w));
@@ -8161,15 +8245,18 @@ function GymApp() {
               <h2>Saved workouts</h2>
               <p className="hint">Go back to any workout you've logged before to see it again or repeat it.</p>
               {workouts.length === 0 && <EmptyState icon="dumbbell" text="No workouts saved yet. Log your first one to see it here." action="Log a workout" onAction={() => setTab("track")} />}
-              {[...workouts].reverse().map((w) => (
+              {workouts.length > 0 && <NLPChips label="Which workouts" items={[["", `All (${workouts.length})`], ["1", `Favourites (${workouts.filter((w) => w.fav).length})`]]} on={onlyFav ? "1" : ""} onPick={(v) => setOnlyFav(!!v)} />}
+              {onlyFav && !workouts.some((w) => w.fav) && <p className="hint">Tap the star on a workout to keep it here.</p>}
+              {[...workouts].reverse().filter((w) => !onlyFav || w.fav).map((w) => (
                 <div key={w.id} style={{ borderTop: "1px solid #1E2A3D", paddingTop: 10, marginTop: 10 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                     <strong style={{ color: "#EEF1F5" }}>
                       {w.name} {w.split ? `— ${w.split}` : ""}
                     </strong>
-                    <span className="hint" style={{ margin: 0 }}>
+                    <span className="hint" style={{ margin: "0 0 0 auto", padding: "0 6px" }}>
                       {nlDates(w.date)}
                     </span>
+                    <NLStar on={w.fav} name={w.name} onClick={() => toggleFav(w.id)} />
                   </div>
                   <div className="entry-list" style={{ marginTop: 6 }}>
                     {w.exercises.map((e) => (
@@ -8180,11 +8267,14 @@ function GymApp() {
                       </div>
                     ))}
                   </div>
-                  <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-                    <button type="button" onClick={() => repeatWorkout(w)}>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
+                    <button type="button" className="nl-btn-ghost" onClick={() => alterWorkout(w)}>
+                      Alter workout
+                    </button>
+                    <button type="button" className="nl-btn-ghost" onClick={() => repeatWorkout(w)}>
                       Repeat this workout
                     </button>
-                    <button type="button" onClick={() => removeWorkout(w.id)}>
+                    <button type="button" className="nl-btn-ghost" onClick={() => removeWorkout(w.id)}>
                       Remove
                     </button>
                   </div>
@@ -8195,7 +8285,8 @@ function GymApp() {
         )}
         {tab === "track" && (
           <section>
-
+            {!editId && (
+            <>
             <GoalCheckCard goals={focusGoals} checkedIds={checkedFocusGoalIds} onToggle={toggleFocusGoalChecked} />
 
             <div className="card">
@@ -8243,10 +8334,33 @@ function GymApp() {
             </div>
 
             <SelfAssessment ratings={ratings} onChange={setRatings} />
+            </>
+            )}
 
-            {workoutSplit && (
+            {editId && (
+              <div className="card">
+                <h2>Alter workout</h2>
+                <p className="hint">Change anything you got wrong, then tap Save changes at the bottom.</p>
+                {currentExercises.map((e) => (
+                  <div className="nl-altrow" key={e.id}>
+                    <div className="nl-altrow-hd">
+                      <span>{e.exercise}</span>
+                      <button type="button" className="nl-ic" aria-label={`Remove ${e.exercise}`} onClick={() => removeCurrentExercise(e.id)}><NLIcon name="trash" size={20} /></button>
+                    </div>
+                    <div className="grid">
+                      <NumberField label="Sets" value={e.sets} onChange={(v) => setRow(e.id, "sets", v)} min={1} />
+                      <NumberField label="Reps" value={e.reps} onChange={(v) => setRow(e.id, "reps", v)} min={1} />
+                      <NumberField label="Weight (kg)" value={e.weight} onChange={(v) => setRow(e.id, "weight", v)} />
+                    </div>
+                  </div>
+                ))}
+                {!currentExercises.length && <p className="hint">Add at least one exercise below to save.</p>}
+              </div>
+            )}
+
+            {(workoutSplit || editId || currentExercises.length > 0) && (
             <div className="card">
-              <h2>Build your workout</h2>
+              <h2>{editId ? "Add another exercise" : "Build your workout"}</h2>
               <div className="grid">
                 <label className="field">
                   <span>Muscle Group</span>
@@ -8278,6 +8392,10 @@ function GymApp() {
                     ))}
                   </select>
                 </label>
+                <div className="field">
+                  <span>How to do it</span>
+                  <NLYt name={draftExercise.exercise} />
+                </div>
               </div>
 
               {livePR && (
@@ -8301,7 +8419,7 @@ function GymApp() {
                 Add exercise to workout
               </button>
 
-              {currentExercises.length > 0 && (
+              {!editId && currentExercises.length > 0 && (
                 <div className="entry-list">
                   <h3>This workout so far ({currentExercises.length})</h3>
                   {currentExercises.map((e) => (
@@ -8324,9 +8442,20 @@ function GymApp() {
                 <input type="number" inputMode="numeric" min="0" placeholder="e.g. 60" value={workoutMins} onChange={(e) => setWorkoutMins(e.target.value)} />
               </label>
               <LogForPicker title="Who is this workout for?" value={workoutFor} onChange={setWorkoutFor} team={gymTeam} />
+              {editId ? (
+                <>
+                  <button className="save-btn" disabled={!currentExercises.length} onClick={saveAltered}>
+                    Save changes
+                  </button>
+                  <button type="button" className="nl-btn-ghost" style={{ width: "100%", marginTop: 8 }} onClick={stopAltering}>
+                    Cancel
+                  </button>
+                </>
+              ) : (
               <button className="save-btn" onClick={saveWorkout}>
                 Save workout
               </button>
+              )}
             </div>
             )}
           </section>
@@ -8584,6 +8713,7 @@ function DrillTutorialRow({ drill }) {
   const tutorial = exerciseTutorial(drill);
   return (
     <div style={{ marginBottom: 8 }}>
+      <div className="nl-drillrow">
       <button
         type="button"
         onClick={() => setOpen(!open)}
@@ -8592,6 +8722,8 @@ function DrillTutorialRow({ drill }) {
         {tutorial ? (open ? "▾ " : "▸ ") : ""}
         {drill}
       </button>
+      <NLYt name={drill.split(" — ")[0]} small />
+      </div>
       {open && tutorial && (
         <p className="hint" style={{ margin: "4px 0 0" }}>
           {tutorial}
@@ -11630,7 +11762,8 @@ function SettingsPage({ onNavigate, onLogout, isCoach }) {
     { key: "guide", icon: "", label: "How Next Level works", description: "Guides for every part of the app, including making a team or family." },
     { key: "join", icon: "", label: "Team & family", description: "Join a team, or make or join a family." },
     { key: "allsports", icon: "", label: "All sports", description: "Back to the Next Level home page to pick another sport.", href: "index.html" },
-    { key: "profile", icon: "", label: "Profile", description: isCoach ? "Your details and following." : "Your stats and diagrams from every log." },
+    { key: "dashboard", icon: "", label: "Dashboard", description: "Your weeks, graphs, training and stats on one page." },
+    { key: "profile", icon: "", label: "Profile", description: isCoach ? "Your details and following." : "Public and private: your stats and diagrams." },
     { key: "account", icon: "", label: "Account settings", description: "Update your nationality, age, or main position." },
     { key: "about", icon: "", label: "About us", description: "What Next Level is and why it exists." },
     { key: "help", icon: "", label: "Help", description: "Message the Next Level team if something's not working." },
@@ -11642,12 +11775,12 @@ function SettingsPage({ onNavigate, onLogout, isCoach }) {
     <div className="about-page">
       <h1>Settings</h1>
       <SoundToggle />
-      {[["You", ["profile", "account", "join"]], ["The app", ["guide", "allsports"]], ["Help and info", ["help", "about", "privacy", "terms"]]].map(([title, keys]) => (
+      {[["You", ["dashboard", "profile", "account", "join"]], ["The app", ["guide", "allsports"]], ["Help and info", ["help", "about", "privacy", "terms"]]].map(([title, keys]) => (
         <section key={title}>
           <h2 className="nl-set-t">{title}</h2>
           <div className="card nl-set-card">
             <div className="entry-list nl-settings-list">
-          {keys.map((k) => items.find((item) => item.key === k)).filter((item) => !(isCoach && item.key === "join")).map((item) => (
+          {keys.map((k) => items.find((item) => item.key === k)).filter((item) => !(isCoach && ["join", "dashboard"].includes(item.key))).map((item) => (
             <button
               key={item.key}
               type="button"
@@ -12358,8 +12491,7 @@ function AccountSettingsPage({ onProfileChange }) {
   );
 }
 
-function ProfilePage({ isCoach, onLog }) {
-  const [tab, setTab] = useState("overview");
+function ProfilePage({ isCoach, onLog, goPage }) {
   const [profile, setProfile] = useState(null);
   const [following, setFollowing] = useState([]);
   const [followersCount, setFollowersCount] = useState(0);
@@ -12417,8 +12549,30 @@ function ProfilePage({ isCoach, onLog }) {
   }
 
   const footballMatches = stats.totalMatches || 0;
-  const footballTraining = Math.max(0, (stats.sportsLogged.football || 0) - footballMatches);
-  const gymWorkouts = stats.sportsLogged.gym || 0;
+
+  const followCard = (
+    <div className="card">
+      <h2>Following</h2>
+      <p className="hint">Add people you follow — there's no real account search yet, so this is just a list you keep yourself.</p>
+      <div className="new-match-row">
+        <input type="text" placeholder="Add someone you follow" value={newFriendName} onChange={(e) => setNewFriendName(e.target.value)} />
+        <button type="button" onClick={addFriend}>
+          Add
+        </button>
+      </div>
+      {following.length === 0 && <p className="hint">You're not following anyone yet.</p>}
+      {following.length > 0 && (
+        <div className="entry-list">
+          {following.map((f) => (
+            <div className="entry-row" key={f.id}>
+              <span>{f.name}</span>
+              <button onClick={() => removeFriend(f.id)}>Remove</button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 
   return (
     <div className="about-page">
@@ -12431,37 +12585,20 @@ function ProfilePage({ isCoach, onLog }) {
           </div>
         </div>
         <div className="nlp-counts">
-          {(isCoach ? [] : [[footballMatches, nlpWord(footballMatches).replace(/^./, (x) => x.toUpperCase())], [footballTraining, "Training"], [gymWorkouts, "Gym"]]).concat([[followersCount, "Followers"], [following.length, "Following"]]).map(([n, l]) => (
+          {(isCoach ? [] : [[footballMatches, nlpWord(footballMatches).replace(/^./, (x) => x.toUpperCase())]]).concat([[followersCount, "Followers"], [following.length, "Following"]]).map(([n, l]) => (
             <div key={l}><b>{n}</b><span>{l}</span></div>
           ))}
         </div>
       </div>
 
-      {!isCoach && profile && profile.username && <NLPStats username={profile.username} tab={tab} onTab={setTab} onLog={onLog} />}
-
-      {(isCoach || tab === "overview") && (
-      <div className="card">
-        <h2>Following</h2>
-        <p className="hint">Add people you follow — there's no real account search yet, so this is just a list you keep yourself.</p>
-        <div className="new-match-row">
-          <input type="text" placeholder="Add someone you follow" value={newFriendName} onChange={(e) => setNewFriendName(e.target.value)} />
-          <button type="button" onClick={addFriend}>
-            Add
-          </button>
-        </div>
-        {following.length === 0 && <p className="hint">You're not following anyone yet.</p>}
-        {following.length > 0 && (
-          <div className="entry-list">
-            {following.map((f) => (
-              <div className="entry-row" key={f.id}>
-                <span>{f.name}</span>
-                <button onClick={() => removeFriend(f.id)}>Remove</button>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+      {!isCoach && (
+        <button type="button" className="nl-more" onClick={() => goPage("dashboard")}>
+          <span><b>Open your dashboard</b><small>Your weeks, training and {nlpWord(2)} on one page</small></span>
+          <NLIcon name="chart" size={22} />
+        </button>
       )}
+      {!isCoach && profile && profile.username && <NLPStats username={profile.username} onLog={onLog} goPage={goPage}>{followCard}</NLPStats>}
+      {isCoach && followCard}
     </div>
   );
 }
@@ -15551,7 +15688,7 @@ function NLPMatches({ d, onLog }) {
 
 function nlpWeeks(list, n) {
   const mon = skMonday();
-  return Array.from({ length: n }, (_, i) => skAddDays(mon, -7 * (n - 1 - i))).map((m) => ({ label: nlDates(m), mon: m, value: list.filter((s) => nlWeekOf(s.date) === m).length }));
+  return Array.from({ length: n }, (_, i) => skAddDays(mon, -7 * (n - 1 - i))).map((m) => ({ label: skShort(m), mon: m, value: list.filter((s) => nlWeekOf(s.date) === m).length }));
 }
 function nlpKind(s) {
   return s.source === "gym" ? "Gym" : s.source === "streak" ? (s.type === "fitness" ? "Speed and cardio" : STREAK_TYPES[s.type] || "Training") : s.work;
@@ -15605,7 +15742,7 @@ function NLPTraining({ d, onLog }) {
   );
 }
 
-// Two tap-in cards and your best and weakest area: the short version of everything.
+// Your matches in short, with your best and weakest area.
 function NLPOverview({ d, onTab }) {
   const p = d.byPos[0];
   const set = useMemo(() => (p ? nlpMatchSet(p) : null), [p]);
@@ -15614,23 +15751,15 @@ function NLPOverview({ d, onTab }) {
   const s = set && (rated ? set.areas[0] : set.stats[0]);
   const last = s && logs.length ? s.get(logs[logs.length - 1]) : null;
   const av = s && logs.length > 1 ? s.avg(logs.slice(0, -1)) : null;
-  const weeks = nlpWeeks(d.all, 6);
-  const now = weeks[weeks.length - 1].value;
   const a = p && set.typed.length ? analyseFootballRole(p.role, set.typed) : null;
   const rings = a ? buildRings(FOOTBALL_RING_METRICS, a.totals) : [];
   const strong = rings.filter((r) => r.status === "good").sort((x, y) => y.fill - x.fill)[0];
   const weak = rings.filter((r) => r.status === "bad").sort((x, y) => x.fill - y.fill)[0];
-  const wk = { dir: 1 };
   return (
     <>
       <button type="button" className="nlp-card" onClick={() => onTab("matches")}>
         <span><small>{FOOTBALL_UI.matchWord} performance</small><b>{last === null ? (p ? `${p.logs.length}` : "None yet") : s.fmt(last)}</b><i>{last === null ? (p ? `${nlpWord(p.logs.length)} logged` : `Log a ${nlpWord(1)} to start`) : `${s.label}, last ${nlpWord(1)}`}{av !== null && last !== null ? ` · average ${s.fmt(av)}` : ""}</i></span>
         {s && <NLPSpark s={s} vals={logs.map(s.get)} />}
-        <NLIcon name="next" size={18} />
-      </button>
-      <button type="button" className="nlp-card" onClick={() => onTab("training")}>
-        <span><small>Training</small><b>{now}</b><i>{now === 1 ? "session" : "sessions"} this week · {d.all.length} in total</i></span>
-        {d.all.length > 0 && <NLPSpark s={wk} vals={weeks.map((w) => w.value)} />}
         <NLIcon name="next" size={18} />
       </button>
       {(strong || weak) && (
@@ -15643,27 +15772,573 @@ function NLPOverview({ d, onTab }) {
   );
 }
 
-function NLPStats({ username, tab, onTab, onLog }) {
+// ---------- Round 7: week colours, graphs, dashboard, public and private profile ----------
+// Five colours, best to worst. Used for a day and for a whole week.
+const NLW_LV = [["#46BD84", "All"], ["#A6CF5F", "Most"], ["#F2CD62", "Half"], ["#EE9350", "Some"], ["#E2605E", "Barely any"]];
+const NLW_GREY = "#8FA5B0";
+const NLW_BAD = "#EE7772";
+const nlwLevel = (k, n) => (!n ? -1 : k >= n ? 0 : k / n >= 0.75 ? 1 : k / n >= 0.5 ? 2 : k / n >= 0.25 ? 3 : 4);
+const nlwPct = (w) => (w.total ? Math.round((w.done / w.total) * 100) : 0);
+// My Week plus the scores of days too old to keep in full.
+async function nlwLoad() {
+  const week = await nlLoadWeek();
+  const r = await safeGet(NL_WEEK_OLD);
+  let old = {};
+  try {
+    old = (r && JSON.parse(r.value)) || {};
+  } catch (e) {}
+  return { ...week, old };
+}
+function nlwDay(data, d) {
+  const o = (data.old || {})[d];
+  return o ? { done: o[0], total: o[1] } : nlDayScore(data, d);
+}
+// Today only counts once something is ticked, so a morning never looks like a bad day.
+function nlwWeek(data, mon, today) {
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const date = skAddDays(mon, i);
+    const s = nlwDay(data, date);
+    const open = date > today || (date === today && !s.done);
+    return { date, ...s, open, lv: open ? -1 : nlwLevel(s.done, s.total) };
+  });
+  const c = days.filter((d) => !d.open);
+  const done = c.reduce((a, d) => a + d.done, 0);
+  const total = c.reduce((a, d) => a + d.total, 0);
+  return { mon, days, done, total, lv: nlwLevel(done, total), full: days.filter((d) => d.lv === 0).length };
+}
+function nlwFirst(data) {
+  return [...data.acts.map((a) => a.from), ...Object.keys(data.log), ...Object.keys(data.old || {})].filter(skOk).sort()[0] || null;
+}
+function nlwWeeks(data, today) {
+  const first = nlwFirst(data);
+  const out = [];
+  if (!first || first > today) return out;
+  for (let m = nlWeekOf(first); m <= today && out.length < 600; m = skAddDays(m, 7)) out.push({ ...nlwWeek(data, m, today), no: out.length + 1 });
+  return out;
+}
+function nlwRun(data, today) {
+  const first = nlwFirst(data);
+  let now = 0, best = 0, active = 0, full = 0;
+  if (!first) return { now, best, active, full };
+  for (let d = first, i = 0; d <= today && i < 4000; d = skAddDays(d, 1), i++) {
+    const s = nlwDay(data, d);
+    if (!s.total) continue;
+    if (s.done) (now++, active++);
+    else if (d !== today) now = 0;
+    if (s.done === s.total) full++;
+    best = Math.max(best, now);
+  }
+  return { now, best, active, full };
+}
+
+function NLWKey() {
+  return <div className="nlw-key">{NLW_LV.map(([c, t]) => <span key={t}><i style={{ background: c }} />{t}</span>)}</div>;
+}
+function NLWBoxes({ week, sel, onPick }) {
+  return (
+    <div className="nlw-days">
+      {week.days.map((d, i) => {
+        const Tag = onPick ? "button" : "div";
+        const say = `${NL_DAYS_LONG[i]}: ${d.total ? `${d.done} of ${d.total} done` : "nothing planned"}`;
+        return (
+          <Tag key={d.date} {...(onPick ? { type: "button", onClick: () => onPick(d.date), "aria-pressed": sel === d.date } : { role: "img" })} aria-label={say} className={sel === d.date ? "sel" : ""}>
+            <b className={d.lv < 0 ? "none" : ""} style={d.lv < 0 ? null : { background: NLW_LV[d.lv][0] }}>{d.total ? `${d.done}/${d.total}` : "Rest"}</b>
+            <span>{NL_DAYS[i]}</span>
+          </Tag>
+        );
+      })}
+    </div>
+  );
+}
+
+// Planned against done, both adding up from 0. Slide along it to see each day.
+function NLWGraph({ days, today }) {
+  const [at, setAt] = useState(null);
+  const W = 340, H = 190, L = 32, R = 12, T = 12, B = 26, n = days.length;
+  const sum = (list, f) => list.reduce((o, d) => [...o, o[o.length - 1] + f(d)], [0]);
+  const past = days.filter((d) => d.date <= today);
+  const plan = sum(days, (d) => d.total);
+  const done = sum(past, (d) => d.done);
+  const e = done.length - 1;
+  if (!plan[n] || !e) return null;
+  const should = past.reduce((a, d) => a + (d.date === today ? d.done : d.total), 0);
+  const got = done[e];
+  const good = got >= should;
+  const c = good ? NLW_LV[0][0] : NLW_BAD;
+  const mx = plan[n];
+  const step = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000].find((q) => mx / q <= 4) || 2000;
+  const x = (i) => +(L + (i / n) * (W - L - R)).toFixed(1);
+  const y = (v) => +(H - B - (v / mx) * (H - T - B)).toFixed(1);
+  const line = (a) => a.map((v, i) => `${i ? "L" : "M"}${x(i)} ${y(v)}`).join("");
+  const months = days.map((d, i) => [i, d.date]).filter((m) => m[1].endsWith("-01"));
+  const every = Math.ceil(months.length / 6);
+  const ticks = n <= 7 ? days.map((d, i) => [i + 1, NL_DAYS[nlWeekday(d.date)][0], "middle"]) : months.length > 2 ? months.filter((_, k) => k % every === 0).map(([i, d]) => [i, skParse(d).toLocaleDateString("en-GB", { month: "short" }), i ? "middle" : "start"]) : [[0, skShort(days[0].date), "start"], [n, skShort(days[n - 1].date), "end"]];
+  const move = (ev) => {
+    const b = ev.currentTarget.getBoundingClientRect();
+    setAt(Math.max(1, Math.min(e, Math.round((((ev.clientX - b.left) / b.width) * W - L) / (W - L - R) * n))));
+  };
+  const todayLeft = past[e - 1].date === today ? past[e - 1].total - past[e - 1].done : 0;
+  return (
+    <div className="nlw-graph">
+      <p className="nlw-vd" style={{ color: c }}><NLIcon name={good ? "check" : "alert"} size={18} />{good ? "Everything done so far" : `${should - got} missed`}</p>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${plan[e]} planned, ${got} done`} onPointerDown={move} onPointerMove={move}>
+        {Array.from({ length: Math.floor(mx / step) + 1 }, (_, i) => (
+          <g key={i}>
+            <path d={`M${L} ${y(i * step)}H${W - R}`} stroke="#1E2A3D" />
+            <text x={L - 8} y={y(i * step) + 4} textAnchor="end">{i * step}</text>
+          </g>
+        ))}
+        {ticks.map(([i, t, a]) => <text key={i} x={x(i)} y={H - 6} textAnchor={a}>{t}</text>)}
+        {!good && <path d={`${line(plan.slice(0, e + 1))}${done.map((v, i) => `L${x(i)} ${y(v)}`).reverse().join("")}z`} fill={c} opacity="0.13" />}
+        <path d={line(plan)} fill="none" stroke={NLW_GREY} strokeWidth="2.25" strokeLinejoin="round" strokeLinecap="round" />
+        <path d={line(done)} fill="none" stroke={c} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
+        {at && <path d={`M${x(at)} ${T}V${H - B}`} stroke="#EEF1F5" strokeWidth="1.5" />}
+        <circle cx={x(n)} cy={y(plan[n])} r="4.5" fill={NLW_GREY} stroke="#0E1420" strokeWidth="2" />
+        <circle cx={x(at || e)} cy={y(done[at || e])} r="5.5" fill={c} stroke="#0E1420" strokeWidth="2" />
+      </svg>
+      <div className="nlw-lgd"><span style={{ "--c": NLW_GREY }}>Planned: {plan[e]}</span><span style={{ "--c": c }}>Done: {got}</span></div>
+      <p className="hint" aria-live="polite">{at ? `By ${skNice(days[at - 1].date)}: ${done[at]} done of ${plan[at]} planned` : `${todayLeft ? `${todayLeft} still to do today. ` : ""}Slide along the graph to see each day.`}</p>
+    </div>
+  );
+}
+function nlwDays(data, from, to) {
+  const out = [];
+  for (let d = from; d <= to && out.length < 4000; d = skAddDays(d, 1)) out.push({ date: d, ...nlwDay(data, d) });
+  return out;
+}
+
+// The pop-up: every week you've planned, each with its own colour.
+function NLWeeksSheet({ data, onClose }) {
+  const today = skYmd(new Date());
+  const weeks = useMemo(() => nlwWeeks(data, today), [data, today]);
+  const [pick, setPick] = useState(weeks.length);
+  const w = weeks[pick - 1];
+  const days = useMemo(() => nlwDays(data, nlwFirst(data) || today, today), [data, today]);
+  return (
+    <NLSheet title="Every week" onClose={onClose}>
+      {w && (
+        <div className="nlw-one">
+          <h3>Week {w.no}: {skShort(w.mon)} to {skShort(skAddDays(w.mon, 6))}</h3>
+          <p className="hint">{w.total ? `${w.done} of ${w.total} done, ${w.full} full ${w.full === 1 ? "day" : "days"}${pick === weeks.length ? " so far" : ""}` : pick === weeks.length ? "Tick something off and this week gets its colour." : "Nothing was planned this week."}</p>
+          <NLWBoxes week={w} />
+        </div>
+      )}
+      <div className="nlw-weeks">
+        {weeks.map((k) => (
+          <button key={k.mon} type="button" aria-pressed={pick === k.no} className={pick === k.no ? "sel" : ""} onClick={() => setPick(k.no)} aria-label={`Week ${k.no}, from ${skShort(k.mon)}: ${k.total ? `${k.done} of ${k.total} done` : "nothing to count"}`}>
+            <b className={k.lv < 0 ? "none" : ""} style={k.lv < 0 ? null : { background: NLW_LV[k.lv][0] }}>{k.lv < 0 ? "-" : `${nlwPct(k)}%`}</b>
+            <span>Week {k.no}</span>
+          </button>
+        ))}
+      </div>
+      <NLWKey />
+      <h3 className="nlw-all">All time</h3>
+      <NLWGraph days={days} today={today} />
+    </NLSheet>
+  );
+}
+
+// Sits under your week in the Plan tab, and on the dashboard.
+function NLWeekScore({ data, sel, onPick, title }) {
+  const [open, setOpen] = useState(false);
+  const today = skYmd(new Date());
+  const mon = skMonday();
+  if (!nlwFirst(data)) return null;
+  const week = nlwWeek(data, mon, today);
+  const last = nlwWeek(data, skAddDays(mon, -7), today);
+  const run = nlwRun(data, today);
+  return (
+    <div className="card">
+      <h2>{title}</h2>
+      <NLWBoxes week={week} sel={sel} onPick={onPick} />
+      <NLWKey />
+      <div className="nlw-st3">
+        <div><b>{week.done}</b>done this week</div>
+        <div><b>{last.done}</b>last week</div>
+        <div><b>{run.now}</b>{run.now === 1 ? "day" : "days"} in a row</div>
+      </div>
+      <NLWGraph days={week.days} today={today} />
+      <button type="button" className="nl-btn-ghost nlw-open" onClick={() => setOpen(true)}><NLIcon name="grid" size={18} />See every week</button>
+      {open && <NLWeeksSheet data={data} onClose={() => setOpen(false)} />}
+    </div>
+  );
+}
+
+function NLWBars({ weeks }) {
+  const W = 320, H = 130, g = (W - 8) / Math.max(4, weeks.length);
+  return (
+    <svg className="nlw-bars" viewBox={`0 0 ${W} ${H + 42}`} role="img" aria-label={weeks.map((w) => `Week ${w.no} ${nlwPct(w)} percent`).join(", ")}>
+      {weeks.map((w, i) => {
+        const p = nlwPct(w), h = Math.max(4, (p / 100) * (H - 22)), x = 4 + i * g;
+        return (
+          <g key={w.mon}>
+            <rect x={x + g * 0.16} y={H - h} width={g * 0.68} height={h} rx="5" fill={w.lv < 0 ? "#1E2A3D" : NLW_LV[w.lv][0]} />
+            <text x={x + g / 2} y={H - h - 7} textAnchor="middle" fill="#EEF1F5">{w.lv < 0 ? "-" : `${p}%`}</text>
+            <text x={x + g / 2} y={H + 18} textAnchor="middle" fill="#A9B4C2">Wk {w.no}</text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+function NLWYear({ data, today }) {
+  const first = nlwFirst(data) || today;
+  const months = [];
+  const end = skParse(today);
+  for (let i = 11; i >= 0; i--) {
+    const d = new Date(end.getFullYear(), end.getMonth() - i, 1);
+    if (skYmd(new Date(d.getFullYear(), d.getMonth() + 1, 0)) >= first) months.push(d);
+  }
+  return (
+    <div className="nlw-year">
+      {months.map((m) => {
+        const start = skYmd(m), len = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
+        const days = nlwDays(data, start, skAddDays(start, len - 1));
+        return (
+          <div key={start}>
+            <h3>{m.toLocaleDateString("en-GB", { month: "short" })}</h3>
+            <div role="img" aria-label={`${days.filter((d) => d.date <= today && d.done).length} active days in ${m.toLocaleDateString("en-GB", { month: "long" })}`}>
+              {Array.from({ length: nlWeekday(start) }, (_, i) => <i key={"e" + i} className="e" />)}
+              {days.map((d) => {
+                const lv = d.date > today || (d.date === today && !d.done) ? -1 : nlwLevel(d.done, d.total);
+                return <i key={d.date} className={d.date === today ? "now" : ""} style={lv < 0 ? null : { background: NLW_LV[lv][0] }} />;
+              })}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// ---------- Everything you've logged, sorted for the profile and dashboard ----------
+async function nlpFit() {
+  const [gym, meals, rec, checks] = await Promise.all(["gym:workouts", "nutrition:meals", "recovery:done", "recovery:checkins"].map(nlpRead));
+  const ok = (l) => l.filter((x) => x && skOk(x.date));
+  return { gym: ok(gym), meals: ok(meals), rec: ok(rec), checks: ok(checks) };
+}
+const nlpSportOnly = (d) => ({ ...d, all: d.all.filter((s) => s.source === "football" || (s.source === "streak" && s.type !== "fitness" && s.type !== "gym")) });
+const nlpCardio = (d) => d.all.filter((s) => s.source === "streak" && s.type === "fitness");
+const nlpNewest = (l) => l.slice().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : Number(b.id || 0) - Number(a.id || 0) || 0));
+
+function NLPLog({ title, items }) {
+  const [all, setAll] = useState(false);
+  if (!items.length) return null;
+  return (
+    <div className="card">
+      <h2>{title}</h2>
+      {(all ? items : items.slice(0, 6)).map((x) => (
+        <div className="nlp-row" key={x.key}>
+          <span><b>{x.title}</b>{x.sub && <small>{x.sub}</small>}</span>
+          <em>{nlDates(x.date)}</em>
+        </div>
+      ))}
+      {items.length > 6 && <button type="button" className="nlp-all" onClick={() => setAll(!all)}>{all ? "Show fewer" : `Show all ${items.length}`}</button>}
+    </div>
+  );
+}
+const nlpSessionRow = (s) => ({ key: s.id, date: s.date, title: s.work || "Session", sub: [s.mins ? `${s.mins} mins` : "", s.km ? `${s.km} km` : "", s.notes].filter(Boolean).join(" · ") });
+
+function NLPGym({ list, onFav, goPage, onLog }) {
+  const [fav, setFav] = useState(false);
+  const [all, setAll] = useState(false);
+  if (!list.length) return <div className="card"><EmptyState icon="dumbbell" text="Log your first workout and it's kept here." action="Log a workout" onAction={() => onLog("gym")} /></div>;
+  const rows = nlpNewest(fav ? list.filter((w) => w.fav) : list);
+  const go = (w, act) => ((NL.gymOpen = { id: w.id, act }), goPage("gym"));
+  return (
+    <>
+      <div className="card">
+        <h2>Workouts each week</h2>
+        <SimpleBarChart data={nlpWeeks(list, 6)} height={110} />
+      </div>
+      <div className="card">
+        <h2>Your workouts</h2>
+        <NLPChips label="Which workouts" items={[["", `All (${list.length})`], ["1", `Favourites (${list.filter((w) => w.fav).length})`]]} on={fav ? "1" : ""} onPick={(v) => setFav(!!v)} />
+        {!rows.length && <p className="hint">Tap the star on a workout to keep it here.</p>}
+        {(all ? rows : rows.slice(0, 5)).map((w) => (
+          <div className="nlp-wo" key={w.id}>
+            <div className="nlp-row">
+              <span><b>{w.name}</b><small>{(w.exercises || []).map((e) => `${e.exercise} ${e.sets} × ${e.reps} @ ${e.weight}kg`).join(", ")}</small></span>
+              <NLStar on={w.fav} name={w.name} onClick={() => onFav(w.id)} />
+            </div>
+            <div className="nlp-wob"><em>{nlDates(w.date)}</em><button type="button" className="nl-btn-ghost" onClick={() => go(w, "repeat")}>Do it again</button><button type="button" className="nl-btn-ghost" onClick={() => go(w, "alter")}>Alter workout</button></div>
+          </div>
+        ))}
+        {rows.length > 5 && <button type="button" className="nlp-all" onClick={() => setAll(!all)}>{all ? "Show fewer" : `Show all ${rows.length}`}</button>}
+      </div>
+    </>
+  );
+}
+function NLPCardio({ list, goPage }) {
+  if (!list.length) return <div className="card"><EmptyState icon="pulse" text="Log a cardio or speed session and it's kept here." action="Open Cardio" onAction={() => goPage("cardio")} /></div>;
+  const weeks = nlpWeeks(list, 6).map((w) => ({ ...w, value: list.filter((s) => nlWeekOf(s.date) === w.mon).reduce((a, s) => a + (Number(s.mins) || 0), 0) }));
+  return (
+    <>
+      <div className="card">
+        <h2>Minutes each week</h2>
+        <SimpleBarChart data={weeks} height={110} />
+      </div>
+      <NLPLog title="Your sessions" items={nlpNewest(list).map(nlpSessionRow)} />
+    </>
+  );
+}
+function NLPFood({ meals, goPage }) {
+  const word = FOOTBALL_UI.matchWord;
+  const kinds = [[NUTRITION_CONTEXTS[0].key, word], [NUTRITION_CONTEXTS[1].key, "Training"], ["gym", "Fitness"]];
+  const known = kinds.map((k) => k[0]);
+  const rest = meals.filter((m) => !known.includes(m.context));
+  if (rest.length) kinds.push(["other", "Other"]);
+  const inKind = (k) => (k === "other" ? rest : meals.filter((m) => m.context === k));
+  const [kind, setKind] = useState(() => (kinds.find((k) => inKind(k[0]).length) || kinds[0])[0]);
+  const [all, setAll] = useState(false);
+  const list = inKind(kind);
+  const label = kinds.find((k) => k[0] === kind)[1];
+  const byDay = {};
+  list.forEach((m) => (byDay[m.date] = byDay[m.date] || []).push(m));
+  const days = Object.keys(byDay).sort().reverse();
+  const add = (d, k) => Math.round(byDay[d].reduce((a, m) => a + (Number(m[k]) || 0), 0));
+  const unit = nlIsTeen() ? "protein" : "calories";
+  const bars = days.slice(0, 6).reverse().map((d) => ({ label: skShort(d), value: add(d, unit) }));
+  return (
+    <>
+      <NLPChips label="Kind of day" items={kinds.map(([k, t]) => [k, k === "other" ? t : `${t} days`])} on={kind} onPick={(k) => (setKind(k), setAll(false))} />
+      {!days.length && <div className="card"><EmptyState icon="utensils" text={`Nothing logged for ${label.toLowerCase()} days yet.`} action="Log a meal" onAction={() => goPage("nutrition")} /></div>}
+      {bars.length > 1 && bars.some((b) => b.value) && (
+        <div className="card">
+          <h2>{unit === "protein" ? "Protein each day (g)" : "Calories each day"}</h2>
+          <SimpleBarChart data={bars} height={110} />
+        </div>
+      )}
+      {(all ? days : days.slice(0, 5)).map((d) => (
+        <div className="card" key={d}>
+          <h2>{skNice(d)}</h2>
+          <p className="hint">{[`${byDay[d].length} ${byDay[d].length === 1 ? "meal" : "meals"}`, add(d, "calories") ? `${add(d, "calories")} kcal` : "", add(d, "protein") ? `${add(d, "protein")} g protein` : ""].filter(Boolean).join(" · ")}</p>
+          {byDay[d].map((m) => <div className="nlp-row" key={m.id}><span><b>{m.name}</b><small>{m.mealType}</small></span>{Number(m.calories) > 0 && <em>{Math.round(m.calories)} kcal</em>}</div>)}
+        </div>
+      ))}
+      {days.length > 5 && <button type="button" className="nl-btn-ghost nlw-open" onClick={() => setAll(!all)}>{all ? "Show fewer" : `Show all ${days.length} days`}</button>}
+    </>
+  );
+}
+const NLP_READY = { id: "score", label: "Readiness", dir: 1, get: (e) => (Number(e.score) > 0 ? Number(e.score) : null), avg: (l) => l.reduce((a, e) => a + Number(e.score || 0), 0) / l.length, fmt: (v) => String(Math.round(v)) };
+function NLPRecovery({ rec, checks, goPage }) {
+  const [sel, setSel] = useState(null);
+  const ready = checks.slice().sort((a, b) => (a.date < b.date ? -1 : 1)).slice(-20);
+  if (!rec.length && !ready.length) return <div className="card"><EmptyState icon="recovery" text="Finish a recovery session or a check-in and it's kept here." action="Open Recovery" onAction={() => goPage("recovery")} /></div>;
+  const at = sel === null ? ready.length - 1 : sel;
+  return (
+    <>
+      {rec.length > 0 && <div className="card"><h2>Sessions each week</h2><SimpleBarChart data={nlpWeeks(rec, 6)} height={110} /></div>}
+      {ready.length > 0 && (
+        <div className="card">
+          <h2>How ready you felt</h2>
+          <p className="hint">{nlDates(ready[at].date)}: {ready[at].score} out of 100. Tap the line to see each check-in.</p>
+          <NLPTrend s={NLP_READY} logs={ready} sel={at} onPick={setSel} />
+        </div>
+      )}
+      <NLPLog title="Your recovery sessions" items={nlpNewest(rec).map((r) => ({ key: r.id, date: r.date, title: r.title || "Recovery" }))} />
+    </>
+  );
+}
+
+// Two big tabs. Public is matches only. Private is everything else.
+function NLPStats({ username, onLog, goPage, children }) {
   const [d, setD] = useState(null);
+  const [fit, setFit] = useState(null);
+  const [at, setAt] = useState({ side: "public", sec: "sport", fit: "gym", ...(NL.profAt || {}) });
+  const go = (x) => setAt((NL.profAt = { ...at, ...x }));
   useEffect(() => {
     let live = true;
-    nlpLoad(username).then((x) => live && setD(x)).catch(() => live && setD({ byPos: [], training: [], all: [] }));
+    Promise.all([nlpLoad(username), nlpFit()])
+      .catch(() => [{ byPos: [], training: [], all: [] }, { gym: [], meals: [], rec: [], checks: [] }])
+      .then(([x, f]) => live && (setD(x), setFit(f)));
     return () => {
       live = false;
     };
   }, [username]);
+  async function onFav(id) {
+    const list = await nlpRead("gym:workouts");
+    if (!list.length) return;
+    const next = list.map((w) => (w.id === id ? { ...w, fav: !w.fav } : w));
+    await window.storage.set("gym:workouts", JSON.stringify(next)).catch(() => {});
+    setFit({ ...fit, gym: next.filter((w) => w && skOk(w.date)) });
+  }
+  const big = (k, icon, t, sub) => (
+    <button type="button" aria-pressed={at.side === k} className={at.side === k ? "on" : ""} onClick={() => go({ side: k })}>
+      <NLIcon name={icon} size={22} />
+      <span><b>{t}</b><small>{sub}</small></span>
+    </button>
+  );
+  const games = d ? nlpNewest(d.byPos.flatMap((p) => p.logs)) : [];
+  const mine = d && nlpSportOnly(d);
   return (
     <>
-      <div className="nlp-tabs" role="group" aria-label="Your stats">
-        {[["overview", "Overview"], ["matches", FOOTBALL_UI.matchWord === "Match" ? "Matches" : FOOTBALL_UI.matchWord + "s"], ["training", "Training"]].map(([k, t]) => (
-          <button key={k} type="button" aria-pressed={tab === k} className={tab === k ? "on" : ""} onClick={() => onTab(k)}>{t}</button>
-        ))}
+      <div className="nlp-sides" role="group" aria-label="Public or private">
+        {big("public", "users", "Public", nlpWord(2).replace(/^./, (x) => x.toUpperCase()))}
+        {big("private", "lock", "Private", "Training and fitness")}
       </div>
       {!d && <LoadingSkeleton label="Loading your stats" />}
-      {d && tab === "overview" && <NLPOverview d={d} onTab={onTab} />}
-      {d && tab === "matches" && <NLPMatches d={d} onLog={onLog} />}
-      {d && tab === "training" && <NLPTraining d={d} onLog={onLog} />}
+      {d && at.side === "public" && (
+        <>
+          <p className="hint">Only your {nlpWord(2)} go here. Your training and fitness never show on this side.</p>
+          <NLPMatches d={d} onLog={onLog} />
+          <NLPLog title={`Your ${nlpWord(2)}`} items={games.map((e) => ({ key: e.pos + e.id, date: e.date, title: e.opp ? `${FOOTBALL_UI.vsPrefix} ${e.opp}` : FOOTBALL_UI.matchWord, sub: [e.res, e.pos !== "Golfer" ? e.pos : ""].filter(Boolean).join(" · ") }))} />
+          {children}
+        </>
+      )}
+      {d && at.side === "private" && (
+        <>
+          <p className="hint">Only you can open this side. A coach or family member only sees a log if you chose to share it with them.</p>
+          <div className="nlp-tabs" role="group" aria-label="Sport or fitness">
+            {[["sport", "Football"], ["fitness", "Fitness"]].map(([k, t]) => <button key={k} type="button" aria-pressed={at.sec === k} className={at.sec === k ? "on" : ""} onClick={() => go({ sec: k })}>{t}</button>)}
+          </div>
+          {at.sec === "sport" && (
+            <>
+              <NLPTraining d={mine} onLog={onLog} />
+              <NLPLog title="Your training sessions" items={nlpNewest(mine.all).map(nlpSessionRow)} />
+            </>
+          )}
+          {at.sec === "fitness" && (
+            <>
+              <div className="nlp-fit" role="group" aria-label="Kind of fitness">
+                {[["gym", "dumbbell", "Gym"], ["cardio", "pulse", "Cardio and speed"], ["food", "utensils", "Nutrition"], ["recovery", "recovery", "Recovery"]].map(([k, icon, t]) => (
+                  <button key={k} type="button" aria-pressed={at.fit === k} className={at.fit === k ? "on" : ""} onClick={() => go({ fit: k })}><NLIcon name={icon} size={20} />{t}</button>
+                ))}
+              </div>
+              {at.fit === "gym" && <NLPGym list={fit.gym} onFav={onFav} goPage={goPage} onLog={onLog} />}
+              {at.fit === "cardio" && <NLPCardio list={nlpCardio(d)} goPage={goPage} />}
+              {at.fit === "food" && <NLPFood meals={fit.meals} goPage={goPage} />}
+              {at.fit === "recovery" && <NLPRecovery rec={fit.rec} checks={fit.checks} goPage={goPage} />}
+            </>
+          )}
+        </>
+      )}
     </>
+  );
+}
+
+// ---------- Dashboard: your whole week, your training and your matches on one page ----------
+function NLDashboard({ profile, goPage, onLog }) {
+  const [s, setS] = useState(null);
+  const today = skYmd(new Date());
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      const [week, d, fit, all] = await Promise.all([nlwLoad(), nlpLoad(profile.username), nlpFit(), loadAllStreakSessions(NL.ns)]);
+      if (live) setS({ week, d, fit, all });
+    })().catch(() => live && setS({ week: { acts: [], log: {}, old: {} }, d: { byPos: [], training: [], all: [] }, fit: { gym: [], meals: [], rec: [], checks: [] }, all: [] }));
+    return () => {
+      live = false;
+    };
+  }, []);
+  if (!s) return <div className="about-page"><h1>Dashboard</h1><LoadingSkeleton label="Loading your dashboard" /></div>;
+  const { week, d, fit, all } = s;
+  const score = nlDayScore(week, today);
+  const goal = nlWeek(all).st.week;
+  const weeks = nlwWeeks(week, today);
+  const run = nlwRun(week, today);
+  const pct = nlwPct(score);
+  const lv = score.done ? nlwLevel(score.done, score.total) : -1;
+  const open = (x) => ((NL.profAt = { ...(NL.profAt || {}), ...x }), goPage("profile"));
+  const priv = (f) => () => open({ side: "private", sec: "fitness", fit: f });
+  const rows = [
+    ["target", "Football training", nlpSportOnly(d).all, () => open({ side: "private", sec: "sport" })],
+    ["dumbbell", "Gym", fit.gym, priv("gym")],
+    ["pulse", "Cardio and speed", nlpCardio(d), priv("cardio")],
+    ["utensils", "Meals", fit.meals, priv("food")],
+    ["recovery", "Recovery", fit.rec, priv("recovery")],
+  ];
+  const pips = (label, k, n) => (
+    <div className="nlw-pip"><span>{label}</span><span aria-hidden="true">{Array.from({ length: Math.min(n, 12) }, (_, i) => <i key={i} className={i < (n > 12 ? Math.round((k / n) * 12) : k) ? "y" : ""} />)}</span><em>{k} of {n}</em></div>
+  );
+  return (
+    <div className="about-page nl-dash">
+      <h1>Dashboard</h1>
+      <div className="card">
+        <h2>Today</h2>
+        <div className="nlw-sum">
+          <div className="nlw-ring" style={{ "--p": `${pct}%`, "--c": lv < 0 ? "#2C3B55" : NLW_LV[lv][0] }}><b>{pct}<small>%</small></b></div>
+          <div>
+            <strong>{!score.total ? "Nothing planned" : score.done === score.total ? "All done" : `${score.total - score.done} still to do`}</strong>
+            <p className="hint">{skParse(today).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</p>
+          </div>
+        </div>
+        {score.total > 0 && pips("Your plan", score.done, score.total)}
+        {pips("Training days", Math.min(goal.days, goal.goal), goal.goal)}
+        <button type="button" className="nl-btn nlw-open" onClick={() => goPage("plan")}><NLIcon name="calendar" size={18} />Open My Week</button>
+      </div>
+      {weeks.length === 0 && <div className="card"><EmptyState icon="calendar" text="Plan your week and tick things off. Your colours and graphs start here." action="Plan my week" onAction={() => goPage("plan")} /></div>}
+      {weeks.length > 0 && (
+        <>
+          <NLWeekScore data={week} title="This week" />
+          <div className="card">
+            <h2>Week by week</h2>
+            <p className="hint">How much of your plan you did each week.</p>
+            <NLWBars weeks={weeks.slice(-8)} />
+          </div>
+          <div className="card">
+            <h2>Your days</h2>
+            <div className="nlw-st3">
+              <div><b>{run.active}</b>active {run.active === 1 ? "day" : "days"}</div>
+              <div><b>{run.full}</b>full {run.full === 1 ? "day" : "days"}</div>
+              <div><b>{run.best}</b>longest run</div>
+            </div>
+            <NLWYear data={week} today={today} />
+            <NLWKey />
+          </div>
+        </>
+      )}
+      <div className="card">
+        <h2>Everything you logged</h2>
+        <p className="hint">{nlpWord(2).replace(/^./, (x) => x.toUpperCase())}, training and fitness each week.</p>
+        <SimpleBarChart data={nlpWeeks(all, 6)} height={110} />
+        <div className="nlw-rows">
+          {rows.map(([icon, t, list, go]) => {
+            const w = nlpWeeks(list, 6).map((x) => x.value);
+            return (
+              <button key={t} type="button" onClick={go}>
+                <NLIcon name={icon} size={22} />
+                <span><b>{t}</b><small>{w[5]} this week, {list.length} in total</small></span>
+                <NLIcon name="next" size={16} />
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <NLPOverview d={d} onTab={() => open({ side: "public" })} />
+    </div>
+  );
+}
+// The short version on Home.
+function NLDashCard({ data, goPage }) {
+  const today = skYmd(new Date());
+  const w = nlwWeek(data, skMonday(), today);
+  return (
+    <section className="nl-panel">
+      <div className="nl-panel-hd">
+        <h2>Dashboard</h2>
+        <button type="button" className="nl-link" onClick={() => goPage("dashboard")}>Open<NLIcon name="next" size={16} /></button>
+      </div>
+      {nlwFirst(data) ? <><NLWBoxes week={w} /><p className="hint nlw-cap">{w.total ? `${w.done} of ${w.total} done this week so far` : "Tick something off and today gets its colour."}</p></> : <p className="hint nlw-cap">Your week, training and {nlpWord(2)} on one page.</p>}
+    </section>
+  );
+}
+
+// ---------- Gym extras: watch on YouTube, favourites ----------
+const nlYtUrl = (name) => `https://www.youtube.com/results?search_query=${encodeURIComponent(`how to do ${name} proper form`)}`;
+function NLYt({ name, small }) {
+  return (
+    <a className={"nl-yt" + (small ? " small" : "")} href={nlYtUrl(name)} target="_blank" rel="noopener noreferrer" aria-label={`Watch how to do ${name} on YouTube`}>
+      <NLIcon name="play" size={18} />
+      {small ? "Watch" : "YouTube"}
+    </a>
+  );
+}
+function NLStar({ on, name, onClick }) {
+  return (
+    <button type="button" className={"nl-star" + (on ? " on" : "")} aria-pressed={!!on} aria-label={`${on ? "Remove" : "Add"} ${name} ${on ? "from" : "to"} favourites`} onClick={onClick}>
+      <NLIcon name="star" size={22} />
+    </button>
   );
 }
 
@@ -15968,6 +16643,8 @@ function NLHome({ profile, onSelect, goPage, onLog, onTour, extra }) {
           {acts.length > 4 && <button type="button" className="nl-link" onClick={() => goPage("plan")}>{acts.length - 4} more in My Week</button>}
         </section>
       )}
+
+      <NLDashCard data={plan} goPage={goPage} />
 
       <div className="sport-grid">
         {tiles.map(([key, icon, label, desc]) => (
@@ -16773,7 +17450,7 @@ function App() {
         </button>
       )}
       <button
-        className={!sport && ["settings", "profile", "account", "about", "help", "guide"].includes(page) ? "active" : ""}
+        className={!sport && ["settings", "dashboard", "profile", "account", "about", "help", "guide"].includes(page) ? "active" : ""}
         onClick={() => goPage("settings")}
       >
         <span className="nav-icon"><NLIcon name="gear" /></span>
@@ -16860,7 +17537,8 @@ function App() {
         />
       )}
       {!isCoach && page === "streak" && <StreakPage profile={profile} onLog={() => openSport("football")} />}
-      {page === "profile" && <ProfilePage isCoach={isCoach} onLog={(k) => openSport("football", k)} />}
+      {page === "profile" && <ProfilePage isCoach={isCoach} goPage={goPage} onLog={(k) => openSport(k === "gym" ? "gym" : "football", k)} />}
+      {!isCoach && page === "dashboard" && <NLDashboard profile={profile} goPage={goPage} onLog={(k) => openSport("football", k)} />}
       {page === "account" && <AccountSettingsPage onProfileChange={setProfile} />}
       {page === "about" && <AboutUs />}
       {!isCoach && page === "plan" && <MyWeek onBuilder={() => goPage("planbuilder")} />}
@@ -18205,6 +18883,88 @@ button.nl-next { cursor: pointer; }
 .nlp-resk { display: flex; gap: 18px; margin-top: 12px; font-size: 14px; color: #A9B4C2; }
 .nlp-resk i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; }
 .nlp-resk b { color: #F2F4F7; }
+.nlw-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.nlw-days > * { display: grid; gap: 6px; padding: 0; border: none; background: transparent; font-family: inherit; font-size: 13px; font-weight: 600; color: #A9B4C2; text-align: center; }
+button.nlw-pick, .nlw-days > button, .nlw-weeks button { cursor: pointer; }
+.nlw-days b, .nlw-weeks b { display: grid; place-items: center; height: 54px; border-radius: 12px; font-family: var(--nl-font-head); font-size: 18px; color: #08110C; font-variant-numeric: tabular-nums; }
+.nlw-days b.none, .nlw-weeks b.none { background: #1A2536; color: #A9B4C2; }
+.nlw-days b.none { font-size: 15px; }
+.nlw-days .sel, .nlw-weeks .sel { color: #FFFFFF; }
+.nlw-days .sel b, .nlw-weeks .sel b { box-shadow: 0 0 0 2px #0E1420, 0 0 0 4px #F2F4F7; }
+.nlw-key { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 16px 0 0; font-size: 13px; color: #C5CDD8; }
+.nlw-key span { display: inline-flex; align-items: center; gap: 6px; }
+.nlw-key i { width: 12px; height: 12px; border-radius: 4px; }
+.nlw-st3 { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 12px; margin: 20px 0 4px; font-size: 13px; color: #A9B4C2; }
+.nlw-st3 b { display: block; font-family: var(--nl-font-head); font-size: 38px; line-height: 1.05; color: #F2F4F7; font-variant-numeric: tabular-nums; }
+.nlw-graph { margin-top: 18px; }
+.nlw-graph svg:not(.nl-icon) { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
+.nlw-graph text { font-size: 12.5px; fill: #A9B4C2; }
+.nlw-graph .nlw-vd { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 16px; font-weight: 600; }
+.nlw-lgd { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 10px 0 4px; font-size: 14px; color: #EEF1F5; }
+.nlw-lgd span::before { content: ""; display: inline-block; width: 16px; height: 3px; margin-right: 8px; border-radius: 2px; background: var(--c); vertical-align: middle; }
+.nlw-graph .hint { margin: 0; min-height: 40px; }
+.nlw-open { display: flex !important; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 14px; }
+.nlw-weeks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 8px; padding: 4px; }
+.nlw-weeks button { display: grid; gap: 6px; padding: 0; border: none; background: transparent; color: #A9B4C2; font-family: inherit; font-size: 13px; font-weight: 600; text-align: center; }
+.nl-sheet .nlw-weeks .sel b { box-shadow: 0 0 0 2px #131B29, 0 0 0 4px #F2F4F7; }
+.nlw-one { margin: 0 0 18px; padding: 16px; border-radius: 16px; background: #0A0F18; }
+.nl-sheet h3 { margin: 0 0 4px; font-family: var(--nl-font-head); font-size: 20px; color: #F2F4F7; }
+.nlw-bars { display: block; width: 100%; height: auto; }
+.nlw-bars text { font-size: 12.5px; font-weight: 600; }
+.nlw-year { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 18px 16px; margin: 18px 0 0; }
+.card .nlw-year h3 { margin: 0 0 6px; font-size: 15px; }
+.nlw-year > div > div { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.nlw-year i { aspect-ratio: 1; border-radius: 3.5px; background: #1A2536; }
+.nlw-year i.e { background: none; }
+.nlw-year i.now { outline: 2px solid #F2F4F7; outline-offset: 1px; }
+.nlw-sum { display: flex; align-items: center; gap: 20px; margin-bottom: 16px; }
+.nlw-sum strong { display: block; font-family: var(--nl-font-head); font-size: 28px; line-height: 1.1; color: #F2F4F7; }
+.nlw-sum .hint { margin: 4px 0 0; }
+.nlw-ring { position: relative; flex: none; display: grid; place-items: center; width: 112px; height: 112px; }
+.nlw-ring::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--c) var(--p), #1A2536 0); -webkit-mask: radial-gradient(#0000 46px, #000 47px); mask: radial-gradient(#0000 46px, #000 47px); }
+.nlw-ring b { font-family: var(--nl-font-head); font-size: 36px; color: #F2F4F7; font-variant-numeric: tabular-nums; }
+.nlw-ring small { font-size: 18px; }
+.nlw-pip { display: grid; grid-template-columns: 100px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 30px; font-size: 14px; color: #EEF1F5; }
+.nlw-pip > span:nth-child(2) { display: flex; gap: 4px; }
+.nlw-pip i { flex: 1; max-width: 44px; height: 8px; border-radius: 4px; background: #1E2A3D; }
+.nlw-pip i.y { background: var(--nl-accent); }
+.nlw-pip em { font-style: normal; color: #A9B4C2; }
+.nlw-rows { margin-top: 12px; }
+.nlw-rows button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 8px 0; border: none; border-top: 1px solid #1E2A3D; background: transparent; color: var(--nl-accent-text); font-family: inherit; text-align: left; cursor: pointer; }
+.nlw-rows span { flex: 1; min-width: 0; }
+.nlw-rows b, .nlp-row b { display: block; font-size: 16px; font-weight: 600; color: #F2F4F7; overflow-wrap: anywhere; }
+.nlw-rows small, .nlp-row small { display: block; margin-top: 2px; font-size: 14px; line-height: 1.4; color: #A9B4C2; overflow-wrap: anywhere; }
+.nlw-cap { margin: 12px 0 0 !important; }
+.nl-dash .nlp-card { margin-top: 16px; }
+.nlp-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0; }
+.nlp-sides button { display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 10px 14px; border: 2px solid #2C3B55; border-radius: 16px; background: #0E1420; color: #DDE3EA; font-family: inherit; text-align: left; cursor: pointer; }
+.nlp-sides b { display: block; font-family: var(--nl-font-head); font-size: 24px; line-height: 1.1; }
+.nlp-sides small { display: block; font-size: 13px; line-height: 1.25; color: #A9B4C2; }
+.nlp-sides .on { background: var(--nl-accent); border-color: var(--nl-accent); color: var(--nl-on-accent); }
+.nlp-sides .on small { color: inherit; }
+.nlp-fit { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0 0 16px; }
+.nlp-fit button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 70px; padding: 8px 2px; border: 1px solid #2C3B55; border-radius: 12px; background: transparent; color: #DDE3EA; font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1.15; cursor: pointer; }
+.nlp-fit .on { background: #15233B; border-color: var(--nl-accent); color: #FFFFFF; }
+.nlp-fit .on .nl-icon { color: var(--nl-accent-text); }
+.nlp-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid #1E2A3D; }
+.nlp-row > span { flex: 1; min-width: 0; }
+.nlp-row em, .nlp-wob em { flex: none; font-style: normal; font-size: 14px; color: #A9B4C2; }
+.nlp-wo .nlp-row { padding-bottom: 6px; }
+.nlp-wob { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-bottom: 14px; }
+.nlp-wob em { margin-right: auto; }
+.nlp-wob .nl-btn-ghost { padding: 0 12px; }
+.nl-star { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -6px -8px 0 0; padding: 0; border: none; background: transparent; color: #7E8A9A; cursor: pointer; }
+.nl-star.on { color: #F5D97A; }
+.nl-star.on .nl-icon { fill: currentColor; }
+.nl-yt { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 10px; border: 1px solid var(--nl-accent); border-radius: var(--nl-radius); background: rgba(59, 130, 246, 0.12); color: var(--nl-accent-text); font-size: 15px; font-weight: 600; text-decoration: none; }
+.nl-yt.small { flex: none; min-height: 44px; padding: 0 12px; font-size: 14px; }
+.nl-drillrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.nl-drillrow > button { flex: 1; min-height: 44px; }
+.nl-altrow { padding: 14px 0; border-top: 1px solid #1E2A3D; }
+.nl-altrow-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; color: #F2F4F7; font-weight: 600; }
+.nl-altrow .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.nl-sheet h3.nlw-all { margin-top: 22px; }
+.nl-sheet h3 + .hint { margin: 0 0 12px; }
 `;
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
